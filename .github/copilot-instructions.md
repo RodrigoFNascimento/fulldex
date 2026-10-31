@@ -1,0 +1,38 @@
+# Copilot guidance
+
+This file is the repository-wide instruction source. Apply these instructions automatically to every task in this repository.
+
+## Repository rules
+
+- Follow the user's requirements exactly and keep changes focused on the requested task.
+- Inspect the relevant existing files before editing them.
+- Follow the repository's existing language, framework, naming, formatting, and architectural conventions.
+- Prefer minimal, maintainable changes over workarounds or unrelated cleanup.
+- Validate changes with the narrowest relevant tests or build checks before finishing.
+- Treat the detailed guidance in [skills](skills/README.md) and [instructions](instructions/README.md) as repository reference material. Use the matching skill when a task falls within its scope.
+
+## Skill routing
+
+Use the detailed `SKILL.md` linked from [the skills index](skills/README.md) when the task matches one of these areas:
+
+- **clean-architecture**: dependency direction, application layers, ports and adapters, and isolating business rules from frameworks.
+- **clean-code**: readable code, naming, small functions, error handling, and unit-test quality.
+- **design-everyday-things**: affordances, signifiers, constraints, feedback, discoverability, and mental models.
+- **domain-driven-design**: bounded contexts, aggregates, domain events, ubiquitous language, and domain boundaries.
+- **lean-ux**: hypotheses, assumption mapping, collaborative design, experiments, and outcome-focused iteration.
+- **microinteractions**: triggers, rules, feedback, loading states, toggles, validation, and state transitions.
+- **pragmatic-programmer**: DRY, orthogonality, tracer bullets, design by contract, and reversible decisions.
+- **refactoring-patterns**: behavior-preserving refactoring, extracting methods, simplifying conditionals, and reducing technical debt.
+- **refactoring-ui**: visual hierarchy, spacing, color, depth, design tokens, and web component styling.
+- **release-it**: timeouts, retries, circuit breakers, bulkheads, health checks, and deployment resilience.
+- **software-design-philosophy**: deep modules, information hiding, complexity management, and abstraction design.
+- **system-design**: scalable distributed systems, load balancing, caching, queues, database scaling, and capacity planning.
+- **technical-documentation**: README files, guides, API references, structure, procedures, voice, and accessibility.
+- **top-design**: immersive web experiences, typography, purposeful motion, parallax, and performance-aware animation.
+- **ux-heuristics**: usability audits, Nielsen heuristics, cognitive walkthroughs, form usability, and accessibility.
+- **web-typography**: font selection, pairing, responsive type scales, line height, and font loading.
+
+Detailed guidance:
+
+- [Skills index](skills/README.md)
+- [Instructions index](instructions/README.md)
