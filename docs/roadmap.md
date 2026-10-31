@@ -14,7 +14,7 @@ This roadmap records implementation order, not a promise of feature completeness
 - [x] Define supported GBA save revisions and detection rules. See [GBA save support](gba-save-support.md).
 - [x] Define supported Nintendo DS save revisions and detection rules. See [Nintendo DS save support](nds-save-support.md).
 - [x] Implement validated block and bitfield readers through the infrastructure adapter.
-- [ ] Map seen and caught flags to domain progress.
+- [x] Map seen and caught flags to domain progress.
 - [ ] Add synthetic and legally distributable test fixtures.
 
 ## Reference data
