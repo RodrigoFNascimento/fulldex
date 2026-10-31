@@ -1,1 +1,59 @@
-# full-dex
+# FullDex
+
+FullDex is a cross-platform .NET desktop application for examining Pokédex progress in user-supplied Game Boy Advance and Nintendo DS Pokémon save files. It reports seen and caught state without distributing ROMs, game assets, proprietary binaries, or embedded copyrighted game text.
+
+## Project status
+
+The repository contains the initial architecture and desktop shell. Save-format parsing is not implemented yet. Do not treat the current parser boundary as support for any specific game or save revision.
+
+## Technology
+
+- C# and .NET 10
+- Avalonia UI with MVVM
+- PKHeX.Core behind an infrastructure adapter for save-file parsing
+- JSON or SQLite for separately sourced reference data
+- xUnit for tests
+
+## Repository layout
+
+```text
+src/
+  FullDex.Domain/          Framework-independent domain models
+  FullDex.Application/     Use cases and parser ports
+  FullDex.Infrastructure/  PKHeX.Core and file-system integrations
+  FullDex.Desktop/         Avalonia application and view models
+tests/
+  FullDex.Domain.Tests/
+  FullDex.Application.Tests/
+  FullDex.Infrastructure.Tests/
+docs/                      Architecture and contributor documentation
+```
+
+See [docs/architecture.md](docs/architecture.md) for dependency direction and [docs/development.md](docs/development.md) for local setup.
+
+## Build and test
+
+Install the .NET 10 SDK, then run:
+
+```powershell
+dotnet restore FullDex.slnx
+dotnet build FullDex.slnx
+dotnet test FullDex.slnx
+dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
+```
+
+## Legal and data boundaries
+
+FullDex processes files selected by the user. The repository must not contain ROMs, save files, extracted game text, sprites, audio, proprietary binaries, or other copyrighted game assets. Reference data belongs in a documented JSON or SQLite schema and must have a lawful source and provenance.
+
+PKHeX.Core is an implementation dependency, not a license to redistribute game content. Keep it behind `FullDex.Infrastructure` so the rest of the application remains independent of save-format libraries.
+
+Read [docs/legal-and-data.md](docs/legal-and-data.md) before adding fixtures or reference data. Contributions are licensed under the [MIT License](LICENSE).
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Architecture decision record](docs/adr/0001-layered-dependency-boundaries.md)
+- [Development guide](docs/development.md)
+- [Legal and data policy](docs/legal-and-data.md)
+- [Roadmap](docs/roadmap.md)

@@ -6,6 +6,7 @@ This folder contains reusable guidance for specialized software development task
 | --- | --- |
 | [clean-architecture](clean-architecture/SKILL.md) | Structure systems so dependencies point inward toward stable business rules and use cases. |
 | [clean-code](clean-code/SKILL.md) | Improve readability, maintainability, naming, function design, error handling, and test quality. |
+| [conventional-commit](conventional-commit/SKILL.md) | Create standardized commit messages that follow the Conventional Commits specification. |
 | [design-everyday-things](design-everyday-things/SKILL.md) | Apply affordances, signifiers, constraints, feedback, and conceptual models to make interfaces easier to use. |
 | [domain-driven-design](domain-driven-design/SKILL.md) | Model software around business domains, bounded contexts, aggregates, domain events, and ubiquitous language. |
 | [lean-ux](lean-ux/SKILL.md) | Use hypothesis-driven design, collaborative experiments, and rapid validation to focus on outcomes. |

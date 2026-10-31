@@ -1,0 +1,84 @@
+using System.Reflection;
+using Xunit;
+
+namespace FullDex.Architecture.Tests;
+
+public sealed class DependencyRuleTests
+{
+    [Fact]
+    public void Domain_does_not_reference_outer_layers_or_frameworks()
+    {
+        // Arrange
+        var references = GetReferenceNames(typeof(FullDex.Domain.PokedexProgress).Assembly);
+
+        // Act
+        var forbiddenReferences = references
+            .Intersect([
+                "FullDex.Application",
+                "FullDex.Infrastructure",
+                "FullDex.Desktop",
+                "Avalonia",
+                "PKHeX.Core"])
+            .ToArray();
+
+        // Assert
+        Assert.Empty(forbiddenReferences);
+    }
+
+    [Fact]
+    public void Application_does_not_reference_outer_layers_or_frameworks()
+    {
+        // Arrange
+        var references = GetReferenceNames(typeof(FullDex.Application.ISaveFileParser).Assembly);
+
+        // Act
+        var forbiddenReferences = references
+            .Intersect([
+                "FullDex.Infrastructure",
+                "FullDex.Desktop",
+                "Avalonia",
+                "PKHeX.Core"])
+            .ToArray();
+
+        // Assert
+        Assert.Empty(forbiddenReferences);
+    }
+
+    [Fact]
+    public void Infrastructure_does_not_reference_the_desktop_layer()
+    {
+        // Arrange
+        var references = GetReferenceNames(typeof(FullDex.Infrastructure.PkhexSaveFileParser).Assembly);
+
+        // Act
+        var forbiddenReferences = references
+            .Intersect(["FullDex.Desktop"])
+            .ToArray();
+
+        // Assert
+        Assert.Empty(forbiddenReferences);
+    }
+
+    [Fact]
+    public void Desktop_references_the_application_and_infrastructure_layers()
+    {
+        // Arrange
+        var references = GetReferenceNames(typeof(FullDex.Desktop.App).Assembly);
+
+        // Act
+        var requiredReferences = new[]
+        {
+            "FullDex.Application",
+            "FullDex.Infrastructure"
+        };
+
+        // Assert
+        Assert.All(requiredReferences, reference => Assert.Contains(reference, references));
+    }
+
+    private static IReadOnlySet<string> GetReferenceNames(Assembly assembly) =>
+        assembly.GetReferencedAssemblies()
+            .Select(reference => reference.Name)
+            .OfType<string>()
+            .ToHashSet(StringComparer.Ordinal);
+}

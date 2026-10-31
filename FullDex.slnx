@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FullDex.Domain/FullDex.Domain.csproj" />
+    <Project Path="src/FullDex.Application/FullDex.Application.csproj" />
+    <Project Path="src/FullDex.Infrastructure/FullDex.Infrastructure.csproj" />
+    <Project Path="src/FullDex.Desktop/FullDex.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FullDex.Domain.Tests/FullDex.Domain.Tests.csproj" />
+    <Project Path="tests/FullDex.Application.Tests/FullDex.Application.Tests.csproj" />
+    <Project Path="tests/FullDex.Infrastructure.Tests/FullDex.Infrastructure.Tests.csproj" />
+    <Project Path="tests/FullDex.Architecture.Tests/FullDex.Architecture.Tests.csproj" />
+  </Folder>
+</Solution>

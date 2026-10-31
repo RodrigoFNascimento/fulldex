@@ -2,6 +2,31 @@
 
 This file is the repository-wide instruction source. Apply these instructions automatically to every task in this repository.
 
+## Project context
+
+FullDex is a .NET 10 Avalonia desktop application that reads user-supplied Game Boy Advance and Nintendo DS save files and displays Pokédex progress. The current repository establishes the architecture; format support is added only when its assumptions and fixtures are tested.
+
+## Project map
+
+- `src/FullDex.Domain`: framework-independent domain models.
+- `src/FullDex.Application`: use cases and ports.
+- `src/FullDex.Infrastructure`: PKHeX.Core integration, file access, and external data adapters.
+- `src/FullDex.Desktop`: Avalonia views, MVVM view models, and composition.
+- `tests/`: tests aligned with the source boundaries.
+- `docs/`: architecture, development, legal/data policy, and roadmap.
+
+Keep dependencies pointing inward. Do not reference Avalonia or PKHeX.Core from the domain. Do not put save-format parsing in view models.
+
+Before adding data or fixtures, read [the legal and data policy](../docs/legal-and-data.md). Never commit ROMs, save files, sprites, extracted game text, proprietary binaries, or reference data without documented provenance and redistribution rights.
+
+## Testing standards
+
+- Use xUnit v3 for every test project; do not introduce xUnit v2 packages.
+- Every test must contain explicit `// Arrange`, `// Act`, and `// Assert` sections.
+- Use NSubstitute when mocking is required; do not add another mocking framework without a documented decision.
+- Preserve the dependency rules with tests in `tests/FullDex.Architecture.Tests`.
+- Remove all unused `using` statements from C# files.
+
 ## Repository rules
 
 - Follow the user's requirements exactly and keep changes focused on the requested task.
@@ -17,6 +42,7 @@ Use the detailed `SKILL.md` linked from [the skills index](skills/README.md) whe
 
 - **clean-architecture**: dependency direction, application layers, ports and adapters, and isolating business rules from frameworks.
 - **clean-code**: readable code, naming, small functions, error handling, and unit-test quality.
+- **conventional-commit**: standardized commit messages, commit types, scopes, descriptions, and validation.
 - **design-everyday-things**: affordances, signifiers, constraints, feedback, discoverability, and mental models.
 - **domain-driven-design**: bounded contexts, aggregates, domain events, ubiquitous language, and domain boundaries.
 - **lean-ux**: hypotheses, assumption mapping, collaborative design, experiments, and outcome-focused iteration.

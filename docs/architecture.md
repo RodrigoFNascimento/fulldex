@@ -1,0 +1,41 @@
+# Architecture
+
+This page explains where code belongs in FullDex. It is for contributors who need to add a parser, use case, or screen without weakening the dependency boundaries.
+
+## Layers
+
+```text
+FullDex.Desktop
+	-> FullDex.Application
+	-> FullDex.Infrastructure -> PKHeX.Core
+FullDex.Application -> FullDex.Domain
+FullDex.Infrastructure -> FullDex.Domain
+```
+
+- **Domain** contains framework-independent concepts such as save kinds and Pokédex progress. It must not reference Avalonia, PKHeX.Core, file-system APIs, or UI concerns.
+- **Application** defines user-facing use cases and ports, such as reading a save stream. It coordinates work but does not know how a file format is decoded.
+- **Infrastructure** implements ports using PKHeX.Core, file access, and external data stores. Keep format-specific code here.
+- **Desktop** is the composition root. It owns Avalonia views, MVVM view models, dependency wiring, and user interaction.
+
+Dependencies point inward. If a lower layer needs an abstraction, define the abstraction in the innermost layer that owns the policy and implement it in an outer layer.
+
+## Save parsing flow
+
+1. The desktop layer asks the user to select a `.sav` file.
+2. An application use case passes a read-only stream to `ISaveFileParser`.
+3. Infrastructure detects a supported save format and uses PKHeX.Core to read blocks and bitfields.
+4. Infrastructure maps the result to domain types such as `PokedexProgress`.
+5. The view model exposes the mapped data to Avalonia bindings.
+
+The parser must validate file length, format, checksums, and version-specific assumptions before reporting progress. A malformed or unsupported file should produce a user-facing error, not partial or guessed data.
+
+## Reference data
+
+Static data does not belong in parser classes or view models. Define a versioned JSON or SQLite schema in a separate data component, include provenance metadata, and map it to application-facing records. The schema must support external wiki-style sources without making the domain depend on a particular provider.
+
+## Extension points
+
+- Add a format-specific parser behind `ISaveFileParser` or a format registry.
+- Add a reference-data provider behind an application interface.
+- Add a new view model without moving parsing or business rules into the view.
+- Add test fixtures only when their distribution and provenance are documented.

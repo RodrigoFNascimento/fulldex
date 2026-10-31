@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+	<TargetFramework>net10.0</TargetFramework>
+	<ImplicitUsings>enable</ImplicitUsings>
+	<Nullable>enable</Nullable>
+  </PropertyGroup>
+	<ItemGroup>
+	<InternalsVisibleTo Include="FullDex.Application.Tests" />
+	<InternalsVisibleTo Include="FullDex.Architecture.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+	<ProjectReference Include="..\FullDex.Domain\FullDex.Domain.csproj" />
+  </ItemGroup>
+</Project>

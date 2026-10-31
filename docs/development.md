@@ -1,0 +1,61 @@
+# Development guide
+
+This guide is for contributors setting up FullDex or continuing implementation in a new chat.
+
+## Prerequisites
+
+- .NET 10 SDK
+- A desktop environment supported by Avalonia
+- User-supplied save files for manual validation; never commit them
+
+## Build and test
+
+From the repository root:
+
+```powershell
+dotnet restore FullDex.slnx
+dotnet build FullDex.slnx
+dotnet test FullDex.slnx
+dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
+```
+
+Run the narrowest test project first while developing a component, then run the full solution test suite before opening a pull request.
+
+## Commit messages
+
+Use the [conventional commit skill](../.github/skills/conventional-commit/SKILL.md) when creating commit messages. Use an allowed type, an optional scope, and a short imperative description, for example:
+
+```text
+docs: update development guide
+```
+
+## Testing standards
+
+- Use xUnit v3 for every test project. Do not add previous xUnit package versions.
+- Add `// Arrange`, `// Act`, and `// Assert` comments to every test, even when one section is short.
+- Use NSubstitute when a test requires a mock or substitute. Do not hand-roll mocks for ordinary interface collaboration.
+- Keep architecture tests in `FullDex.Architecture.Tests` and update them when a dependency-boundary change is deliberate.
+- Prefer synthetic byte arrays for parser tests and keep real save files outside the repository.
+
+## Adding a feature
+
+1. State the user-visible behavior and supported save revisions.
+2. Identify the owning layer using [the architecture guide](architecture.md).
+3. Add or update domain/application contracts before infrastructure code.
+4. Add tests for valid, invalid, truncated, and unsupported input.
+5. Keep UI code focused on presentation and interaction.
+6. Update documentation and the roadmap when the supported scope changes.
+
+## Parser fixture policy
+
+Use synthetic byte arrays for unit tests when they cover a block or bitfield rule. If a real save fixture is essential, keep it outside the repository, document how a contributor can provide it locally, and remove identifying or unrelated data where legally and technically appropriate.
+
+## Pull request checklist
+
+- The solution builds with .NET 10.
+- Relevant tests pass.
+- No ROMs, save files, sprites, extracted game text, or proprietary binaries are included.
+- New external data has source, version, license, and update notes.
+- New dependencies are justified and scoped to the outermost layer that needs them.
+- Documentation reflects the supported behavior.
+- Tests use xUnit v3, explicit AAA comments, and NSubstitute where mocking is required.

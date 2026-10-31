@@ -1,0 +1,31 @@
+# Roadmap
+
+This roadmap records implementation order, not a promise of feature completeness.
+
+## Foundation
+
+- [x] Establish domain, application, infrastructure, desktop, and test projects.
+- [x] Add Avalonia desktop shell.
+- [x] Define the parser boundary.
+- [ ] Add dependency composition and user-facing error handling.
+
+## Save support
+
+- [ ] Define supported GBA save revisions and detection rules.
+- [ ] Define supported Nintendo DS save revisions and detection rules.
+- [ ] Implement validated block and bitfield readers through the infrastructure adapter.
+- [ ] Map seen and caught flags to domain progress.
+- [ ] Add synthetic and legally distributable test fixtures.
+
+## Reference data
+
+- [ ] Choose JSON or SQLite for the first schema.
+- [ ] Add provenance-aware import and validation.
+- [ ] Add an external wiki-style mapping boundary.
+
+## Desktop experience
+
+- [ ] Add file selection and drag-and-drop.
+- [ ] Add progress summary and species-state views.
+- [ ] Add unsupported-format and malformed-file diagnostics.
+- [ ] Add accessibility, localization, and platform packaging checks.
