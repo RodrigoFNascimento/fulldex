@@ -1,0 +1,91 @@
+namespace FullDex.Infrastructure.Tests.Fixtures;
+
+/// <summary>
+/// Describes a deterministic synthetic save container used by infrastructure tests.
+/// </summary>
+internal sealed class SyntheticSaveFixture
+{
+    /// <summary>
+    /// Initializes a synthetic save fixture.
+    /// </summary>
+    /// <param name="name">The fixture name.</param>
+    /// <param name="expectedLength">The length required by the format contract.</param>
+    /// <param name="bytes">The generated fixture bytes.</param>
+    public SyntheticSaveFixture(string name, int expectedLength, byte[] bytes)
+    {
+        Name = name;
+        ExpectedLength = expectedLength;
+        Bytes = bytes;
+    }
+
+    /// <summary>
+    /// Gets the fixture name.
+    /// </summary>
+    public string Name { get; }
+
+    /// <summary>
+    /// Gets the length required by the format contract.
+    /// </summary>
+    public int ExpectedLength { get; }
+
+    /// <summary>
+    /// Gets the generated fixture bytes.
+    /// </summary>
+    public byte[] Bytes { get; }
+}
+
+/// <summary>
+/// Provides synthetic save containers for format-boundary tests.
+/// </summary>
+internal static class SyntheticSaveFixtures
+{
+    /// <summary>
+    /// Gets the Generation III container length defined by the GBA support contract.
+    /// </summary>
+    public const int GbaContainerLength = 0x20000;
+
+    /// <summary>
+    /// Gets the Nintendo DS container length defined by the DS support contract.
+    /// </summary>
+    public const int NintendoDsContainerLength = 0x80000;
+
+    /// <summary>
+    /// Gets one synthetic shape fixture for each documented supported family.
+    /// </summary>
+    public static IReadOnlyList<SyntheticSaveFixture> SupportedFamilies { get; } =
+    [
+        CreateFixture("gba-ruby-sapphire-shape", GbaContainerLength, 0x31),
+        CreateFixture("gba-emerald-shape", GbaContainerLength, 0x32),
+        CreateFixture("gba-fire-red-leaf-green-shape", GbaContainerLength, 0x33),
+        CreateFixture("nds-diamond-pearl-shape", NintendoDsContainerLength, 0x41),
+        CreateFixture("nds-platinum-shape", NintendoDsContainerLength, 0x42),
+        CreateFixture("nds-heart-gold-soul-silver-shape", NintendoDsContainerLength, 0x43),
+        CreateFixture("nds-black-white-shape", NintendoDsContainerLength, 0x51),
+        CreateFixture("nds-black-2-white-2-shape", NintendoDsContainerLength, 0x52)
+    ];
+
+    /// <summary>
+    /// Gets synthetic inputs that violate the documented container-size rules.
+    /// </summary>
+    public static IReadOnlyList<SyntheticSaveFixture> InvalidContainerSizes { get; } =
+    [
+        CreateFixture("gba-truncated", GbaContainerLength - 1, GbaContainerLength, 0x61),
+        CreateFixture("gba-oversized", GbaContainerLength + 1, GbaContainerLength, 0x62),
+        CreateFixture("nds-truncated", NintendoDsContainerLength - 1, NintendoDsContainerLength, 0x71),
+        CreateFixture("nds-oversized", NintendoDsContainerLength + 1, NintendoDsContainerLength, 0x72)
+    ];
+
+    private static SyntheticSaveFixture CreateFixture(string name, int length, byte marker) =>
+        CreateFixture(name, length, length, marker);
+
+    private static SyntheticSaveFixture CreateFixture(
+        string name,
+        int length,
+        int expectedLength,
+        byte marker)
+    {
+        var bytes = new byte[length];
+        bytes[0] = marker;
+        return new SyntheticSaveFixture(name, expectedLength, bytes);
+    }
+}
