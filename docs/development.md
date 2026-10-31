@@ -10,6 +10,8 @@ This guide is for contributors setting up FullDex or continuing implementation i
 
 See the [GBA save support specification](gba-save-support.md) for the supported Generation III save families and detection rules.
 
+See the [desktop quality checks](desktop-quality-checks.md) for accessibility, localization, and platform publishing validation.
+
 ## Build and test
 
 From the repository root:

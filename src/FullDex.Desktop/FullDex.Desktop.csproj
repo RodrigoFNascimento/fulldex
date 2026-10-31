@@ -5,6 +5,9 @@
 	<Nullable>enable</Nullable>
 	<ImplicitUsings>enable</ImplicitUsings>
 	<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+		<RuntimeIdentifiers>win-x64;linux-x64;osx-x64</RuntimeIdentifiers>
+		<PublishSingleFile>true</PublishSingleFile>
+		<SelfContained>false</SelfContained>
   </PropertyGroup>
 	<ItemGroup>
 	<InternalsVisibleTo Include="FullDex.Architecture.Tests" />

@@ -1,9 +1,11 @@
 <Window xmlns="https://github.com/avaloniaui"
 		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 		xmlns:local="using:FullDex.Desktop"
+		xmlns:resources="using:FullDex.Desktop.Resources"
+		xmlns:automation="using:Avalonia.Automation"
 		x:Class="FullDex.Desktop.MainWindow"
 		x:DataType="local:MainWindowViewModel"
-		Title="FullDex"
+		Title="{x:Static resources:UiText.AppTitle}"
 		Width="1000"
 		Height="700"
 		DragDrop.AllowDrop="True"
@@ -12,23 +14,24 @@
 	<ScrollViewer HorizontalScrollBarVisibility="Disabled">
 		<StackPanel Margin="32" Spacing="24">
 			<StackPanel Spacing="8">
-				<TextBlock Text="FullDex save file viewer"
+				<TextBlock Text="{x:Static resources:UiText.AppHeading}"
 						   FontSize="28"
 						   FontWeight="Bold" />
-				<TextBlock Text="Load a save file to review Pokédex progress."
+				<TextBlock Text="{x:Static resources:UiText.IntroductoryDescription}"
 						   Opacity="0.7" />
 			</StackPanel>
 
 			<StackPanel Orientation="Horizontal" Spacing="12">
-				<Button Content="Select a save file"
+				<Button Content="{x:Static resources:UiText.SelectSaveFile}"
+						automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFile}"
 						Click="SelectFileButton_OnClick" />
-				<TextBlock Text="or drag and drop a save file anywhere in this window."
+				<TextBlock Text="{x:Static resources:UiText.DragAndDropInstruction}"
 					   VerticalAlignment="Center"
 					   Opacity="0.7" />
 			</StackPanel>
 
 			<TextBlock x:Name="StatusText"
-					   Text="Select a save file to begin."
+					   Text="{x:Static resources:UiText.InitialStatus}"
 					   TextWrapping="Wrap" />
 
 			<Border IsVisible="{Binding HasDiagnostic}"
@@ -45,7 +48,7 @@
 						Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
 				<StackPanel Spacing="16">
 					<StackPanel Spacing="4">
-						<TextBlock Text="Progress summary"
+								<TextBlock Text="{x:Static resources:UiText.ProgressSummary}"
 								   FontSize="22"
 								   FontWeight="SemiBold" />
 						<TextBlock Text="{Binding PlatformText}"
@@ -55,21 +58,21 @@
 					<Grid ColumnDefinitions="*,*,*"
 						  ColumnSpacing="24">
 						<StackPanel Grid.Column="0" Spacing="4">
-							<TextBlock Text="Seen"
+											   Text="{x:Static resources:UiText.Seen}"
 									   Opacity="0.7" />
 							<TextBlock Text="{Binding SeenSummary}"
 									   FontSize="20"
 									   FontWeight="SemiBold" />
 						</StackPanel>
 						<StackPanel Grid.Column="1" Spacing="4">
-							<TextBlock Text="Caught"
+											   Text="{x:Static resources:UiText.Caught}"
 									   Opacity="0.7" />
 							<TextBlock Text="{Binding CaughtSummary}"
 									   FontSize="20"
 									   FontWeight="SemiBold" />
 						</StackPanel>
 						<StackPanel Grid.Column="2" Spacing="4">
-							<TextBlock Text="Completion"
+											   Text="{x:Static resources:UiText.Completion}"
 									   Opacity="0.7" />
 							<TextBlock Text="{Binding CompletionSummary}"
 									   FontSize="20"
@@ -81,10 +84,11 @@
 
 			<StackPanel IsVisible="{Binding HasProgress}"
 						Spacing="8">
-				<TextBlock Text="Species states"
+				<TextBlock Text="{x:Static resources:UiText.SpeciesStates}"
 						   FontSize="22"
 						   FontWeight="SemiBold" />
 				<ListBox ItemsSource="{Binding Species}"
+						 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesStates}"
 						 Height="320">
 					<ListBox.ItemTemplate>
 						<DataTemplate x:DataType="local:SpeciesStateViewModel">

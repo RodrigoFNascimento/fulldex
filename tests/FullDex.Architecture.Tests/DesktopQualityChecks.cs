@@ -1,0 +1,103 @@
+using System.Globalization;
+using System.Xml.Linq;
+using FullDex.Desktop.Resources;
+using Xunit;
+
+namespace FullDex.Architecture.Tests;
+
+/// <summary>
+/// Verifies desktop accessibility, localization, and packaging contracts.
+/// </summary>
+public sealed class DesktopQualityChecks
+{
+    /// <summary>Verifies interactive controls expose accessible names.</summary>
+    [Fact]
+    public void Interactive_controls_have_accessible_names()
+    {
+        // Arrange
+        var document = LoadMainWindowMarkup();
+        var controls = document.Descendants()
+            .Where(element => element.Name.LocalName is "Button" or "ListBox")
+            .ToArray();
+
+        // Act
+        var names = controls
+            .Select(control => control.Attributes().FirstOrDefault(attribute =>
+                attribute.Name.LocalName.EndsWith(".Name", StringComparison.Ordinal)
+                && attribute.Name.NamespaceName.Contains("Avalonia"))?.Value)
+            .ToArray();
+
+        // Assert
+        Assert.NotEmpty(controls);
+        Assert.All(names, name => Assert.StartsWith("{x:Static", name));
+    }
+
+    /// <summary>Verifies visible XAML text is supplied by bindings or resources.</summary>
+    [Fact]
+    public void Visible_xaml_text_is_localizable()
+    {
+        // Arrange
+        var document = LoadMainWindowMarkup();
+        var textAttributes = document.Descendants()
+            .SelectMany(element => element.Attributes())
+            .Where(attribute => attribute.Name.LocalName is "Text" or "Content" or "Title")
+            .Select(attribute => attribute.Value)
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .ToArray();
+
+        // Act
+        var literalValues = textAttributes
+            .Where(value => !value.StartsWith("{Binding", StringComparison.Ordinal)
+                && !value.StartsWith("{x:Static", StringComparison.Ordinal))
+            .ToArray();
+
+        // Assert
+        Assert.Empty(literalValues);
+    }
+
+    /// <summary>Verifies the neutral and Spanish resource values are available.</summary>
+    [Fact]
+    public void Localization_resources_provide_neutral_and_spanish_values()
+    {
+        // Arrange
+        var originalCulture = CultureInfo.CurrentUICulture;
+
+        // Act
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("es");
+        var spanishHeading = UiText.AppHeading;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+        var neutralHeading = UiText.AppHeading;
+        CultureInfo.CurrentUICulture = originalCulture;
+
+        // Assert
+        Assert.NotEqual(neutralHeading, spanishHeading);
+        Assert.Contains("FullDex", neutralHeading, StringComparison.Ordinal);
+        Assert.Contains("FullDex", spanishHeading, StringComparison.Ordinal);
+    }
+
+    /// <summary>Verifies desktop publishing declares supported runtime identifiers.</summary>
+    [Fact]
+    public void Desktop_project_declares_platform_packaging_settings()
+    {
+        // Arrange
+        var project = XDocument.Load(Path.Combine(
+            AppContext.BaseDirectory,
+            "TestAssets",
+            "FullDex.Desktop.csproj"));
+        var properties = project.Descendants("PropertyGroup").Elements().ToDictionary(
+            element => element.Name.LocalName,
+            element => element.Value,
+            StringComparer.Ordinal);
+
+        // Act
+        var runtimeIdentifiers = properties["RuntimeIdentifiers"].Split(';', StringSplitOptions.RemoveEmptyEntries);
+
+        // Assert
+        Assert.Equal(["win-x64", "linux-x64", "osx-x64"], runtimeIdentifiers);
+        Assert.Equal("true", properties["PublishSingleFile"], ignoreCase: true);
+        Assert.Equal("false", properties["SelfContained"], ignoreCase: true);
+    }
+
+    private static XDocument LoadMainWindowMarkup() =>
+        XDocument.Load(Path.Combine(AppContext.BaseDirectory, "TestAssets", "MainWindow.axaml"));
+}

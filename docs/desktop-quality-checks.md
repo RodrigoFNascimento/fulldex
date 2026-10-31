@@ -1,0 +1,46 @@
+# Desktop quality checks
+
+This page describes the automated checks for the Avalonia desktop application. The checks run in `FullDex.Architecture.Tests` so they validate the desktop boundary without requiring a graphical test session.
+
+## Accessibility
+
+`MainWindow.axaml` must provide an `AutomationProperties.Name` value for every interactive control. The check also prevents literal `Text`, `Content`, and `Title` values in the view. Use a binding or a value from `FullDex.Desktop.Resources.UiText` instead.
+
+The check covers the markup contract. Verify keyboard navigation and a screen reader manually on each supported desktop platform before a release.
+
+## Localization
+
+User-facing desktop text belongs in `src/FullDex.Desktop/Resources/UiText.resx`. Add a culture-specific resource file with the same keys when adding a translation. The automated check loads the neutral and Spanish resources and confirms they produce different localized headings.
+
+Set `CurrentUICulture` before starting the application to preview a translation. The application currently includes English (neutral) and Spanish (`es`) resources.
+
+## Platform packaging
+
+The desktop project declares these framework-dependent, single-file publish targets:
+
+- `win-x64`
+- `linux-x64`
+- `osx-x64`
+
+Publish a local package with:
+
+```powershell
+dotnet publish src/FullDex.Desktop/FullDex.Desktop.csproj -c Release -r win-x64 --self-contained false
+```
+
+Replace `win-x64` with another supported runtime identifier when checking a different platform. Do not commit the generated `bin` or `obj` output. The automated check verifies that all supported identifiers and publish settings remain declared in the project file.
+
+## Verification
+
+Run the focused checks from the repository root:
+
+```powershell
+dotnet test tests/FullDex.Architecture.Tests/FullDex.Architecture.Tests.csproj
+```
+
+Run the full solution validation before a pull request:
+
+```powershell
+dotnet build FullDex.slnx
+dotnet test FullDex.slnx
+```

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using FullDex.Application;
+using FullDex.Desktop.Resources;
 using FullDex.Domain;
 
 namespace FullDex.Desktop;
@@ -99,7 +100,9 @@ internal sealed class MainWindowViewModel : ObservableObject
         PlatformText = $"{result.Kind} Pokédex";
         SeenSummary = $"{progress.SeenCount} / {progress.TotalSpecies}";
         CaughtSummary = $"{progress.CaughtCount} / {progress.TotalSpecies}";
-        CompletionSummary = $"{FormatPercentage(progress.CaughtCount, progress.TotalSpecies)} caught";
+        CompletionSummary = string.Format(
+            UiText.CaughtProgressFormat,
+            FormatPercentage(progress.CaughtCount, progress.TotalSpecies));
         Species = CreateSpeciesRows(progress);
     }
 
@@ -126,14 +129,14 @@ internal sealed class MainWindowViewModel : ObservableObject
         for (var speciesId = 1; speciesId <= progress.TotalSpecies; speciesId++)
         {
             var state = progress.CaughtSpecies.Contains(speciesId)
-                ? "Caught"
+                ? UiText.Caught
                 : progress.SeenSpecies.Contains(speciesId)
-                    ? "Seen"
-                    : "Not seen";
+                    ? UiText.Seen
+                    : UiText.Get("NotSeen");
 
             rows.Add(new SpeciesStateViewModel(
                 speciesId,
-                $"Species #{speciesId}",
+                string.Format(UiText.SpeciesNameFormat, speciesId),
                 state));
         }
 
@@ -156,9 +159,9 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private static string GetDiagnosticTitle(SaveFileDiagnosticKind diagnosticKind) => diagnosticKind switch
     {
-        SaveFileDiagnosticKind.UnsupportedFormat => "Unsupported format",
-        SaveFileDiagnosticKind.MalformedFile => "Malformed file",
-        SaveFileDiagnosticKind.AccessDenied => "File access error",
-        _ => "File read error"
+        SaveFileDiagnosticKind.UnsupportedFormat => UiText.UnsupportedFormat,
+        SaveFileDiagnosticKind.MalformedFile => UiText.MalformedFile,
+        SaveFileDiagnosticKind.AccessDenied => UiText.FileAccessError,
+        _ => UiText.FileReadError
     };
 }

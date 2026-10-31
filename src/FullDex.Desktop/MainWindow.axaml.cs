@@ -2,6 +2,7 @@ using Avalonia.Input;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using FullDex.Application;
+using FullDex.Desktop.Resources;
 
 namespace FullDex.Desktop;
 
@@ -36,7 +37,7 @@ public partial class MainWindow : Window
         {
             var result = outcome.Result!;
             ((MainWindowViewModel)DataContext!).ShowProgress(result);
-            StatusText.Text = $"Loaded {result.Kind} save file.";
+            StatusText.Text = string.Format(UiText.LoadedSaveFormat, result.Kind);
         }
         else
         {
@@ -50,7 +51,7 @@ public partial class MainWindow : Window
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
             AllowMultiple = false,
-            Title = "Select a save file"
+            Title = UiText.SaveFilePickerTitle
         });
 
         if (files.Count > 0)
@@ -81,7 +82,7 @@ public partial class MainWindow : Window
 
     private async Task LoadStorageFileAsync(IStorageFile file)
     {
-        StatusText.Text = $"Reading {file.Name}...";
+        StatusText.Text = string.Format(UiText.ReadingFileFormat, file.Name);
 
         await using var saveFile = await file.OpenReadAsync();
         await LoadSaveFileAsync(saveFile);

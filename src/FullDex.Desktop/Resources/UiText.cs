@@ -1,0 +1,79 @@
+using System.Globalization;
+using System.Resources;
+
+namespace FullDex.Desktop.Resources;
+
+/// <summary>
+/// Provides localized text used by the desktop presentation layer.
+/// </summary>
+public static class UiText
+{
+    private static readonly ResourceManager ResourceManager =
+        new("FullDex.Desktop.Resources.UiText", typeof(UiText).Assembly);
+
+    /// <summary>Gets the application title.</summary>
+    public static string AppTitle => Get(nameof(AppTitle));
+
+    /// <summary>Gets the application heading.</summary>
+    public static string AppHeading => Get(nameof(AppHeading));
+
+    /// <summary>Gets the introductory description.</summary>
+    public static string IntroductoryDescription => Get(nameof(IntroductoryDescription));
+
+    /// <summary>Gets the save-file selection action.</summary>
+    public static string SelectSaveFile => Get(nameof(SelectSaveFile));
+
+    /// <summary>Gets the drag-and-drop instruction.</summary>
+    public static string DragAndDropInstruction => Get(nameof(DragAndDropInstruction));
+
+    /// <summary>Gets the initial status message.</summary>
+    public static string InitialStatus => Get(nameof(InitialStatus));
+
+    /// <summary>Gets the progress summary heading.</summary>
+    public static string ProgressSummary => Get(nameof(ProgressSummary));
+
+    /// <summary>Gets the seen label.</summary>
+    public static string Seen => Get(nameof(Seen));
+
+    /// <summary>Gets the caught label.</summary>
+    public static string Caught => Get(nameof(Caught));
+
+    /// <summary>Gets the completion label.</summary>
+    public static string Completion => Get(nameof(Completion));
+
+    /// <summary>Gets the species states heading.</summary>
+    public static string SpeciesStates => Get(nameof(SpeciesStates));
+
+    /// <summary>Gets the save-file picker title.</summary>
+    public static string SaveFilePickerTitle => Get(nameof(SaveFilePickerTitle));
+
+    /// <summary>Gets the loaded-save status format.</summary>
+    public static string LoadedSaveFormat => Get(nameof(LoadedSaveFormat));
+
+    /// <summary>Gets the reading-file status format.</summary>
+    public static string ReadingFileFormat => Get(nameof(ReadingFileFormat));
+
+    /// <summary>Gets the caught progress format.</summary>
+    public static string CaughtProgressFormat => Get(nameof(CaughtProgressFormat));
+
+    /// <summary>Gets the species name format.</summary>
+    public static string SpeciesNameFormat => Get(nameof(SpeciesNameFormat));
+
+    /// <summary>Gets the unsupported-format diagnostic title.</summary>
+    public static string UnsupportedFormat => Get(nameof(UnsupportedFormat));
+
+    /// <summary>Gets the malformed-file diagnostic title.</summary>
+    public static string MalformedFile => Get(nameof(MalformedFile));
+
+    /// <summary>Gets the file-access diagnostic title.</summary>
+    public static string FileAccessError => Get(nameof(FileAccessError));
+
+    /// <summary>Gets the generic file-read diagnostic title.</summary>
+    public static string FileReadError => Get(nameof(FileReadError));
+
+    /// <summary>Gets a localized resource value for the current UI culture.</summary>
+    /// <param name="key">The resource key.</param>
+    /// <returns>The localized resource value, or the key when no value exists.</returns>
+    public static string Get(string key) =>
+        ResourceManager.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+}

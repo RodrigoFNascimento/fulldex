@@ -7,6 +7,8 @@
 	<Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+	<None Include="..\..\src\FullDex.Desktop\MainWindow.axaml" Link="TestAssets\MainWindow.axaml" CopyToOutputDirectory="PreserveNewest" />
+	<None Include="..\..\src\FullDex.Desktop\FullDex.Desktop.csproj" Link="TestAssets\FullDex.Desktop.csproj" CopyToOutputDirectory="PreserveNewest" />
 	<ProjectReference Include="..\..\src\FullDex.Domain\FullDex.Domain.csproj" />
 	<ProjectReference Include="..\..\src\FullDex.Application\FullDex.Application.csproj" />
 	<ProjectReference Include="..\..\src\FullDex.Infrastructure\FullDex.Infrastructure.csproj" />
