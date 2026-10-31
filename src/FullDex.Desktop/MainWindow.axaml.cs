@@ -1,4 +1,6 @@
+using Avalonia.Input;
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 using FullDex.Application;
 
 namespace FullDex.Desktop;
@@ -32,5 +34,48 @@ public partial class MainWindow : Window
         StatusText.Text = outcome.Succeeded
             ? $"Loaded {outcome.Result!.Kind} save file."
             : outcome.ErrorMessage;
+    }
+
+    private async void SelectFileButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            AllowMultiple = false,
+            Title = "Select a save file"
+        });
+
+        var file = files[0];
+        if (file is not null)
+        {
+            await LoadStorageFileAsync(file);
+        }
+    }
+
+    private void Window_OnDragOver(object? sender, DragEventArgs e)
+    {
+        var files = e.DataTransfer.TryGetFiles();
+        e.DragEffects = files is { Length: > 0 } && files[0] is IStorageFile
+            ? DragDropEffects.Copy
+            : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private async void Window_OnDrop(object? sender, DragEventArgs e)
+    {
+        var files = e.DataTransfer.TryGetFiles();
+        if (files is { Length: > 0 } && files[0] is IStorageFile file)
+        {
+            await LoadStorageFileAsync(file);
+        }
+
+        e.Handled = true;
+    }
+
+    private async Task LoadStorageFileAsync(IStorageFile file)
+    {
+        StatusText.Text = $"Reading {file.Name}...";
+
+        await using var saveFile = await file.OpenReadAsync();
+        await LoadSaveFileAsync(saveFile);
     }
 }

@@ -3,14 +3,22 @@
 		x:Class="FullDex.Desktop.MainWindow"
 		Title="FullDex"
 		Width="1000"
-		Height="700">
+		Height="700"
+		DragDrop.AllowDrop="True"
+		DragDrop.DragOver="Window_OnDragOver"
+		DragDrop.Drop="Window_OnDrop">
 	<StackPanel HorizontalAlignment="Center"
 				  VerticalAlignment="Center"
 				  Spacing="8">
-	<TextBlock Text="FullDex save file viewer"
+		<TextBlock Text="FullDex save file viewer"
 				   HorizontalAlignment="Center" />
-	<TextBlock x:Name="StatusText"
+		<Button Content="Select a save file"
+				Click="SelectFileButton_OnClick"
+				HorizontalAlignment="Center" />
+		<TextBlock Text="or drag and drop a save file anywhere in this window."
+				   HorizontalAlignment="Center" />
+		<TextBlock x:Name="StatusText"
 				   Text="Select a save file to begin."
 				   HorizontalAlignment="Center" />
-  </StackPanel>
+	</StackPanel>
 </Window>
