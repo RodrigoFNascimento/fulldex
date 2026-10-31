@@ -27,5 +27,5 @@ This roadmap records implementation order, not a promise of feature completeness
 
 - [x] Add file selection and drag-and-drop.
 - [x] Add progress summary and species-state views.
-- [ ] Add unsupported-format and malformed-file diagnostics.
+- [x] Add unsupported-format and malformed-file diagnostics.
 - [ ] Add accessibility, localization, and platform packaging checks.

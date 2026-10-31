@@ -31,6 +31,14 @@
 					   Text="Select a save file to begin."
 					   TextWrapping="Wrap" />
 
+			<Border IsVisible="{Binding HasDiagnostic}"
+						Padding="12"
+						CornerRadius="6"
+						Background="#33D32F2F">
+				<TextBlock Text="{Binding DiagnosticSummary}"
+						   TextWrapping="Wrap" />
+			</Border>
+
 			<Border IsVisible="{Binding HasProgress}"
 						Padding="24"
 						CornerRadius="8"

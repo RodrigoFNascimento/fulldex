@@ -32,9 +32,19 @@ public sealed class SaveFileReader(ISaveFileParser parser)
             or ReferenceDataValidationException
             or NotSupportedException)
         {
-            return SaveFileReadOutcome.Failure(GetUserMessage(exception));
+            return SaveFileReadOutcome.Failure(
+                GetUserMessage(exception),
+                GetDiagnosticKind(exception));
         }
     }
+
+    private static SaveFileDiagnosticKind GetDiagnosticKind(Exception exception) => exception switch
+    {
+        NotSupportedException => SaveFileDiagnosticKind.UnsupportedFormat,
+        InvalidDataException or ReferenceDataValidationException => SaveFileDiagnosticKind.MalformedFile,
+        UnauthorizedAccessException => SaveFileDiagnosticKind.AccessDenied,
+        _ => SaveFileDiagnosticKind.ReadFailure
+    };
 
     private static string GetUserMessage(Exception exception) => exception switch
     {

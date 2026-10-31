@@ -24,7 +24,27 @@ public sealed class SaveFileReaderTests
 
         // Assert
         Assert.False(outcome.Succeeded);
+        Assert.Equal(SaveFileDiagnosticKind.UnsupportedFormat, outcome.DiagnosticKind);
         Assert.Equal("This save file format is not supported yet.", outcome.ErrorMessage);
+    }
+
+    /// <summary>Verifies that malformed files produce a typed user-facing diagnostic.</summary>
+    [Fact]
+    public async Task Returns_a_malformed_file_diagnostic_for_invalid_data()
+    {
+        // Arrange
+        var parser = Substitute.For<ISaveFileParser>();
+        parser.ParseAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+            .Returns<ValueTask<SaveFileReadResult>>(_ => throw new InvalidDataException());
+        var reader = new SaveFileReader(parser);
+
+        // Act
+        var outcome = await reader.ReadAsync(new MemoryStream(), TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.False(outcome.Succeeded);
+        Assert.Equal(SaveFileDiagnosticKind.MalformedFile, outcome.DiagnosticKind);
+        Assert.Equal("The selected save file is invalid or malformed.", outcome.ErrorMessage);
     }
 
     /// <summary>Verifies that successful parsing returns the parser result.</summary>
@@ -46,5 +66,6 @@ public sealed class SaveFileReaderTests
         // Assert
         Assert.True(outcome.Succeeded);
         Assert.Same(expected, outcome.Result);
+        Assert.Null(outcome.DiagnosticKind);
     }
 }

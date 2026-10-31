@@ -40,6 +40,7 @@ public partial class MainWindow : Window
         }
         else
         {
+            ((MainWindowViewModel)DataContext!).ShowDiagnostic(outcome);
             StatusText.Text = outcome.ErrorMessage;
         }
     }
