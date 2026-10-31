@@ -2,6 +2,9 @@ using Avalonia;
 
 namespace FullDex.Desktop;
 
+/// <summary>
+/// Provides the desktop application's startup configuration.
+/// </summary>
 internal static class Program
 {
     [STAThread]
@@ -10,6 +13,10 @@ internal static class Program
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 
+    /// <summary>
+    /// Creates the configured Avalonia application builder.
+    /// </summary>
+    /// <returns>The configured application builder.</returns>
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UsePlatformDetect()

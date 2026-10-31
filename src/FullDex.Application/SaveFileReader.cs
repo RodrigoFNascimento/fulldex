@@ -1,7 +1,16 @@
 namespace FullDex.Application;
 
+/// <summary>
+/// Reads save files and converts supported read failures into user-facing outcomes.
+/// </summary>
 public sealed class SaveFileReader(ISaveFileParser parser)
 {
+    /// <summary>
+    /// Reads and parses a save file asynchronously.
+    /// </summary>
+    /// <param name="saveFile">The stream containing the save file.</param>
+    /// <param name="cancellationToken">The token used to cancel the read.</param>
+    /// <returns>The result of reading the save file.</returns>
     public async ValueTask<SaveFileReadOutcome> ReadAsync(
         Stream saveFile,
         CancellationToken cancellationToken = default)

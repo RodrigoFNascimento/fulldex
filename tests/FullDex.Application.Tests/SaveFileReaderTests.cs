@@ -4,8 +4,12 @@ using Xunit;
 
 namespace FullDex.Application.Tests;
 
+/// <summary>
+/// Tests save-file reading outcomes.
+/// </summary>
 public sealed class SaveFileReaderTests
 {
+    /// <summary>Verifies that unsupported files produce a user-facing message.</summary>
     [Fact]
     public async Task Returns_a_user_facing_message_for_unsupported_files()
     {
@@ -23,6 +27,7 @@ public sealed class SaveFileReaderTests
         Assert.Equal("This save file format is not supported yet.", outcome.ErrorMessage);
     }
 
+    /// <summary>Verifies that successful parsing returns the parser result.</summary>
     [Fact]
     public async Task Returns_the_parser_result_when_reading_succeeds()
     {

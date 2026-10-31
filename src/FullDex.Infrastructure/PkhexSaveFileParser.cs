@@ -2,6 +2,9 @@ using FullDex.Application;
 
 namespace FullDex.Infrastructure;
 
+/// <summary>
+/// Adapts PKHeX-based save parsing to the application parser contract.
+/// </summary>
 public sealed class PkhexSaveFileParser : ISaveFileParser
 {
     public ValueTask<SaveFileReadResult> ParseAsync(

@@ -1,8 +1,16 @@
 namespace FullDex.Domain;
 
+/// <summary>
+/// Identifies the platform associated with a save file.
+/// </summary>
 public enum SaveFileKind
 {
+    /// <summary>Indicates that the save-file platform is unknown.</summary>
     Unknown,
+
+    /// <summary>Indicates a Game Boy Advance save file.</summary>
     GameBoyAdvance,
+
+    /// <summary>Indicates a Nintendo DS save file.</summary>
     NintendoDs
 }

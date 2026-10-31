@@ -3,8 +3,12 @@ using Xunit;
 
 namespace FullDex.Domain.Tests;
 
+/// <summary>
+/// Tests the <see cref="PokedexProgress"/> model.
+/// </summary>
 public sealed class PokedexProgressTests
 {
+    /// <summary>Verifies that seen and caught species are retained.</summary>
     [Fact]
     public void StoresSeenAndCaughtSpecies()
     {

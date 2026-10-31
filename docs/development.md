@@ -21,6 +21,10 @@ dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
 
 Run the narrowest test project first while developing a component, then run the full solution test suite before opening a pull request.
 
+## XML documentation
+
+Document every public and internal type and member with concise XML comments that describe its purpose and observable behavior. Add parameter and return descriptions where they clarify the API. Do not duplicate documentation on interface implementations when the contract documentation is inherited automatically, and do not document members used only by framework conventions or generated code.
+
 ## Commit messages
 
 Use the [conventional commit skill](../.github/skills/conventional-commit/SKILL.md) when creating commit messages. Use an allowed type, an optional scope, and a short imperative description, for example:

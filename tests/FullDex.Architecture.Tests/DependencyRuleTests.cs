@@ -3,8 +3,12 @@ using Xunit;
 
 namespace FullDex.Architecture.Tests;
 
+/// <summary>
+/// Verifies the dependency direction between application layers.
+/// </summary>
 public sealed class DependencyRuleTests
 {
+    /// <summary>Verifies that the domain does not reference outer layers or frameworks.</summary>
     [Fact]
     public void Domain_does_not_reference_outer_layers_or_frameworks()
     {
@@ -25,6 +29,7 @@ public sealed class DependencyRuleTests
         Assert.Empty(forbiddenReferences);
     }
 
+    /// <summary>Verifies that the application does not reference outer layers or frameworks.</summary>
     [Fact]
     public void Application_does_not_reference_outer_layers_or_frameworks()
     {
@@ -44,6 +49,7 @@ public sealed class DependencyRuleTests
         Assert.Empty(forbiddenReferences);
     }
 
+    /// <summary>Verifies that infrastructure does not reference the desktop layer.</summary>
     [Fact]
     public void Infrastructure_does_not_reference_the_desktop_layer()
     {
@@ -59,6 +65,7 @@ public sealed class DependencyRuleTests
         Assert.Empty(forbiddenReferences);
     }
 
+    /// <summary>Verifies that the desktop layer references its required outer layers.</summary>
     [Fact]
     public void Desktop_references_the_application_and_infrastructure_layers()
     {

@@ -25,7 +25,6 @@ Before adding data or fixtures, read [the legal and data policy](../docs/legal-a
 - Every test must contain explicit `// Arrange`, `// Act`, and `// Assert` sections.
 - Use NSubstitute when mocking is required; do not add another mocking framework without a documented decision.
 - Preserve the dependency rules with tests in `tests/FullDex.Architecture.Tests`.
-- Remove all unused `using` statements from C# files.
 
 ## Repository rules
 
@@ -35,6 +34,8 @@ Before adding data or fixtures, read [the legal and data policy](../docs/legal-a
 - Prefer minimal, maintainable changes over workarounds or unrelated cleanup.
 - Validate changes with the narrowest relevant tests or build checks before finishing.
 - Treat the detailed guidance in [skills](skills/README.md) and [instructions](instructions/README.md) as repository reference material. Use the matching skill when a task falls within its scope.
+- Remove all unused `using` statements from C# files.
+- Add XML documentation comments to all public and internal members. Do not duplicate comments on interface implementations when documentation is inherited automatically, and do not document members used only by framework conventions.
 
 ## Skill routing
 
