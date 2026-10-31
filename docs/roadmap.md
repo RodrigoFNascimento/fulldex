@@ -7,7 +7,7 @@ This roadmap records implementation order, not a promise of feature completeness
 - [x] Establish domain, application, infrastructure, desktop, and test projects.
 - [x] Add Avalonia desktop shell.
 - [x] Define the parser boundary.
-- [ ] Add dependency composition and user-facing error handling.
+- [x] Add dependency composition and user-facing error handling.
 
 ## Save support
 

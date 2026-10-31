@@ -32,6 +32,7 @@ Before adding data or fixtures, read [the legal and data policy](../docs/legal-a
 - Inspect the relevant existing files before editing them.
 - Follow the repository's existing language, framework, naming, formatting, and architectural conventions.
 - Prefer minimal, maintainable changes over workarounds or unrelated cleanup.
+- Update `docs/roadmap.md` when a planned feature is completed, and keep its checkbox state accurate.
 - Validate changes with the narrowest relevant tests or build checks before finishing.
 - Treat the detailed guidance in [skills](skills/README.md) and [instructions](instructions/README.md) as repository reference material. Use the matching skill when a task falls within its scope.
 - Remove all unused `using` statements from C# files.

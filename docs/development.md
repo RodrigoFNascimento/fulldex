@@ -48,7 +48,8 @@ docs: update development guide
 3. Add or update domain/application contracts before infrastructure code.
 4. Add tests for valid, invalid, truncated, and unsupported input.
 5. Keep UI code focused on presentation and interaction.
-6. Update documentation and the roadmap when the supported scope changes.
+6. Update documentation when the supported scope changes.
+7. Mark the completed planned feature in [the roadmap](roadmap.md) and keep its checkbox state accurate.
 
 ## Parser fixture policy
 
@@ -62,4 +63,5 @@ Use synthetic byte arrays for unit tests when they cover a block or bitfield rul
 - New external data has source, version, license, and update notes.
 - New dependencies are justified and scoped to the outermost layer that needs them.
 - Documentation reflects the supported behavior.
+- Completed planned features are marked in [the roadmap](roadmap.md).
 - Tests use xUnit v3, explicit AAA comments, and NSubstitute where mocking is required.
