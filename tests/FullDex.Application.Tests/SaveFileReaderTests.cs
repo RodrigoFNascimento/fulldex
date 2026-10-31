@@ -20,7 +20,7 @@ public sealed class SaveFileReaderTests
         var reader = new SaveFileReader(parser);
 
         // Act
-        var outcome = await reader.ReadAsync(new MemoryStream());
+        var outcome = await reader.ReadAsync(new MemoryStream(), TestContext.Current.CancellationToken);
 
         // Assert
         Assert.False(outcome.Succeeded);
@@ -37,11 +37,11 @@ public sealed class SaveFileReaderTests
             SaveFileKind.GameBoyAdvance,
             new PokedexProgress(1, 1, 1, new HashSet<int> { 1 }, new HashSet<int> { 1 }));
         parser.ParseAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
-            .Returns(new ValueTask<SaveFileReadResult>(expected));
+            .Returns(await new ValueTask<SaveFileReadResult>(expected));
         var reader = new SaveFileReader(parser);
 
         // Act
-        var outcome = await reader.ReadAsync(new MemoryStream());
+        var outcome = await reader.ReadAsync(new MemoryStream(), TestContext.Current.CancellationToken);
 
         // Assert
         Assert.True(outcome.Succeeded);
