@@ -1,24 +1,99 @@
 <Window xmlns="https://github.com/avaloniaui"
 		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:local="using:FullDex.Desktop"
 		x:Class="FullDex.Desktop.MainWindow"
+		x:DataType="local:MainWindowViewModel"
 		Title="FullDex"
 		Width="1000"
 		Height="700"
 		DragDrop.AllowDrop="True"
 		DragDrop.DragOver="Window_OnDragOver"
 		DragDrop.Drop="Window_OnDrop">
-	<StackPanel HorizontalAlignment="Center"
-				  VerticalAlignment="Center"
-				  Spacing="8">
-		<TextBlock Text="FullDex save file viewer"
-				   HorizontalAlignment="Center" />
-		<Button Content="Select a save file"
-				Click="SelectFileButton_OnClick"
-				HorizontalAlignment="Center" />
-		<TextBlock Text="or drag and drop a save file anywhere in this window."
-				   HorizontalAlignment="Center" />
-		<TextBlock x:Name="StatusText"
-				   Text="Select a save file to begin."
-				   HorizontalAlignment="Center" />
-	</StackPanel>
+	<ScrollViewer HorizontalScrollBarVisibility="Disabled">
+		<StackPanel Margin="32" Spacing="24">
+			<StackPanel Spacing="8">
+				<TextBlock Text="FullDex save file viewer"
+						   FontSize="28"
+						   FontWeight="Bold" />
+				<TextBlock Text="Load a save file to review Pokédex progress."
+						   Opacity="0.7" />
+			</StackPanel>
+
+			<StackPanel Orientation="Horizontal" Spacing="12">
+				<Button Content="Select a save file"
+						Click="SelectFileButton_OnClick" />
+				<TextBlock Text="or drag and drop a save file anywhere in this window."
+					   VerticalAlignment="Center"
+					   Opacity="0.7" />
+			</StackPanel>
+
+			<TextBlock x:Name="StatusText"
+					   Text="Select a save file to begin."
+					   TextWrapping="Wrap" />
+
+			<Border IsVisible="{Binding HasProgress}"
+						Padding="24"
+						CornerRadius="8"
+						Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
+				<StackPanel Spacing="16">
+					<StackPanel Spacing="4">
+						<TextBlock Text="Progress summary"
+								   FontSize="22"
+								   FontWeight="SemiBold" />
+						<TextBlock Text="{Binding PlatformText}"
+								   Opacity="0.7" />
+					</StackPanel>
+
+					<Grid ColumnDefinitions="*,*,*"
+						  ColumnSpacing="24">
+						<StackPanel Grid.Column="0" Spacing="4">
+							<TextBlock Text="Seen"
+									   Opacity="0.7" />
+							<TextBlock Text="{Binding SeenSummary}"
+									   FontSize="20"
+									   FontWeight="SemiBold" />
+						</StackPanel>
+						<StackPanel Grid.Column="1" Spacing="4">
+							<TextBlock Text="Caught"
+									   Opacity="0.7" />
+							<TextBlock Text="{Binding CaughtSummary}"
+									   FontSize="20"
+									   FontWeight="SemiBold" />
+						</StackPanel>
+						<StackPanel Grid.Column="2" Spacing="4">
+							<TextBlock Text="Completion"
+									   Opacity="0.7" />
+							<TextBlock Text="{Binding CompletionSummary}"
+									   FontSize="20"
+									   FontWeight="SemiBold" />
+						</StackPanel>
+					</Grid>
+				</StackPanel>
+			</Border>
+
+			<StackPanel IsVisible="{Binding HasProgress}"
+						Spacing="8">
+				<TextBlock Text="Species states"
+						   FontSize="22"
+						   FontWeight="SemiBold" />
+				<ListBox ItemsSource="{Binding Species}"
+						 Height="320">
+					<ListBox.ItemTemplate>
+						<DataTemplate x:DataType="local:SpeciesStateViewModel">
+							<Grid ColumnDefinitions="80,*,120"
+								  Margin="8">
+								<TextBlock Grid.Column="0"
+										   Text="{Binding SpeciesId, StringFormat=#\{0\}}" />
+								<TextBlock Grid.Column="1"
+										   Text="{Binding Name}" />
+								<TextBlock Grid.Column="2"
+										   Text="{Binding State}"
+										   HorizontalAlignment="Right" />
+							</Grid>
+						</DataTemplate>
+					</ListBox.ItemTemplate>
+				</ListBox>
+			</StackPanel>
+		</StackPanel>
+	</ScrollViewer>
 </Window>

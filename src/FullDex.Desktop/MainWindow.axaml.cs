@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     public MainWindow(SaveFileReader saveFileReader)
     {
         this.saveFileReader = saveFileReader;
+        DataContext = new MainWindowViewModel();
         InitializeComponent();
     }
 
@@ -31,9 +32,16 @@ public partial class MainWindow : Window
     {
         var outcome = await saveFileReader.ReadAsync(saveFile, cancellationToken);
 
-        StatusText.Text = outcome.Succeeded
-            ? $"Loaded {outcome.Result!.Kind} save file."
-            : outcome.ErrorMessage;
+        if (outcome.Succeeded)
+        {
+            var result = outcome.Result!;
+            ((MainWindowViewModel)DataContext!).ShowProgress(result);
+            StatusText.Text = $"Loaded {result.Kind} save file.";
+        }
+        else
+        {
+            StatusText.Text = outcome.ErrorMessage;
+        }
     }
 
     private async void SelectFileButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -44,10 +52,9 @@ public partial class MainWindow : Window
             Title = "Select a save file"
         });
 
-        var file = files[0];
-        if (file is not null)
+        if (files.Count > 0)
         {
-            await LoadStorageFileAsync(file);
+            await LoadStorageFileAsync(files[0]);
         }
     }
 

@@ -26,6 +26,6 @@ This roadmap records implementation order, not a promise of feature completeness
 ## Desktop experience
 
 - [x] Add file selection and drag-and-drop.
-- [ ] Add progress summary and species-state views.
+- [x] Add progress summary and species-state views.
 - [ ] Add unsupported-format and malformed-file diagnostics.
 - [ ] Add accessibility, localization, and platform packaging checks.
