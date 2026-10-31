@@ -31,7 +31,7 @@ The parser must validate file length, format, checksums, and version-specific as
 
 ## Reference data
 
-Static data does not belong in parser classes or view models. Define a versioned JSON or SQLite schema in a separate data component, include provenance metadata, and map it to application-facing records. The schema must support external wiki-style sources without making the domain depend on a particular provider.
+Static data does not belong in parser classes or view models. The first schema uses versioned JSON in a separate data component because the initial reference data is static and benefits from readable, reviewable files without a database dependency. Include provenance metadata and map the data to application-facing records. Move to SQLite only if dataset size or query volume requires indexed storage. The schema must support external wiki-style sources without making the domain depend on a particular provider.
 
 ## Extension points
 
