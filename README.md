@@ -29,7 +29,7 @@ tests/
 docs/                      Architecture and contributor documentation
 ```
 
-See [docs/architecture.md](docs/architecture.md) for dependency direction and [docs/development.md](docs/development.md) for local setup.
+See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute, [docs/architecture.md](docs/architecture.md) for dependency direction, and [docs/development.md](docs/development.md) for detailed local setup.
 
 ## Build and test
 
@@ -54,6 +54,7 @@ Read [docs/legal-and-data.md](docs/legal-and-data.md) before adding fixtures or 
 
 - [Architecture](docs/architecture.md)
 - [Architecture decision record](docs/adr/0001-layered-dependency-boundaries.md)
+- [Contributing](CONTRIBUTING.md)
 - [Development guide](docs/development.md)
 - [Legal and data policy](docs/legal-and-data.md)
 - [Roadmap](docs/roadmap.md)
