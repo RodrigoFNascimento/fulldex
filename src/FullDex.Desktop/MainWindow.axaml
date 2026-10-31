@@ -4,7 +4,13 @@
 		Title="FullDex"
 		Width="1000"
 		Height="700">
-  <TextBlock Text="FullDex save file viewer"
-			 HorizontalAlignment="Center"
-			 VerticalAlignment="Center" />
+	<StackPanel HorizontalAlignment="Center"
+				  VerticalAlignment="Center"
+				  Spacing="8">
+	<TextBlock Text="FullDex save file viewer"
+				   HorizontalAlignment="Center" />
+	<TextBlock x:Name="StatusText"
+				   Text="Select a save file to begin."
+				   HorizontalAlignment="Center" />
+  </StackPanel>
 </Window>

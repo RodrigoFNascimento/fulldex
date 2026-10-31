@@ -1,0 +1,45 @@
+using FullDex.Domain;
+using NSubstitute;
+using Xunit;
+
+namespace FullDex.Application.Tests;
+
+public sealed class SaveFileReaderTests
+{
+    [Fact]
+    public async Task Returns_a_user_facing_message_for_unsupported_files()
+    {
+        // Arrange
+        var parser = Substitute.For<ISaveFileParser>();
+        parser.ParseAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+            .Returns<ValueTask<SaveFileReadResult>>(_ => throw new NotSupportedException());
+        var reader = new SaveFileReader(parser);
+
+        // Act
+        var outcome = await reader.ReadAsync(new MemoryStream());
+
+        // Assert
+        Assert.False(outcome.Succeeded);
+        Assert.Equal("This save file format is not supported yet.", outcome.ErrorMessage);
+    }
+
+    [Fact]
+    public async Task Returns_the_parser_result_when_reading_succeeds()
+    {
+        // Arrange
+        var parser = Substitute.For<ISaveFileParser>();
+        var expected = new SaveFileReadResult(
+            SaveFileKind.GameBoyAdvance,
+            new PokedexProgress(1, 1, 1, new HashSet<int> { 1 }, new HashSet<int> { 1 }));
+        parser.ParseAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
+            .Returns(new ValueTask<SaveFileReadResult>(expected));
+        var reader = new SaveFileReader(parser);
+
+        // Act
+        var outcome = await reader.ReadAsync(new MemoryStream());
+
+        // Assert
+        Assert.True(outcome.Succeeded);
+        Assert.Same(expected, outcome.Result);
+    }
+}
