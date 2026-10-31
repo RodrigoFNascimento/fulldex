@@ -34,6 +34,27 @@ public sealed record ReferenceDataProvenance(
 public sealed record ReferenceDataEntry(int SpeciesId, string Name);
 
 /// <summary>
+/// Represents a reference entry supplied by an external wiki-style source.
+/// </summary>
+/// <param name="SourceKey">The stable key assigned by the external source.</param>
+/// <param name="SpeciesId">The positive, stable application species identifier.</param>
+/// <param name="Name">The display name supplied by the external source.</param>
+public sealed record ExternalReferenceDataEntry(string SourceKey, int SpeciesId, string Name);
+
+/// <summary>
+/// Maps provider-neutral external reference entries to application reference entries.
+/// </summary>
+public interface IExternalReferenceDataMapper
+{
+    /// <summary>
+    /// Maps external reference entries to application-facing entries.
+    /// </summary>
+    /// <param name="entries">The entries supplied by an external source.</param>
+    /// <returns>Validated application reference entries.</returns>
+    IReadOnlyList<ReferenceDataEntry> Map(IEnumerable<ExternalReferenceDataEntry> entries);
+}
+
+/// <summary>
 /// Imports validated reference data from an external representation.
 /// </summary>
 public interface IReferenceDataImporter

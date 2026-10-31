@@ -1,6 +1,6 @@
 # Reference data
 
-This page defines the JSON reference-data document accepted by `JsonReferenceDataImporter`. It is for contributors who prepare a dataset for review. It does not define an external wiki provider; that boundary is a separate roadmap item.
+This page defines the JSON reference-data document accepted by `JsonReferenceDataImporter` and the boundary for mapping external wiki-style data. It is for contributors who prepare a dataset or provider adapter for review.
 
 ## Schema
 
@@ -51,6 +51,14 @@ Additional JSON properties are ignored so that compatible metadata can be added 
 
 The importer throws the application-level `ReferenceDataValidationException`. It does not return partial data. Cancellation remains observable as `OperationCanceledException`, and stream I/O failures remain I/O failures so callers can distinguish access errors from invalid content.
 
+## External wiki-style mapping boundary
+
+The application exposes `IExternalReferenceDataMapper` for external sources. The contract accepts `ExternalReferenceDataEntry` values containing a source key, a stable application species identifier, and a display name. It returns application-owned `ReferenceDataEntry` values; the Domain layer and save parsers do not depend on the source key, provider API, URL, or transport format.
+
+`ExternalReferenceDataMapper` implements the boundary in Infrastructure. It validates the complete input before returning data and rejects empty source keys or names, non-positive identifiers, duplicate source keys, duplicate species identifiers, and empty collections. A future adapter can retrieve data from a specific wiki or import a provider-specific document, then convert it to the provider-neutral contract without changing the application records.
+
+This milestone does not select a wiki provider or add network retrieval. Do not commit copied wiki content or a real dataset unless the source, version, license, transformation, update process, and redistribution rights meet the [legal and data policy](legal-and-data.md).
+
 ## Provenance and review
 
 Before adding a dataset, document the following items in its review description and keep the same information in the JSON file:
@@ -69,4 +77,4 @@ Use synthetic JSON in Infrastructure tests to verify a new schema or validation 
 
 ## What's next
 
-The next reference-data milestone adds an external wiki-style mapping boundary. Keep provider-specific retrieval and mapping outside the application records and save parsers when implementing that milestone.
+The next reference-data milestone can add a concrete provider adapter or scheduled import without changing the application mapping boundary.

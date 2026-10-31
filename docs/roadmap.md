@@ -21,7 +21,7 @@ This roadmap records implementation order, not a promise of feature completeness
 
 - [x] Choose JSON for the first schema. JSON keeps the initial static reference data readable, diffable, and dependency-free; move to SQLite if query volume or dataset size requires indexed storage.
 - [x] Add provenance-aware import and validation. See [reference data](reference-data.md).
-- [ ] Add an external wiki-style mapping boundary.
+- [x] Add an external wiki-style mapping boundary. See [reference data](reference-data.md).
 
 ## Desktop experience
 

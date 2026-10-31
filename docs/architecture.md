@@ -33,6 +33,8 @@ The parser must validate file length, format, checksums, and version-specific as
 
 Static data does not belong in parser classes or view models. The first schema uses versioned JSON in a separate data component because the initial reference data is static and benefits from readable, reviewable files without a database dependency. Include provenance metadata and map the data to application-facing records. Move to SQLite only if dataset size or query volume requires indexed storage. The schema must support external wiki-style sources without making the domain depend on a particular provider.
 
+External wiki-style data crosses the boundary through `IExternalReferenceDataMapper` in the Application layer. `ExternalReferenceDataMapper` in Infrastructure validates provider-neutral source keys and stable species identifiers, then returns `ReferenceDataEntry` values. Provider-specific retrieval, transport models, URLs, and SDKs remain in Infrastructure; no concrete provider is required by the application.
+
 ## Extension points
 
 - Add a format-specific parser behind `ISaveFileParser` or a format registry.
