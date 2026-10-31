@@ -8,6 +8,8 @@ This guide is for contributors setting up FullDex or continuing implementation i
 - A desktop environment supported by Avalonia
 - User-supplied save files for manual validation; never commit them
 
+See the [GBA save support specification](gba-save-support.md) for the supported Generation III save families and detection rules.
+
 ## Build and test
 
 From the repository root:
