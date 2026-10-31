@@ -1,4 +1,3 @@
-using FullDex.Domain;
 using Xunit;
 
 namespace FullDex.Domain.Tests;

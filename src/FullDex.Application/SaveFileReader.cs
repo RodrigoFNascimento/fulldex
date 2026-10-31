@@ -29,6 +29,7 @@ public sealed class SaveFileReader(ISaveFileParser parser)
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException
             or InvalidDataException
+            or ReferenceDataValidationException
             or NotSupportedException)
         {
             return SaveFileReadOutcome.Failure(GetUserMessage(exception));
@@ -38,7 +39,7 @@ public sealed class SaveFileReader(ISaveFileParser parser)
     private static string GetUserMessage(Exception exception) => exception switch
     {
         NotSupportedException => "This save file format is not supported yet.",
-        InvalidDataException => "The selected save file is invalid or malformed.",
+        InvalidDataException or ReferenceDataValidationException => "The selected save file is invalid or malformed.",
         UnauthorizedAccessException => "The selected save file could not be accessed.",
         _ => "The selected save file could not be read."
     };
