@@ -89,7 +89,7 @@ public sealed class JsonReferenceDataImporter : IReferenceDataImporter
             requiredAtRuntime.GetBoolean());
     }
 
-    private static IReadOnlyList<ReferenceDataEntry> ParseEntries(JsonElement entriesElement)
+    private static List<ReferenceDataEntry> ParseEntries(JsonElement entriesElement)
     {
         if (entriesElement.GetArrayLength() == 0)
         {
