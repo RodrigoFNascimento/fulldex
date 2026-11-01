@@ -12,6 +12,7 @@ This roadmap records implementation order, not a promise of feature completeness
 ## Save support
 
 - [x] Define supported GBA save revisions and detection rules. See [GBA save support](gba-save-support.md).
+- [x] Implement Generation III GBA detection, structural validation, and Pokédex progress extraction. See [GBA save support](gba-save-support.md).
 - [x] Define and implement supported Nintendo DS save revisions, including Generation IV and Generation V. See [Nintendo DS save support](nds-save-support.md).
 - [x] Implement validated block and bitfield readers through the infrastructure adapter.
 - [x] Map seen and caught flags to domain progress.

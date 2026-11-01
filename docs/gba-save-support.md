@@ -1,6 +1,6 @@
 # Game Boy Advance save support
 
-This document defines the first Game Boy Advance save formats that FullDex may accept. It is a support contract for detection and validation; it does not define Pokédex offsets, bitfields, or progress mapping.
+This document defines the Game Boy Advance save formats that FullDex accepts. It is a support contract for detection, validation, and Pokédex progress mapping.
 
 ## Supported revisions
 
@@ -58,8 +58,8 @@ Return a malformed-data outcome when a future parser has identified a supported 
 
 File extensions, filenames, language, region, and release labels are not detection rules. A file with a valid-looking extension but an unsupported or invalid payload remains unsupported or malformed according to the rules above.
 
-## Implementation boundary
+## Implementation status
 
-The next implementation milestone must add synthetic tests for each supported family and for truncated, oversized, checksum-invalid, and unsupported inputs. Real save files are not committed; any legally distributable fixture requires provenance and redistribution-rights documentation under the [legal and data policy](legal-and-data.md).
+The infrastructure adapter implements detection and progress extraction for the three supported families. It returns the Gen 3 species range exposed by PKHeX.Core and reads each species' seen and caught state through the validated save adapter. Real save files are not committed; any legally distributable fixture requires provenance and redistribution-rights documentation under the [legal and data policy](legal-and-data.md).
 
-This definition completes the roadmap item for identifying supported GBA revisions and detection rules. It does not complete validated block readers, bitfield mapping, or Pokédex progress extraction.
+Synthetic shape tests cover the GBA container boundary and unidentified payload rejection. Add parser-valid synthetic sections or legally distributable fixtures before expanding family-specific regression coverage.
