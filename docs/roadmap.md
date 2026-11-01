@@ -30,3 +30,4 @@ This roadmap records implementation order, not a promise of feature completeness
 - [x] Add progress summary and species-state views.
 - [x] Add unsupported-format and malformed-file diagnostics.
 - [x] Add accessibility, localization, and platform packaging checks. See [desktop quality checks](desktop-quality-checks.md).
+- [x] Display externally hosted PokéSprite assets with documented attribution.

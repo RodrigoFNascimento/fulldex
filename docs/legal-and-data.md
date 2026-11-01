@@ -18,6 +18,13 @@ FullDex is a tool for reading save files supplied by the user. The repository di
 - User-provided files used locally and excluded by `.gitignore`
 - External reference data whose source, version, license, and update process are documented
 
+## Third-party credits
+
+- [PKHeX.Core](https://github.com/kwsch/PKHeX) reads supported save-file formats. It remains an infrastructure dependency and is subject to its own license and terms.
+- [PokéSprite](https://github.com/msikma/pokesprite) supplies the regular Pokémon sprites displayed in the desktop species list. FullDex references the `pokemon-gen8/regular` assets from the repository's raw GitHub URL and does not redistribute sprite files. PokéSprite is published under the [MIT License](https://github.com/msikma/pokesprite/blob/master/license.md).
+
+The desktop application requires network access to load PokéSprite assets. If an asset cannot be loaded or a species name has no matching asset, the species number, name, and progress state remain available without the image.
+
 ## Reference-data requirements
 
 Every JSON or SQLite dataset must document:

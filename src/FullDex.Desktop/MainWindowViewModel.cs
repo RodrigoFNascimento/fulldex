@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using Avalonia.Threading;
 using FullDex.Application;
 using FullDex.Desktop.Resources;
 using FullDex.Domain;
@@ -11,6 +12,8 @@ namespace FullDex.Desktop;
 internal sealed class MainWindowViewModel : ObservableObject
 {
     private readonly ISpeciesNameProvider speciesNameProvider;
+    private readonly PokespriteImageLoader spriteLoader;
+    private CancellationTokenSource? spriteLoadCancellation;
     private bool hasProgress;
     private string platformText = string.Empty;
     private string seenSummary = string.Empty;
@@ -23,9 +26,12 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
     /// </summary>
     /// <param name="speciesNameProvider">The provider used to resolve species display names.</param>
-    public MainWindowViewModel(ISpeciesNameProvider speciesNameProvider)
+    public MainWindowViewModel(
+        ISpeciesNameProvider speciesNameProvider,
+        PokespriteImageLoader? spriteLoader = null)
     {
         this.speciesNameProvider = speciesNameProvider ?? throw new ArgumentNullException(nameof(speciesNameProvider));
+        this.spriteLoader = spriteLoader ?? new PokespriteImageLoader();
     }
 
     /// <summary>
@@ -113,7 +119,12 @@ internal sealed class MainWindowViewModel : ObservableObject
         CompletionSummary = string.Format(
             UiText.CaughtProgressFormat,
             FormatPercentage(progress.CaughtCount, progress.TotalSpecies));
-        Species = CreateSpeciesRows(progress, speciesNameProvider);
+        var rows = CreateSpeciesRows(progress, speciesNameProvider);
+        Species = rows;
+        spriteLoadCancellation?.Cancel();
+        spriteLoadCancellation?.Dispose();
+        spriteLoadCancellation = new CancellationTokenSource();
+        _ = LoadSpritesAsync(rows, spriteLoadCancellation.Token);
     }
 
     /// <summary>
@@ -154,6 +165,44 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         return rows;
+    }
+
+    private async Task LoadSpritesAsync(
+        IReadOnlyList<SpeciesStateViewModel> rows,
+        CancellationToken cancellationToken)
+    {
+        using var limiter = new SemaphoreSlim(8);
+        var tasks = rows.Select(row => LoadSpriteAsync(row, limiter, cancellationToken));
+        try
+        {
+            await Task.WhenAll(tasks);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+    }
+
+    private async Task LoadSpriteAsync(
+        SpeciesStateViewModel row,
+        SemaphoreSlim limiter,
+        CancellationToken cancellationToken)
+    {
+        await limiter.WaitAsync(cancellationToken);
+        try
+        {
+            var sprite = await spriteLoader.LoadAsync(row.SpriteUrl, cancellationToken);
+            if (sprite is not null)
+            {
+                Dispatcher.UIThread.Post(() => row.SetSprite(sprite));
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+        finally
+        {
+            limiter.Release();
+        }
     }
 
     private static string FormatPercentage(int value, int total)

@@ -40,4 +40,5 @@ External wiki-style data crosses the boundary through `IExternalReferenceDataMap
 - Add a format-specific parser behind `ISaveFileParser` or a format registry.
 - Add a reference-data provider behind an application interface.
 - Add a new view model without moving parsing or business rules into the view.
+- Link external presentation assets through the desktop layer without committing copyrighted asset files.
 - Add test fixtures only when their distribution and provenance are documented.
