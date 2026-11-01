@@ -25,6 +25,8 @@ dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
 
 Run the narrowest test project first while developing a component, then run the full solution test suite before opening a pull request.
 
+Treat compiler warnings as issues: address every warning introduced by the latest changes before finishing, and verify the result with a build.
+
 ## XML documentation
 
 Document every public and internal type and member with concise XML comments that describe its purpose and observable behavior. Add parameter and return descriptions where they clarify the API. Do not duplicate documentation on interface implementations when the contract documentation is inherited automatically, and do not document members used only by framework conventions or generated code.
@@ -62,6 +64,7 @@ Use synthetic byte arrays for unit tests when they cover a block or bitfield rul
 ## Pull request checklist
 
 - The solution builds with .NET 10.
+- Compiler warnings introduced by the latest changes are addressed.
 - Relevant tests pass.
 - No ROMs, save files, sprites, extracted game text, or proprietary binaries are included.
 - New external data has source, version, license, and update notes.

@@ -34,6 +34,7 @@ Before adding data or fixtures, read [the legal and data policy](../docs/legal-a
 - Prefer minimal, maintainable changes over workarounds or unrelated cleanup.
 - Update `docs/roadmap.md` when a planned feature is completed, and keep its checkbox state accurate.
 - Validate changes with the narrowest relevant tests or build checks before finishing.
+- Address every compiler warning introduced by the latest changes before finishing.
 - Treat the detailed guidance in [skills](skills/README.md) and [instructions](instructions/README.md) as repository reference material. Use the matching skill when a task falls within its scope.
 - Remove all unused `using` statements from C# files.
 - Add XML documentation comments to all public and internal members. Do not duplicate comments on interface implementations when documentation is inherited automatically, and do not document members used only by framework conventions.
