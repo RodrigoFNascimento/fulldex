@@ -27,6 +27,28 @@ public sealed class SyntheticSaveFixturesTests
     }
 
     /// <summary>
+    /// Verifies that all supported Generation IV families have Nintendo DS-shaped fixtures.
+    /// </summary>
+    [Fact]
+    public void Generation_four_families_have_nintendo_ds_container_shapes()
+    {
+        // Arrange
+        var fixtures = SyntheticSaveFixtures.SupportedFamilies
+            .Where(fixture => fixture.Name.StartsWith("nds-", StringComparison.Ordinal))
+            .Where(fixture => fixture.Name.Contains("diamond-pearl", StringComparison.Ordinal)
+                || fixture.Name.Contains("platinum", StringComparison.Ordinal)
+                || fixture.Name.Contains("heart-gold-soul-silver", StringComparison.Ordinal))
+            .ToArray();
+
+        // Act
+        var lengths = fixtures.Select(fixture => fixture.Bytes.Length).ToArray();
+
+        // Assert
+        Assert.Equal(3, fixtures.Length);
+        Assert.All(lengths, length => Assert.Equal(SyntheticSaveFixtures.NintendoDsContainerLength, length));
+    }
+
+    /// <summary>
     /// Verifies that size-invalid inputs differ from their required container lengths.
     /// </summary>
     [Fact]

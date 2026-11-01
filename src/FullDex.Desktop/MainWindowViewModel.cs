@@ -10,6 +10,7 @@ namespace FullDex.Desktop;
 /// </summary>
 internal sealed class MainWindowViewModel : ObservableObject
 {
+    private readonly ISpeciesNameProvider speciesNameProvider;
     private bool hasProgress;
     private string platformText = string.Empty;
     private string seenSummary = string.Empty;
@@ -17,6 +18,15 @@ internal sealed class MainWindowViewModel : ObservableObject
     private string completionSummary = string.Empty;
     private string diagnosticSummary = string.Empty;
     private IReadOnlyList<SpeciesStateViewModel> species = [];
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
+    /// </summary>
+    /// <param name="speciesNameProvider">The provider used to resolve species display names.</param>
+    public MainWindowViewModel(ISpeciesNameProvider speciesNameProvider)
+    {
+        this.speciesNameProvider = speciesNameProvider ?? throw new ArgumentNullException(nameof(speciesNameProvider));
+    }
 
     /// <summary>
     /// Gets a value indicating whether progress has been loaded.
@@ -103,7 +113,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         CompletionSummary = string.Format(
             UiText.CaughtProgressFormat,
             FormatPercentage(progress.CaughtCount, progress.TotalSpecies));
-        Species = CreateSpeciesRows(progress);
+        Species = CreateSpeciesRows(progress, speciesNameProvider);
     }
 
     /// <summary>
@@ -123,7 +133,9 @@ internal sealed class MainWindowViewModel : ObservableObject
         SetDiagnosticSummary($"{GetDiagnosticTitle(outcome.DiagnosticKind.Value)}: {outcome.ErrorMessage}");
     }
 
-    private static List<SpeciesStateViewModel> CreateSpeciesRows(PokedexProgress progress)
+    private static List<SpeciesStateViewModel> CreateSpeciesRows(
+        PokedexProgress progress,
+        ISpeciesNameProvider speciesNameProvider)
     {
         var rows = new List<SpeciesStateViewModel>(progress.TotalSpecies);
         for (var speciesId = 1; speciesId <= progress.TotalSpecies; speciesId++)
@@ -136,7 +148,8 @@ internal sealed class MainWindowViewModel : ObservableObject
 
             rows.Add(new SpeciesStateViewModel(
                 speciesId,
-                string.Format(UiText.SpeciesNameFormat, speciesId),
+                speciesNameProvider.GetName(speciesId)
+                    ?? string.Format(UiText.SpeciesNameFormat, speciesId),
                 state));
         }
 

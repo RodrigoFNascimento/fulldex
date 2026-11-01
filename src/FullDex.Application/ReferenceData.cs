@@ -34,6 +34,19 @@ public sealed record ReferenceDataProvenance(
 public sealed record ReferenceDataEntry(int SpeciesId, string Name);
 
 /// <summary>
+/// Provides display names for stable species identifiers.
+/// </summary>
+public interface ISpeciesNameProvider
+{
+    /// <summary>
+    /// Gets the display name for a species identifier.
+    /// </summary>
+    /// <param name="speciesId">The stable species identifier.</param>
+    /// <returns>The display name, or <see langword="null"/> when no name is available.</returns>
+    string? GetName(int speciesId);
+}
+
+/// <summary>
 /// Represents a reference entry supplied by an external wiki-style source.
 /// </summary>
 /// <param name="SourceKey">The stable key assigned by the external source.</param>

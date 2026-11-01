@@ -27,5 +27,5 @@ internal static class CompositionRoot
     /// </summary>
     /// <returns>The configured main window.</returns>
     public static MainWindow CreateMainWindow() =>
-        new(CreateSaveFileReader());
+        new(CreateSaveFileReader(), new PkhexSpeciesNameProvider());
 }

@@ -17,10 +17,11 @@ public partial class MainWindow : Window
     /// Initializes a new instance of the <see cref="MainWindow"/> class.
     /// </summary>
     /// <param name="saveFileReader">The service used to read save files.</param>
-    public MainWindow(SaveFileReader saveFileReader)
+    /// <param name="speciesNameProvider">The provider used to resolve species display names.</param>
+    public MainWindow(SaveFileReader saveFileReader, ISpeciesNameProvider speciesNameProvider)
     {
         this.saveFileReader = saveFileReader;
-        DataContext = new MainWindowViewModel();
+        DataContext = new MainWindowViewModel(speciesNameProvider);
         InitializeComponent();
     }
 

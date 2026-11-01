@@ -31,23 +31,59 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
             throw new NotSupportedException("PKHeX.Core could not identify the save format.", exception);
         }
 
-        if (parsedSave is not SAV5 generationFiveSave)
+        if (parsedSave is SAV4 generationFourSave)
         {
-            throw new NotSupportedException("The identified save format is not supported.");
+            ValidateSave(generationFourSave);
+            return CreateReadResult(generationFourSave);
         }
 
-        if (!generationFiveSave.IsVersionValid() || !generationFiveSave.ChecksumsValid)
+        if (parsedSave is SAV5 generationFiveSave)
+        {
+            ValidateSave(generationFiveSave);
+            return CreateReadResult(generationFiveSave);
+        }
+
+        throw new NotSupportedException("The identified save format is not supported.");
+    }
+
+    private static void ValidateSave(SAV4 save)
+    {
+        if (!save.IsVersionValid() || !save.ChecksumsValid)
         {
             throw new InvalidDataException("The identified save file failed structural validation.");
         }
+    }
 
-        var seenFlags = new bool[generationFiveSave.MaxSpeciesID];
-        var caughtFlags = new bool[generationFiveSave.MaxSpeciesID];
-        for (ushort speciesId = 1; speciesId <= generationFiveSave.MaxSpeciesID; speciesId++)
+    private static void ValidateSave(SAV5 save)
+    {
+        if (!save.IsVersionValid() || !save.ChecksumsValid)
+        {
+            throw new InvalidDataException("The identified save file failed structural validation.");
+        }
+    }
+
+    private static SaveFileReadResult CreateReadResult(SAV4 save)
+    {
+        return CreateReadResult(save.MaxSpeciesID, save.Dex.GetSeen, save.Dex.GetCaught);
+    }
+
+    private static SaveFileReadResult CreateReadResult(SAV5 save)
+    {
+        return CreateReadResult(save.MaxSpeciesID, save.Zukan.GetSeen, save.Zukan.GetCaught);
+    }
+
+    private static SaveFileReadResult CreateReadResult(
+        ushort maxSpeciesId,
+        Func<ushort, bool> getSeen,
+        Func<ushort, bool> getCaught)
+    {
+        var seenFlags = new bool[maxSpeciesId];
+        var caughtFlags = new bool[maxSpeciesId];
+        for (ushort speciesId = 1; speciesId <= maxSpeciesId; speciesId++)
         {
             var index = speciesId - 1;
-            seenFlags[index] = generationFiveSave.Zukan.GetSeen(speciesId);
-            caughtFlags[index] = generationFiveSave.Zukan.GetCaught(speciesId);
+            seenFlags[index] = getSeen(speciesId);
+            caughtFlags[index] = getCaught(speciesId);
         }
 
         return new SaveFileReadResult(

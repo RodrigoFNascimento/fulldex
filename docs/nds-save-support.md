@@ -1,6 +1,6 @@
 # Nintendo DS save support
 
-This document defines the first Nintendo DS save formats that FullDex may accept. It is a support contract for detection and validation; it does not define Pokédex offsets, bitfields, or progress mapping.
+This document defines the Nintendo DS save formats that FullDex accepts. It is a support contract for detection and validation; it does not define Pokédex offsets, bitfields, or progress mapping.
 
 ## Supported revisions
 
@@ -70,6 +70,6 @@ File extensions, filenames, language, region, and release labels are not detecti
 
 ## Implementation boundary
 
-The next implementation milestone must add synthetic tests for each supported family and for truncated, oversized, checksum-invalid, structurally invalid, and unsupported inputs. Real save files are not committed; any legally distributable fixture requires provenance and redistribution-rights documentation under the [legal and data policy](legal-and-data.md).
+The implementation accepts Generation IV and Generation V saves through the PKHeX.Core adapter, while repository tests use synthetic shape fixtures and boundary cases. Real save files are not committed; any legally distributable fixture requires provenance and redistribution-rights documentation under the [legal and data policy](legal-and-data.md).
 
-This definition completes the roadmap item for identifying supported Nintendo DS revisions and detection rules. It does not complete validated block readers, bitfield mapping, or Pokédex progress extraction.
+This definition completes the roadmap item for identifying supported Nintendo DS revisions and detection rules. The infrastructure adapter validates supported Generation IV and Generation V saves and maps their seen and caught Pokédex flags to application progress.
