@@ -31,5 +31,15 @@ This roadmap records implementation order, not a promise of feature completeness
 - [x] Add unsupported-format and malformed-file diagnostics.
 - [x] Add accessibility, localization, and platform packaging checks. See [desktop quality checks](desktop-quality-checks.md).
 - [x] Display externally hosted PokéSprite assets with documented attribution.
+
+## Pokédex-style interface
+
+The desktop interface takes its look from the Black 2 and White 2 Pokédex and adapts it to a modern desktop app. See [UI design](ui-design.md) for the design direction and decisions.
+
 - [x] Apply a Pokédex-inspired theme to the species list, with a selected-species detail panel.
-- [ ] Add species search and seen/caught filters.
+- [x] Add an option to show or hide unseen species, hidden by default.
+- [ ] Add species search by name or number, and seen/caught filters, in a bottom bar styled after the game's search mode.
+- [ ] Remember the "Show unseen Pokémon" setting between launches.
+- [ ] Show readable platform names in the top bar, for example "Nintendo DS" instead of "NintendoDs".
+- [ ] Add motion: an animated selection highlight, smooth list scrolling, and a transition when the detail panel changes. Capture a short reference video for each animation first.
+- [ ] Consider a regional Pokédex view next to the national list. This needs regional numbering reference data with documented provenance.

@@ -59,3 +59,4 @@ Read [docs/legal-and-data.md](docs/legal-and-data.md) before adding fixtures or 
 - [GBA save support](docs/gba-save-support.md)
 - [Legal and data policy](docs/legal-and-data.md)
 - [Roadmap](docs/roadmap.md)
+- [UI design](docs/ui-design.md)

@@ -1,0 +1,45 @@
+# UI design
+
+This page records the design direction for the FullDex desktop interface, so that work can continue across sessions without re-deciding it. Track planned work in the [roadmap](roadmap.md#pokédex-style-interface).
+
+## Direction
+
+The interface takes its overall look from the Pokédex in Pokémon Black 2 and White 2 and adapts it to a modern, resizable desktop app. It doesn't copy the game's screens.
+
+Keep from the game:
+
+- A red grid background, black bars with a yellow edge, and a short yellow accent before the title.
+- Angled black list rows with a framed sprite, a seen/caught marker, the zero-padded number, and the name.
+- A brown and gold highlight on the selected row.
+- A large sprite of the selected species on a grey band, with a light info card.
+
+Adapt for the desktop:
+
+- Use a side-by-side layout instead of two stacked DS screens, with no fixed aspect ratio.
+- Put the seen and caught counts, completion, options, and file selection in the top bar, and status messages in the bottom bar.
+- Use the platform's default sans-serif font everywhere. Don't use a pixel font.
+- Support mouse hover and keyboard navigation in the list.
+- Show only data the app has: number, name, sprite, and seen/caught state. Don't show type, height, weight, Pokédex text, or area maps.
+
+## Decisions
+
+| Decision | Reason |
+| --- | --- |
+| Unseen species show as `?????` with no sprite by default. | Matches the game. The "Show unseen Pokémon" option reveals names and faded sprites. |
+| Sprites come from PokéSprite, scaled with nearest-neighbor filtering. | They are the only sprites with documented redistribution terms. See [legal and data policy](legal-and-data.md). |
+| Search and filters come after the list screen. | Keeps the first pass focused on the visual structure. |
+| Animations come last. | The structure and palette matter more than motion. |
+
+## Where things live
+
+- Colors, brushes, and control styles: [`src/FullDex.Desktop/Themes/PokedexTheme.axaml`](../src/FullDex.Desktop/Themes/PokedexTheme.axaml). Add new colors here as named resources instead of hard-coding them in views.
+- Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml).
+- Presentation state: `MainWindowViewModel` and `SpeciesStateViewModel` in `src/FullDex.Desktop`.
+
+## Reference screenshots
+
+Reference captures of the game live in `design-references/`, which is excluded by `.gitignore`. They are copyrighted game content, so never commit them, attach them to issues, or copy assets from them. Draw shapes and colors in XAML instead.
+
+The current set in `design-references/bw2/` covers the Unova and National lists, the Info screen for caught and seen-only species, the Area and Forms screens, and the search flow. The captures are about 2.55× scale with uneven cropping, so measurements taken from them are approximate. Recapture a screen at an exact integer scale when precise spacing matters.
+
+For animation work, record one short video per animation and name it after what it shows, for example `anim-list-scroll.mp4`.

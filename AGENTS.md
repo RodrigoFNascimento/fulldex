@@ -20,7 +20,9 @@ FullDex is a .NET 10 Avalonia desktop application that reads user-supplied Game 
 - `src/FullDex.Infrastructure`: PKHeX.Core integration, file access, and external data adapters.
 - `src/FullDex.Desktop`: Avalonia views, MVVM view models, and composition.
 - `tests/`: tests aligned with the source boundaries.
-- `docs/`: architecture, development, legal/data policy, and roadmap.
+- `docs/`: architecture, development, legal/data policy, roadmap, and UI design.
+
+Before changing the desktop interface, read [the UI design notes](docs/ui-design.md) and check the open items in [the roadmap](docs/roadmap.md).
 
 Keep dependencies pointing inward. Do not reference Avalonia or PKHeX.Core from the domain. Do not put save-format parsing in view models.
 
