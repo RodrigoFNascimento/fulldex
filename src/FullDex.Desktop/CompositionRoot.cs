@@ -18,10 +18,13 @@ internal static class CompositionRoot
         return httpClient;
     });
 
-    private static string PokeApiCacheDirectory => Path.Combine(
+    private static string ApplicationDataDirectory => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "FullDex",
-        "pokeapi");
+        "FullDex");
+
+    private static string PokeApiCacheDirectory => Path.Combine(ApplicationDataDirectory, "pokeapi");
+
+    private static string PreferencesFilePath => Path.Combine(ApplicationDataDirectory, "preferences.json");
 
     /// <summary>
     /// Creates the save-file parser used by the application.
@@ -52,6 +55,13 @@ internal static class CompositionRoot
         new PokeApiSpeciesDetailsProvider(PokeApiClient.Value, PokeApiCacheDirectory);
 
     /// <summary>
+    /// Creates the store that remembers display options between launches.
+    /// </summary>
+    /// <returns>The configured preferences store.</returns>
+    public static IUserPreferencesStore CreateUserPreferencesStore() =>
+        new JsonUserPreferencesStore(PreferencesFilePath);
+
+    /// <summary>
     /// Creates the main application window.
     /// </summary>
     /// <returns>The configured main window.</returns>
@@ -60,5 +70,6 @@ internal static class CompositionRoot
             CreateSaveFileReader(),
             new PkhexSpeciesNameProvider(),
             CreateRegionalPokedexProvider(),
-            CreateSpeciesDetailsProvider());
+            CreateSpeciesDetailsProvider(),
+            CreateUserPreferencesStore());
 }

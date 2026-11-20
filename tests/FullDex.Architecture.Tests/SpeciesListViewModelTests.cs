@@ -64,6 +64,45 @@ public sealed class SpeciesListViewModelTests
         Assert.All(viewModel.Species, row => Assert.False(row.ShowsIdentity));
     }
 
+    /// <summary>Verifies that unseen species are shown when the saved preferences say so.</summary>
+    [Fact]
+    public void Saved_preference_shows_unseen_species()
+    {
+        // Arrange
+        var nameProvider = Substitute.For<ISpeciesNameProvider>();
+        nameProvider.GetName(Arg.Any<int>()).Returns(callInfo => $"Species {callInfo.Arg<int>()}");
+        var preferencesStore = Substitute.For<IUserPreferencesStore>();
+        preferencesStore.Load().Returns(new UserPreferences(ShowUnseenSpecies: true));
+        var viewModel = new MainWindowViewModel(nameProvider, preferencesStore: preferencesStore);
+        var progress = new PokedexProgress(0, 0, 2, new HashSet<int>(), new HashSet<int>());
+
+        // Act
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress));
+
+        // Assert
+        Assert.True(viewModel.ShowUnseenSpecies);
+        Assert.All(viewModel.Species, row => Assert.True(row.ShowsIdentity));
+        preferencesStore.DidNotReceive().Save(Arg.Any<UserPreferences>());
+    }
+
+    /// <summary>Verifies that changing the unseen species option saves it for the next launch.</summary>
+    [Fact]
+    public void Changing_unseen_option_saves_preference()
+    {
+        // Arrange
+        var nameProvider = Substitute.For<ISpeciesNameProvider>();
+        var preferencesStore = Substitute.For<IUserPreferencesStore>();
+        preferencesStore.Load().Returns(UserPreferences.Default);
+        var viewModel = new MainWindowViewModel(nameProvider, preferencesStore: preferencesStore);
+
+        // Act
+        viewModel.ShowUnseenSpecies = true;
+        viewModel.ShowUnseenSpecies = true;
+
+        // Assert
+        preferencesStore.Received(1).Save(new UserPreferences(ShowUnseenSpecies: true));
+    }
+
     /// <summary>Verifies that a caught species shows its padded number, name, and sprite.</summary>
     [Fact]
     public void Caught_species_shows_number_name_and_sprite()

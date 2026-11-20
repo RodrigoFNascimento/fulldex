@@ -15,6 +15,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private readonly ISpeciesNameProvider speciesNameProvider;
     private readonly IRegionalPokedexProvider? regionalPokedexProvider;
     private readonly ISpeciesDetailsProvider? speciesDetailsProvider;
+    private readonly IUserPreferencesStore? preferencesStore;
     private readonly PokespriteImageLoader spriteLoader;
     private readonly Dictionary<(int SpeciesId, RegionalPokedex? Game, string Language), SpeciesDetails> loadedDetails = [];
     private CancellationTokenSource? speciesInfoCancellation;
@@ -47,11 +48,13 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <param name="regionalPokedexProvider">The provider of regional Pokédex numbering, or <see langword="null"/> to offer only the national Pokédex.</param>
     /// <param name="spriteLoader">The loader used to download species sprites.</param>
     /// <param name="speciesDetailsProvider">The provider of Pokédex entries for caught species, or <see langword="null"/> to show placeholders only.</param>
+    /// <param name="preferencesStore">The store that remembers display options between launches, or <see langword="null"/> to use the defaults without saving changes.</param>
     public MainWindowViewModel(
         ISpeciesNameProvider speciesNameProvider,
         IRegionalPokedexProvider? regionalPokedexProvider = null,
         PokespriteImageLoader? spriteLoader = null,
-        ISpeciesDetailsProvider? speciesDetailsProvider = null)
+        ISpeciesDetailsProvider? speciesDetailsProvider = null,
+        IUserPreferencesStore? preferencesStore = null)
     {
         this.speciesNameProvider = speciesNameProvider ?? throw new ArgumentNullException(nameof(speciesNameProvider));
         this.regionalPokedexProvider = regionalPokedexProvider;
@@ -65,6 +68,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             new(SpeciesStateFilter.NotSeen, UiText.NotSeen)
         ];
         selectedStateFilter = StateFilters[0];
+        this.preferencesStore = preferencesStore;
+        showUnseenSpecies = (preferencesStore?.Load() ?? UserPreferences.Default).ShowUnseenSpecies;
     }
 
     /// <summary>
@@ -290,6 +295,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref showUnseenSpecies, value))
             {
                 ApplyUnseenVisibility();
+                preferencesStore?.Save(new UserPreferences(value));
             }
         }
     }

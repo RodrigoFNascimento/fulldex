@@ -1,0 +1,106 @@
+using FullDex.Application;
+using Xunit;
+
+namespace FullDex.Infrastructure.Tests;
+
+/// <summary>
+/// Verifies that user preferences are saved to and loaded from a JSON file.
+/// </summary>
+public sealed class JsonUserPreferencesStoreTests : IDisposable
+{
+    private readonly string directory = Path.Combine(Path.GetTempPath(), "FullDexTests", Guid.NewGuid().ToString("N"));
+
+    private string FilePath => Path.Combine(directory, "preferences.json");
+
+    /// <summary>Removes the temporary directory.</summary>
+    public void Dispose()
+    {
+        if (Directory.Exists(directory))
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>Verifies that the default preferences load when no file has been saved.</summary>
+    [Fact]
+    public void Missing_file_loads_default_preferences()
+    {
+        // Arrange
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(UserPreferences.Default, preferences);
+        Assert.False(preferences.ShowUnseenSpecies);
+    }
+
+    /// <summary>Verifies that saved preferences are loaded by a new store, as on the next launch.</summary>
+    [Fact]
+    public void Saved_preferences_load_in_a_new_store()
+    {
+        // Arrange
+        new JsonUserPreferencesStore(FilePath).Save(new UserPreferences(ShowUnseenSpecies: true));
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.True(preferences.ShowUnseenSpecies);
+    }
+
+    /// <summary>Verifies that saving again replaces the previous preferences and leaves no temporary files.</summary>
+    [Fact]
+    public void Saving_again_replaces_previous_preferences()
+    {
+        // Arrange
+        var store = new JsonUserPreferencesStore(FilePath);
+        store.Save(new UserPreferences(ShowUnseenSpecies: true));
+
+        // Act
+        store.Save(new UserPreferences(ShowUnseenSpecies: false));
+
+        // Assert
+        Assert.False(store.Load().ShowUnseenSpecies);
+        Assert.Equal([FilePath], Directory.GetFiles(directory));
+    }
+
+    /// <summary>Verifies that an invalid file loads the default preferences instead of failing.</summary>
+    [Theory]
+    [InlineData("not json")]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("{ \"showUnseenSpecies\": \"yes\" }")]
+    public void Invalid_file_loads_default_preferences(string content)
+    {
+        // Arrange
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(FilePath, content);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(UserPreferences.Default, preferences);
+    }
+
+    /// <summary>Verifies that a save that can't be written doesn't throw.</summary>
+    [Fact]
+    public void Failed_save_does_not_throw()
+    {
+        // Arrange
+        Directory.CreateDirectory(FilePath);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var exception = Record.Exception(() => store.Save(new UserPreferences(ShowUnseenSpecies: true)));
+
+        // Assert
+        Assert.Null(exception);
+        Assert.Equal(UserPreferences.Default, store.Load());
+        Assert.Empty(Directory.GetFiles(directory));
+    }
+}

@@ -39,6 +39,13 @@ Adapt for the desktop:
 | Height and weight use feet, inches, and pounds where the region doesn't use the metric system, and meters and kilograms elsewhere. | Matches the English games in the United States and reads naturally in other regions. |
 | Each type badge has its own color, darkened so white text stays readable. | Type colors are a quick visual cue. They're drawn in XAML, not copied from the game. |
 | Animations come last. | The structure and palette matter more than motion. |
+| Display options are remembered between launches, and a missing or unreadable preferences file falls back to the defaults without an error. | A preference is a convenience, so failing to read or save it shouldn't interrupt the user. See [Preferences](#preferences). |
+
+## Preferences
+
+The "Show unseen Pokémon" option is saved as soon as it changes and restored on the next launch. It starts off on first launch.
+
+`JsonUserPreferencesStore` in `src/FullDex.Infrastructure` stores the options in `preferences.json` under the `FullDex` folder of the local application data folder, next to the PokéAPI cache. Delete the file to reset the options. The desktop depends only on the `IUserPreferencesStore` port. Add future options, such as "Show all species data", to `UserPreferences` and the same file.
 
 ## Regional Pokédex
 
