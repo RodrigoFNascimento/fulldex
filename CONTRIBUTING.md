@@ -57,7 +57,7 @@ Before opening a pull request:
 - Confirm that documentation reflects the supported behavior.
 - Confirm that new dependencies are justified and scoped to the outermost layer that needs them.
 - Confirm that no prohibited data or assets are included.
-- Use a conventional commit message when creating commits. See the [conventional commit guidance](.github/skills/conventional-commit/SKILL.md).
+- Use a conventional commit message when creating commits. See the [conventional commit guidance](.claude/skills/conventional-commit/SKILL.md).
 
 Describe the behavior changed, the tests you ran, and any limitations or follow-up work in the pull request.
 

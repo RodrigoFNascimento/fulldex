@@ -1,5 +1,21 @@
 # Instructions
 
-This folder contains repository-specific instructions for AI coding assistants.
+This folder contains area-specific instructions for AI coding agents. Repository-wide instructions live in [AGENTS.md](../../AGENTS.md).
 
-Add each instruction set as a separate Markdown file in this folder. Keep instructions focused on a specific area, workflow, or technology, and link them here so they are easy to discover.
+Add each instruction set as a separate `<topic>.instructions.md` file in this folder, with an `applyTo` glob in the frontmatter that names the files it covers:
+
+```markdown
+---
+applyTo: "src/FullDex.Desktop/**/*.axaml"
+---
+
+# Avalonia views
+
+- ...
+```
+
+GitHub Copilot applies matching files automatically. Claude Code and other agents are told by `AGENTS.md` to read any file here whose `applyTo` glob matches the files they edit. Keep each file focused on one area, workflow, or technology, and list it below.
+
+## Instruction files
+
+None yet.

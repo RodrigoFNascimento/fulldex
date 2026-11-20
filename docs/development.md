@@ -33,7 +33,7 @@ Document every public and internal type and member with concise XML comments tha
 
 ## Commit messages
 
-Use the [conventional commit skill](../.github/skills/conventional-commit/SKILL.md) when creating commit messages. Use an allowed type, an optional scope, and a short imperative description, for example:
+Use the [conventional commit skill](../.claude/skills/conventional-commit/SKILL.md) when creating commit messages. Use an allowed type, an optional scope, and a short imperative description, for example:
 
 ```text
 docs: update development guide
