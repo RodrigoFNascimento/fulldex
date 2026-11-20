@@ -34,7 +34,7 @@ Adapt for the desktop:
 | The state filters are All, Caught, Seen, and Not seen, one per row marker. | Each filter matches one marker, so Seen means seen but not caught. |
 | Ctrl+F (Cmd+F on macOS) focuses the search box, and Escape clears it. | Standard desktop shortcuts. |
 | Regional numbering comes from PokéAPI at runtime and isn't committed. | Avoids redistributing a dataset. See [Regional Pokédex](#regional-pokédex). |
-| Only caught species show their Pokédex entry. Other species show `????? Pokémon` and `?` placeholders for height and weight, with no types or description. | Matches the game, where an entry is registered when you catch the species. |
+| Only caught species show their Pokédex entry, unless "Show all species data" is on. Other species show `????? Pokémon` and `?` placeholders for height and weight, with no types or description. | Matches the game, where an entry is registered when you catch the species. |
 | Pokédex entries come from PokéAPI at runtime and aren't committed. | Descriptions are game text. See [Species info](#species-info). |
 | Height and weight use feet, inches, and pounds where the region doesn't use the metric system, and meters and kilograms elsewhere. | Matches the English games in the United States and reads naturally in other regions. |
 | Each type badge has its own color, darkened so white text stays readable. | Type colors are a quick visual cue. They're drawn in XAML, not copied from the game. |
@@ -43,9 +43,9 @@ Adapt for the desktop:
 
 ## Preferences
 
-The "Show unseen Pokémon" option is saved as soon as it changes and restored on the next launch. It starts off on first launch.
+The "Show unseen Pokémon" and "Show all species data" options are saved as soon as they change and restored on the next launch. Both start off on first launch.
 
-`JsonUserPreferencesStore` in `src/FullDex.Infrastructure` stores the options in `preferences.json` under the `FullDex` folder of the local application data folder, next to the PokéAPI cache. Delete the file to reset the options. The desktop depends only on the `IUserPreferencesStore` port. Add future options, such as "Show all species data", to `UserPreferences` and the same file.
+`JsonUserPreferencesStore` in `src/FullDex.Infrastructure` stores the options in `preferences.json` under the `FullDex` folder of the local application data folder, next to the PokéAPI cache. Delete the file to reset the options. The desktop depends only on the `IUserPreferencesStore` port. Add future options to `UserPreferences` and the same file. An option missing from an older file loads its default.
 
 ## Regional Pokédex
 
@@ -61,7 +61,7 @@ When the save's game is known, the top bar shows a National and region selector,
 
 ## Species info
 
-When a caught species is selected, the info card shows its category, types, height, and weight, and the box below the card shows its Pokédex description.
+When a caught species is selected, or any species whose name is shown while "Show all species data" is on, the info card shows its category, types, height, and weight, and the box below the card shows its Pokédex description.
 
 - The entry matches the save's game. Types come from that game's generation, so Clefairy is Normal in Black 2, not Fairy. The description comes from that game, or from the first game of the pair when the save doesn't say which one it is, for example Ruby for Ruby, Sapphire, and Emerald saves.
 - The category and description use the app's language, and fall back to English when PokéAPI has no text in that language.
@@ -71,7 +71,7 @@ When a caught species is selected, the info card shows its category, types, heig
 
 ## Species reference data
 
-Planned. This section records the design for the [species reference data](roadmap.md#species-reference-data) items so they can be built one at a time. The games don't show this data in their Pokédex. It's what players otherwise look up on wikis.
+This section records the design for the [species reference data](roadmap.md#species-reference-data) items so they can be built one at a time. The tabs and the "Show all species data" option are in place. Each later item adds its data and, where needed, its tab. The games don't show this data in their Pokédex. It's what players otherwise look up on wikis.
 
 FullDex serves two kinds of players. Some want a more complete Pokédex that keeps the game's sense of mystery. Others want to complete their Pokédex and don't mind spoilers. The "Show all species data" option serves both, in the same way as "Show unseen Pokémon".
 
@@ -96,7 +96,9 @@ The detail panel keeps the sprite band and the info card, and adds a row of tabs
 - **Evolution**: the chain from first stage to last, with each method in words, for example "Level 16" or "Use Thunder Stone". Selecting a stage selects that species in the list.
 - **Area**: the save's game locations as a list of area, encounter method, and level range. No map.
 
-Each tab keeps its place when the selection changes, so you can compare species. A tab without data for the save's game, or for the current species state, isn't shown. A field the game doesn't have is left out, for example the hidden ability in Generation III and IV games. Keyboard users move between tabs with Ctrl+Tab and Ctrl+Shift+Tab.
+Each tab keeps its place when the selection changes, so you can compare species. A tab without data for the save's game, or for the current species state, isn't shown. A field the game doesn't have is left out, for example the hidden ability in Generation III and IV games. Keyboard users move between tabs with Ctrl+Tab and Ctrl+Shift+Tab, which wrap around at either end.
+
+`SpeciesDetailTab` lists the tabs in display order, and `MainWindowViewModel.DetailTabs` holds the tabs shown for the selected species. Today only Info has data. It holds the Pokédex description box.
 
 ## Where things live
 

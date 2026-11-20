@@ -16,6 +16,7 @@ public sealed class SpeciesInfoViewTests
 {
     private const int CaughtSpeciesId = 4;
     private const int SeenSpeciesId = 2;
+    private const int NotSeenSpeciesId = 3;
 
     /// <summary>Verifies that selecting a caught species shows its entry for the save's game.</summary>
     [Fact]
@@ -107,6 +108,92 @@ public sealed class SpeciesInfoViewTests
             Arg.Any<RegionalPokedex?>(),
             Arg.Any<string>(),
             Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>Verifies that a species that is seen but not caught shows its entry when all species data is shown.</summary>
+    [Fact]
+    public async Task Seen_species_shows_entry_when_all_data_is_shown()
+    {
+        // Arrange
+        var provider = Substitute.For<ISpeciesDetailsProvider>();
+        provider.GetDetailsAsync(SeenSpeciesId, RegionalPokedex.UpdatedUnova, Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
+        var viewModel = CreateViewModel(provider);
+        viewModel.ShowAllSpeciesData = true;
+        viewModel.ShowProgress(CreateResult());
+
+        // Act
+        viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == SeenSpeciesId);
+        await viewModel.SpeciesInfoChange;
+
+        // Assert
+        Assert.Equal("Cruel Pokémon", viewModel.SelectedSpeciesInfo.Category);
+    }
+
+    /// <summary>Verifies that turning on the option shows the entry of the selected species without selecting it again.</summary>
+    [Fact]
+    public async Task Turning_on_all_data_shows_entry_of_selected_species()
+    {
+        // Arrange
+        var provider = Substitute.For<ISpeciesDetailsProvider>();
+        provider.GetDetailsAsync(SeenSpeciesId, RegionalPokedex.UpdatedUnova, Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
+        var viewModel = CreateViewModel(provider);
+        viewModel.ShowProgress(CreateResult());
+        viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == SeenSpeciesId);
+        await viewModel.SpeciesInfoChange;
+
+        // Act
+        viewModel.ShowAllSpeciesData = true;
+        await viewModel.SpeciesInfoChange;
+
+        // Assert
+        Assert.Equal("Cruel Pokémon", viewModel.SelectedSpeciesInfo.Category);
+    }
+
+    /// <summary>Verifies that showing all species data never reveals the entry of a species hidden as <c>?????</c>.</summary>
+    [Fact]
+    public async Task Hidden_unseen_species_shows_placeholders_when_all_data_is_shown()
+    {
+        // Arrange
+        var provider = Substitute.For<ISpeciesDetailsProvider>();
+        var viewModel = CreateViewModel(provider);
+        viewModel.ShowAllSpeciesData = true;
+        viewModel.ShowProgress(CreateResult());
+
+        // Act
+        viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == NotSeenSpeciesId);
+        await viewModel.SpeciesInfoChange;
+
+        // Assert
+        Assert.Equal(UiText.UnknownSpeciesCategory, viewModel.SelectedSpeciesInfo.Category);
+        await provider.DidNotReceive().GetDetailsAsync(
+            NotSeenSpeciesId,
+            Arg.Any<RegionalPokedex?>(),
+            Arg.Any<string>(),
+            Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>Verifies that an unseen species shows its entry when both unseen species and all species data are shown.</summary>
+    [Fact]
+    public async Task Revealed_unseen_species_shows_entry_when_all_data_is_shown()
+    {
+        // Arrange
+        var provider = Substitute.For<ISpeciesDetailsProvider>();
+        provider.GetDetailsAsync(NotSeenSpeciesId, RegionalPokedex.UpdatedUnova, Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
+        var viewModel = CreateViewModel(provider);
+        viewModel.ShowAllSpeciesData = true;
+        viewModel.ShowProgress(CreateResult());
+        viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == NotSeenSpeciesId);
+        await viewModel.SpeciesInfoChange;
+
+        // Act
+        viewModel.ShowUnseenSpecies = true;
+        await viewModel.SpeciesInfoChange;
+
+        // Assert
+        Assert.Equal("Cruel Pokémon", viewModel.SelectedSpeciesInfo.Category);
     }
 
     /// <summary>Verifies that sizes use feet, inches, and pounds in the United States, as the game does.</summary>

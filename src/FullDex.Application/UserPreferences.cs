@@ -4,12 +4,13 @@ namespace FullDex.Application;
 /// Contains the display options that are remembered between launches.
 /// </summary>
 /// <param name="ShowUnseenSpecies">A value indicating whether the names and sprites of unseen species are shown.</param>
-public sealed record UserPreferences(bool ShowUnseenSpecies)
+/// <param name="ShowAllSpeciesData">A value indicating whether species that aren't caught show their Pokédex entry and reference data.</param>
+public sealed record UserPreferences(bool ShowUnseenSpecies, bool ShowAllSpeciesData = false)
 {
     /// <summary>
     /// Gets the preferences used on first launch, or when saved preferences can't be read.
     /// </summary>
-    public static UserPreferences Default { get; } = new(ShowUnseenSpecies: false);
+    public static UserPreferences Default { get; } = new(ShowUnseenSpecies: false, ShowAllSpeciesData: false);
 }
 
 /// <summary>

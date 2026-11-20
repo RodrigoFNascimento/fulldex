@@ -103,6 +103,98 @@ public sealed class SpeciesListViewModelTests
         preferencesStore.Received(1).Save(new UserPreferences(ShowUnseenSpecies: true));
     }
 
+    /// <summary>Verifies that changing the all species data option saves it with the unseen species option.</summary>
+    [Fact]
+    public void Changing_all_data_option_saves_preference()
+    {
+        // Arrange
+        var nameProvider = Substitute.For<ISpeciesNameProvider>();
+        var preferencesStore = Substitute.For<IUserPreferencesStore>();
+        preferencesStore.Load().Returns(new UserPreferences(ShowUnseenSpecies: true));
+        var viewModel = new MainWindowViewModel(nameProvider, preferencesStore: preferencesStore);
+
+        // Act
+        viewModel.ShowAllSpeciesData = true;
+
+        // Assert
+        preferencesStore.Received(1).Save(new UserPreferences(ShowUnseenSpecies: true, ShowAllSpeciesData: true));
+    }
+
+    /// <summary>Verifies that the all species data option is restored from the saved preferences.</summary>
+    [Fact]
+    public void Saved_preference_shows_all_species_data()
+    {
+        // Arrange
+        var nameProvider = Substitute.For<ISpeciesNameProvider>();
+        var preferencesStore = Substitute.For<IUserPreferencesStore>();
+        preferencesStore.Load().Returns(new UserPreferences(ShowUnseenSpecies: false, ShowAllSpeciesData: true));
+
+        // Act
+        var viewModel = new MainWindowViewModel(nameProvider, preferencesStore: preferencesStore);
+
+        // Assert
+        Assert.True(viewModel.ShowAllSpeciesData);
+        Assert.False(viewModel.ShowUnseenSpecies);
+    }
+
+    /// <summary>Verifies that selecting a species shows the Info tab.</summary>
+    [Fact]
+    public void Selected_species_shows_info_tab()
+    {
+        // Arrange
+        var nameProvider = Substitute.For<ISpeciesNameProvider>();
+        var viewModel = new MainWindowViewModel(nameProvider);
+        var progress = new PokedexProgress(0, 0, 3, new HashSet<int>(), new HashSet<int>());
+
+        // Act
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress));
+
+        // Assert
+        Assert.Equal([SpeciesDetailTab.Info], viewModel.DetailTabs.Select(option => option.Tab));
+        Assert.Equal(SpeciesDetailTab.Info, viewModel.SelectedDetailTab?.Tab);
+        Assert.True(viewModel.IsInfoTabSelected);
+    }
+
+    /// <summary>Verifies that the tab shortcut does nothing before a save is loaded.</summary>
+    [Fact]
+    public void Tab_shortcut_without_species_selects_nothing()
+    {
+        // Arrange
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>());
+
+        // Act
+        var selected = viewModel.SelectAdjacentDetailTab(forward: true);
+
+        // Assert
+        Assert.False(selected);
+        Assert.Null(viewModel.SelectedDetailTab);
+    }
+
+    /// <summary>Verifies that moving between tabs wraps around at both ends, as Ctrl+Tab and Ctrl+Shift+Tab do.</summary>
+    [Theory]
+    [InlineData(nameof(SpeciesDetailTab.Info), true, nameof(SpeciesDetailTab.Stats))]
+    [InlineData(nameof(SpeciesDetailTab.Area), true, nameof(SpeciesDetailTab.Info))]
+    [InlineData(nameof(SpeciesDetailTab.Info), false, nameof(SpeciesDetailTab.Area))]
+    [InlineData(nameof(SpeciesDetailTab.Stats), false, nameof(SpeciesDetailTab.Info))]
+    public void Adjacent_tab_wraps_around(string currentTab, bool forward, string expectedTab)
+    {
+        // Arrange
+        var current = Enum.Parse<SpeciesDetailTab>(currentTab);
+        var expected = Enum.Parse<SpeciesDetailTab>(expectedTab);
+        SpeciesDetailTabOption[] options =
+        [
+            SpeciesDetailTabOption.For(SpeciesDetailTab.Info),
+            SpeciesDetailTabOption.For(SpeciesDetailTab.Stats),
+            SpeciesDetailTabOption.For(SpeciesDetailTab.Area)
+        ];
+
+        // Act
+        var adjacent = SpeciesDetailTabOption.Adjacent(options, SpeciesDetailTabOption.For(current), forward);
+
+        // Assert
+        Assert.Equal(expected, adjacent?.Tab);
+    }
+
     /// <summary>Verifies that a caught species shows its padded number, name, and sprite.</summary>
     [Fact]
     public void Caught_species_shows_number_name_and_sprite()

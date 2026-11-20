@@ -53,6 +53,27 @@ public static class UiText
     /// <summary>Gets the label of the option that shows unseen species.</summary>
     public static string ShowUnseenSpecies => Get(nameof(ShowUnseenSpecies));
 
+    /// <summary>Gets the label of the option that shows the Pokédex entry and reference data of species that aren't caught.</summary>
+    public static string ShowAllSpeciesData => Get(nameof(ShowAllSpeciesData));
+
+    /// <summary>Gets the accessible name of the species detail tab bar.</summary>
+    public static string SpeciesDetailTabs => Get(nameof(SpeciesDetailTabs));
+
+    /// <summary>Gets the label of the Info tab.</summary>
+    public static string InfoTab => Get(nameof(InfoTab));
+
+    /// <summary>Gets the label of the Stats tab.</summary>
+    public static string StatsTab => Get(nameof(StatsTab));
+
+    /// <summary>Gets the label of the Moves tab.</summary>
+    public static string MovesTab => Get(nameof(MovesTab));
+
+    /// <summary>Gets the label of the Evolution tab.</summary>
+    public static string EvolutionTab => Get(nameof(EvolutionTab));
+
+    /// <summary>Gets the label of the Area tab.</summary>
+    public static string AreaTab => Get(nameof(AreaTab));
+
     /// <summary>Gets the label of the filter that shows every species.</summary>
     public static string AllSpecies => Get(nameof(AllSpecies));
 

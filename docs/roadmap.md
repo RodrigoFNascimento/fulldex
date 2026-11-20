@@ -49,7 +49,7 @@ The desktop interface takes its look from the Black 2 and White 2 Pokédex and a
 
 Each entry adds wiki-style data that the games don't show in their Pokédex, adapted to the [UI design](ui-design.md) theme. The data matches the save's game, and a section is hidden when that game doesn't have the data. Per-game values come from the tables bundled with PKHeX.Core where it has them, because PokéAPI mostly returns current-generation values. Location names, move power, and localized names and descriptions come from PokéAPI at runtime. Record each source in the [legal and data policy](legal-and-data.md) when the entry is implemented.
 
-- [ ] Add the species detail tabs and the "Show all species data" option described in [UI design](ui-design.md#species-reference-data), and remember the option between launches.
+- [x] Add the species detail tabs and the "Show all species data" option described in [UI design](ui-design.md#species-reference-data), and remember the option between launches.
 - [ ] Show base stats, with their total.
 - [ ] Show type effectiveness against the species, using the type chart of the save's generation.
 - [ ] Show abilities, including the hidden ability in Generation V games only.

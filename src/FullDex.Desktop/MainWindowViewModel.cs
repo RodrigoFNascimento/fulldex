@@ -39,7 +39,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     private string searchText = string.Empty;
     private SpeciesStateFilterOption selectedStateFilter;
     private bool showUnseenSpecies;
+    private bool showAllSpeciesData;
     private bool unseenSpritesRequested;
+    private IReadOnlyList<SpeciesDetailTabOption> detailTabs = [];
+    private SpeciesDetailTabOption? selectedDetailTab;
+    private SpeciesDetailTab preferredDetailTab = SpeciesDetailTab.Info;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
@@ -47,7 +51,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <param name="speciesNameProvider">The provider used to resolve species display names.</param>
     /// <param name="regionalPokedexProvider">The provider of regional Pokédex numbering, or <see langword="null"/> to offer only the national Pokédex.</param>
     /// <param name="spriteLoader">The loader used to download species sprites.</param>
-    /// <param name="speciesDetailsProvider">The provider of Pokédex entries for caught species, or <see langword="null"/> to show placeholders only.</param>
+    /// <param name="speciesDetailsProvider">The provider of Pokédex entries, or <see langword="null"/> to show placeholders only.</param>
     /// <param name="preferencesStore">The store that remembers display options between launches, or <see langword="null"/> to use the defaults without saving changes.</param>
     public MainWindowViewModel(
         ISpeciesNameProvider speciesNameProvider,
@@ -69,7 +73,9 @@ internal sealed class MainWindowViewModel : ObservableObject
         ];
         selectedStateFilter = StateFilters[0];
         this.preferencesStore = preferencesStore;
-        showUnseenSpecies = (preferencesStore?.Load() ?? UserPreferences.Default).ShowUnseenSpecies;
+        var preferences = preferencesStore?.Load() ?? UserPreferences.Default;
+        showUnseenSpecies = preferences.ShowUnseenSpecies;
+        showAllSpeciesData = preferences.ShowAllSpeciesData;
     }
 
     /// <summary>
@@ -260,6 +266,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         {
             if (SetProperty(ref selectedSpecies, value))
             {
+                UpdateDetailTabs();
                 SpeciesInfoChange = LoadSpeciesInfoAsync(value);
             }
         }
@@ -275,12 +282,48 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets the tabs of the detail panel that have data for the selected species, in display order.
+    /// </summary>
+    public IReadOnlyList<SpeciesDetailTabOption> DetailTabs
+    {
+        get => detailTabs;
+        private set => SetProperty(ref detailTabs, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the tab shown in the detail panel.
+    /// </summary>
+    /// <remarks>
+    /// The chosen tab stays selected when the species changes, so species can be compared. When the new species
+    /// doesn't have that tab, the first tab is shown until a species that has it is selected again.
+    /// </remarks>
+    public SpeciesDetailTabOption? SelectedDetailTab
+    {
+        get => selectedDetailTab;
+        set
+        {
+            if (value is null || !DetailTabs.Contains(value))
+            {
+                return;
+            }
+
+            preferredDetailTab = value.Tab;
+            SetSelectedDetailTab(value);
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the Info tab is shown in the detail panel.
+    /// </summary>
+    public bool IsInfoTabSelected => SelectedDetailTab?.Tab == SpeciesDetailTab.Info;
+
+    /// <summary>
     /// Gets the task that completes when the entry of the most recently selected species has been shown.
     /// </summary>
     internal Task SpeciesInfoChange { get; private set; } = Task.CompletedTask;
 
     /// <summary>
-    /// Gets or sets how long a caught species must stay selected before its entry is downloaded, so moving through the list doesn't send a request per row.
+    /// Gets or sets how long a species must stay selected before its entry is downloaded, so moving through the list doesn't send a request per row.
     /// </summary>
     internal TimeSpan SpeciesInfoDownloadDelay { get; set; } = TimeSpan.FromMilliseconds(150);
 
@@ -295,9 +338,41 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref showUnseenSpecies, value))
             {
                 ApplyUnseenVisibility();
-                preferencesStore?.Save(new UserPreferences(value));
+                RefreshSelectedSpeciesInfo();
+                SavePreferences();
             }
         }
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether species that aren't caught show their Pokédex entry and reference data.
+    /// </summary>
+    /// <remarks>
+    /// The option never reveals a species shown as <c>?????</c>. <see cref="ShowUnseenSpecies"/> controls that.
+    /// </remarks>
+    public bool ShowAllSpeciesData
+    {
+        get => showAllSpeciesData;
+        set
+        {
+            if (SetProperty(ref showAllSpeciesData, value))
+            {
+                RefreshSelectedSpeciesInfo();
+                SavePreferences();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Selects the next or previous tab of the detail panel, wrapping around at either end.
+    /// </summary>
+    /// <param name="forward"><see langword="true"/> to select the next tab; <see langword="false"/> to select the previous one.</param>
+    /// <returns><see langword="true"/> when a tab is selected; <see langword="false"/> when the panel has no tabs.</returns>
+    public bool SelectAdjacentDetailTab(bool forward)
+    {
+        var adjacent = SpeciesDetailTabOption.Adjacent(DetailTabs, SelectedDetailTab, forward);
+        SelectedDetailTab = adjacent;
+        return adjacent is not null;
     }
 
     /// <summary>
@@ -436,7 +511,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         speciesInfoCancellation = null;
 
         var culture = CultureInfo.CurrentCulture;
-        if (row is not { IsCaught: true } || speciesDetailsProvider is null)
+        if (row is null || !ShowsSpeciesData(row) || speciesDetailsProvider is null)
         {
             SelectedSpeciesInfo = SpeciesInfoViewModel.Unknown(culture);
             return;
@@ -482,6 +557,40 @@ internal sealed class MainWindowViewModel : ObservableObject
             }
         }
     }
+
+    private bool ShowsSpeciesData(SpeciesStateViewModel row) =>
+        row.IsCaught || (ShowAllSpeciesData && row.ShowsIdentity);
+
+    private void RefreshSelectedSpeciesInfo()
+    {
+        UpdateDetailTabs();
+        SpeciesInfoChange = LoadSpeciesInfoAsync(SelectedSpecies);
+    }
+
+    private void UpdateDetailTabs()
+    {
+        // Each species reference data entry on the roadmap adds its tab here when the selected species has that data.
+        IReadOnlyList<SpeciesDetailTabOption> tabs = SelectedSpecies is null
+            ? []
+            : [SpeciesDetailTabOption.For(SpeciesDetailTab.Info)];
+        if (!tabs.SequenceEqual(DetailTabs))
+        {
+            DetailTabs = tabs;
+        }
+
+        SetSelectedDetailTab(DetailTabs.FirstOrDefault(option => option.Tab == preferredDetailTab) ?? DetailTabs.FirstOrDefault());
+    }
+
+    private void SetSelectedDetailTab(SpeciesDetailTabOption? option)
+    {
+        if (SetProperty(ref selectedDetailTab, option, nameof(SelectedDetailTab)))
+        {
+            OnPropertyChanged(nameof(IsInfoTabSelected));
+        }
+    }
+
+    private void SavePreferences() =>
+        preferencesStore?.Save(new UserPreferences(ShowUnseenSpecies, ShowAllSpeciesData));
 
     private void CancelPokedexViewLoad()
     {

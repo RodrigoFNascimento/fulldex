@@ -72,4 +72,11 @@
   <data name="TypeDragon" xml:space="preserve"><value>Dragon</value></data>
   <data name="TypeDark" xml:space="preserve"><value>Dark</value></data>
   <data name="TypeFairy" xml:space="preserve"><value>Fairy</value></data>
+  <data name="ShowAllSpeciesData" xml:space="preserve"><value>Show all species data</value></data>
+  <data name="SpeciesDetailTabs" xml:space="preserve"><value>Species data</value></data>
+  <data name="InfoTab" xml:space="preserve"><value>Info</value></data>
+  <data name="StatsTab" xml:space="preserve"><value>Stats</value></data>
+  <data name="MovesTab" xml:space="preserve"><value>Moves</value></data>
+  <data name="EvolutionTab" xml:space="preserve"><value>Evolution</value></data>
+  <data name="AreaTab" xml:space="preserve"><value>Area</value></data>
 </root>

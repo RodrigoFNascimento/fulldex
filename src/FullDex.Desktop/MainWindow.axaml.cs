@@ -19,7 +19,7 @@ public partial class MainWindow : Window
     /// <param name="saveFileReader">The service used to read save files.</param>
     /// <param name="speciesNameProvider">The provider used to resolve species display names.</param>
     /// <param name="regionalPokedexProvider">The provider of regional Pokédex numbering.</param>
-    /// <param name="speciesDetailsProvider">The provider of Pokédex entries for caught species.</param>
+    /// <param name="speciesDetailsProvider">The provider of Pokédex entries.</param>
     /// <param name="preferencesStore">The store that remembers display options between launches.</param>
     public MainWindow(
         SaveFileReader saveFileReader,
@@ -62,11 +62,21 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Moves focus to the species search box when the user presses Ctrl+F (Cmd+F on macOS).
+    /// Moves focus to the species search box when the user presses Ctrl+F (Cmd+F on macOS), and switches detail tabs
+    /// when the user presses Ctrl+Tab or Ctrl+Shift+Tab.
     /// </summary>
     /// <param name="e">The key event data.</param>
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        var isTabShortcut = e.Key == Key.Tab
+            && (e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift));
+        if (isTabShortcut && ViewModel.HasProgress
+            && ViewModel.SelectAdjacentDetailTab(forward: !e.KeyModifiers.HasFlag(KeyModifiers.Shift)))
+        {
+            e.Handled = true;
+            return;
+        }
+
         var isFindShortcut = e.Key == Key.F
             && (e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == KeyModifiers.Meta);
         if (isFindShortcut && SearchBox.IsVisible)

@@ -37,7 +37,9 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
         {
             var json = File.ReadAllText(filePath);
             var document = JsonSerializer.Deserialize<PreferencesDocument>(json, SerializerOptions);
-            return new UserPreferences(document?.ShowUnseenSpecies ?? UserPreferences.Default.ShowUnseenSpecies);
+            return new UserPreferences(
+                document?.ShowUnseenSpecies ?? UserPreferences.Default.ShowUnseenSpecies,
+                document?.ShowAllSpeciesData ?? UserPreferences.Default.ShowAllSpeciesData);
         }
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException
@@ -52,7 +54,7 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
     {
         ArgumentNullException.ThrowIfNull(preferences);
 
-        var json = JsonSerializer.Serialize(new PreferencesDocument(preferences.ShowUnseenSpecies), SerializerOptions);
+        var json = JsonSerializer.Serialize(new PreferencesDocument(preferences.ShowUnseenSpecies, preferences.ShowAllSpeciesData), SerializerOptions);
         var temporaryPath = $"{filePath}.{Guid.NewGuid():N}.tmp";
         try
         {
@@ -82,5 +84,5 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
         }
     }
 
-    private sealed record PreferencesDocument(bool? ShowUnseenSpecies);
+    private sealed record PreferencesDocument(bool? ShowUnseenSpecies, bool? ShowAllSpeciesData);
 }

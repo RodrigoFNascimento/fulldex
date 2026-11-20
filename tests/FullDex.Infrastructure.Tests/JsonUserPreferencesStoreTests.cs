@@ -51,6 +51,39 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.True(preferences.ShowUnseenSpecies);
     }
 
+    /// <summary>Verifies that every option is saved and loaded.</summary>
+    [Fact]
+    public void All_species_data_option_loads_in_a_new_store()
+    {
+        // Arrange
+        var saved = new UserPreferences(ShowUnseenSpecies: false, ShowAllSpeciesData: true);
+        new JsonUserPreferencesStore(FilePath).Save(saved);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(saved, preferences);
+    }
+
+    /// <summary>Verifies that a file saved before an option existed loads that option's default.</summary>
+    [Fact]
+    public void Missing_option_loads_its_default()
+    {
+        // Arrange
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(FilePath, """{ "showUnseenSpecies": true }""");
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.True(preferences.ShowUnseenSpecies);
+        Assert.False(preferences.ShowAllSpeciesData);
+    }
+
     /// <summary>Verifies that saving again replaces the previous preferences and leaves no temporary files.</summary>
     [Fact]
     public void Saving_again_replaces_previous_preferences()
