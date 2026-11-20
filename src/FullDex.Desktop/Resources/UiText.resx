@@ -125,6 +125,35 @@
   <data name="EggGroupDitto" xml:space="preserve"><value>Ditto</value></data>
   <data name="EggGroupDragon" xml:space="preserve"><value>Dragon</value></data>
   <data name="EggGroupUndiscovered" xml:space="preserve"><value>Undiscovered</value></data>
+  <data name="EvolutionLevel" xml:space="preserve"><value>Level {0}</value></data>
+  <data name="EvolutionLevelUp" xml:space="preserve"><value>Level up</value></data>
+  <data name="EvolutionFriendship" xml:space="preserve"><value>Level up with high friendship</value></data>
+  <data name="EvolutionFriendshipDay" xml:space="preserve"><value>Level up with high friendship during the day</value></data>
+  <data name="EvolutionFriendshipNight" xml:space="preserve"><value>Level up with high friendship at night</value></data>
+  <data name="EvolutionTrade" xml:space="preserve"><value>Trade</value></data>
+  <data name="EvolutionTradeHoldingItem" xml:space="preserve"><value>Trade holding {0}</value></data>
+  <data name="EvolutionTradeForSpecies" xml:space="preserve"><value>Trade for {0}</value></data>
+  <data name="EvolutionUseItem" xml:space="preserve"><value>Use {0}</value></data>
+  <data name="EvolutionUseItemMale" xml:space="preserve"><value>Use {0} on a male</value></data>
+  <data name="EvolutionUseItemFemale" xml:space="preserve"><value>Use {0} on a female</value></data>
+  <data name="EvolutionLevelAttackHigher" xml:space="preserve"><value>Level {0} with Attack higher than Defense</value></data>
+  <data name="EvolutionLevelAttackEqual" xml:space="preserve"><value>Level {0} with Attack equal to Defense</value></data>
+  <data name="EvolutionLevelDefenseHigher" xml:space="preserve"><value>Level {0} with Defense higher than Attack</value></data>
+  <data name="EvolutionLevelByPersonality" xml:space="preserve"><value>Level {0}, depending on personality</value></data>
+  <data name="EvolutionLevelWithEmptySlot" xml:space="preserve"><value>Level {0}, with an empty party slot and a spare Poké Ball</value></data>
+  <data name="EvolutionBeauty" xml:space="preserve"><value>Level up with high Beauty</value></data>
+  <data name="EvolutionLevelHoldingItemDay" xml:space="preserve"><value>Level up holding {0} during the day</value></data>
+  <data name="EvolutionLevelHoldingItemNight" xml:space="preserve"><value>Level up holding {0} at night</value></data>
+  <data name="EvolutionLevelKnowingMove" xml:space="preserve"><value>Level up knowing {0}</value></data>
+  <data name="EvolutionLevelWithPartySpecies" xml:space="preserve"><value>Level up with {0} in the party</value></data>
+  <data name="EvolutionLevelMale" xml:space="preserve"><value>Level {0}, male only</value></data>
+  <data name="EvolutionLevelFemale" xml:space="preserve"><value>Level {0}, female only</value></data>
+  <data name="EvolutionLevelInMagneticField" xml:space="preserve"><value>Level up in a special magnetic field</value></data>
+  <data name="EvolutionLevelNearMossRock" xml:space="preserve"><value>Level up near a Moss Rock</value></data>
+  <data name="EvolutionLevelNearIceRock" xml:space="preserve"><value>Level up near an Ice Rock</value></data>
+  <data name="EvolutionConditionSeparator" xml:space="preserve"><value> or </value></data>
+  <data name="EvolutionChain" xml:space="preserve"><value>Evolution chain</value></data>
+  <data name="DoesNotEvolve" xml:space="preserve"><value>This Pokémon doesn't evolve.</value></data>
   <data name="LoadingValue" xml:space="preserve"><value>Loading…</value></data>
   <data name="NameUnavailable" xml:space="preserve"><value>Couldn't be loaded</value></data>
   <data name="SpeciesData" xml:space="preserve"><value>Species data</value></data>

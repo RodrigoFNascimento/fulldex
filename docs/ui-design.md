@@ -132,6 +132,18 @@ The values come from the save's game. When the games that share the save's regio
 
 The Info tab ends with the egg group, or both egg groups, for example "Monster / Grass", and the hatch time in steps. The hatch time is the species' egg cycles multiplied by the steps in one cycle in the save's generation: 256 in Generation III, 255 in Generation IV, and 257 in Generation V. So Bulbasaur hatches in 5,120 steps in a Generation III save and 5,140 steps in a Generation V save. Species that can't breed show the Undiscovered group, and still show a hatch time, because some of them, such as Pichu, hatch from eggs.
 
+### Evolution
+
+The Evolution tab lists the species' family from the first stage to the last. Each later stage is indented under the stage it evolves from, with its method in words below its name, for example "Level 16", "Use Thunder Stone", or "Trade holding Metal Coat". A branching family such as Eevee's lists every branch under its parent, in National Pokédex order, and a stage reached in two ways joins them with "or". The selected species is highlighted, and selecting another stage selects that species in the list, clearing the search and state filter when they hide it. A stage that the current Pokédex view doesn't list can't be selected. A species that doesn't evolve shows a note instead of a chain.
+
+The family matches the save's game:
+
+- Each generation has its own evolutions, so Eevee has no Leafeon or Glaceon in a Generation III save.
+- A method that the save's game can't perform is left out, along with the species only that method reaches. FireRed and LeafGreen have no Beauty, so Feebas doesn't evolve there, and HeartGold and SoulSilver have no Mt. Coronet, Moss Rock, or Ice Rock, so their chains leave out Magnezone, Probopass, Leafeon, and Glaceon.
+- Stage names follow the list: a species shown as `?????` stays hidden in the chain.
+
+Item and move names come from the PKHeX.Core text in the app's language, with English as the fallback. `PkhexEvolutionChains` in `src/FullDex.Infrastructure` builds the family.
+
 ### Type effectiveness
 
 Below the base stats, the Stats tab shows the damage the species takes from each attacking type, grouped by multiplier: ×4, ×2, ×½, ×¼, and ×0. Each group lists its types as type badges, and types that deal regular damage aren't listed. A screen reader announces each group as the multiplier in words followed by the types, for example "Quarter damage: Grass".

@@ -1,6 +1,7 @@
 using FullDex.Application;
 using FullDex.Domain;
 using PKHeX.Core;
+using EvolutionChain = FullDex.Application.EvolutionChain;
 
 namespace FullDex.Infrastructure;
 
@@ -60,6 +61,16 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
         RegionalPokedex.OriginalUnova or RegionalPokedex.UpdatedUnova => 257,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The regional Pokédex is not supported.")
     };
+
+    /// <inheritdoc />
+    public EvolutionChain? GetEvolutionChain(int speciesId, RegionalPokedex game, string languageCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(languageCode);
+        var tables = GetTables(game);
+        return tables.Length > 0
+            ? PkhexEvolutionChains.Create(speciesId, game, tables.Min(table => table.MaxSpeciesID), languageCode.ToLowerInvariant())
+            : null;
+    }
 
     private static bool HasSpecies(int speciesId, RegionalPokedex game)
     {

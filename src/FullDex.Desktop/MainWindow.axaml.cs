@@ -119,6 +119,15 @@ public partial class MainWindow : Window
         }
     }
 
+    private void EvolutionStage_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: EvolutionStageViewModel stage })
+        {
+            ViewModel.SelectEvolutionStage(stage.SpeciesId);
+            e.Handled = true;
+        }
+    }
+
     private void Window_OnDragOver(object? sender, DragEventArgs e)
     {
         var files = e.DataTransfer.TryGetFiles();

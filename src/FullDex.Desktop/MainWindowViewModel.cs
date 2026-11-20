@@ -28,6 +28,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SpeciesStatsViewModel? selectedSpeciesStats;
     private SpeciesTypeEffectivenessViewModel? selectedSpeciesTypeEffectiveness;
     private SpeciesAbilitiesViewModel? selectedSpeciesAbilities;
+    private SpeciesEvolutionViewModel? selectedSpeciesEvolution;
     private IReadOnlyList<SpeciesDataRow> selectedSpeciesGameDataRows = [];
     private CancellationTokenSource? spriteLoadCancellation;
     private CancellationTokenSource? pokedexViewCancellation;
@@ -313,6 +314,15 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets the evolution family shown in the Evolution tab, or <see langword="null"/> when the selected species doesn't show it.
+    /// </summary>
+    public SpeciesEvolutionViewModel? SelectedSpeciesEvolution
+    {
+        get => selectedSpeciesEvolution;
+        private set => SetProperty(ref selectedSpeciesEvolution, value);
+    }
+
+    /// <summary>
     /// Gets the abilities shown in the Info tab, or <see langword="null"/> when the selected species doesn't show them.
     /// </summary>
     public SpeciesAbilitiesViewModel? SelectedSpeciesAbilities
@@ -380,6 +390,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool IsStatsTabSelected => SelectedDetailTab?.Tab == SpeciesDetailTab.Stats;
 
     /// <summary>
+    /// Gets a value indicating whether the Evolution tab is shown in the detail panel.
+    /// </summary>
+    public bool IsEvolutionTabSelected => SelectedDetailTab?.Tab == SpeciesDetailTab.Evolution;
+
+    /// <summary>
     /// Gets the task that completes when the entry and ability names of the most recently selected species have been shown.
     /// </summary>
     internal Task SpeciesInfoChange { get; private set; } = Task.CompletedTask;
@@ -435,6 +450,28 @@ internal sealed class MainWindowViewModel : ObservableObject
         var adjacent = SpeciesDetailTabOption.Adjacent(DetailTabs, SelectedDetailTab, forward);
         SelectedDetailTab = adjacent;
         return adjacent is not null;
+    }
+
+    /// <summary>
+    /// Selects a species of the evolution family in the list, clearing the search and state filter when they hide it.
+    /// </summary>
+    /// <param name="speciesId">The species to select.</param>
+    /// <returns><see langword="true"/> when the species is selected; <see langword="false"/> when the current Pokédex view doesn't list it.</returns>
+    public bool SelectEvolutionStage(int speciesId)
+    {
+        if (viewSpecies.FirstOrDefault(row => row.SpeciesId == speciesId) is not { } row)
+        {
+            return false;
+        }
+
+        if (!VisibleSpecies.Contains(row))
+        {
+            SearchText = string.Empty;
+            SelectedStateFilter = StateFilters[0];
+        }
+
+        SelectedSpecies = row;
+        return true;
     }
 
     /// <summary>
@@ -719,6 +756,15 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         SetSelectedSpeciesGameDataRows(gameDataRows);
+        SelectedSpeciesEvolution = SelectedSpecies is { } selected
+            && source?.Provider.GetEvolutionChain(source.Value.SpeciesId, source.Value.Game, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) is { } chain
+                ? SpeciesEvolutionViewModel.FromChain(
+                    chain,
+                    selected.SpeciesId,
+                    GetListedSpeciesName,
+                    speciesId => viewSpecies.Any(row => row.SpeciesId == speciesId),
+                    culture)
+                : null;
         var tabs = new List<SpeciesDetailTabOption>();
         if (SelectedSpecies is not null)
         {
@@ -726,6 +772,11 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SelectedSpeciesStats is not null || SelectedSpeciesTypeEffectiveness is not null)
             {
                 tabs.Add(SpeciesDetailTabOption.For(SpeciesDetailTab.Stats));
+            }
+
+            if (SelectedSpeciesEvolution is not null)
+            {
+                tabs.Add(SpeciesDetailTabOption.For(SpeciesDetailTab.Evolution));
             }
         }
 
@@ -758,8 +809,14 @@ internal sealed class MainWindowViewModel : ObservableObject
         {
             OnPropertyChanged(nameof(IsInfoTabSelected));
             OnPropertyChanged(nameof(IsStatsTabSelected));
+            OnPropertyChanged(nameof(IsEvolutionTabSelected));
         }
     }
+
+    private string GetListedSpeciesName(int speciesId) =>
+        species.FirstOrDefault(row => row.SpeciesId == speciesId)?.DisplayName
+            ?? speciesNameProvider.GetName(speciesId)
+            ?? UiText.UnknownSpeciesName;
 
     private (ISpeciesGameDataProvider Provider, int SpeciesId, RegionalPokedex Game)? GetSelectedGameDataSource() =>
         SelectedSpecies is { } row && ShowsSpeciesData(row) && saveGame is { } game && gameDataProvider is not null

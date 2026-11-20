@@ -149,6 +149,15 @@ public static class UiText
     /// <summary>Gets the hatch time format, with a step count placeholder.</summary>
     public static string HatchStepsFormat => Get(nameof(HatchStepsFormat));
 
+    /// <summary>Gets the text that joins two ways a species evolves.</summary>
+    public static string EvolutionConditionSeparator => Get(nameof(EvolutionConditionSeparator));
+
+    /// <summary>Gets the accessible name of the evolution chain.</summary>
+    public static string EvolutionChain => Get(nameof(EvolutionChain));
+
+    /// <summary>Gets the note shown for a species without evolutions.</summary>
+    public static string DoesNotEvolve => Get(nameof(DoesNotEvolve));
+
     /// <summary>Gets the value shown while a name loads.</summary>
     public static string LoadingValue => Get(nameof(LoadingValue));
 

@@ -46,7 +46,7 @@ The desktop interface takes its look from the Black 2 and White 2 Pokédex and a
 
 ## Species reference data
 
-Each entry adds wiki-style data that the games don't show in their Pokédex, adapted to the [UI design](ui-design.md) theme. The data matches the save's game, and a section is hidden when that game doesn't have the data. Per-game values come from the tables bundled with PKHeX.Core where it has them, because PokéAPI mostly returns current-generation values. Location names, move power, and localized names and descriptions come from PokéAPI at runtime. Record each source in the [legal and data policy](legal-and-data.md) when the entry is implemented.
+Each entry adds wiki-style data that the games don't show in their Pokédex, adapted to the [UI design](ui-design.md) theme. The data matches the save's game, and a section is hidden when that game doesn't have the data. Per-game values come from the tables bundled with PKHeX.Core where it has them, because PokéAPI mostly returns current-generation values. Item, move, and location names come from the localized text bundled with PKHeX.Core, because the games number items and locations differently in each generation and PokéAPI can't look them up by those numbers. Ability names, move power where PKHeX.Core doesn't have it, and Pokédex descriptions come from PokéAPI at runtime. Record each source in the [legal and data policy](legal-and-data.md) when the entry is implemented.
 
 - [x] Add the species detail tabs and the "Show all species data" option described in [UI design](ui-design.md#species-reference-data), and remember the option between launches.
 - [x] Show base stats, with their total.
@@ -55,7 +55,7 @@ Each entry adds wiki-style data that the games don't show in their Pokédex, ada
 - [x] Show catch rate, EV yield, base experience yield, leveling rate, and base friendship.
 - [x] Show gender ratio, or genderless.
 - [x] Show breeding data: egg groups and hatch time in steps, using the step count of the save's generation.
-- [ ] Show the evolution chain with methods, limited to species and methods that exist in the save's game.
+- [x] Show the evolution chain with methods, limited to species and methods that exist in the save's game.
 - [ ] Show the learnset for the save's game: level-up, TM and HM, egg, and tutor moves, with the level or machine number, move name, type, category, and power. Move type, category, and power match the save's generation.
 - [ ] Show game locations as a list of areas and encounter methods for the save's game, without a map.
 

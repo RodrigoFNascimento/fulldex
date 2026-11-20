@@ -29,7 +29,10 @@ public sealed class DesktopQualityChecks
 
         // Assert
         Assert.NotEmpty(controls);
-        Assert.All(names, name => Assert.StartsWith("{x:Static", name));
+        // A bound name, such as an evolution stage's, is built from localized resources in the view model.
+        Assert.All(names, name => Assert.True(
+            name is not null && (name.StartsWith("{x:Static", StringComparison.Ordinal) || name.StartsWith("{Binding", StringComparison.Ordinal)),
+            $"Accessible name '{name}' is neither a localized resource nor a binding."));
     }
 
     /// <summary>Verifies visible XAML text is supplied by bindings or resources.</summary>

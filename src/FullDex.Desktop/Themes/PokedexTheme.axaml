@@ -414,6 +414,36 @@
 		<Setter Property="VerticalAlignment" Value="Top" />
 		<Setter Property="Margin" Value="0,3,0,0" />
 	</Style>
+	<Style Selector="Border.statsBox Button.evolutionStage">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="BorderThickness" Value="0,0,0,1" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexBandBrush}" />
+		<Setter Property="CornerRadius" Value="0" />
+		<Setter Property="Padding" Value="6,4" />
+		<Setter Property="HorizontalAlignment" Value="Stretch" />
+		<Setter Property="HorizontalContentAlignment" Value="Left" />
+	</Style>
+	<Style Selector="Border.statsBox Button.evolutionStage:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{StaticResource PokedexBandBrush}" />
+	</Style>
+	<Style Selector="Border.statsBox Button.evolutionStage:disabled /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+	<Style Selector="Border.statsBox Button.evolutionStage.current /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{StaticResource PokedexBandBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="Border.statsBox TextBlock.stageName">
+		<Setter Property="FontSize" Value="15" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+	<Style Selector="Border.statsBox Button.evolutionStage.current TextBlock.stageName">
+		<Setter Property="Foreground" Value="{StaticResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="Border.statsBox TextBlock.stageCondition">
+		<Setter Property="Foreground" Value="{StaticResource PokedexMutedTextBrush}" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
 	<Style Selector="Border.statTotal">
 		<Setter Property="BorderBrush" Value="{StaticResource PokedexBandBrush}" />
 		<Setter Property="BorderThickness" Value="0,1,0,0" />

@@ -76,6 +76,15 @@ public interface ISpeciesGameDataProvider
     /// share the regional Pokédex disagree on is <see langword="null"/>.
     /// </returns>
     SpeciesBreedingData? GetBreedingData(int speciesId, RegionalPokedex game);
+
+    /// <summary>
+    /// Gets the evolution family of a species in the save's game, limited to the species and methods that game has.
+    /// </summary>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="game">The regional Pokédex of the save's game, which selects that generation's evolutions.</param>
+    /// <param name="languageCode">The two-letter code of the preferred language of item and move names. English is used when the language has no text.</param>
+    /// <returns>The family, which has one stage for a species that doesn't evolve, or <see langword="null"/> when the game doesn't have the species.</returns>
+    EvolutionChain? GetEvolutionChain(int speciesId, RegionalPokedex game, string languageCode);
 }
 
 /// <summary>

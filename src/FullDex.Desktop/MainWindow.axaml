@@ -411,6 +411,47 @@
 							</StackPanel>
 						</ScrollViewer>
 					</Border>
+					<Border Grid.Row="3"
+							Classes="statsBox"
+							IsVisible="{Binding IsEvolutionTabSelected}">
+						<ScrollViewer>
+							<StackPanel Spacing="4"
+										Margin="0,0,8,0">
+								<ItemsControl ItemsSource="{Binding SelectedSpeciesEvolution.Stages, FallbackValue={x:Null}}"
+											  automation:AutomationProperties.Name="{x:Static resources:UiText.EvolutionChain}">
+									<ItemsControl.ItemsPanel>
+										<ItemsPanelTemplate>
+											<StackPanel Spacing="2" />
+										</ItemsPanelTemplate>
+									</ItemsControl.ItemsPanel>
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="local:EvolutionStageViewModel">
+											<DockPanel>
+												<Border DockPanel.Dock="Left"
+														Width="{Binding IndentWidth}" />
+												<Button Classes="evolutionStage"
+														Classes.current="{Binding IsSelected}"
+														IsEnabled="{Binding CanSelect}"
+														Click="EvolutionStage_OnClick"
+														automation:AutomationProperties.Name="{Binding AccessibleName}">
+													<StackPanel>
+														<TextBlock Classes="stageName"
+																   Text="{Binding Name}" />
+														<TextBlock Classes="stageCondition"
+																   Text="{Binding Condition}"
+																   IsVisible="{Binding HasCondition}" />
+													</StackPanel>
+												</Button>
+											</DockPanel>
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+								<TextBlock Classes="stageCondition"
+										   Text="{x:Static resources:UiText.DoesNotEvolve}"
+										   IsVisible="{Binding SelectedSpeciesEvolution.DoesNotEvolve, FallbackValue=False}" />
+							</StackPanel>
+						</ScrollViewer>
+					</Border>
 				</Grid>
 
 				<Border Grid.Column="1"
