@@ -32,7 +32,20 @@ Adapt for the desktop:
 | Searching by name never matches a hidden `?????` name. | A search must not reveal an unseen species. Turn on "Show unseen Pokémon" to search those names. |
 | The state filters are All, Caught, Seen, and Not seen, one per row marker. | Each filter matches one marker, so Seen means seen but not caught. |
 | Ctrl+F (Cmd+F on macOS) focuses the search box, and Escape clears it. | Standard desktop shortcuts. |
+| Regional numbering comes from PokéAPI at runtime and isn't committed. | Avoids redistributing a dataset. See [Regional Pokédex](#regional-pokédex). |
 | Animations come last. | The structure and palette matter more than motion. |
+
+## Regional Pokédex
+
+When the save's game is known, the top bar shows a National and region selector, for example National and Unova. National is selected after each load.
+
+- The parser maps each save family to its regional Pokédex: FireRed and LeafGreen to Kanto, Ruby, Sapphire, and Emerald to Hoenn, Diamond and Pearl to original Sinnoh, Platinum to extended Sinnoh, HeartGold and SoulSilver to updated Johto, Black and White to original Unova, and Black 2 and White 2 to updated Unova.
+- The regional view lists only that region's species, in regional order, with regional numbers. Unova numbering starts at 000 (Victini), as in the games.
+- The seen and caught counts and completion in the top bar follow the selected view.
+- Searching by number matches the number shown in the current view.
+- While the numbering loads, the status bar says so. If it can't be loaded, the selector returns to National and the status bar explains why.
+
+`PokeApiRegionalPokedexProvider` in `src/FullDex.Infrastructure` retrieves and caches the numbering. The desktop depends only on the `IRegionalPokedexProvider` port.
 
 ## Where things live
 

@@ -1,0 +1,28 @@
+namespace FullDex.Domain;
+
+/// <summary>
+/// Identifies the regional Pokédex used by a game, which numbers species in the order of that region.
+/// </summary>
+public enum RegionalPokedex
+{
+    /// <summary>The Kanto Pokédex used by FireRed and LeafGreen.</summary>
+    Kanto,
+
+    /// <summary>The Hoenn Pokédex used by Ruby, Sapphire, and Emerald.</summary>
+    Hoenn,
+
+    /// <summary>The original Sinnoh Pokédex used by Diamond and Pearl.</summary>
+    OriginalSinnoh,
+
+    /// <summary>The extended Sinnoh Pokédex used by Platinum.</summary>
+    ExtendedSinnoh,
+
+    /// <summary>The updated Johto Pokédex used by HeartGold and SoulSilver.</summary>
+    UpdatedJohto,
+
+    /// <summary>The original Unova Pokédex used by Black and White.</summary>
+    OriginalUnova,
+
+    /// <summary>The updated Unova Pokédex used by Black 2 and White 2.</summary>
+    UpdatedUnova
+}

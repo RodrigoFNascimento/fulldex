@@ -77,6 +77,33 @@ public static class UiText
     /// <summary>Gets the top-bar Pokédex title format, with a platform name placeholder.</summary>
     public static string PlatformPokedexFormat => Get(nameof(PlatformPokedexFormat));
 
+    /// <summary>Gets the accessible name of the national and regional Pokédex selector.</summary>
+    public static string PokedexView => Get(nameof(PokedexView));
+
+    /// <summary>Gets the label of the national Pokédex option.</summary>
+    public static string PokedexNational => Get(nameof(PokedexNational));
+
+    /// <summary>Gets the Kanto region name.</summary>
+    public static string RegionKanto => Get(nameof(RegionKanto));
+
+    /// <summary>Gets the Hoenn region name.</summary>
+    public static string RegionHoenn => Get(nameof(RegionHoenn));
+
+    /// <summary>Gets the Sinnoh region name.</summary>
+    public static string RegionSinnoh => Get(nameof(RegionSinnoh));
+
+    /// <summary>Gets the Johto region name.</summary>
+    public static string RegionJohto => Get(nameof(RegionJohto));
+
+    /// <summary>Gets the Unova region name.</summary>
+    public static string RegionUnova => Get(nameof(RegionUnova));
+
+    /// <summary>Gets the status shown while a regional Pokédex loads, with a region name placeholder.</summary>
+    public static string LoadingRegionalPokedexFormat => Get(nameof(LoadingRegionalPokedexFormat));
+
+    /// <summary>Gets the status shown when regional Pokédex numbering can't be loaded.</summary>
+    public static string RegionalPokedexUnavailable => Get(nameof(RegionalPokedexUnavailable));
+
     /// <summary>Gets the completion label.</summary>
     public static string Completion => Get(nameof(Completion));
 

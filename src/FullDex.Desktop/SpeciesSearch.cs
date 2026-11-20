@@ -13,7 +13,7 @@ internal static class SpeciesSearch
     /// Returns the rows that match the query and the state filter, in their original order.
     /// </summary>
     /// <remarks>
-    /// A query of digits, optionally prefixed with <c>#</c>, matches the species with that exact number.
+    /// A query of digits, optionally prefixed with <c>#</c>, matches the species with that exact number in the Pokédex being shown.
     /// Any other query matches names that contain it, ignoring case and accents. Names that are hidden
     /// because the species has not been seen never match, so a search can't reveal them.
     /// </remarks>
@@ -53,7 +53,7 @@ internal static class SpeciesSearch
 
         if (speciesNumber is not null)
         {
-            return row.SpeciesId == speciesNumber;
+            return row.DisplayNumber == speciesNumber;
         }
 
         return row.ShowsIdentity

@@ -80,21 +80,39 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV3 save)
     {
-        return CreateReadResult(kind, save.MaxSpeciesID, save.GetSeen, save.GetCaught);
+        return CreateReadResult(kind, GetRegionalPokedex(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
     }
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV4 save)
     {
-        return CreateReadResult(kind, save.MaxSpeciesID, save.Dex.GetSeen, save.Dex.GetCaught);
+        return CreateReadResult(kind, GetRegionalPokedex(save), save.MaxSpeciesID, save.Dex.GetSeen, save.Dex.GetCaught);
     }
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV5 save)
     {
-        return CreateReadResult(kind, save.MaxSpeciesID, save.Zukan.GetSeen, save.Zukan.GetCaught);
+        return CreateReadResult(kind, GetRegionalPokedex(save), save.MaxSpeciesID, save.Zukan.GetSeen, save.Zukan.GetCaught);
     }
+
+    /// <summary>
+    /// Gets the regional Pokédex used by the game that created a save.
+    /// </summary>
+    /// <param name="save">The parsed save file.</param>
+    /// <returns>The regional Pokédex, or <see langword="null"/> when the game has none that FullDex supports.</returns>
+    internal static RegionalPokedex? GetRegionalPokedex(SaveFile save) => save switch
+    {
+        SAV3FRLG => RegionalPokedex.Kanto,
+        SAV3RS or SAV3E => RegionalPokedex.Hoenn,
+        SAV4DP => RegionalPokedex.OriginalSinnoh,
+        SAV4Pt => RegionalPokedex.ExtendedSinnoh,
+        SAV4HGSS => RegionalPokedex.UpdatedJohto,
+        SAV5BW => RegionalPokedex.OriginalUnova,
+        SAV5B2W2 => RegionalPokedex.UpdatedUnova,
+        _ => null
+    };
 
     private static SaveFileReadResult CreateReadResult(
         SaveFileKind kind,
+        RegionalPokedex? regionalPokedex,
         ushort maxSpeciesId,
         Func<ushort, bool> getSeen,
         Func<ushort, bool> getCaught)
@@ -110,6 +128,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
 
         return new SaveFileReadResult(
             kind,
-            PokedexProgressMapper.Map(seenFlags, caughtFlags));
+            PokedexProgressMapper.Map(seenFlags, caughtFlags),
+            regionalPokedex);
     }
 }

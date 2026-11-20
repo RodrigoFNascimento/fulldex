@@ -12,6 +12,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject
 {
     private Bitmap? sprite;
     private bool isRevealed;
+    private int displayNumber;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SpeciesStateViewModel"/> class.
@@ -22,6 +23,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject
     public SpeciesStateViewModel(int speciesId, string name, SpeciesProgressState progressState)
     {
         SpeciesId = speciesId;
+        displayNumber = speciesId;
         Name = name;
         ProgressState = progressState;
         SpriteUrl = PokespriteAssetCatalog.GetRegularSpriteUrl(name);
@@ -33,9 +35,14 @@ internal sealed class SpeciesStateViewModel : ObservableObject
     public int SpeciesId { get; }
 
     /// <summary>
+    /// Gets the species number in the Pokédex being shown: the national number, or the regional number in a regional view.
+    /// </summary>
+    public int DisplayNumber => displayNumber;
+
+    /// <summary>
     /// Gets the zero-padded species number shown in the Pokédex.
     /// </summary>
-    public string NumberText => SpeciesId.ToString("D3", CultureInfo.InvariantCulture);
+    public string NumberText => DisplayNumber.ToString("D3", CultureInfo.InvariantCulture);
 
     /// <summary>
     /// Gets the display name for the species.
@@ -118,6 +125,19 @@ internal sealed class SpeciesStateViewModel : ObservableObject
     public void SetSprite(Bitmap? sprite)
     {
         Sprite = sprite;
+    }
+
+    /// <summary>
+    /// Sets the species number shown in the Pokédex.
+    /// </summary>
+    /// <param name="number">The national or regional number to show.</param>
+    public void SetDisplayNumber(int number)
+    {
+        if (SetProperty(ref displayNumber, number, nameof(DisplayNumber)))
+        {
+            OnPropertyChanged(nameof(NumberText));
+            OnPropertyChanged(nameof(AccessibleName));
+        }
     }
 
     /// <summary>

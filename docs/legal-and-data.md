@@ -23,7 +23,9 @@ FullDex is a tool for reading save files supplied by the user. The repository di
 - [PKHeX.Core](https://github.com/kwsch/PKHeX) reads supported save-file formats. It remains an infrastructure dependency and is subject to its own license and terms.
 - [PokéSprite](https://github.com/msikma/pokesprite) supplies the regular Pokémon sprites displayed in the desktop species list. FullDex references the `pokemon-gen8/regular` assets from the repository's raw GitHub URL and does not redistribute sprite files. PokéSprite is published under the [MIT License](https://github.com/msikma/pokesprite/blob/master/license.md).
 
-The desktop application requires network access to load PokéSprite assets. If an asset cannot be loaded or a species name has no matching asset, the species number, name, and progress state remain available without the image.
+- [PokéAPI](https://pokeapi.co/) supplies regional Pokédex numbering for the regional view. FullDex requests the `pokedex` resource for the save's game at runtime, in line with the [PokéAPI fair use policy](https://pokeapi.co/docs/v2#fairuse), and doesn't commit or redistribute the data. Each response is cached in the user's local application data folder (`FullDex/pokeapi`) and reused without expiry, so each regional Pokédex is downloaded at most once per machine. Requests carry only the Pokédex name and a generic `FullDex` user agent.
+
+The desktop application requires network access to load PokéSprite assets. If an asset cannot be loaded or a species name has no matching asset, the species number, name, and progress state remain available without the image. If PokéAPI can't be reached and the regional Pokédex isn't cached, the app keeps the national view and says so in the status bar.
 
 ## Reference-data requirements
 

@@ -12,8 +12,11 @@ namespace FullDex.Desktop;
 internal sealed class MainWindowViewModel : ObservableObject
 {
     private readonly ISpeciesNameProvider speciesNameProvider;
+    private readonly IRegionalPokedexProvider? regionalPokedexProvider;
     private readonly PokespriteImageLoader spriteLoader;
     private CancellationTokenSource? spriteLoadCancellation;
+    private CancellationTokenSource? pokedexViewCancellation;
+    private string statusMessage = UiText.InitialStatus;
     private bool hasProgress;
     private string platformText = string.Empty;
     private string seenSummary = string.Empty;
@@ -21,7 +24,10 @@ internal sealed class MainWindowViewModel : ObservableObject
     private string completionSummary = string.Empty;
     private string diagnosticSummary = string.Empty;
     private IReadOnlyList<SpeciesStateViewModel> species = [];
+    private IReadOnlyList<SpeciesStateViewModel> viewSpecies = [];
     private IReadOnlyList<SpeciesStateViewModel> visibleSpecies = [];
+    private IReadOnlyList<PokedexViewOption> pokedexViews = [];
+    private PokedexViewOption? selectedPokedexView;
     private SpeciesStateViewModel? selectedSpecies;
     private string searchText = string.Empty;
     private SpeciesStateFilterOption selectedStateFilter;
@@ -32,11 +38,15 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
     /// </summary>
     /// <param name="speciesNameProvider">The provider used to resolve species display names.</param>
+    /// <param name="regionalPokedexProvider">The provider of regional Pokédex numbering, or <see langword="null"/> to offer only the national Pokédex.</param>
+    /// <param name="spriteLoader">The loader used to download species sprites.</param>
     public MainWindowViewModel(
         ISpeciesNameProvider speciesNameProvider,
+        IRegionalPokedexProvider? regionalPokedexProvider = null,
         PokespriteImageLoader? spriteLoader = null)
     {
         this.speciesNameProvider = speciesNameProvider ?? throw new ArgumentNullException(nameof(speciesNameProvider));
+        this.regionalPokedexProvider = regionalPokedexProvider;
         this.spriteLoader = spriteLoader ?? new PokespriteImageLoader();
         StateFilters =
         [
@@ -121,6 +131,55 @@ internal sealed class MainWindowViewModel : ObservableObject
         get => species;
         private set => SetProperty(ref species, value);
     }
+
+    /// <summary>
+    /// Gets or sets the message shown in the status bar.
+    /// </summary>
+    public string StatusMessage
+    {
+        get => statusMessage;
+        set => SetProperty(ref statusMessage, value ?? string.Empty);
+    }
+
+    /// <summary>
+    /// Gets the Pokédexes the species list can show: the national Pokédex and, when known, the save's regional Pokédex.
+    /// </summary>
+    public IReadOnlyList<PokedexViewOption> PokedexViews
+    {
+        get => pokedexViews;
+        private set
+        {
+            if (SetProperty(ref pokedexViews, value))
+            {
+                OnPropertyChanged(nameof(HasRegionalPokedex));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the loaded save has a regional Pokédex to switch to.
+    /// </summary>
+    public bool HasRegionalPokedex => PokedexViews.Count > 1;
+
+    /// <summary>
+    /// Gets or sets the Pokédex shown in the species list.
+    /// </summary>
+    public PokedexViewOption? SelectedPokedexView
+    {
+        get => selectedPokedexView;
+        set
+        {
+            if (value is not null && SetProperty(ref selectedPokedexView, value))
+            {
+                PokedexViewChange = ApplyPokedexViewAsync(value);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the task that completes when the most recent Pokédex view change has been applied.
+    /// </summary>
+    internal Task PokedexViewChange { get; private set; } = Task.CompletedTask;
 
     /// <summary>
     /// Gets the species rows that match the search text and the state filter.
@@ -213,13 +272,17 @@ internal sealed class MainWindowViewModel : ObservableObject
         SetDiagnosticSummary(string.Empty);
         HasProgress = true;
         PlatformText = string.Format(UiText.PlatformPokedexFormat, PlatformDisplayNames.Get(result.Kind));
-        SeenSummary = $"{progress.SeenCount} / {progress.TotalSpecies}";
-        CaughtSummary = $"{progress.CaughtCount} / {progress.TotalSpecies}";
-        CompletionSummary = string.Format(
-            UiText.CaughtProgressFormat,
-            FormatPercentage(progress.CaughtCount, progress.TotalSpecies));
         var rows = CreateSpeciesRows(progress, speciesNameProvider);
         Species = rows;
+        CancelPokedexViewLoad();
+        PokedexViews = result.RegionalPokedex is { } regionalPokedex && regionalPokedexProvider is not null
+            ? [PokedexViewOption.National, PokedexViewOption.ForRegion(regionalPokedex)]
+            : [PokedexViewOption.National];
+        selectedPokedexView = PokedexViews[0];
+        OnPropertyChanged(nameof(SelectedPokedexView));
+        PokedexViewChange = Task.CompletedTask;
+        viewSpecies = rows;
+        UpdateSummaries();
         spriteLoadCancellation?.Cancel();
         spriteLoadCancellation?.Dispose();
         spriteLoadCancellation = new CancellationTokenSource();
@@ -284,10 +347,80 @@ internal sealed class MainWindowViewModel : ObservableObject
         ApplySearch();
     }
 
+    private async Task ApplyPokedexViewAsync(PokedexViewOption option)
+    {
+        CancelPokedexViewLoad();
+        if (option.Pokedex is not { } regionalPokedex || regionalPokedexProvider is null)
+        {
+            ShowView(Species, Species.Select(row => row.SpeciesId).ToArray());
+            return;
+        }
+
+        var cancellation = new CancellationTokenSource();
+        pokedexViewCancellation = cancellation;
+        var previousStatus = StatusMessage;
+        StatusMessage = string.Format(UiText.LoadingRegionalPokedexFormat, option.Label);
+        try
+        {
+            var entries = await regionalPokedexProvider.GetEntriesAsync(regionalPokedex, cancellation.Token);
+            if (cancellation.IsCancellationRequested)
+            {
+                return;
+            }
+
+            var rowsBySpecies = Species.ToDictionary(row => row.SpeciesId);
+            var regionalEntries = entries.Where(entry => rowsBySpecies.ContainsKey(entry.SpeciesId)).ToArray();
+            ShowView(
+                regionalEntries.Select(entry => rowsBySpecies[entry.SpeciesId]).ToArray(),
+                regionalEntries.Select(entry => entry.RegionalNumber).ToArray());
+            StatusMessage = previousStatus;
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+        }
+        catch (RegionalPokedexUnavailableException)
+        {
+            if (!cancellation.IsCancellationRequested)
+            {
+                StatusMessage = UiText.RegionalPokedexUnavailable;
+                SelectedPokedexView = PokedexViews[0];
+            }
+        }
+    }
+
+    private void CancelPokedexViewLoad()
+    {
+        pokedexViewCancellation?.Cancel();
+        pokedexViewCancellation?.Dispose();
+        pokedexViewCancellation = null;
+    }
+
+    private void ShowView(IReadOnlyList<SpeciesStateViewModel> rows, IReadOnlyList<int> displayNumbers)
+    {
+        for (var index = 0; index < rows.Count; index++)
+        {
+            rows[index].SetDisplayNumber(displayNumbers[index]);
+        }
+
+        viewSpecies = rows;
+        UpdateSummaries();
+        ApplySearch();
+    }
+
+    private void UpdateSummaries()
+    {
+        var total = viewSpecies.Count;
+        var seen = viewSpecies.Count(row => !row.IsNotSeen);
+        var caught = viewSpecies.Count(row => row.IsCaught);
+        SeenSummary = $"{seen} / {total}";
+        CaughtSummary = $"{caught} / {total}";
+        CompletionSummary = string.Format(UiText.CaughtProgressFormat, FormatPercentage(caught, total));
+    }
+
     private void ApplySearch()
     {
         var previousSelection = SelectedSpecies;
-        var matches = SpeciesSearch.Filter(Species, SearchText, selectedStateFilter.Filter);
+        var matches = SpeciesSearch.Filter(viewSpecies, SearchText, selectedStateFilter.Filter);
         VisibleSpecies = matches;
         SelectedSpecies = previousSelection is not null && matches.Contains(previousSelection)
             ? previousSelection

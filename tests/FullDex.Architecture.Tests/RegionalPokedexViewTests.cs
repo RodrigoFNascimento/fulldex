@@ -1,0 +1,155 @@
+using FullDex.Application;
+using FullDex.Desktop;
+using FullDex.Desktop.Resources;
+using FullDex.Domain;
+using NSubstitute;
+using NSubstitute.ExceptionExtensions;
+using Xunit;
+
+namespace FullDex.Architecture.Tests;
+
+/// <summary>
+/// Verifies switching the species list between the national and regional Pokédex.
+/// </summary>
+public sealed class RegionalPokedexViewTests
+{
+    /// <summary>Verifies that a save with a regional Pokédex offers National and the region, with National selected.</summary>
+    [Fact]
+    public void Save_with_regional_pokedex_offers_national_and_region()
+    {
+        // Arrange
+        var viewModel = new MainWindowViewModel(CreateNameProvider(), Substitute.For<IRegionalPokedexProvider>());
+
+        // Act
+        viewModel.ShowProgress(CreateResult(RegionalPokedex.UpdatedUnova));
+
+        // Assert
+        Assert.True(viewModel.HasRegionalPokedex);
+        Assert.Equal([null, RegionalPokedex.UpdatedUnova], viewModel.PokedexViews.Select(view => view.Pokedex));
+        Assert.Null(viewModel.SelectedPokedexView?.Pokedex);
+    }
+
+    /// <summary>Verifies that only the national Pokédex is offered when the regional Pokédex is unknown.</summary>
+    [Fact]
+    public void Save_without_regional_pokedex_offers_only_national()
+    {
+        // Arrange
+        var viewModel = new MainWindowViewModel(CreateNameProvider(), Substitute.For<IRegionalPokedexProvider>());
+
+        // Act
+        viewModel.ShowProgress(CreateResult(regionalPokedex: null));
+
+        // Assert
+        Assert.False(viewModel.HasRegionalPokedex);
+        Assert.Single(viewModel.PokedexViews);
+    }
+
+    /// <summary>Verifies that the regional view lists its species in regional order, numbers, and counts.</summary>
+    [Fact]
+    public async Task Regional_view_shows_regional_order_numbers_and_counts()
+    {
+        // Arrange
+        var provider = Substitute.For<IRegionalPokedexProvider>();
+        provider.GetEntriesAsync(RegionalPokedex.UpdatedUnova, Arg.Any<CancellationToken>())
+            .Returns(new ValueTask<IReadOnlyList<RegionalPokedexEntry>>(
+            [
+                new RegionalPokedexEntry(0, 4),
+                new RegionalPokedexEntry(1, 2),
+                new RegionalPokedexEntry(2, 999)
+            ]));
+        var viewModel = new MainWindowViewModel(CreateNameProvider(), provider);
+        viewModel.ShowProgress(CreateResult(RegionalPokedex.UpdatedUnova));
+
+        // Act
+        viewModel.SelectedPokedexView = viewModel.PokedexViews[1];
+        await viewModel.PokedexViewChange;
+
+        // Assert
+        Assert.Equal([4, 2], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
+        Assert.Equal(["000", "001"], viewModel.VisibleSpecies.Select(row => row.NumberText));
+        Assert.Equal("1 / 2", viewModel.CaughtSummary);
+        Assert.Equal("2 / 2", viewModel.SeenSummary);
+    }
+
+    /// <summary>Verifies that a number search matches the regional number in the regional view.</summary>
+    [Fact]
+    public async Task Number_search_uses_regional_numbers_in_regional_view()
+    {
+        // Arrange
+        var provider = Substitute.For<IRegionalPokedexProvider>();
+        provider.GetEntriesAsync(RegionalPokedex.Hoenn, Arg.Any<CancellationToken>())
+            .Returns(new ValueTask<IReadOnlyList<RegionalPokedexEntry>>(
+            [
+                new RegionalPokedexEntry(1, 3),
+                new RegionalPokedexEntry(2, 1)
+            ]));
+        var viewModel = new MainWindowViewModel(CreateNameProvider(), provider);
+        viewModel.ShowProgress(CreateResult(RegionalPokedex.Hoenn));
+        viewModel.SelectedPokedexView = viewModel.PokedexViews[1];
+        await viewModel.PokedexViewChange;
+
+        // Act
+        viewModel.SearchText = "1";
+
+        // Assert
+        Assert.Equal([3], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
+    }
+
+    /// <summary>Verifies that switching back to National restores national numbers and every species.</summary>
+    [Fact]
+    public async Task Switching_back_to_national_restores_national_numbers()
+    {
+        // Arrange
+        var provider = Substitute.For<IRegionalPokedexProvider>();
+        provider.GetEntriesAsync(RegionalPokedex.Hoenn, Arg.Any<CancellationToken>())
+            .Returns(new ValueTask<IReadOnlyList<RegionalPokedexEntry>>([new RegionalPokedexEntry(1, 3)]));
+        var viewModel = new MainWindowViewModel(CreateNameProvider(), provider);
+        viewModel.ShowProgress(CreateResult(RegionalPokedex.Hoenn));
+        viewModel.SelectedPokedexView = viewModel.PokedexViews[1];
+        await viewModel.PokedexViewChange;
+
+        // Act
+        viewModel.SelectedPokedexView = viewModel.PokedexViews[0];
+        await viewModel.PokedexViewChange;
+
+        // Assert
+        Assert.Equal([1, 2, 3, 4], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
+        Assert.Equal("003", viewModel.Species[2].NumberText);
+    }
+
+    /// <summary>Verifies that unavailable numbering falls back to National and explains why in the status bar.</summary>
+    [Fact]
+    public async Task Unavailable_numbering_falls_back_to_national()
+    {
+        // Arrange
+        var provider = Substitute.For<IRegionalPokedexProvider>();
+        provider.GetEntriesAsync(Arg.Any<RegionalPokedex>(), Arg.Any<CancellationToken>())
+            .Throws(new RegionalPokedexUnavailableException("offline"));
+        var viewModel = new MainWindowViewModel(CreateNameProvider(), provider);
+        viewModel.ShowProgress(CreateResult(RegionalPokedex.Kanto));
+
+        // Act
+        viewModel.SelectedPokedexView = viewModel.PokedexViews[1];
+        await viewModel.PokedexViewChange;
+
+        // Assert
+        Assert.Null(viewModel.SelectedPokedexView?.Pokedex);
+        Assert.Equal(4, viewModel.VisibleSpecies.Count);
+        Assert.Equal(UiText.RegionalPokedexUnavailable, viewModel.StatusMessage);
+    }
+
+    private static ISpeciesNameProvider CreateNameProvider()
+    {
+        var nameProvider = Substitute.For<ISpeciesNameProvider>();
+        nameProvider.GetName(Arg.Any<int>()).Returns(callInfo => $"Species {callInfo.Arg<int>()}");
+        return nameProvider;
+    }
+
+    private static SaveFileReadResult CreateResult(RegionalPokedex? regionalPokedex)
+    {
+        var seen = new HashSet<int> { 1, 2, 4 };
+        var caught = new HashSet<int> { 4 };
+        var progress = new PokedexProgress(seen.Count, caught.Count, 4, seen, caught);
+        return new SaveFileReadResult(SaveFileKind.NintendoDs, progress, regionalPokedex);
+    }
+}

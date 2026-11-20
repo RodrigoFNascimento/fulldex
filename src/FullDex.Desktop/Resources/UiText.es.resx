@@ -37,4 +37,13 @@
   <data name="PlatformNintendoDs" xml:space="preserve"><value>Nintendo DS</value></data>
   <data name="PlatformUnknown" xml:space="preserve"><value>Plataforma desconocida</value></data>
   <data name="PlatformPokedexFormat" xml:space="preserve"><value>Pokédex de {0}</value></data>
+  <data name="PokedexView" xml:space="preserve"><value>Vista de la Pokédex</value></data>
+  <data name="PokedexNational" xml:space="preserve"><value>Nacional</value></data>
+  <data name="RegionKanto" xml:space="preserve"><value>Kanto</value></data>
+  <data name="RegionHoenn" xml:space="preserve"><value>Hoenn</value></data>
+  <data name="RegionSinnoh" xml:space="preserve"><value>Sinnoh</value></data>
+  <data name="RegionJohto" xml:space="preserve"><value>Johto</value></data>
+  <data name="RegionUnova" xml:space="preserve"><value>Teselia</value></data>
+  <data name="LoadingRegionalPokedexFormat" xml:space="preserve"><value>Cargando la Pokédex de {0}...</value></data>
+  <data name="RegionalPokedexUnavailable" xml:space="preserve"><value>No se pudo cargar la Pokédex regional. Comprueba tu conexión a internet e inténtalo de nuevo.</value></data>
 </root>

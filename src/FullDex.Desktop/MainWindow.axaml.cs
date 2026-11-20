@@ -18,12 +18,18 @@ public partial class MainWindow : Window
     /// </summary>
     /// <param name="saveFileReader">The service used to read save files.</param>
     /// <param name="speciesNameProvider">The provider used to resolve species display names.</param>
-    public MainWindow(SaveFileReader saveFileReader, ISpeciesNameProvider speciesNameProvider)
+    /// <param name="regionalPokedexProvider">The provider of regional Pokédex numbering.</param>
+    public MainWindow(
+        SaveFileReader saveFileReader,
+        ISpeciesNameProvider speciesNameProvider,
+        IRegionalPokedexProvider regionalPokedexProvider)
     {
         this.saveFileReader = saveFileReader;
-        DataContext = new MainWindowViewModel(speciesNameProvider);
+        DataContext = new MainWindowViewModel(speciesNameProvider, regionalPokedexProvider);
         InitializeComponent();
     }
+
+    private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;
 
     /// <summary>
     /// Loads a save file and updates the window status.
@@ -37,13 +43,13 @@ public partial class MainWindow : Window
         if (outcome.Succeeded)
         {
             var result = outcome.Result!;
-            ((MainWindowViewModel)DataContext!).ShowProgress(result);
-            StatusText.Text = string.Format(UiText.LoadedSaveFormat, PlatformDisplayNames.Get(result.Kind));
+            ViewModel.ShowProgress(result);
+            ViewModel.StatusMessage = string.Format(UiText.LoadedSaveFormat, PlatformDisplayNames.Get(result.Kind));
         }
         else
         {
-            ((MainWindowViewModel)DataContext!).ShowDiagnostic(outcome);
-            StatusText.Text = outcome.ErrorMessage;
+            ViewModel.ShowDiagnostic(outcome);
+            ViewModel.StatusMessage = outcome.ErrorMessage ?? string.Empty;
         }
     }
 
@@ -111,7 +117,7 @@ public partial class MainWindow : Window
 
     private async Task LoadStorageFileAsync(IStorageFile file)
     {
-        StatusText.Text = string.Format(UiText.ReadingFileFormat, file.Name);
+        ViewModel.StatusMessage = string.Format(UiText.ReadingFileFormat, file.Name);
 
         await using var saveFile = await file.OpenReadAsync();
         await LoadSaveFileAsync(saveFile);
