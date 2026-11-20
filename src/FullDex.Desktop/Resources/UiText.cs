@@ -200,6 +200,18 @@ public static class UiText
     /// <summary>Gets the note shown when move power and categories can't be loaded.</summary>
     public static string MoveDataUnavailable => Get(nameof(MoveDataUnavailable));
 
+    /// <summary>Gets the level format of an encounter, with a level placeholder.</summary>
+    public static string LevelFormat => Get(nameof(LevelFormat));
+
+    /// <summary>Gets the level range format of an encounter, with lowest and highest level placeholders.</summary>
+    public static string LevelRangeFormat => Get(nameof(LevelRangeFormat));
+
+    /// <summary>Gets the accessible name of the Area tab content.</summary>
+    public static string SpeciesLocations => Get(nameof(SpeciesLocations));
+
+    /// <summary>Gets the note shown for a species that can't be found in the save's game.</summary>
+    public static string NotFoundInGame => Get(nameof(NotFoundInGame));
+
     /// <summary>Gets the value shown while a name loads.</summary>
     public static string LoadingValue => Get(nameof(LoadingValue));
 

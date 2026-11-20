@@ -34,6 +34,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SpeciesTypeEffectivenessViewModel? selectedSpeciesTypeEffectiveness;
     private SpeciesAbilitiesViewModel? selectedSpeciesAbilities;
     private SpeciesEvolutionViewModel? selectedSpeciesEvolution;
+    private SpeciesLocationsViewModel? selectedSpeciesLocations;
     private IReadOnlyList<SpeciesDataRow> selectedSpeciesGameDataRows = [];
     private CancellationTokenSource? spriteLoadCancellation;
     private CancellationTokenSource? pokedexViewCancellation;
@@ -322,6 +323,15 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets the areas shown in the Area tab, or <see langword="null"/> when the selected species doesn't show them.
+    /// </summary>
+    public SpeciesLocationsViewModel? SelectedSpeciesLocations
+    {
+        get => selectedSpeciesLocations;
+        private set => SetProperty(ref selectedSpeciesLocations, value);
+    }
+
+    /// <summary>
     /// Gets the moves shown in the Moves tab, or <see langword="null"/> when the selected species doesn't show them.
     /// </summary>
     public SpeciesMovesViewModel? SelectedSpeciesMoves
@@ -405,6 +415,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// Gets a value indicating whether the Stats tab is shown in the detail panel.
     /// </summary>
     public bool IsStatsTabSelected => SelectedDetailTab?.Tab == SpeciesDetailTab.Stats;
+
+    /// <summary>
+    /// Gets a value indicating whether the Area tab is shown in the detail panel.
+    /// </summary>
+    public bool IsAreaTabSelected => SelectedDetailTab?.Tab == SpeciesDetailTab.Area;
 
     /// <summary>
     /// Gets a value indicating whether the Moves tab is shown in the detail panel.
@@ -788,6 +803,9 @@ internal sealed class MainWindowViewModel : ObservableObject
             && SpeciesMovesViewModel.HasMoves(learnset)
                 ? learnset
                 : null;
+        SelectedSpeciesLocations = source?.Provider.GetLocations(source.Value.SpeciesId, source.Value.Game, language) is { } locations
+            ? SpeciesLocationsViewModel.FromLocations(locations, culture)
+            : null;
         SelectedSpeciesEvolution = SelectedSpecies is { } selected
             && source?.Provider.GetEvolutionChain(source.Value.SpeciesId, source.Value.Game, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) is { } chain
                 ? SpeciesEvolutionViewModel.FromChain(
@@ -814,6 +832,11 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SelectedSpeciesEvolution is not null)
             {
                 tabs.Add(SpeciesDetailTabOption.For(SpeciesDetailTab.Evolution));
+            }
+
+            if (SelectedSpeciesLocations is not null)
+            {
+                tabs.Add(SpeciesDetailTabOption.For(SpeciesDetailTab.Area));
             }
         }
 
@@ -848,6 +871,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             OnPropertyChanged(nameof(IsStatsTabSelected));
             OnPropertyChanged(nameof(IsEvolutionTabSelected));
             OnPropertyChanged(nameof(IsMovesTabSelected));
+            OnPropertyChanged(nameof(IsAreaTabSelected));
         }
 
         MovesChange = LoadMovesAsync();

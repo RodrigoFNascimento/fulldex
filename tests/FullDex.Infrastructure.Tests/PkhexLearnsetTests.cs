@@ -91,7 +91,7 @@ public sealed class PkhexLearnsetTests
         Assert.Contains(egg, move => move.MoveId == 200 && move.Name == "Enfado");
     }
 
-    /// <summary>Verifies that every species of every supported game has a learnset and an evolution family.</summary>
+    /// <summary>Verifies that every species of every supported game has a learnset, an evolution family, and locations.</summary>
     [Fact]
     public void Every_species_of_every_game_has_reference_data()
     {
@@ -102,7 +102,9 @@ public sealed class PkhexLearnsetTests
         // Act
         var missing = games
             .SelectMany(game => Enumerable.Range(1, game is RegionalPokedex.Kanto or RegionalPokedex.Hoenn ? 386 : game is RegionalPokedex.OriginalUnova or RegionalPokedex.UpdatedUnova ? 649 : 493)
-                .Where(species => provider.GetLearnset(species, game, "en") is null || provider.GetEvolutionChain(species, game, "en") is null)
+                .Where(species => provider.GetLearnset(species, game, "en") is null
+                    || provider.GetEvolutionChain(species, game, "en") is null
+                    || provider.GetLocations(species, game, "en") is null)
                 .Select(species => (game, species)))
             .ToArray();
 

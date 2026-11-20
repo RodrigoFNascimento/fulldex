@@ -162,6 +162,7 @@ public sealed class SpeciesListViewModelTests
     {
         // Arrange
         var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
+        statsProvider.GetLocations(Arg.Any<int>(), Arg.Any<RegionalPokedex>(), Arg.Any<string>()).Returns((IReadOnlyList<SpeciesLocation>?)null);
         statsProvider.GetBaseStats(1, RegionalPokedex.OriginalUnova).Returns(new SpeciesBaseStats(45, 49, 49, 65, 65, 45));
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: statsProvider);
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 1 }, new HashSet<int> { 1 });
@@ -181,6 +182,7 @@ public sealed class SpeciesListViewModelTests
     {
         // Arrange
         var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
+        statsProvider.GetLocations(Arg.Any<int>(), Arg.Any<RegionalPokedex>(), Arg.Any<string>()).Returns((IReadOnlyList<SpeciesLocation>?)null);
         statsProvider.GetBaseStats(1, RegionalPokedex.OriginalUnova).Returns(new SpeciesBaseStats(45, 49, 49, 65, 65, 45));
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: statsProvider);
         var progress = new PokedexProgress(1, 0, 3, new HashSet<int> { 1 }, new HashSet<int>());
@@ -222,6 +224,7 @@ public sealed class SpeciesListViewModelTests
     {
         // Arrange
         var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
+        statsProvider.GetLocations(Arg.Any<int>(), Arg.Any<RegionalPokedex>(), Arg.Any<string>()).Returns((IReadOnlyList<SpeciesLocation>?)null);
         statsProvider.GetBaseStats(Arg.Any<int>(), Arg.Any<RegionalPokedex>()).Returns((SpeciesBaseStats?)null);
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: statsProvider);
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 1 }, new HashSet<int> { 1 });

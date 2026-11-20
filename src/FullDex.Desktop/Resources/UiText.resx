@@ -171,6 +171,23 @@
   <data name="UnknownValue" xml:space="preserve"><value>?</value></data>
   <data name="SpeciesMoves" xml:space="preserve"><value>Moves the species learns</value></data>
   <data name="MoveDataUnavailable" xml:space="preserve"><value>Move power and categories couldn't be loaded.</value></data>
+  <data name="EncounterWalking" xml:space="preserve"><value>Walking</value></data>
+  <data name="EncounterSurfing" xml:space="preserve"><value>Surfing</value></data>
+  <data name="EncounterOldRod" xml:space="preserve"><value>Old Rod</value></data>
+  <data name="EncounterGoodRod" xml:space="preserve"><value>Good Rod</value></data>
+  <data name="EncounterSuperRod" xml:space="preserve"><value>Super Rod</value></data>
+  <data name="EncounterRockSmash" xml:space="preserve"><value>Rock Smash</value></data>
+  <data name="EncounterHeadbutt" xml:space="preserve"><value>Headbutt</value></data>
+  <data name="EncounterSwarm" xml:space="preserve"><value>Swarm</value></data>
+  <data name="EncounterHoneyTree" xml:space="preserve"><value>Honey tree</value></data>
+  <data name="EncounterBugContest" xml:space="preserve"><value>Bug-Catching Contest</value></data>
+  <data name="EncounterHiddenGrotto" xml:space="preserve"><value>Hidden Grotto</value></data>
+  <data name="EncounterSpecial" xml:space="preserve"><value>Gift or special encounter</value></data>
+  <data name="EncounterTrade" xml:space="preserve"><value>In-game trade</value></data>
+  <data name="LevelFormat" xml:space="preserve"><value>Lv. {0}</value></data>
+  <data name="LevelRangeFormat" xml:space="preserve"><value>Lv. {0}–{1}</value></data>
+  <data name="SpeciesLocations" xml:space="preserve"><value>Areas where the species is found</value></data>
+  <data name="NotFoundInGame" xml:space="preserve"><value>Not found in this game. Evolve, breed, or trade for it.</value></data>
   <data name="LoadingValue" xml:space="preserve"><value>Loading…</value></data>
   <data name="NameUnavailable" xml:space="preserve"><value>Couldn't be loaded</value></data>
   <data name="SpeciesData" xml:space="preserve"><value>Species data</value></data>

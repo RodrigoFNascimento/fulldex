@@ -97,6 +97,18 @@ public interface ISpeciesGameDataProvider
     /// share the regional Pokédex disagree on is <see langword="null"/>.
     /// </returns>
     SpeciesLearnset? GetLearnset(int speciesId, RegionalPokedex game, string languageCode);
+
+    /// <summary>
+    /// Gets the areas and encounter methods where a species is found in the save's game.
+    /// </summary>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="game">The regional Pokédex of the save's game, which selects that game's encounters.</param>
+    /// <param name="languageCode">The two-letter code of the preferred language of area and game names. English is used when the language has no text.</param>
+    /// <returns>
+    /// The locations, which are empty when the species can't be found in the game, or <see langword="null"/> when the
+    /// game doesn't have the species.
+    /// </returns>
+    IReadOnlyList<SpeciesLocation>? GetLocations(int speciesId, RegionalPokedex game, string languageCode);
 }
 
 /// <summary>

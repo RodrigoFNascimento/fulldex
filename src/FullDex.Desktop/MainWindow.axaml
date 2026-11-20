@@ -515,6 +515,44 @@
 							</StackPanel>
 						</ScrollViewer>
 					</Border>
+					<Border Grid.Row="3"
+							Classes="statsBox"
+							IsVisible="{Binding IsAreaTabSelected}">
+						<ScrollViewer>
+							<StackPanel Margin="0,0,8,0">
+								<ItemsControl ItemsSource="{Binding SelectedSpeciesLocations.Rows, FallbackValue={x:Null}}"
+											  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesLocations}">
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="local:SpeciesLocationRow">
+											<Border Classes="moveRow"
+													automation:AutomationProperties.Name="{Binding AccessibleName}">
+												<Grid ColumnDefinitions="*,Auto">
+													<StackPanel>
+														<TextBlock Classes="stageName"
+																   Text="{Binding AreaName}"
+																   TextTrimming="CharacterEllipsis" />
+														<TextBlock Classes="stageCondition"
+																   Text="{Binding Method}" />
+													</StackPanel>
+													<StackPanel Grid.Column="1"
+																HorizontalAlignment="Right">
+														<TextBlock Classes="statValue"
+																   Text="{Binding Levels}" />
+														<TextBlock Classes="stageCondition statValue"
+																   Text="{Binding Versions}"
+																   IsVisible="{Binding HasVersions}" />
+													</StackPanel>
+												</Grid>
+											</Border>
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+								<TextBlock Classes="stageCondition"
+										   Text="{x:Static resources:UiText.NotFoundInGame}"
+										   IsVisible="{Binding SelectedSpeciesLocations.IsNotFound, FallbackValue=False}" />
+							</StackPanel>
+						</ScrollViewer>
+					</Border>
 				</Grid>
 
 				<Border Grid.Column="1"
