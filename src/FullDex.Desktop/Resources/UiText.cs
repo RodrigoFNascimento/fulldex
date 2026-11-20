@@ -107,6 +107,21 @@ public static class UiText
     /// <summary>Gets the label of a species' hidden ability.</summary>
     public static string HiddenAbilityLabel => Get(nameof(HiddenAbilityLabel));
 
+    /// <summary>Gets the label of a species' catch rate.</summary>
+    public static string CatchRateLabel => Get(nameof(CatchRateLabel));
+
+    /// <summary>Gets the label of a species' effort value yield.</summary>
+    public static string EffortValueYieldLabel => Get(nameof(EffortValueYieldLabel));
+
+    /// <summary>Gets the label of a species' base experience yield.</summary>
+    public static string BaseExperienceLabel => Get(nameof(BaseExperienceLabel));
+
+    /// <summary>Gets the label of a species' leveling rate.</summary>
+    public static string LevelingRateLabel => Get(nameof(LevelingRateLabel));
+
+    /// <summary>Gets the label of a species' base friendship.</summary>
+    public static string BaseFriendshipLabel => Get(nameof(BaseFriendshipLabel));
+
     /// <summary>Gets the value shown while a name loads.</summary>
     public static string LoadingValue => Get(nameof(LoadingValue));
 

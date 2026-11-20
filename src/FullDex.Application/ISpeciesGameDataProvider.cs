@@ -43,6 +43,17 @@ public interface ISpeciesGameDataProvider
     /// regional Pokédex disagree on its abilities.
     /// </returns>
     SpeciesAbilities? GetAbilities(int speciesId, RegionalPokedex game);
+
+    /// <summary>
+    /// Gets the catching and training values of a species in the save's game.
+    /// </summary>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="game">The regional Pokédex of the save's game, which selects that game's values.</param>
+    /// <returns>
+    /// The values, or <see langword="null"/> when the game doesn't have the species. A value the games that share the
+    /// regional Pokédex disagree on is <see langword="null"/>.
+    /// </returns>
+    SpeciesTrainingData? GetTrainingData(int speciesId, RegionalPokedex game);
 }
 
 /// <summary>

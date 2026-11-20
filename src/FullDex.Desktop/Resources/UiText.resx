@@ -90,6 +90,17 @@
   <data name="AbilityLabel" xml:space="preserve"><value>Ability</value></data>
   <data name="AbilitiesLabel" xml:space="preserve"><value>Abilities</value></data>
   <data name="HiddenAbilityLabel" xml:space="preserve"><value>Hidden ability</value></data>
+  <data name="CatchRateLabel" xml:space="preserve"><value>Catch rate</value></data>
+  <data name="EffortValueYieldLabel" xml:space="preserve"><value>EV yield</value></data>
+  <data name="BaseExperienceLabel" xml:space="preserve"><value>Base exp.</value></data>
+  <data name="LevelingRateLabel" xml:space="preserve"><value>Leveling rate</value></data>
+  <data name="BaseFriendshipLabel" xml:space="preserve"><value>Base friendship</value></data>
+  <data name="LevelingRateMediumFast" xml:space="preserve"><value>Medium Fast</value></data>
+  <data name="LevelingRateErratic" xml:space="preserve"><value>Erratic</value></data>
+  <data name="LevelingRateFluctuating" xml:space="preserve"><value>Fluctuating</value></data>
+  <data name="LevelingRateMediumSlow" xml:space="preserve"><value>Medium Slow</value></data>
+  <data name="LevelingRateFast" xml:space="preserve"><value>Fast</value></data>
+  <data name="LevelingRateSlow" xml:space="preserve"><value>Slow</value></data>
   <data name="LoadingValue" xml:space="preserve"><value>Loading…</value></data>
   <data name="NameUnavailable" xml:space="preserve"><value>Couldn't be loaded</value></data>
   <data name="SpeciesData" xml:space="preserve"><value>Species data</value></data>

@@ -28,6 +28,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SpeciesStatsViewModel? selectedSpeciesStats;
     private SpeciesTypeEffectivenessViewModel? selectedSpeciesTypeEffectiveness;
     private SpeciesAbilitiesViewModel? selectedSpeciesAbilities;
+    private IReadOnlyList<SpeciesDataRow> selectedSpeciesTrainingRows = [];
     private CancellationTokenSource? spriteLoadCancellation;
     private CancellationTokenSource? pokedexViewCancellation;
     private string statusMessage = UiText.InitialStatus;
@@ -321,8 +322,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         {
             if (SetProperty(ref selectedSpeciesAbilities, value))
             {
-                OnPropertyChanged(nameof(SelectedSpeciesDataRows));
-                OnPropertyChanged(nameof(HasSelectedSpeciesDataRows));
+                OnSelectedSpeciesDataRowsChanged();
             }
         }
     }
@@ -330,7 +330,8 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <summary>
     /// Gets the reference data rows shown in the Info tab below the Pokédex description, in display order.
     /// </summary>
-    public IReadOnlyList<SpeciesDataRow> SelectedSpeciesDataRows => SelectedSpeciesAbilities?.Rows ?? [];
+    public IReadOnlyList<SpeciesDataRow> SelectedSpeciesDataRows =>
+        [.. SelectedSpeciesAbilities?.Rows ?? [], .. selectedSpeciesTrainingRows];
 
     /// <summary>
     /// Gets a value indicating whether the Info tab shows reference data rows.
@@ -701,6 +702,9 @@ internal sealed class MainWindowViewModel : ObservableObject
         SelectedSpeciesTypeEffectiveness = source?.Provider.GetTypes(source.Value.SpeciesId, source.Value.Game) is { } types
             ? SpeciesTypeEffectivenessViewModel.FromTypes(types, source.Value.Game)
             : null;
+        SetSelectedSpeciesTrainingRows(source?.Provider.GetTrainingData(source.Value.SpeciesId, source.Value.Game) is { } training
+            ? SpeciesTrainingRows.Create(training, culture)
+            : []);
         var tabs = new List<SpeciesDetailTabOption>();
         if (SelectedSpecies is not null)
         {
@@ -717,6 +721,21 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         SetSelectedDetailTab(DetailTabs.FirstOrDefault(option => option.Tab == preferredDetailTab) ?? DetailTabs.FirstOrDefault());
+    }
+
+    private void SetSelectedSpeciesTrainingRows(IReadOnlyList<SpeciesDataRow> rows)
+    {
+        if (!rows.SequenceEqual(selectedSpeciesTrainingRows))
+        {
+            selectedSpeciesTrainingRows = rows;
+            OnSelectedSpeciesDataRowsChanged();
+        }
+    }
+
+    private void OnSelectedSpeciesDataRowsChanged()
+    {
+        OnPropertyChanged(nameof(SelectedSpeciesDataRows));
+        OnPropertyChanged(nameof(HasSelectedSpeciesDataRows));
     }
 
     private void SetSelectedDetailTab(SpeciesDetailTabOption? option)

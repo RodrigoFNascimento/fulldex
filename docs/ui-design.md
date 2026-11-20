@@ -118,6 +118,12 @@ The abilities come from the save's game, so a Gengar in a Generation V save show
 
 `PokeApiGameTextProvider` in `src/FullDex.Infrastructure` retrieves and caches the names. The desktop depends only on the `IGameTextProvider` port.
 
+### Catching and training
+
+After the abilities, the Info tab shows the catch rate, the EV yield, the base experience yield, the leveling rate, and the base friendship. The EV yield lists only the stats the species gives, for example "2 Sp. Atk, 1 Sp. Def", with the same stat names as the Stats tab. The leveling rate uses the games' names: Erratic, Fast, Medium Fast, Medium Slow, Slow, and Fluctuating.
+
+The values come from the save's game. When the games that share the save's regional Pokédex disagree on one of them, only that row is left out.
+
 ### Type effectiveness
 
 Below the base stats, the Stats tab shows the damage the species takes from each attacking type, grouped by multiplier: ×4, ×2, ×½, ×¼, and ×0. Each group lists its types as type badges, and types that deal regular damage aren't listed. A screen reader announces each group as the multiplier in words followed by the types, for example "Quarter damage: Grass".

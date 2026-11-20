@@ -312,6 +312,62 @@ public sealed class SpeciesListViewModelTests
         Assert.NotNull(viewModel.SelectedSpeciesTypeEffectiveness);
     }
 
+    /// <summary>Verifies that the training rows follow the Info tab order and format the EV yield with stat names.</summary>
+    [Fact]
+    public void Training_rows_follow_info_tab_order()
+    {
+        // Arrange
+        var data = new SpeciesTrainingData(45, new EffortValueYield(0, 0, 0, 2, 1, 0), 64, LevelingRate.MediumSlow, 70);
+
+        // Act
+        var rows = SpeciesTrainingRows.Create(data, CultureInfo.InvariantCulture);
+
+        // Assert
+        Assert.Equal(
+            [
+                new SpeciesDataRow(UiText.CatchRateLabel, "45"),
+                new SpeciesDataRow(UiText.EffortValueYieldLabel, $"2 {UiText.SpecialAttackStat}, 1 {UiText.SpecialDefenseStat}"),
+                new SpeciesDataRow(UiText.BaseExperienceLabel, "64"),
+                new SpeciesDataRow(UiText.LevelingRateLabel, UiText.Get("LevelingRateMediumSlow")),
+                new SpeciesDataRow(UiText.BaseFriendshipLabel, "70")
+            ],
+            rows);
+    }
+
+    /// <summary>Verifies that a training value the save's games disagree on is left out.</summary>
+    [Fact]
+    public void Training_rows_leave_out_unknown_values()
+    {
+        // Arrange
+        var data = new SpeciesTrainingData(3, null, 270, LevelingRate.Slow, 0);
+
+        // Act
+        var rows = SpeciesTrainingRows.Create(data, CultureInfo.InvariantCulture);
+
+        // Assert
+        Assert.DoesNotContain(rows, row => row.Label == UiText.EffortValueYieldLabel);
+        Assert.Equal(4, rows.Count);
+    }
+
+    /// <summary>Verifies that a caught species shows its training rows in the Info tab.</summary>
+    [Fact]
+    public void Caught_species_shows_training_rows()
+    {
+        // Arrange
+        var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
+        gameDataProvider.GetTrainingData(1, RegionalPokedex.OriginalUnova)
+            .Returns(new SpeciesTrainingData(45, new EffortValueYield(0, 0, 0, 1, 0, 0), 64, LevelingRate.MediumSlow, 70));
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
+        var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 1 }, new HashSet<int> { 1 });
+
+        // Act
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
+
+        // Assert
+        Assert.Equal(5, viewModel.SelectedSpeciesDataRows.Count);
+        Assert.True(viewModel.HasSelectedSpeciesDataRows);
+    }
+
     /// <summary>Verifies that the tab shortcut does nothing before a save is loaded.</summary>
     [Fact]
     public void Tab_shortcut_without_species_selects_nothing()

@@ -152,6 +152,52 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesAbilities([65], null), singleAbility);
     }
 
+    /// <summary>Verifies that the catching and training values come from the save's game.</summary>
+    [Fact]
+    public void Returns_training_data_of_the_game()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var data = provider.GetTrainingData(1, RegionalPokedex.OriginalSinnoh);
+
+        // Assert
+        Assert.Equal(
+            new SpeciesTrainingData(45, new EffortValueYield(0, 0, 0, 1, 0, 0), 64, LevelingRate.MediumSlow, 70),
+            data);
+    }
+
+    /// <summary>Verifies that training values are returned for Deoxys in FireRed and LeafGreen, where only its base stats disagree.</summary>
+    [Fact]
+    public void Returns_training_data_when_only_stats_disagree()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var data = provider.GetTrainingData(386, RegionalPokedex.Kanto);
+
+        // Assert
+        Assert.Equal(
+            new SpeciesTrainingData(3, new EffortValueYield(0, 1, 0, 1, 0, 1), 215, LevelingRate.Slow, 0),
+            data);
+    }
+
+    /// <summary>Verifies that a species the game doesn't have has no training data.</summary>
+    [Fact]
+    public void Returns_no_training_data_for_species_outside_the_game()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var data = provider.GetTrainingData(494, RegionalPokedex.Hoenn);
+
+        // Assert
+        Assert.Null(data);
+    }
+
     /// <summary>Verifies that an invalid species identifier has no stats.</summary>
     [Fact]
     public void Returns_null_for_invalid_species_identifier()
