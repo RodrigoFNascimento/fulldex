@@ -65,6 +65,18 @@ public static class UiText
     /// <summary>Gets the message shown when no species matches the search and filter.</summary>
     public static string NoMatchingSpecies => Get(nameof(NoMatchingSpecies));
 
+    /// <summary>Gets the Game Boy Advance platform name.</summary>
+    public static string PlatformGameBoyAdvance => Get(nameof(PlatformGameBoyAdvance));
+
+    /// <summary>Gets the Nintendo DS platform name.</summary>
+    public static string PlatformNintendoDs => Get(nameof(PlatformNintendoDs));
+
+    /// <summary>Gets the name shown when the save-file platform is unknown.</summary>
+    public static string PlatformUnknown => Get(nameof(PlatformUnknown));
+
+    /// <summary>Gets the top-bar Pokédex title format, with a platform name placeholder.</summary>
+    public static string PlatformPokedexFormat => Get(nameof(PlatformPokedexFormat));
+
     /// <summary>Gets the completion label.</summary>
     public static string Completion => Get(nameof(Completion));
 

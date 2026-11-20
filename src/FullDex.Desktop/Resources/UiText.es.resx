@@ -33,4 +33,8 @@
   <data name="SearchSpecies" xml:space="preserve"><value>Buscar por nombre o número</value></data>
   <data name="StateFilter" xml:space="preserve"><value>Filtrar por estado</value></data>
   <data name="NoMatchingSpecies" xml:space="preserve"><value>Ningún Pokémon coincide con la búsqueda.</value></data>
+  <data name="PlatformGameBoyAdvance" xml:space="preserve"><value>Game Boy Advance</value></data>
+  <data name="PlatformNintendoDs" xml:space="preserve"><value>Nintendo DS</value></data>
+  <data name="PlatformUnknown" xml:space="preserve"><value>Plataforma desconocida</value></data>
+  <data name="PlatformPokedexFormat" xml:space="preserve"><value>Pokédex de {0}</value></data>
 </root>

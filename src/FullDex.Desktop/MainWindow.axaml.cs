@@ -38,7 +38,7 @@ public partial class MainWindow : Window
         {
             var result = outcome.Result!;
             ((MainWindowViewModel)DataContext!).ShowProgress(result);
-            StatusText.Text = string.Format(UiText.LoadedSaveFormat, result.Kind);
+            StatusText.Text = string.Format(UiText.LoadedSaveFormat, PlatformDisplayNames.Get(result.Kind));
         }
         else
         {

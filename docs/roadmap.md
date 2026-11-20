@@ -40,6 +40,6 @@ The desktop interface takes its look from the Black 2 and White 2 Pokédex and a
 - [x] Add an option to show or hide unseen species, hidden by default.
 - [x] Add species search by name or number, and seen/caught filters, in a bottom bar styled after the game's search mode.
 - [ ] Remember the "Show unseen Pokémon" setting between launches.
-- [ ] Show readable platform names in the top bar, for example "Nintendo DS" instead of "NintendoDs".
+- [x] Show readable platform names in the top bar, for example "Nintendo DS" instead of "NintendoDs".
 - [ ] Add motion: an animated selection highlight, smooth list scrolling, and a transition when the detail panel changes. Capture a short reference video for each animation first.
 - [ ] Consider a regional Pokédex view next to the national list. This needs regional numbering reference data with documented provenance.

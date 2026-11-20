@@ -212,7 +212,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         var progress = result.Progress;
         SetDiagnosticSummary(string.Empty);
         HasProgress = true;
-        PlatformText = $"{result.Kind} Pokédex";
+        PlatformText = string.Format(UiText.PlatformPokedexFormat, PlatformDisplayNames.Get(result.Kind));
         SeenSummary = $"{progress.SeenCount} / {progress.TotalSpecies}";
         CaughtSummary = $"{progress.CaughtCount} / {progress.TotalSpecies}";
         CompletionSummary = string.Format(
