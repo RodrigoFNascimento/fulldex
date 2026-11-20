@@ -53,7 +53,7 @@ Each entry adds wiki-style data that the games don't show in their Pokédex, ada
 - [x] Show type effectiveness against the species, using the type chart of the save's generation.
 - [x] Show abilities, including the hidden ability in Generation V games only.
 - [x] Show catch rate, EV yield, base experience yield, leveling rate, and base friendship.
-- [ ] Show gender ratio, or genderless.
+- [x] Show gender ratio, or genderless.
 - [ ] Show breeding data: egg groups and hatch time in steps, using the step count of the save's generation.
 - [ ] Show the evolution chain with methods, limited to species and methods that exist in the save's game.
 - [ ] Show the learnset for the save's game: level-up, TM and HM, egg, and tutor moves, with the level or machine number, move name, type, category, and power. Move type, category, and power match the save's generation.

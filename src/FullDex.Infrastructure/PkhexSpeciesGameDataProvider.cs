@@ -36,6 +36,10 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
                 GetAgreedNumber(speciesId, game, info => info.BaseFriendship))
             : null;
 
+    /// <inheritdoc />
+    public GenderRatio? GetGenderRatio(int speciesId, RegionalPokedex game) =>
+        GetAgreedValue(speciesId, game, info => GenderRatio.FromGameValue(info.Gender));
+
     private static bool HasSpecies(int speciesId, RegionalPokedex game)
     {
         var tables = GetTables(game);

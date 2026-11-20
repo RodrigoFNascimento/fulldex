@@ -90,6 +90,11 @@
   <data name="AbilityLabel" xml:space="preserve"><value>Habilidad</value></data>
   <data name="AbilitiesLabel" xml:space="preserve"><value>Habilidades</value></data>
   <data name="HiddenAbilityLabel" xml:space="preserve"><value>Habilidad oculta</value></data>
+  <data name="GenderRatioLabel" xml:space="preserve"><value>Proporción de género</value></data>
+  <data name="GenderRatioFormat" xml:space="preserve"><value>{0} macho, {1} hembra</value></data>
+  <data name="MaleOnly" xml:space="preserve"><value>Solo macho</value></data>
+  <data name="FemaleOnly" xml:space="preserve"><value>Solo hembra</value></data>
+  <data name="Genderless" xml:space="preserve"><value>Sin género</value></data>
   <data name="CatchRateLabel" xml:space="preserve"><value>Ratio de captura</value></data>
   <data name="EffortValueYieldLabel" xml:space="preserve"><value>Puntos de esfuerzo</value></data>
   <data name="BaseExperienceLabel" xml:space="preserve"><value>Exp. base</value></data>

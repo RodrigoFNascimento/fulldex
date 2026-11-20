@@ -107,6 +107,21 @@ public static class UiText
     /// <summary>Gets the label of a species' hidden ability.</summary>
     public static string HiddenAbilityLabel => Get(nameof(HiddenAbilityLabel));
 
+    /// <summary>Gets the label of a species' gender ratio.</summary>
+    public static string GenderRatioLabel => Get(nameof(GenderRatioLabel));
+
+    /// <summary>Gets the gender ratio format, with male and female percentage placeholders.</summary>
+    public static string GenderRatioFormat => Get(nameof(GenderRatioFormat));
+
+    /// <summary>Gets the gender ratio of a species that is always male.</summary>
+    public static string MaleOnly => Get(nameof(MaleOnly));
+
+    /// <summary>Gets the gender ratio of a species that is always female.</summary>
+    public static string FemaleOnly => Get(nameof(FemaleOnly));
+
+    /// <summary>Gets the gender ratio of a species without gender.</summary>
+    public static string Genderless => Get(nameof(Genderless));
+
     /// <summary>Gets the label of a species' catch rate.</summary>
     public static string CatchRateLabel => Get(nameof(CatchRateLabel));
 

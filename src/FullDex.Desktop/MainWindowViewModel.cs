@@ -28,7 +28,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SpeciesStatsViewModel? selectedSpeciesStats;
     private SpeciesTypeEffectivenessViewModel? selectedSpeciesTypeEffectiveness;
     private SpeciesAbilitiesViewModel? selectedSpeciesAbilities;
-    private IReadOnlyList<SpeciesDataRow> selectedSpeciesTrainingRows = [];
+    private IReadOnlyList<SpeciesDataRow> selectedSpeciesGameDataRows = [];
     private CancellationTokenSource? spriteLoadCancellation;
     private CancellationTokenSource? pokedexViewCancellation;
     private string statusMessage = UiText.InitialStatus;
@@ -331,7 +331,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// Gets the reference data rows shown in the Info tab below the Pokédex description, in display order.
     /// </summary>
     public IReadOnlyList<SpeciesDataRow> SelectedSpeciesDataRows =>
-        [.. SelectedSpeciesAbilities?.Rows ?? [], .. selectedSpeciesTrainingRows];
+        [.. SelectedSpeciesAbilities?.Rows ?? [], .. selectedSpeciesGameDataRows];
 
     /// <summary>
     /// Gets a value indicating whether the Info tab shows reference data rows.
@@ -702,9 +702,18 @@ internal sealed class MainWindowViewModel : ObservableObject
         SelectedSpeciesTypeEffectiveness = source?.Provider.GetTypes(source.Value.SpeciesId, source.Value.Game) is { } types
             ? SpeciesTypeEffectivenessViewModel.FromTypes(types, source.Value.Game)
             : null;
-        SetSelectedSpeciesTrainingRows(source?.Provider.GetTrainingData(source.Value.SpeciesId, source.Value.Game) is { } training
-            ? SpeciesTrainingRows.Create(training, culture)
-            : []);
+        var gameDataRows = new List<SpeciesDataRow>();
+        if (source?.Provider.GetGenderRatio(source.Value.SpeciesId, source.Value.Game) is { } genderRatio)
+        {
+            gameDataRows.Add(SpeciesGenderRow.Create(genderRatio, culture));
+        }
+
+        if (source?.Provider.GetTrainingData(source.Value.SpeciesId, source.Value.Game) is { } training)
+        {
+            gameDataRows.AddRange(SpeciesTrainingRows.Create(training, culture));
+        }
+
+        SetSelectedSpeciesGameDataRows(gameDataRows);
         var tabs = new List<SpeciesDetailTabOption>();
         if (SelectedSpecies is not null)
         {
@@ -723,11 +732,11 @@ internal sealed class MainWindowViewModel : ObservableObject
         SetSelectedDetailTab(DetailTabs.FirstOrDefault(option => option.Tab == preferredDetailTab) ?? DetailTabs.FirstOrDefault());
     }
 
-    private void SetSelectedSpeciesTrainingRows(IReadOnlyList<SpeciesDataRow> rows)
+    private void SetSelectedSpeciesGameDataRows(IReadOnlyList<SpeciesDataRow> rows)
     {
-        if (!rows.SequenceEqual(selectedSpeciesTrainingRows))
+        if (!rows.SequenceEqual(selectedSpeciesGameDataRows))
         {
-            selectedSpeciesTrainingRows = rows;
+            selectedSpeciesGameDataRows = rows;
             OnSelectedSpeciesDataRowsChanged();
         }
     }

@@ -198,6 +198,22 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Null(data);
     }
 
+    /// <summary>Verifies that the gender ratio comes from the game's value.</summary>
+    [Fact]
+    public void Returns_gender_ratio_of_the_game()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var starter = provider.GetGenderRatio(1, RegionalPokedex.UpdatedJohto);
+        var genderless = provider.GetGenderRatio(81, RegionalPokedex.UpdatedJohto);
+
+        // Assert
+        Assert.Equal(new GenderRatio(0.125m), starter);
+        Assert.Equal(GenderRatio.Genderless, genderless);
+    }
+
     /// <summary>Verifies that an invalid species identifier has no stats.</summary>
     [Fact]
     public void Returns_null_for_invalid_species_identifier()
