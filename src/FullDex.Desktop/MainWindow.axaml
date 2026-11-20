@@ -169,22 +169,24 @@
 			<Grid IsVisible="{Binding HasProgress}"
 				  ColumnDefinitions="5*,7*"
 				  Margin="0,20,0,16">
-				<StackPanel Grid.Column="0"
-							Spacing="16"
-							VerticalAlignment="Center">
-					<Border Background="{StaticResource PokedexBandBrush}"
+				<Grid Grid.Column="0"
+					  RowDefinitions="*,Auto,Auto"
+					  Margin="0,0,24,0">
+					<Border Grid.Row="0"
+							Background="{StaticResource PokedexBandBrush}"
 							BorderBrush="{StaticResource PokedexAccentBrush}"
 							BorderThickness="0,2"
-							Height="240"
-							ClipToBounds="True"
-							Margin="0,0,24,0">
+							MinHeight="96"
+							MaxHeight="240"
+							VerticalAlignment="Stretch"
+							ClipToBounds="True">
 						<Panel>
 							<Image Source="{Binding SelectedSpecies.Sprite, FallbackValue={x:Null}}"
 								   IsVisible="{Binding SelectedSpecies.ShowsIdentity, FallbackValue=False}"
 								   Classes.revealedUnseen="{Binding SelectedSpecies.IsRevealedUnseen, FallbackValue=False}"
 								   RenderOptions.BitmapInterpolationMode="None"
-								   Width="272"
-								   Height="224"
+								   MaxWidth="272"
+								   MaxHeight="224"
 								   Margin="0,-24,0,0"
 								   Stretch="Uniform"
 								   automation:AutomationProperties.Name="{Binding SelectedSpecies.AccessibleName, FallbackValue={x:Null}}" />
@@ -196,9 +198,10 @@
 									   VerticalAlignment="Center" />
 						</Panel>
 					</Border>
-					<Border Classes="card"
-							Margin="24,0,32,0">
-						<StackPanel Spacing="10">
+					<Border Grid.Row="1"
+							Classes="card"
+							Margin="24,12,8,12">
+						<StackPanel Spacing="8">
 							<Grid ColumnDefinitions="Auto,*">
 								<TextBlock Text="{Binding SelectedSpecies.NumberText, FallbackValue={x:Null}}"
 										   FontSize="18"
@@ -210,13 +213,64 @@
 										   HorizontalAlignment="Right"
 										   TextTrimming="CharacterEllipsis" />
 							</Grid>
-							<Border Classes="stateBadge">
-								<TextBlock Text="{Binding SelectedSpecies.State, FallbackValue={x:Null}}"
-										   FontSize="13" />
+							<TextBlock Text="{Binding SelectedSpeciesInfo.Category}"
+									   FontSize="15"
+									   HorizontalAlignment="Center"
+									   TextTrimming="CharacterEllipsis" />
+							<Grid ColumnDefinitions="*,Auto"
+								  MinHeight="26">
+								<ItemsControl ItemsSource="{Binding SelectedSpeciesInfo.Types}"
+											  VerticalAlignment="Center"
+											  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesTypes}">
+									<ItemsControl.ItemsPanel>
+										<ItemsPanelTemplate>
+											<StackPanel Orientation="Horizontal" Spacing="6" />
+										</ItemsPanelTemplate>
+									</ItemsControl.ItemsPanel>
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="local:PokemonTypeBadge">
+											<Border Classes="typeBadge"
+													Background="{Binding BrushKey, Converter={x:Static local:ThemeBrushConverter.Instance}}">
+												<TextBlock Text="{Binding Label}" />
+											</Border>
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+								<Border Grid.Column="1"
+										Classes="stateBadge"
+										VerticalAlignment="Center">
+									<TextBlock Text="{Binding SelectedSpecies.State, FallbackValue={x:Null}}"
+											   FontSize="13" />
+								</Border>
+							</Grid>
+							<Border Classes="measureRow">
+								<Grid ColumnDefinitions="Auto,*">
+									<TextBlock Text="{x:Static resources:UiText.HeightLabel}"
+											   FontWeight="SemiBold"
+											   automation:AutomationProperties.Name="{x:Static resources:UiText.HeightAccessibleName}" />
+									<TextBlock Grid.Column="1"
+											   Text="{Binding SelectedSpeciesInfo.HeightText}"
+											   HorizontalAlignment="Right" />
+								</Grid>
+							</Border>
+							<Border Classes="measureRow">
+								<Grid ColumnDefinitions="Auto,*">
+									<TextBlock Text="{x:Static resources:UiText.WeightLabel}"
+											   FontWeight="SemiBold"
+											   automation:AutomationProperties.Name="{x:Static resources:UiText.WeightAccessibleName}" />
+									<TextBlock Grid.Column="1"
+											   Text="{Binding SelectedSpeciesInfo.WeightText}"
+											   HorizontalAlignment="Right" />
+								</Grid>
 							</Border>
 						</StackPanel>
 					</Border>
-				</StackPanel>
+					<Border Grid.Row="2"
+							Classes="descriptionBox">
+						<TextBlock Text="{Binding SelectedSpeciesInfo.Description}"
+								   Classes.loading="{Binding SelectedSpeciesInfo.IsLoading}" />
+					</Border>
+				</Grid>
 
 				<Border Grid.Column="1"
 						Classes="card"

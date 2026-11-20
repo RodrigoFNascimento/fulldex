@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Avalonia.Threading;
 using FullDex.Application;
@@ -13,7 +14,12 @@ internal sealed class MainWindowViewModel : ObservableObject
 {
     private readonly ISpeciesNameProvider speciesNameProvider;
     private readonly IRegionalPokedexProvider? regionalPokedexProvider;
+    private readonly ISpeciesDetailsProvider? speciesDetailsProvider;
     private readonly PokespriteImageLoader spriteLoader;
+    private readonly Dictionary<(int SpeciesId, RegionalPokedex? Game, string Language), SpeciesDetails> loadedDetails = [];
+    private CancellationTokenSource? speciesInfoCancellation;
+    private RegionalPokedex? saveGame;
+    private SpeciesInfoViewModel selectedSpeciesInfo = SpeciesInfoViewModel.Unknown(CultureInfo.CurrentCulture);
     private CancellationTokenSource? spriteLoadCancellation;
     private CancellationTokenSource? pokedexViewCancellation;
     private string statusMessage = UiText.InitialStatus;
@@ -40,13 +46,16 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <param name="speciesNameProvider">The provider used to resolve species display names.</param>
     /// <param name="regionalPokedexProvider">The provider of regional Pokédex numbering, or <see langword="null"/> to offer only the national Pokédex.</param>
     /// <param name="spriteLoader">The loader used to download species sprites.</param>
+    /// <param name="speciesDetailsProvider">The provider of Pokédex entries for caught species, or <see langword="null"/> to show placeholders only.</param>
     public MainWindowViewModel(
         ISpeciesNameProvider speciesNameProvider,
         IRegionalPokedexProvider? regionalPokedexProvider = null,
-        PokespriteImageLoader? spriteLoader = null)
+        PokespriteImageLoader? spriteLoader = null,
+        ISpeciesDetailsProvider? speciesDetailsProvider = null)
     {
         this.speciesNameProvider = speciesNameProvider ?? throw new ArgumentNullException(nameof(speciesNameProvider));
         this.regionalPokedexProvider = regionalPokedexProvider;
+        this.speciesDetailsProvider = speciesDetailsProvider;
         this.spriteLoader = spriteLoader ?? new PokespriteImageLoader();
         StateFilters =
         [
@@ -242,8 +251,33 @@ internal sealed class MainWindowViewModel : ObservableObject
     public SpeciesStateViewModel? SelectedSpecies
     {
         get => selectedSpecies;
-        set => SetProperty(ref selectedSpecies, value);
+        set
+        {
+            if (SetProperty(ref selectedSpecies, value))
+            {
+                SpeciesInfoChange = LoadSpeciesInfoAsync(value);
+            }
+        }
     }
+
+    /// <summary>
+    /// Gets the Pokédex entry shown in the info card of the selected species.
+    /// </summary>
+    public SpeciesInfoViewModel SelectedSpeciesInfo
+    {
+        get => selectedSpeciesInfo;
+        private set => SetProperty(ref selectedSpeciesInfo, value);
+    }
+
+    /// <summary>
+    /// Gets the task that completes when the entry of the most recently selected species has been shown.
+    /// </summary>
+    internal Task SpeciesInfoChange { get; private set; } = Task.CompletedTask;
+
+    /// <summary>
+    /// Gets or sets how long a caught species must stay selected before its entry is downloaded, so moving through the list doesn't send a request per row.
+    /// </summary>
+    internal TimeSpan SpeciesInfoDownloadDelay { get; set; } = TimeSpan.FromMilliseconds(150);
 
     /// <summary>
     /// Gets or sets a value indicating whether the names and sprites of unseen species are shown.
@@ -269,6 +303,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(result);
 
         var progress = result.Progress;
+        saveGame = result.RegionalPokedex;
         SetDiagnosticSummary(string.Empty);
         HasProgress = true;
         PlatformText = string.Format(UiText.PlatformPokedexFormat, PlatformDisplayNames.Get(result.Kind));
@@ -384,6 +419,60 @@ internal sealed class MainWindowViewModel : ObservableObject
             {
                 StatusMessage = UiText.RegionalPokedexUnavailable;
                 SelectedPokedexView = PokedexViews[0];
+            }
+        }
+    }
+
+    private async Task LoadSpeciesInfoAsync(SpeciesStateViewModel? row)
+    {
+        speciesInfoCancellation?.Cancel();
+        speciesInfoCancellation?.Dispose();
+        speciesInfoCancellation = null;
+
+        var culture = CultureInfo.CurrentCulture;
+        if (row is not { IsCaught: true } || speciesDetailsProvider is null)
+        {
+            SelectedSpeciesInfo = SpeciesInfoViewModel.Unknown(culture);
+            return;
+        }
+
+        (int SpeciesId, RegionalPokedex? Game, string Language) key =
+            (row.SpeciesId, saveGame, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        if (loadedDetails.TryGetValue(key, out var loaded))
+        {
+            SelectedSpeciesInfo = SpeciesInfoViewModel.FromDetails(loaded, culture);
+            return;
+        }
+
+        var cancellation = new CancellationTokenSource();
+        speciesInfoCancellation = cancellation;
+        SelectedSpeciesInfo = SpeciesInfoViewModel.Loading();
+        try
+        {
+            if (SpeciesInfoDownloadDelay > TimeSpan.Zero)
+            {
+                await Task.Delay(SpeciesInfoDownloadDelay, cancellation.Token);
+            }
+
+            var details = await speciesDetailsProvider.GetDetailsAsync(
+                key.SpeciesId,
+                key.Game,
+                key.Language,
+                cancellation.Token);
+            if (!cancellation.IsCancellationRequested)
+            {
+                loadedDetails[key] = details;
+                SelectedSpeciesInfo = SpeciesInfoViewModel.FromDetails(details, culture);
+            }
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+        }
+        catch (SpeciesDetailsUnavailableException)
+        {
+            if (!cancellation.IsCancellationRequested)
+            {
+                SelectedSpeciesInfo = SpeciesInfoViewModel.Unavailable(culture);
             }
         }
     }

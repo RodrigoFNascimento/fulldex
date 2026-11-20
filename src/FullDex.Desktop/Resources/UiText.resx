@@ -46,4 +46,30 @@
   <data name="RegionUnova" xml:space="preserve"><value>Unova</value></data>
   <data name="LoadingRegionalPokedexFormat" xml:space="preserve"><value>Loading the {0} Pokédex...</value></data>
   <data name="RegionalPokedexUnavailable" xml:space="preserve"><value>The regional Pokédex couldn't be loaded. Check your internet connection and try again.</value></data>
+  <data name="UnknownSpeciesCategory" xml:space="preserve"><value>????? Pokémon</value></data>
+  <data name="HeightLabel" xml:space="preserve"><value>HT</value></data>
+  <data name="WeightLabel" xml:space="preserve"><value>WT</value></data>
+  <data name="HeightAccessibleName" xml:space="preserve"><value>Height</value></data>
+  <data name="WeightAccessibleName" xml:space="preserve"><value>Weight</value></data>
+  <data name="SpeciesTypes" xml:space="preserve"><value>Types</value></data>
+  <data name="LoadingSpeciesDetails" xml:space="preserve"><value>Loading Pokédex data...</value></data>
+  <data name="SpeciesDetailsUnavailable" xml:space="preserve"><value>The Pokédex data couldn't be loaded. Check your internet connection and select the Pokémon again.</value></data>
+  <data name="TypeNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="TypeFighting" xml:space="preserve"><value>Fighting</value></data>
+  <data name="TypeFlying" xml:space="preserve"><value>Flying</value></data>
+  <data name="TypePoison" xml:space="preserve"><value>Poison</value></data>
+  <data name="TypeGround" xml:space="preserve"><value>Ground</value></data>
+  <data name="TypeRock" xml:space="preserve"><value>Rock</value></data>
+  <data name="TypeBug" xml:space="preserve"><value>Bug</value></data>
+  <data name="TypeGhost" xml:space="preserve"><value>Ghost</value></data>
+  <data name="TypeSteel" xml:space="preserve"><value>Steel</value></data>
+  <data name="TypeFire" xml:space="preserve"><value>Fire</value></data>
+  <data name="TypeWater" xml:space="preserve"><value>Water</value></data>
+  <data name="TypeGrass" xml:space="preserve"><value>Grass</value></data>
+  <data name="TypeElectric" xml:space="preserve"><value>Electric</value></data>
+  <data name="TypePsychic" xml:space="preserve"><value>Psychic</value></data>
+  <data name="TypeIce" xml:space="preserve"><value>Ice</value></data>
+  <data name="TypeDragon" xml:space="preserve"><value>Dragon</value></data>
+  <data name="TypeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="TypeFairy" xml:space="preserve"><value>Fairy</value></data>
 </root>

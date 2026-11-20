@@ -104,6 +104,84 @@ public static class UiText
     /// <summary>Gets the status shown when regional Pokédex numbering can't be loaded.</summary>
     public static string RegionalPokedexUnavailable => Get(nameof(RegionalPokedexUnavailable));
 
+    /// <summary>Gets the category placeholder shown for species that aren't caught.</summary>
+    public static string UnknownSpeciesCategory => Get(nameof(UnknownSpeciesCategory));
+
+    /// <summary>Gets the abbreviated height label in the species info card.</summary>
+    public static string HeightLabel => Get(nameof(HeightLabel));
+
+    /// <summary>Gets the abbreviated weight label in the species info card.</summary>
+    public static string WeightLabel => Get(nameof(WeightLabel));
+
+    /// <summary>Gets the height name announced by assistive technologies.</summary>
+    public static string HeightAccessibleName => Get(nameof(HeightAccessibleName));
+
+    /// <summary>Gets the weight name announced by assistive technologies.</summary>
+    public static string WeightAccessibleName => Get(nameof(WeightAccessibleName));
+
+    /// <summary>Gets the accessible name of the species type list.</summary>
+    public static string SpeciesTypes => Get(nameof(SpeciesTypes));
+
+    /// <summary>Gets the message shown while the Pokédex entry of a caught species loads.</summary>
+    public static string LoadingSpeciesDetails => Get(nameof(LoadingSpeciesDetails));
+
+    /// <summary>Gets the message shown when the Pokédex entry of a caught species can't be loaded.</summary>
+    public static string SpeciesDetailsUnavailable => Get(nameof(SpeciesDetailsUnavailable));
+
+    /// <summary>Gets the Normal type name.</summary>
+    public static string TypeNormal => Get(nameof(TypeNormal));
+
+    /// <summary>Gets the Fighting type name.</summary>
+    public static string TypeFighting => Get(nameof(TypeFighting));
+
+    /// <summary>Gets the Flying type name.</summary>
+    public static string TypeFlying => Get(nameof(TypeFlying));
+
+    /// <summary>Gets the Poison type name.</summary>
+    public static string TypePoison => Get(nameof(TypePoison));
+
+    /// <summary>Gets the Ground type name.</summary>
+    public static string TypeGround => Get(nameof(TypeGround));
+
+    /// <summary>Gets the Rock type name.</summary>
+    public static string TypeRock => Get(nameof(TypeRock));
+
+    /// <summary>Gets the Bug type name.</summary>
+    public static string TypeBug => Get(nameof(TypeBug));
+
+    /// <summary>Gets the Ghost type name.</summary>
+    public static string TypeGhost => Get(nameof(TypeGhost));
+
+    /// <summary>Gets the Steel type name.</summary>
+    public static string TypeSteel => Get(nameof(TypeSteel));
+
+    /// <summary>Gets the Fire type name.</summary>
+    public static string TypeFire => Get(nameof(TypeFire));
+
+    /// <summary>Gets the Water type name.</summary>
+    public static string TypeWater => Get(nameof(TypeWater));
+
+    /// <summary>Gets the Grass type name.</summary>
+    public static string TypeGrass => Get(nameof(TypeGrass));
+
+    /// <summary>Gets the Electric type name.</summary>
+    public static string TypeElectric => Get(nameof(TypeElectric));
+
+    /// <summary>Gets the Psychic type name.</summary>
+    public static string TypePsychic => Get(nameof(TypePsychic));
+
+    /// <summary>Gets the Ice type name.</summary>
+    public static string TypeIce => Get(nameof(TypeIce));
+
+    /// <summary>Gets the Dragon type name.</summary>
+    public static string TypeDragon => Get(nameof(TypeDragon));
+
+    /// <summary>Gets the Dark type name.</summary>
+    public static string TypeDark => Get(nameof(TypeDark));
+
+    /// <summary>Gets the Fairy type name.</summary>
+    public static string TypeFairy => Get(nameof(TypeFairy));
+
     /// <summary>Gets the completion label.</summary>
     public static string Completion => Get(nameof(Completion));
 

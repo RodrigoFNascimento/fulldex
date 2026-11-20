@@ -25,6 +25,27 @@
 		<SolidColorBrush x:Key="PokedexBallRedBrush" Color="#E2504A" />
 		<SolidColorBrush x:Key="PokedexDiagnosticBrush" Color="#F7E3E1" />
 		<SolidColorBrush x:Key="PokedexDiagnosticTextBrush" Color="#5A1410" />
+		<SolidColorBrush x:Key="PokedexRuleBrush" Color="#C8C8C8" />
+
+		<!-- Type badge colors, darkened from the usual type colors so white text stays readable. -->
+		<SolidColorBrush x:Key="PokedexTypeNormalBrush" Color="#7A7A52" />
+		<SolidColorBrush x:Key="PokedexTypeFightingBrush" Color="#A0261F" />
+		<SolidColorBrush x:Key="PokedexTypeFlyingBrush" Color="#6E5CC4" />
+		<SolidColorBrush x:Key="PokedexTypePoisonBrush" Color="#883A88" />
+		<SolidColorBrush x:Key="PokedexTypeGroundBrush" Color="#8F7124" />
+		<SolidColorBrush x:Key="PokedexTypeRockBrush" Color="#857224" />
+		<SolidColorBrush x:Key="PokedexTypeBugBrush" Color="#66750F" />
+		<SolidColorBrush x:Key="PokedexTypeGhostBrush" Color="#5A4680" />
+		<SolidColorBrush x:Key="PokedexTypeSteelBrush" Color="#64647E" />
+		<SolidColorBrush x:Key="PokedexTypeFireBrush" Color="#B8481A" />
+		<SolidColorBrush x:Key="PokedexTypeWaterBrush" Color="#3A64C8" />
+		<SolidColorBrush x:Key="PokedexTypeGrassBrush" Color="#3E7F2E" />
+		<SolidColorBrush x:Key="PokedexTypeElectricBrush" Color="#8C6E00" />
+		<SolidColorBrush x:Key="PokedexTypePsychicBrush" Color="#C02F5E" />
+		<SolidColorBrush x:Key="PokedexTypeIceBrush" Color="#2A7E7E" />
+		<SolidColorBrush x:Key="PokedexTypeDragonBrush" Color="#5A2AD0" />
+		<SolidColorBrush x:Key="PokedexTypeDarkBrush" Color="#5A4636" />
+		<SolidColorBrush x:Key="PokedexTypeFairyBrush" Color="#A84872" />
 
 		<DrawingBrush x:Key="PokedexGridBrush"
 					  TileMode="Tile"
@@ -270,5 +291,42 @@
 	</Style>
 	<Style Selector="Border.stateBadge TextBlock">
 		<Setter Property="Foreground" Value="{StaticResource PokedexSelectedTextBrush}" />
+	</Style>
+
+	<Style Selector="Border.typeBadge">
+		<Setter Property="CornerRadius" Value="3" />
+		<Setter Property="Padding" Value="10,2" />
+		<Setter Property="MinWidth" Value="72" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="Border.typeBadge TextBlock">
+		<Setter Property="Foreground" Value="White" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+	</Style>
+
+	<Style Selector="Border.measureRow">
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexRuleBrush}" />
+		<Setter Property="BorderThickness" Value="0,0,0,1" />
+		<Setter Property="Padding" Value="0,0,0,2" />
+	</Style>
+
+	<Style Selector="Border.descriptionBox">
+		<Setter Property="Background" Value="{StaticResource PokedexInkBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+		<Setter Property="BorderThickness" Value="0,2,0,0" />
+		<Setter Property="Padding" Value="16,10" />
+		<Setter Property="MinHeight" Value="84" />
+	</Style>
+	<Style Selector="Border.descriptionBox TextBlock">
+		<Setter Property="Foreground" Value="White" />
+		<Setter Property="FontSize" Value="15" />
+		<Setter Property="LineHeight" Value="22" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+	<Style Selector="Border.descriptionBox TextBlock.loading">
+		<Setter Property="Foreground" Value="{StaticResource PokedexMutedTextBrush}" />
 	</Style>
 </Styles>

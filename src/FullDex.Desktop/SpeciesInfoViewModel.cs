@@ -1,0 +1,114 @@
+using System.Globalization;
+using FullDex.Application;
+using FullDex.Desktop.Resources;
+
+namespace FullDex.Desktop;
+
+/// <summary>
+/// Describes the Pokédex entry shown in the info card of the selected species.
+/// </summary>
+/// <remarks>
+/// As in the games, only caught species show their entry. Other species show placeholders.
+/// </remarks>
+internal sealed class SpeciesInfoViewModel
+{
+    private SpeciesInfoViewModel(
+        string category,
+        IReadOnlyList<PokemonTypeBadge> types,
+        string heightText,
+        string weightText,
+        string description,
+        bool isLoading = false)
+    {
+        Category = category;
+        Types = types;
+        HeightText = heightText;
+        WeightText = weightText;
+        Description = description;
+        IsLoading = isLoading;
+    }
+
+    /// <summary>
+    /// Gets the category, for example "Cruel Pokémon", or a placeholder.
+    /// </summary>
+    public string Category { get; }
+
+    /// <summary>
+    /// Gets the type badges, which are empty until the entry is known.
+    /// </summary>
+    public IReadOnlyList<PokemonTypeBadge> Types { get; }
+
+    /// <summary>
+    /// Gets the formatted height, or a placeholder.
+    /// </summary>
+    public string HeightText { get; }
+
+    /// <summary>
+    /// Gets the formatted weight, or a placeholder.
+    /// </summary>
+    public string WeightText { get; }
+
+    /// <summary>
+    /// Gets the Pokédex description, a loading or failure message, or an empty string.
+    /// </summary>
+    public string Description { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the entry is loading.
+    /// </summary>
+    public bool IsLoading { get; }
+
+    /// <summary>
+    /// Creates the placeholders shown for a species that isn't caught.
+    /// </summary>
+    /// <param name="culture">The culture whose measurement system applies.</param>
+    /// <returns>The placeholder entry.</returns>
+    public static SpeciesInfoViewModel Unknown(CultureInfo culture) => new(
+        UiText.UnknownSpeciesCategory,
+        [],
+        SpeciesMeasurements.UnknownHeight(culture),
+        SpeciesMeasurements.UnknownWeight(culture),
+        string.Empty);
+
+    /// <summary>
+    /// Creates the entry shown while a caught species' entry loads.
+    /// </summary>
+    /// <returns>The loading entry.</returns>
+    public static SpeciesInfoViewModel Loading() => new(
+        string.Empty,
+        [],
+        string.Empty,
+        string.Empty,
+        UiText.LoadingSpeciesDetails,
+        isLoading: true);
+
+    /// <summary>
+    /// Creates the entry shown when a caught species' entry can't be loaded.
+    /// </summary>
+    /// <param name="culture">The culture whose measurement system applies.</param>
+    /// <returns>The failure entry.</returns>
+    public static SpeciesInfoViewModel Unavailable(CultureInfo culture) => new(
+        UiText.UnknownSpeciesCategory,
+        [],
+        SpeciesMeasurements.UnknownHeight(culture),
+        SpeciesMeasurements.UnknownWeight(culture),
+        UiText.SpeciesDetailsUnavailable);
+
+    /// <summary>
+    /// Creates the entry shown for a caught species.
+    /// </summary>
+    /// <param name="details">The species' Pokédex entry.</param>
+    /// <param name="culture">The culture whose measurement system and number format apply.</param>
+    /// <returns>The species entry.</returns>
+    public static SpeciesInfoViewModel FromDetails(SpeciesDetails details, CultureInfo culture)
+    {
+        ArgumentNullException.ThrowIfNull(details);
+
+        return new(
+            details.Category,
+            details.Types.Select(type => new PokemonTypeBadge(type)).ToArray(),
+            SpeciesMeasurements.FormatHeight(details.HeightMeters, culture),
+            SpeciesMeasurements.FormatWeight(details.WeightKilograms, culture),
+            details.Description ?? string.Empty);
+    }
+}

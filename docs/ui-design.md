@@ -12,6 +12,7 @@ Keep from the game:
 - Angled black list rows with a framed sprite, a seen/caught marker, the zero-padded number, and the name.
 - A brown and gold highlight on the selected row.
 - A large sprite of the selected species on a grey band, with a light info card.
+- The Info screen's card for caught species: category, type badges, height, and weight, with the Pokédex description in a black box below.
 
 Adapt for the desktop:
 
@@ -19,7 +20,7 @@ Adapt for the desktop:
 - Put the seen and caught counts, completion, options, and file selection in the top bar. Put the search box, state filters, and status messages in the bottom bar.
 - Use the platform's default sans-serif font everywhere. Don't use a pixel font.
 - Support mouse hover and keyboard navigation in the list.
-- Show only data the app has: number, name, sprite, and seen/caught state. Don't show type, height, weight, Pokédex text, or area maps.
+- Show the number, name, sprite, and seen/caught state for every species, and the Pokédex entry for caught species. Don't show footprints, cries, forms, or area maps.
 
 ## Decisions
 
@@ -33,6 +34,10 @@ Adapt for the desktop:
 | The state filters are All, Caught, Seen, and Not seen, one per row marker. | Each filter matches one marker, so Seen means seen but not caught. |
 | Ctrl+F (Cmd+F on macOS) focuses the search box, and Escape clears it. | Standard desktop shortcuts. |
 | Regional numbering comes from PokéAPI at runtime and isn't committed. | Avoids redistributing a dataset. See [Regional Pokédex](#regional-pokédex). |
+| Only caught species show their Pokédex entry. Other species show `????? Pokémon` and `?` placeholders for height and weight, with no types or description. | Matches the game, where an entry is registered when you catch the species. |
+| Pokédex entries come from PokéAPI at runtime and aren't committed. | Descriptions are game text. See [Species info](#species-info). |
+| Height and weight use feet, inches, and pounds where the region doesn't use the metric system, and meters and kilograms elsewhere. | Matches the English games in the United States and reads naturally in other regions. |
+| Each type badge has its own color, darkened so white text stays readable. | Type colors are a quick visual cue. They're drawn in XAML, not copied from the game. |
 | Animations come last. | The structure and palette matter more than motion. |
 
 ## Regional Pokédex
@@ -47,11 +52,22 @@ When the save's game is known, the top bar shows a National and region selector,
 
 `PokeApiRegionalPokedexProvider` in `src/FullDex.Infrastructure` retrieves and caches the numbering. The desktop depends only on the `IRegionalPokedexProvider` port.
 
+## Species info
+
+When a caught species is selected, the info card shows its category, types, height, and weight, and the box below the card shows its Pokédex description.
+
+- The entry matches the save's game. Types come from that game's generation, so Clefairy is Normal in Black 2, not Fairy. The description comes from that game, or from the first game of the pair when the save doesn't say which one it is, for example Ruby for Ruby, Sapphire, and Emerald saves.
+- The category and description use the app's language, and fall back to English when PokéAPI has no text in that language.
+- The entry downloads after the selection stays on a species for a moment, so moving through the list with the keyboard doesn't send a request per row. While it loads, the description box says so. If it can't be loaded, the card shows placeholders and the box explains why.
+
+`PokeApiSpeciesDetailsProvider` in `src/FullDex.Infrastructure` retrieves and caches the entries. The desktop depends only on the `ISpeciesDetailsProvider` port.
+
 ## Where things live
 
 - Colors, brushes, and control styles: [`src/FullDex.Desktop/Themes/PokedexTheme.axaml`](../src/FullDex.Desktop/Themes/PokedexTheme.axaml). Add new colors here as named resources instead of hard-coding them in views.
 - Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml).
-- Presentation state: `MainWindowViewModel` and `SpeciesStateViewModel` in `src/FullDex.Desktop`.
+- Presentation state: `MainWindowViewModel`, `SpeciesStateViewModel`, and `SpeciesInfoViewModel` in `src/FullDex.Desktop`.
+- Height and weight formatting: `SpeciesMeasurements` in `src/FullDex.Desktop`.
 - Search and filter rules: `SpeciesSearch` in `src/FullDex.Desktop`.
 
 ## Reference screenshots

@@ -8,6 +8,21 @@ namespace FullDex.Desktop;
 /// </summary>
 internal static class CompositionRoot
 {
+    private static readonly Lazy<HttpClient> PokeApiClient = new(() =>
+    {
+        var httpClient = new HttpClient
+        {
+            Timeout = TimeSpan.FromSeconds(10)
+        };
+        httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("FullDex");
+        return httpClient;
+    });
+
+    private static string PokeApiCacheDirectory => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "FullDex",
+        "pokeapi");
+
     /// <summary>
     /// Creates the save-file parser used by the application.
     /// </summary>
@@ -26,24 +41,24 @@ internal static class CompositionRoot
     /// Creates the provider that retrieves regional Pokédex numbering from PokéAPI.
     /// </summary>
     /// <returns>The configured regional Pokédex provider.</returns>
-    public static IRegionalPokedexProvider CreateRegionalPokedexProvider()
-    {
-        var httpClient = new HttpClient
-        {
-            Timeout = TimeSpan.FromSeconds(10)
-        };
-        httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("FullDex");
-        var cacheDirectory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "FullDex",
-            "pokeapi");
-        return new PokeApiRegionalPokedexProvider(httpClient, cacheDirectory);
-    }
+    public static IRegionalPokedexProvider CreateRegionalPokedexProvider() =>
+        new PokeApiRegionalPokedexProvider(PokeApiClient.Value, PokeApiCacheDirectory);
+
+    /// <summary>
+    /// Creates the provider that retrieves species Pokédex entries from PokéAPI.
+    /// </summary>
+    /// <returns>The configured species details provider.</returns>
+    public static ISpeciesDetailsProvider CreateSpeciesDetailsProvider() =>
+        new PokeApiSpeciesDetailsProvider(PokeApiClient.Value, PokeApiCacheDirectory);
 
     /// <summary>
     /// Creates the main application window.
     /// </summary>
     /// <returns>The configured main window.</returns>
     public static MainWindow CreateMainWindow() =>
-        new(CreateSaveFileReader(), new PkhexSpeciesNameProvider(), CreateRegionalPokedexProvider());
+        new(
+            CreateSaveFileReader(),
+            new PkhexSpeciesNameProvider(),
+            CreateRegionalPokedexProvider(),
+            CreateSpeciesDetailsProvider());
 }

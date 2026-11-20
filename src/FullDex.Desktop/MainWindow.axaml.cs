@@ -19,13 +19,18 @@ public partial class MainWindow : Window
     /// <param name="saveFileReader">The service used to read save files.</param>
     /// <param name="speciesNameProvider">The provider used to resolve species display names.</param>
     /// <param name="regionalPokedexProvider">The provider of regional Pokédex numbering.</param>
+    /// <param name="speciesDetailsProvider">The provider of Pokédex entries for caught species.</param>
     public MainWindow(
         SaveFileReader saveFileReader,
         ISpeciesNameProvider speciesNameProvider,
-        IRegionalPokedexProvider regionalPokedexProvider)
+        IRegionalPokedexProvider regionalPokedexProvider,
+        ISpeciesDetailsProvider speciesDetailsProvider)
     {
         this.saveFileReader = saveFileReader;
-        DataContext = new MainWindowViewModel(speciesNameProvider, regionalPokedexProvider);
+        DataContext = new MainWindowViewModel(
+            speciesNameProvider,
+            regionalPokedexProvider,
+            speciesDetailsProvider: speciesDetailsProvider);
         InitializeComponent();
     }
 

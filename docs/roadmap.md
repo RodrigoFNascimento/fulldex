@@ -43,3 +43,4 @@ The desktop interface takes its look from the Black 2 and White 2 Pokédex and a
 - [x] Show readable platform names in the top bar, for example "Nintendo DS" instead of "NintendoDs".
 - [ ] Add motion: an animated selection highlight, smooth list scrolling, and a transition when the detail panel changes. Capture a short reference video for each animation first.
 - [x] Add a regional Pokédex view next to the national list, with regional numbering retrieved from PokéAPI at runtime. See [UI design](ui-design.md#regional-pokédex).
+- [x] Show the Pokédex entry of caught species in the info card: category, types, height, weight, and description, retrieved from PokéAPI at runtime. See [UI design](ui-design.md#species-info).

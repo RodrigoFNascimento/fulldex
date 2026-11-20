@@ -46,4 +46,30 @@
   <data name="RegionUnova" xml:space="preserve"><value>Teselia</value></data>
   <data name="LoadingRegionalPokedexFormat" xml:space="preserve"><value>Cargando la Pokédex de {0}...</value></data>
   <data name="RegionalPokedexUnavailable" xml:space="preserve"><value>No se pudo cargar la Pokédex regional. Comprueba tu conexión a internet e inténtalo de nuevo.</value></data>
+  <data name="UnknownSpeciesCategory" xml:space="preserve"><value>Pokémon ?????</value></data>
+  <data name="HeightLabel" xml:space="preserve"><value>ALT</value></data>
+  <data name="WeightLabel" xml:space="preserve"><value>PESO</value></data>
+  <data name="HeightAccessibleName" xml:space="preserve"><value>Altura</value></data>
+  <data name="WeightAccessibleName" xml:space="preserve"><value>Peso</value></data>
+  <data name="SpeciesTypes" xml:space="preserve"><value>Tipos</value></data>
+  <data name="LoadingSpeciesDetails" xml:space="preserve"><value>Cargando los datos de la Pokédex...</value></data>
+  <data name="SpeciesDetailsUnavailable" xml:space="preserve"><value>No se pudieron cargar los datos de la Pokédex. Comprueba tu conexión a internet y vuelve a seleccionar el Pokémon.</value></data>
+  <data name="TypeNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="TypeFighting" xml:space="preserve"><value>Lucha</value></data>
+  <data name="TypeFlying" xml:space="preserve"><value>Volador</value></data>
+  <data name="TypePoison" xml:space="preserve"><value>Veneno</value></data>
+  <data name="TypeGround" xml:space="preserve"><value>Tierra</value></data>
+  <data name="TypeRock" xml:space="preserve"><value>Roca</value></data>
+  <data name="TypeBug" xml:space="preserve"><value>Bicho</value></data>
+  <data name="TypeGhost" xml:space="preserve"><value>Fantasma</value></data>
+  <data name="TypeSteel" xml:space="preserve"><value>Acero</value></data>
+  <data name="TypeFire" xml:space="preserve"><value>Fuego</value></data>
+  <data name="TypeWater" xml:space="preserve"><value>Agua</value></data>
+  <data name="TypeGrass" xml:space="preserve"><value>Planta</value></data>
+  <data name="TypeElectric" xml:space="preserve"><value>Eléctrico</value></data>
+  <data name="TypePsychic" xml:space="preserve"><value>Psíquico</value></data>
+  <data name="TypeIce" xml:space="preserve"><value>Hielo</value></data>
+  <data name="TypeDragon" xml:space="preserve"><value>Dragón</value></data>
+  <data name="TypeDark" xml:space="preserve"><value>Siniestro</value></data>
+  <data name="TypeFairy" xml:space="preserve"><value>Hada</value></data>
 </root>
