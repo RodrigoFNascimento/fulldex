@@ -366,6 +366,15 @@
 		<Setter Property="LineHeight" Value="22" />
 		<Setter Property="TextWrapping" Value="Wrap" />
 	</Style>
+	<Style Selector="Border.descriptionBox Border.dataRow">
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexBandBrush}" />
+		<Setter Property="BorderThickness" Value="0,1,0,0" />
+		<Setter Property="Padding" Value="0,4,0,0" />
+	</Style>
+	<Style Selector="Border.descriptionBox TextBlock.dataLabel">
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="Foreground" Value="{StaticResource PokedexAccentBrush}" />
+	</Style>
 	<Style Selector="Border.descriptionBox TextBlock.loading">
 		<Setter Property="Foreground" Value="{StaticResource PokedexMutedTextBrush}" />
 	</Style>

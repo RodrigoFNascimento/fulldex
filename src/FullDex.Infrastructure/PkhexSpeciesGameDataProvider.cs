@@ -21,6 +21,10 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
     public SpeciesTypes? GetTypes(int speciesId, RegionalPokedex game) =>
         GetAgreedValue(speciesId, game, ToTypes);
 
+    /// <inheritdoc />
+    public SpeciesAbilities? GetAbilities(int speciesId, RegionalPokedex game) =>
+        GetAgreedValue(speciesId, game, ToAbilities);
+
     private static T? GetAgreedValue<T>(int speciesId, RegionalPokedex game, Func<IPersonalInfo, T> read)
         where T : class
     {
@@ -55,6 +59,17 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
         RegionalPokedex.UpdatedUnova => [PersonalTable.B2W2],
         _ => []
     };
+
+    private static SpeciesAbilities ToAbilities(IPersonalInfo info)
+    {
+        // A species with one regular ability repeats it in both slots. Only Generation V tables have a hidden ability.
+        var regular = new[] { info.GetAbilityAtIndex(0), info.GetAbilityAtIndex(1) }
+            .Where(ability => ability > 0)
+            .Distinct()
+            .ToArray();
+        var hidden = info is IPersonalAbility12H { AbilityH: > 0 } withHidden ? withHidden.AbilityH : (int?)null;
+        return new SpeciesAbilities(regular, hidden);
+    }
 
     private static SpeciesTypes ToTypes(IPersonalInfo info)
     {

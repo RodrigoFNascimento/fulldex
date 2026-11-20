@@ -98,6 +98,24 @@ public static class UiText
     /// <summary>Gets the label of the base stat total.</summary>
     public static string BaseStatTotal => Get(nameof(BaseStatTotal));
 
+    /// <summary>Gets the label of a species' only ability.</summary>
+    public static string AbilityLabel => Get(nameof(AbilityLabel));
+
+    /// <summary>Gets the label of a species' two regular abilities.</summary>
+    public static string AbilitiesLabel => Get(nameof(AbilitiesLabel));
+
+    /// <summary>Gets the label of a species' hidden ability.</summary>
+    public static string HiddenAbilityLabel => Get(nameof(HiddenAbilityLabel));
+
+    /// <summary>Gets the value shown while a name loads.</summary>
+    public static string LoadingValue => Get(nameof(LoadingValue));
+
+    /// <summary>Gets the value shown when a name can't be loaded.</summary>
+    public static string NameUnavailable => Get(nameof(NameUnavailable));
+
+    /// <summary>Gets the accessible name of the species reference data list.</summary>
+    public static string SpeciesData => Get(nameof(SpeciesData));
+
     /// <summary>Gets the heading of the type effectiveness against the species.</summary>
     public static string TypeEffectiveness => Get(nameof(TypeEffectiveness));
 

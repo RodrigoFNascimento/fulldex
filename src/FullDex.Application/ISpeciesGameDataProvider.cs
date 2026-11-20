@@ -32,6 +32,37 @@ public interface ISpeciesGameDataProvider
     /// regional Pokédex disagree on its types.
     /// </returns>
     SpeciesTypes? GetTypes(int speciesId, RegionalPokedex game);
+
+    /// <summary>
+    /// Gets the abilities of a species in the save's game.
+    /// </summary>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="game">The regional Pokédex of the save's game, which selects that game's abilities.</param>
+    /// <returns>
+    /// The abilities, or <see langword="null"/> when the game doesn't have the species or the games that share the
+    /// regional Pokédex disagree on its abilities.
+    /// </returns>
+    SpeciesAbilities? GetAbilities(int speciesId, RegionalPokedex game);
+}
+
+/// <summary>
+/// Contains the ability identifiers of a species in one game.
+/// </summary>
+/// <param name="Regular">The one or two abilities a species can have in the wild, first ability first.</param>
+/// <param name="HiddenAbilityId">
+/// The hidden ability, or <see langword="null"/> when the species has none or the game is older than Generation V.
+/// </param>
+/// <remarks>
+/// Ability identifiers follow the games' internal numbering, which starts at 1 with Stench.
+/// </remarks>
+public sealed record SpeciesAbilities(IReadOnlyList<int> Regular, int? HiddenAbilityId)
+{
+    /// <inheritdoc />
+    public bool Equals(SpeciesAbilities? other) =>
+        other is not null && Regular.SequenceEqual(other.Regular) && HiddenAbilityId == other.HiddenAbilityId;
+
+    /// <inheritdoc />
+    public override int GetHashCode() => HashCode.Combine(Regular.Count, HiddenAbilityId);
 }
 
 /// <summary>

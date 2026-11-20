@@ -98,7 +98,7 @@ The detail panel keeps the sprite band and the info card, and adds a row of tabs
 
 Each tab keeps its place when the selection changes, so you can compare species. A tab without data for the save's game, or for the current species state, isn't shown. A field the game doesn't have is left out, for example the hidden ability in Generation III and IV games. Keyboard users move between tabs with Ctrl+Tab and Ctrl+Shift+Tab, which wrap around at either end.
 
-`SpeciesDetailTab` lists the tabs in display order, and `MainWindowViewModel.DetailTabs` holds the tabs shown for the selected species. Info holds the Pokédex description box. Stats holds the base stats and type effectiveness.
+`SpeciesDetailTab` lists the tabs in display order, and `MainWindowViewModel.DetailTabs` holds the tabs shown for the selected species. Info holds the Pokédex description box, followed by reference data rows. Stats holds the base stats and type effectiveness.
 
 The tab content sits in a black box below the tab bar. The box grows with its content and scrolls when the content is taller than the space left under the info card, so the sprite band keeps between 96 and 240 pixels of height.
 
@@ -109,6 +109,14 @@ The per-game reference data comes from `PkhexSpeciesGameDataProvider` in `src/Fu
 The Stats tab shows HP, Attack, Defense, Sp. Atk, Sp. Def, and Speed as labeled bars on the black description-box background, each with its value, and the total below them. A full bar is 255, the highest base stat. The values come from the save's game, so a Black and White save shows Generation V stats, before later games changed them.
 
 FireRed and LeafGreen share a regional Pokédex, and so do Ruby, Sapphire, and Emerald, but their Deoxys stats differ. The save doesn't say which of those games created it, so the base stats are hidden for Deoxys in those saves rather than showing the wrong stats.
+
+### Abilities
+
+The Info tab lists the abilities below the Pokédex description, as label and value rows on the same black background. A species with one ability shows an Ability row, and one with two shows an Abilities row with both names, for example "Static / Lightning Rod". Generation V games add a Hidden ability row when the species has one. Generation III and IV games had no hidden abilities, so they never show that row.
+
+The abilities come from the save's game, so a Gengar in a Generation V save shows Levitate, not an ability from a later game. The ability names come from PokéAPI in the app's language, with English as the fallback. While they load, each row says so, and if they can't be loaded, the rows say that instead of showing an error.
+
+`PokeApiGameTextProvider` in `src/FullDex.Infrastructure` retrieves and caches the names. The desktop depends only on the `IGameTextProvider` port.
 
 ### Type effectiveness
 

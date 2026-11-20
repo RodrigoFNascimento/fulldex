@@ -122,6 +122,36 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesTypes(PokemonType.Psychic), types);
     }
 
+    /// <summary>Verifies that a Generation V game returns the hidden ability.</summary>
+    [Fact]
+    public void Returns_hidden_ability_in_generation_five()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var abilities = provider.GetAbilities(1, RegionalPokedex.OriginalUnova);
+
+        // Assert
+        Assert.Equal(new SpeciesAbilities([65], 34), abilities);
+    }
+
+    /// <summary>Verifies that a Generation IV game has no hidden ability and lists two regular abilities once each.</summary>
+    [Fact]
+    public void Returns_regular_abilities_without_hidden_ability_before_generation_five()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var abilities = provider.GetAbilities(25, RegionalPokedex.ExtendedSinnoh);
+        var singleAbility = provider.GetAbilities(1, RegionalPokedex.ExtendedSinnoh);
+
+        // Assert
+        Assert.Equal(new SpeciesAbilities([9], null), abilities);
+        Assert.Equal(new SpeciesAbilities([65], null), singleAbility);
+    }
+
     /// <summary>Verifies that an invalid species identifier has no stats.</summary>
     [Fact]
     public void Returns_null_for_invalid_species_identifier()

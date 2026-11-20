@@ -295,8 +295,33 @@
 							Classes="descriptionBox"
 							IsVisible="{Binding IsInfoTabSelected}">
 						<ScrollViewer>
-							<TextBlock Text="{Binding SelectedSpeciesInfo.Description}"
-									   Classes.loading="{Binding SelectedSpeciesInfo.IsLoading}" />
+							<StackPanel Spacing="10"
+										Margin="0,0,8,0">
+								<TextBlock Text="{Binding SelectedSpeciesInfo.Description}"
+										   Classes.loading="{Binding SelectedSpeciesInfo.IsLoading}" />
+								<ItemsControl ItemsSource="{Binding SelectedSpeciesDataRows}"
+											  IsVisible="{Binding HasSelectedSpeciesDataRows}"
+											  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesData}">
+									<ItemsControl.ItemsPanel>
+										<ItemsPanelTemplate>
+											<StackPanel Spacing="4" />
+										</ItemsPanelTemplate>
+									</ItemsControl.ItemsPanel>
+									<ItemsControl.ItemTemplate>
+										<DataTemplate x:DataType="local:SpeciesDataRow">
+											<Border Classes="dataRow"
+													automation:AutomationProperties.Name="{Binding AccessibleName}">
+												<Grid ColumnDefinitions="128,*">
+													<TextBlock Classes="dataLabel"
+															   Text="{Binding Label}" />
+													<TextBlock Grid.Column="1"
+															   Text="{Binding Value}" />
+												</Grid>
+											</Border>
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+							</StackPanel>
 						</ScrollViewer>
 					</Border>
 					<Border Grid.Row="3"

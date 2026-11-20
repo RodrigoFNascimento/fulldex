@@ -55,6 +55,13 @@ internal static class CompositionRoot
         new PokeApiSpeciesDetailsProvider(PokeApiClient.Value, PokeApiCacheDirectory);
 
     /// <summary>
+    /// Creates the provider that retrieves localized game object names from PokéAPI.
+    /// </summary>
+    /// <returns>The configured game text provider.</returns>
+    public static IGameTextProvider CreateGameTextProvider() =>
+        new PokeApiGameTextProvider(PokeApiClient.Value, PokeApiCacheDirectory);
+
+    /// <summary>
     /// Creates the store that remembers display options between launches.
     /// </summary>
     /// <returns>The configured preferences store.</returns>
@@ -72,5 +79,6 @@ internal static class CompositionRoot
             CreateRegionalPokedexProvider(),
             CreateSpeciesDetailsProvider(),
             CreateUserPreferencesStore(),
-            new PkhexSpeciesGameDataProvider());
+            new PkhexSpeciesGameDataProvider(),
+            CreateGameTextProvider());
 }

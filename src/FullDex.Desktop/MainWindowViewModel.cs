@@ -16,14 +16,18 @@ internal sealed class MainWindowViewModel : ObservableObject
     private readonly IRegionalPokedexProvider? regionalPokedexProvider;
     private readonly ISpeciesDetailsProvider? speciesDetailsProvider;
     private readonly ISpeciesGameDataProvider? gameDataProvider;
+    private readonly IGameTextProvider? gameTextProvider;
     private readonly IUserPreferencesStore? preferencesStore;
     private readonly PokespriteImageLoader spriteLoader;
     private readonly Dictionary<(int SpeciesId, RegionalPokedex? Game, string Language), SpeciesDetails> loadedDetails = [];
+    private readonly Dictionary<(int AbilityId, string Language), string> loadedAbilityNames = [];
     private CancellationTokenSource? speciesInfoCancellation;
+    private CancellationTokenSource? abilityNamesCancellation;
     private RegionalPokedex? saveGame;
     private SpeciesInfoViewModel selectedSpeciesInfo = SpeciesInfoViewModel.Unknown(CultureInfo.CurrentCulture);
     private SpeciesStatsViewModel? selectedSpeciesStats;
     private SpeciesTypeEffectivenessViewModel? selectedSpeciesTypeEffectiveness;
+    private SpeciesAbilitiesViewModel? selectedSpeciesAbilities;
     private CancellationTokenSource? spriteLoadCancellation;
     private CancellationTokenSource? pokedexViewCancellation;
     private string statusMessage = UiText.InitialStatus;
@@ -57,18 +61,21 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <param name="speciesDetailsProvider">The provider of Pokédex entries, or <see langword="null"/> to show placeholders only.</param>
     /// <param name="preferencesStore">The store that remembers display options between launches, or <see langword="null"/> to use the defaults without saving changes.</param>
     /// <param name="gameDataProvider">The provider of per-game species reference data, or <see langword="null"/> to hide the data it provides.</param>
+    /// <param name="gameTextProvider">The provider of localized ability names, or <see langword="null"/> to hide the abilities.</param>
     public MainWindowViewModel(
         ISpeciesNameProvider speciesNameProvider,
         IRegionalPokedexProvider? regionalPokedexProvider = null,
         PokespriteImageLoader? spriteLoader = null,
         ISpeciesDetailsProvider? speciesDetailsProvider = null,
         IUserPreferencesStore? preferencesStore = null,
-        ISpeciesGameDataProvider? gameDataProvider = null)
+        ISpeciesGameDataProvider? gameDataProvider = null,
+        IGameTextProvider? gameTextProvider = null)
     {
         this.speciesNameProvider = speciesNameProvider ?? throw new ArgumentNullException(nameof(speciesNameProvider));
         this.regionalPokedexProvider = regionalPokedexProvider;
         this.speciesDetailsProvider = speciesDetailsProvider;
         this.gameDataProvider = gameDataProvider;
+        this.gameTextProvider = gameTextProvider;
         this.spriteLoader = spriteLoader ?? new PokespriteImageLoader();
         StateFilters =
         [
@@ -272,8 +279,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         {
             if (SetProperty(ref selectedSpecies, value))
             {
-                UpdateDetailTabs();
-                SpeciesInfoChange = LoadSpeciesInfoAsync(value);
+                RefreshSelectedSpeciesInfo();
             }
         }
     }
@@ -304,6 +310,32 @@ internal sealed class MainWindowViewModel : ObservableObject
         get => selectedSpeciesTypeEffectiveness;
         private set => SetProperty(ref selectedSpeciesTypeEffectiveness, value);
     }
+
+    /// <summary>
+    /// Gets the abilities shown in the Info tab, or <see langword="null"/> when the selected species doesn't show them.
+    /// </summary>
+    public SpeciesAbilitiesViewModel? SelectedSpeciesAbilities
+    {
+        get => selectedSpeciesAbilities;
+        private set
+        {
+            if (SetProperty(ref selectedSpeciesAbilities, value))
+            {
+                OnPropertyChanged(nameof(SelectedSpeciesDataRows));
+                OnPropertyChanged(nameof(HasSelectedSpeciesDataRows));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the reference data rows shown in the Info tab below the Pokédex description, in display order.
+    /// </summary>
+    public IReadOnlyList<SpeciesDataRow> SelectedSpeciesDataRows => SelectedSpeciesAbilities?.Rows ?? [];
+
+    /// <summary>
+    /// Gets a value indicating whether the Info tab shows reference data rows.
+    /// </summary>
+    public bool HasSelectedSpeciesDataRows => SelectedSpeciesDataRows.Count > 0;
 
     /// <summary>
     /// Gets the tabs of the detail panel that have data for the selected species, in display order.
@@ -347,7 +379,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool IsStatsTabSelected => SelectedDetailTab?.Tab == SpeciesDetailTab.Stats;
 
     /// <summary>
-    /// Gets the task that completes when the entry of the most recently selected species has been shown.
+    /// Gets the task that completes when the entry and ability names of the most recently selected species have been shown.
     /// </summary>
     internal Task SpeciesInfoChange { get; private set; } = Task.CompletedTask;
 
@@ -593,7 +625,69 @@ internal sealed class MainWindowViewModel : ObservableObject
     private void RefreshSelectedSpeciesInfo()
     {
         UpdateDetailTabs();
-        SpeciesInfoChange = LoadSpeciesInfoAsync(SelectedSpecies);
+        SpeciesInfoChange = Task.WhenAll(LoadSpeciesInfoAsync(SelectedSpecies), LoadAbilityNamesAsync());
+    }
+
+    private async Task LoadAbilityNamesAsync()
+    {
+        abilityNamesCancellation?.Cancel();
+        abilityNamesCancellation?.Dispose();
+        abilityNamesCancellation = null;
+
+        var source = GetSelectedGameDataSource();
+        if (source?.Provider.GetAbilities(source.Value.SpeciesId, source.Value.Game) is not { } abilities
+            || gameTextProvider is null)
+        {
+            SelectedSpeciesAbilities = null;
+            return;
+        }
+
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var abilityIds = abilities.Regular.Append(abilities.HiddenAbilityId ?? 0).Where(id => id > 0).Distinct().ToArray();
+        if (abilityIds.All(id => loadedAbilityNames.ContainsKey((id, language))))
+        {
+            SelectedSpeciesAbilities = SpeciesAbilitiesViewModel.FromNames(
+                abilities,
+                abilityIds.ToDictionary(id => id, id => loadedAbilityNames[(id, language)]));
+            return;
+        }
+
+        var cancellation = new CancellationTokenSource();
+        abilityNamesCancellation = cancellation;
+        SelectedSpeciesAbilities = SpeciesAbilitiesViewModel.Loading(abilities);
+        try
+        {
+            if (SpeciesInfoDownloadDelay > TimeSpan.Zero)
+            {
+                await Task.Delay(SpeciesInfoDownloadDelay, cancellation.Token);
+            }
+
+            var names = new Dictionary<int, string>();
+            foreach (var id in abilityIds)
+            {
+                names[id] = await gameTextProvider.GetAbilityNameAsync(id, language, cancellation.Token);
+            }
+
+            if (!cancellation.IsCancellationRequested)
+            {
+                foreach (var (id, name) in names)
+                {
+                    loadedAbilityNames[(id, language)] = name;
+                }
+
+                SelectedSpeciesAbilities = SpeciesAbilitiesViewModel.FromNames(abilities, names);
+            }
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+        }
+        catch (GameTextUnavailableException)
+        {
+            if (!cancellation.IsCancellationRequested)
+            {
+                SelectedSpeciesAbilities = SpeciesAbilitiesViewModel.Unavailable(abilities);
+            }
+        }
     }
 
     private void UpdateDetailTabs()

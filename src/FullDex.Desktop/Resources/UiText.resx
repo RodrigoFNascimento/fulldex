@@ -87,6 +87,12 @@
   <data name="SpecialDefenseStat" xml:space="preserve"><value>Sp. Def</value></data>
   <data name="SpeedStat" xml:space="preserve"><value>Speed</value></data>
   <data name="BaseStatTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="AbilityLabel" xml:space="preserve"><value>Ability</value></data>
+  <data name="AbilitiesLabel" xml:space="preserve"><value>Abilities</value></data>
+  <data name="HiddenAbilityLabel" xml:space="preserve"><value>Hidden ability</value></data>
+  <data name="LoadingValue" xml:space="preserve"><value>Loading…</value></data>
+  <data name="NameUnavailable" xml:space="preserve"><value>Couldn't be loaded</value></data>
+  <data name="SpeciesData" xml:space="preserve"><value>Species data</value></data>
   <data name="TypeEffectiveness" xml:space="preserve"><value>Damage taken</value></data>
   <data name="QuadrupleDamage" xml:space="preserve"><value>Quadruple damage</value></data>
   <data name="DoubleDamage" xml:space="preserve"><value>Double damage</value></data>

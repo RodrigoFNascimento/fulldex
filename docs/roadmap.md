@@ -51,7 +51,7 @@ Each entry adds wiki-style data that the games don't show in their Pokédex, ada
 - [x] Add the species detail tabs and the "Show all species data" option described in [UI design](ui-design.md#species-reference-data), and remember the option between launches.
 - [x] Show base stats, with their total.
 - [x] Show type effectiveness against the species, using the type chart of the save's generation.
-- [ ] Show abilities, including the hidden ability in Generation V games only.
+- [x] Show abilities, including the hidden ability in Generation V games only.
 - [ ] Show catch rate, EV yield, base experience yield, leveling rate, and base friendship.
 - [ ] Show gender ratio, or genderless.
 - [ ] Show breeding data: egg groups and hatch time in steps, using the step count of the save's generation.
