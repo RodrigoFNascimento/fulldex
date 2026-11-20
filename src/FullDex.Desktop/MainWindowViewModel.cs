@@ -21,7 +21,10 @@ internal sealed class MainWindowViewModel : ObservableObject
     private string completionSummary = string.Empty;
     private string diagnosticSummary = string.Empty;
     private IReadOnlyList<SpeciesStateViewModel> species = [];
+    private IReadOnlyList<SpeciesStateViewModel> visibleSpecies = [];
     private SpeciesStateViewModel? selectedSpecies;
+    private string searchText = string.Empty;
+    private SpeciesStateFilterOption selectedStateFilter;
     private bool showUnseenSpecies;
     private bool unseenSpritesRequested;
 
@@ -35,6 +38,14 @@ internal sealed class MainWindowViewModel : ObservableObject
     {
         this.speciesNameProvider = speciesNameProvider ?? throw new ArgumentNullException(nameof(speciesNameProvider));
         this.spriteLoader = spriteLoader ?? new PokespriteImageLoader();
+        StateFilters =
+        [
+            new(SpeciesStateFilter.All, UiText.AllSpecies),
+            new(SpeciesStateFilter.Caught, UiText.Caught),
+            new(SpeciesStateFilter.Seen, UiText.Seen),
+            new(SpeciesStateFilter.NotSeen, UiText.NotSeen)
+        ];
+        selectedStateFilter = StateFilters[0];
     }
 
     /// <summary>
@@ -43,7 +54,13 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool HasProgress
     {
         get => hasProgress;
-        private set => SetProperty(ref hasProgress, value);
+        private set
+        {
+            if (SetProperty(ref hasProgress, value))
+            {
+                OnPropertyChanged(nameof(HasNoMatches));
+            }
+        }
     }
 
     /// <summary>
@@ -106,6 +123,61 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets the species rows that match the search text and the state filter.
+    /// </summary>
+    public IReadOnlyList<SpeciesStateViewModel> VisibleSpecies
+    {
+        get => visibleSpecies;
+        private set
+        {
+            if (SetProperty(ref visibleSpecies, value))
+            {
+                OnPropertyChanged(nameof(HasNoMatches));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether progress is loaded but no species matches the search and filter.
+    /// </summary>
+    public bool HasNoMatches => HasProgress && VisibleSpecies.Count == 0;
+
+    /// <summary>
+    /// Gets or sets the species name or number to search for.
+    /// </summary>
+    public string SearchText
+    {
+        get => searchText;
+        set
+        {
+            if (SetProperty(ref searchText, value ?? string.Empty))
+            {
+                ApplySearch();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the state filters offered in the search bar.
+    /// </summary>
+    public IReadOnlyList<SpeciesStateFilterOption> StateFilters { get; }
+
+    /// <summary>
+    /// Gets or sets the state filter applied to the species list.
+    /// </summary>
+    public SpeciesStateFilterOption? SelectedStateFilter
+    {
+        get => selectedStateFilter;
+        set
+        {
+            if (value is not null && SetProperty(ref selectedStateFilter, value))
+            {
+                ApplySearch();
+            }
+        }
+    }
+
+    /// <summary>
     /// Gets or sets the species shown in the detail panel.
     /// </summary>
     public SpeciesStateViewModel? SelectedSpecies
@@ -148,7 +220,6 @@ internal sealed class MainWindowViewModel : ObservableObject
             FormatPercentage(progress.CaughtCount, progress.TotalSpecies));
         var rows = CreateSpeciesRows(progress, speciesNameProvider);
         Species = rows;
-        SelectedSpecies = rows.Count > 0 ? rows[0] : null;
         spriteLoadCancellation?.Cancel();
         spriteLoadCancellation?.Dispose();
         spriteLoadCancellation = new CancellationTokenSource();
@@ -209,6 +280,18 @@ internal sealed class MainWindowViewModel : ObservableObject
             unseenSpritesRequested = true;
             _ = LoadSpritesAsync(Species.Where(row => row.IsNotSeen), spriteLoadCancellation.Token);
         }
+
+        ApplySearch();
+    }
+
+    private void ApplySearch()
+    {
+        var previousSelection = SelectedSpecies;
+        var matches = SpeciesSearch.Filter(Species, SearchText, selectedStateFilter.Filter);
+        VisibleSpecies = matches;
+        SelectedSpecies = previousSelection is not null && matches.Contains(previousSelection)
+            ? previousSelection
+            : matches.FirstOrDefault();
     }
 
     private async Task LoadSpritesAsync(

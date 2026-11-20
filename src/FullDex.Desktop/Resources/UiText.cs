@@ -53,6 +53,18 @@ public static class UiText
     /// <summary>Gets the label of the option that shows unseen species.</summary>
     public static string ShowUnseenSpecies => Get(nameof(ShowUnseenSpecies));
 
+    /// <summary>Gets the label of the filter that shows every species.</summary>
+    public static string AllSpecies => Get(nameof(AllSpecies));
+
+    /// <summary>Gets the placeholder and accessible name of the species search box.</summary>
+    public static string SearchSpecies => Get(nameof(SearchSpecies));
+
+    /// <summary>Gets the accessible name of the species state filter.</summary>
+    public static string StateFilter => Get(nameof(StateFilter));
+
+    /// <summary>Gets the message shown when no species matches the search and filter.</summary>
+    public static string NoMatchingSpecies => Get(nameof(NoMatchingSpecies));
+
     /// <summary>Gets the completion label.</summary>
     public static string Completion => Get(nameof(Completion));
 

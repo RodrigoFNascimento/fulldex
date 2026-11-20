@@ -73,10 +73,40 @@
 				Classes="bar"
 				BorderThickness="0,3,0,0"
 				Padding="16,6">
-			<TextBlock x:Name="StatusText"
-					   Text="{x:Static resources:UiText.InitialStatus}"
-					   FontSize="13"
-					   TextTrimming="CharacterEllipsis" />
+			<Grid ColumnDefinitions="Auto,Auto,*">
+				<TextBox x:Name="SearchBox"
+						 Grid.Column="0"
+						 Classes="search"
+						 IsVisible="{Binding HasProgress}"
+						 Text="{Binding SearchText}"
+						 Watermark="{x:Static resources:UiText.SearchSpecies}"
+						 automation:AutomationProperties.Name="{x:Static resources:UiText.SearchSpecies}"
+						 KeyDown="SearchBox_OnKeyDown" />
+				<ListBox Grid.Column="1"
+						 Classes="filters"
+						 IsVisible="{Binding HasProgress}"
+						 ItemsSource="{Binding StateFilters}"
+						 SelectedItem="{Binding SelectedStateFilter}"
+						 Margin="12,0,0,0"
+						 automation:AutomationProperties.Name="{x:Static resources:UiText.StateFilter}">
+					<ListBox.ItemsPanel>
+						<ItemsPanelTemplate>
+							<StackPanel Orientation="Horizontal" Spacing="6" />
+						</ItemsPanelTemplate>
+					</ListBox.ItemsPanel>
+					<ListBox.ItemTemplate>
+						<DataTemplate x:DataType="local:SpeciesStateFilterOption">
+							<TextBlock Text="{Binding Label}" FontSize="13" />
+						</DataTemplate>
+					</ListBox.ItemTemplate>
+				</ListBox>
+				<TextBlock x:Name="StatusText"
+						   Grid.Column="2"
+						   Text="{x:Static resources:UiText.InitialStatus}"
+						   FontSize="13"
+						   Margin="16,0,0,0"
+						   TextTrimming="CharacterEllipsis" />
+			</Grid>
 		</Border>
 
 		<Border DockPanel.Dock="Top"
@@ -172,9 +202,18 @@
 					</Border>
 				</StackPanel>
 
+				<Border Grid.Column="1"
+						Classes="card"
+						IsVisible="{Binding HasNoMatches}"
+						HorizontalAlignment="Center"
+						VerticalAlignment="Center">
+					<TextBlock Text="{x:Static resources:UiText.NoMatchingSpecies}"
+							   TextWrapping="Wrap" />
+				</Border>
 				<ListBox Grid.Column="1"
 						 Classes="species"
-						 ItemsSource="{Binding Species}"
+						 IsVisible="{Binding !HasNoMatches}"
+						 ItemsSource="{Binding VisibleSpecies}"
 						 SelectedItem="{Binding SelectedSpecies}"
 						 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesStates}">
 					<ListBox.ItemTemplate>

@@ -16,7 +16,7 @@ Keep from the game:
 Adapt for the desktop:
 
 - Use a side-by-side layout instead of two stacked DS screens, with no fixed aspect ratio.
-- Put the seen and caught counts, completion, options, and file selection in the top bar, and status messages in the bottom bar.
+- Put the seen and caught counts, completion, options, and file selection in the top bar. Put the search box, state filters, and status messages in the bottom bar.
 - Use the platform's default sans-serif font everywhere. Don't use a pixel font.
 - Support mouse hover and keyboard navigation in the list.
 - Show only data the app has: number, name, sprite, and seen/caught state. Don't show type, height, weight, Pokédex text, or area maps.
@@ -28,6 +28,10 @@ Adapt for the desktop:
 | Unseen species show as `?????` with no sprite by default. | Matches the game. The "Show unseen Pokémon" option reveals names and faded sprites. |
 | Sprites come from PokéSprite, scaled with nearest-neighbor filtering. | They are the only sprites with documented redistribution terms. See [legal and data policy](legal-and-data.md). |
 | Search and filters come after the list screen. | Keeps the first pass focused on the visual structure. |
+| Search matches a typed number exactly (`25` or `#25`) and a typed name as a substring, ignoring case and accents. | An exact number finds one species. Prefix matching would show a long list when you type `2`. |
+| Searching by name never matches a hidden `?????` name. | A search must not reveal an unseen species. Turn on "Show unseen Pokémon" to search those names. |
+| The state filters are All, Caught, Seen, and Not seen, one per row marker. | Each filter matches one marker, so Seen means seen but not caught. |
+| Ctrl+F (Cmd+F on macOS) focuses the search box, and Escape clears it. | Standard desktop shortcuts. |
 | Animations come last. | The structure and palette matter more than motion. |
 
 ## Where things live
@@ -35,6 +39,7 @@ Adapt for the desktop:
 - Colors, brushes, and control styles: [`src/FullDex.Desktop/Themes/PokedexTheme.axaml`](../src/FullDex.Desktop/Themes/PokedexTheme.axaml). Add new colors here as named resources instead of hard-coding them in views.
 - Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml).
 - Presentation state: `MainWindowViewModel` and `SpeciesStateViewModel` in `src/FullDex.Desktop`.
+- Search and filter rules: `SpeciesSearch` in `src/FullDex.Desktop`.
 
 ## Reference screenshots
 

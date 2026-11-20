@@ -29,4 +29,8 @@
   <data name="UnknownSpeciesAccessibleName" xml:space="preserve"><value>Unknown species</value></data>
   <data name="SpeciesAccessibleNameFormat" xml:space="preserve"><value>Number {0}, {1}, {2}</value></data>
   <data name="ShowUnseenSpecies" xml:space="preserve"><value>Show unseen Pokémon</value></data>
+  <data name="AllSpecies" xml:space="preserve"><value>All</value></data>
+  <data name="SearchSpecies" xml:space="preserve"><value>Search by name or number</value></data>
+  <data name="StateFilter" xml:space="preserve"><value>Filter by state</value></data>
+  <data name="NoMatchingSpecies" xml:space="preserve"><value>No Pokémon match your search.</value></data>
 </root>

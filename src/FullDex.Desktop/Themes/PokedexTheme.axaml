@@ -21,6 +21,7 @@
 		<SolidColorBrush x:Key="PokedexSelectedBrush" Color="{StaticResource PokedexSelectedColor}" />
 		<SolidColorBrush x:Key="PokedexSelectedTextBrush" Color="{StaticResource PokedexSelectedTextColor}" />
 		<SolidColorBrush x:Key="PokedexHoverBrush" Color="#2A2A2A" />
+		<SolidColorBrush x:Key="PokedexSearchFieldBrush" Color="#262626" />
 		<SolidColorBrush x:Key="PokedexBallRedBrush" Color="#E2504A" />
 		<SolidColorBrush x:Key="PokedexDiagnosticBrush" Color="#F7E3E1" />
 		<SolidColorBrush x:Key="PokedexDiagnosticTextBrush" Color="#5A1410" />
@@ -191,6 +192,74 @@
 	</Style>
 	<Style Selector="CheckBox.barToggle:checked /template/ Path#CheckGlyph">
 		<Setter Property="Fill" Value="{StaticResource PokedexInkBrush}" />
+	</Style>
+
+	<Style Selector="TextBox.search">
+		<Setter Property="Width" Value="240" />
+		<Setter Property="MinHeight" Value="30" />
+		<Setter Property="Padding" Value="10,5" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="VerticalContentAlignment" Value="Center" />
+		<Setter Property="Foreground" Value="White" />
+		<Setter Property="Background" Value="{StaticResource PokedexSearchFieldBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="CaretBrush" Value="White" />
+		<Setter Property="SelectionBrush" Value="{StaticResource PokedexSelectedBrush}" />
+		<Setter Property="SelectionForegroundBrush" Value="{StaticResource PokedexSelectedTextBrush}" />
+	</Style>
+	<Style Selector="TextBox.search /template/ TextBlock#PART_Watermark">
+		<Setter Property="Foreground" Value="{StaticResource PokedexMutedTextBrush}" />
+	</Style>
+	<Style Selector="TextBox.search:pointerover">
+		<Setter Property="Foreground" Value="White" />
+	</Style>
+	<Style Selector="TextBox.search:pointerover /template/ Border#PART_BorderElement">
+		<Setter Property="Background" Value="{StaticResource PokedexHoverBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="TextBox.search:focus">
+		<Setter Property="Foreground" Value="White" />
+	</Style>
+	<Style Selector="TextBox.search:focus /template/ Border#PART_BorderElement">
+		<Setter Property="Background" Value="{StaticResource PokedexSearchFieldBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexSelectedTextBrush}" />
+		<Setter Property="BorderThickness" Value="2" />
+	</Style>
+
+	<Style Selector="ListBox.filters">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="ListBox.filters ListBoxItem">
+		<Setter Property="Padding" Value="12,4" />
+		<Setter Property="MinHeight" Value="0" />
+		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="ListBox.filters ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+	<Style Selector="ListBox.filters ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{StaticResource PokedexHoverBrush}" />
+	</Style>
+	<Style Selector="ListBox.filters ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{StaticResource PokedexSelectedBrush}" />
+	</Style>
+	<Style Selector="ListBox.filters ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{StaticResource PokedexSelectedBrush}" />
+	</Style>
+	<Style Selector="ListBox.filters ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{StaticResource PokedexSelectedBrush}" />
+	</Style>
+	<Style Selector="ListBox.filters ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{StaticResource PokedexSelectedBrush}" />
+	</Style>
+	<Style Selector="Border.bar ListBox.filters ListBoxItem:selected TextBlock">
+		<Setter Property="Foreground" Value="{StaticResource PokedexSelectedTextBrush}" />
 	</Style>
 
 	<Style Selector="Border.stateBadge">

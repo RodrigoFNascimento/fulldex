@@ -47,6 +47,34 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>
+    /// Moves focus to the species search box when the user presses Ctrl+F (Cmd+F on macOS).
+    /// </summary>
+    /// <param name="e">The key event data.</param>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        var isFindShortcut = e.Key == Key.F
+            && (e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == KeyModifiers.Meta);
+        if (isFindShortcut && SearchBox.IsVisible)
+        {
+            SearchBox.Focus(NavigationMethod.Tab);
+            SearchBox.SelectAll();
+            e.Handled = true;
+            return;
+        }
+
+        base.OnKeyDown(e);
+    }
+
+    private void SearchBox_OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && !string.IsNullOrEmpty(SearchBox.Text))
+        {
+            SearchBox.Text = string.Empty;
+            e.Handled = true;
+        }
+    }
+
     private async void SelectFileButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
