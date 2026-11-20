@@ -79,4 +79,12 @@
   <data name="MovesTab" xml:space="preserve"><value>Moves</value></data>
   <data name="EvolutionTab" xml:space="preserve"><value>Evolution</value></data>
   <data name="AreaTab" xml:space="preserve"><value>Area</value></data>
+  <data name="BaseStats" xml:space="preserve"><value>Base stats</value></data>
+  <data name="HitPointsStat" xml:space="preserve"><value>HP</value></data>
+  <data name="AttackStat" xml:space="preserve"><value>Attack</value></data>
+  <data name="DefenseStat" xml:space="preserve"><value>Defense</value></data>
+  <data name="SpecialAttackStat" xml:space="preserve"><value>Sp. Atk</value></data>
+  <data name="SpecialDefenseStat" xml:space="preserve"><value>Sp. Def</value></data>
+  <data name="SpeedStat" xml:space="preserve"><value>Speed</value></data>
+  <data name="BaseStatTotal" xml:space="preserve"><value>Total</value></data>
 </root>

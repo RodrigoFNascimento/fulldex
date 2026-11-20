@@ -41,7 +41,6 @@ The desktop interface takes its look from the Black 2 and White 2 Pokédex and a
 - [x] Add species search by name or number, and seen/caught filters, in a bottom bar styled after the game's search mode.
 - [x] Remember the "Show unseen Pokémon" setting between launches. See [UI design](ui-design.md#preferences).
 - [x] Show readable platform names in the top bar, for example "Nintendo DS" instead of "NintendoDs".
-- [ ] Add motion: an animated selection highlight, smooth list scrolling, and a transition when the detail panel changes. Capture a short reference video for each animation first.
 - [x] Add a regional Pokédex view next to the national list, with regional numbering retrieved from PokéAPI at runtime. See [UI design](ui-design.md#regional-pokédex).
 - [x] Show the Pokédex entry of caught species in the info card: category, types, height, weight, and description, retrieved from PokéAPI at runtime. See [UI design](ui-design.md#species-info).
 
@@ -50,7 +49,7 @@ The desktop interface takes its look from the Black 2 and White 2 Pokédex and a
 Each entry adds wiki-style data that the games don't show in their Pokédex, adapted to the [UI design](ui-design.md) theme. The data matches the save's game, and a section is hidden when that game doesn't have the data. Per-game values come from the tables bundled with PKHeX.Core where it has them, because PokéAPI mostly returns current-generation values. Location names, move power, and localized names and descriptions come from PokéAPI at runtime. Record each source in the [legal and data policy](legal-and-data.md) when the entry is implemented.
 
 - [x] Add the species detail tabs and the "Show all species data" option described in [UI design](ui-design.md#species-reference-data), and remember the option between launches.
-- [ ] Show base stats, with their total.
+- [x] Show base stats, with their total.
 - [ ] Show type effectiveness against the species, using the type chart of the save's generation.
 - [ ] Show abilities, including the hidden ability in Generation V games only.
 - [ ] Show catch rate, EV yield, base experience yield, leveling rate, and base friendship.
@@ -59,3 +58,7 @@ Each entry adds wiki-style data that the games don't show in their Pokédex, ada
 - [ ] Show the evolution chain with methods, limited to species and methods that exist in the save's game.
 - [ ] Show the learnset for the save's game: level-up, TM and HM, egg, and tutor moves, with the level or machine number, move name, type, category, and power. Move type, category, and power match the save's generation.
 - [ ] Show game locations as a list of areas and encounter methods for the save's game, without a map.
+
+## Motion
+
+- [ ] Add motion: an animated selection highlight, smooth list scrolling, and a transition when the detail panel changes. Capture a short reference video for each animation first.

@@ -294,6 +294,48 @@
 						<TextBlock Text="{Binding SelectedSpeciesInfo.Description}"
 								   Classes.loading="{Binding SelectedSpeciesInfo.IsLoading}" />
 					</Border>
+					<Border Grid.Row="3"
+							Classes="statsBox"
+							IsVisible="{Binding IsStatsTabSelected}">
+						<StackPanel Spacing="4">
+							<ItemsControl ItemsSource="{Binding SelectedSpeciesStats.Stats, FallbackValue={x:Null}}"
+										  automation:AutomationProperties.Name="{x:Static resources:UiText.BaseStats}">
+								<ItemsControl.ItemsPanel>
+									<ItemsPanelTemplate>
+										<StackPanel Spacing="4" />
+									</ItemsPanelTemplate>
+								</ItemsControl.ItemsPanel>
+								<ItemsControl.ItemTemplate>
+									<DataTemplate x:DataType="local:SpeciesStatRow">
+										<Grid ColumnDefinitions="96,40,*"
+											  automation:AutomationProperties.Name="{Binding AccessibleName}">
+											<TextBlock Text="{Binding Label}" />
+											<TextBlock Grid.Column="1"
+													   Classes="statValue"
+													   Text="{Binding ValueText}" />
+											<ProgressBar Grid.Column="2"
+														 Classes="statBar"
+														 Minimum="0"
+														 Maximum="{x:Static local:SpeciesStatRow.MaximumValue}"
+														 Value="{Binding Value}"
+														 automation:AutomationProperties.Name="{Binding AccessibleName}" />
+										</Grid>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
+							<Border Classes="statTotal">
+								<Grid ColumnDefinitions="96,40,*"
+									  automation:AutomationProperties.Name="{Binding SelectedSpeciesStats.TotalAccessibleName, FallbackValue={x:Null}}">
+									<TextBlock Text="{x:Static resources:UiText.BaseStatTotal}"
+											   FontWeight="SemiBold" />
+									<TextBlock Grid.Column="1"
+											   Classes="statValue"
+											   Text="{Binding SelectedSpeciesStats.TotalText, FallbackValue={x:Null}}"
+											   FontWeight="SemiBold" />
+								</Grid>
+							</Border>
+						</StackPanel>
+					</Border>
 				</Grid>
 
 				<Border Grid.Column="1"

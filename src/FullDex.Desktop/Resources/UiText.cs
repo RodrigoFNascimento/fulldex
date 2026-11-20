@@ -74,6 +74,30 @@ public static class UiText
     /// <summary>Gets the label of the Area tab.</summary>
     public static string AreaTab => Get(nameof(AreaTab));
 
+    /// <summary>Gets the accessible name of the base stats list.</summary>
+    public static string BaseStats => Get(nameof(BaseStats));
+
+    /// <summary>Gets the label of the HP base stat.</summary>
+    public static string HitPointsStat => Get(nameof(HitPointsStat));
+
+    /// <summary>Gets the label of the Attack base stat.</summary>
+    public static string AttackStat => Get(nameof(AttackStat));
+
+    /// <summary>Gets the label of the Defense base stat.</summary>
+    public static string DefenseStat => Get(nameof(DefenseStat));
+
+    /// <summary>Gets the label of the Special Attack base stat.</summary>
+    public static string SpecialAttackStat => Get(nameof(SpecialAttackStat));
+
+    /// <summary>Gets the label of the Special Defense base stat.</summary>
+    public static string SpecialDefenseStat => Get(nameof(SpecialDefenseStat));
+
+    /// <summary>Gets the label of the Speed base stat.</summary>
+    public static string SpeedStat => Get(nameof(SpeedStat));
+
+    /// <summary>Gets the label of the base stat total.</summary>
+    public static string BaseStatTotal => Get(nameof(BaseStatTotal));
+
     /// <summary>Gets the label of the filter that shows every species.</summary>
     public static string AllSpecies => Get(nameof(AllSpecies));
 

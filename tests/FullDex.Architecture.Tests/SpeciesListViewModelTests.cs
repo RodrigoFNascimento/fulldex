@@ -1,3 +1,4 @@
+using System.Globalization;
 using FullDex.Application;
 using FullDex.Desktop;
 using FullDex.Desktop.Resources;
@@ -153,6 +154,102 @@ public sealed class SpeciesListViewModelTests
         Assert.Equal([SpeciesDetailTab.Info], viewModel.DetailTabs.Select(option => option.Tab));
         Assert.Equal(SpeciesDetailTab.Info, viewModel.SelectedDetailTab?.Tab);
         Assert.True(viewModel.IsInfoTabSelected);
+    }
+
+    /// <summary>Verifies that a caught species with base stats for the save's game shows the Stats tab.</summary>
+    [Fact]
+    public void Caught_species_with_base_stats_shows_stats_tab()
+    {
+        // Arrange
+        var statsProvider = Substitute.For<ISpeciesBaseStatsProvider>();
+        statsProvider.GetBaseStats(1, RegionalPokedex.OriginalUnova).Returns(new SpeciesBaseStats(45, 49, 49, 65, 65, 45));
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), baseStatsProvider: statsProvider);
+        var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 1 }, new HashSet<int> { 1 });
+
+        // Act
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
+
+        // Assert
+        Assert.Equal([SpeciesDetailTab.Info, SpeciesDetailTab.Stats], viewModel.DetailTabs.Select(option => option.Tab));
+        Assert.Equal("318", viewModel.SelectedSpeciesStats?.TotalText);
+        Assert.Equal([45, 49, 49, 65, 65, 45], viewModel.SelectedSpeciesStats?.Stats.Select(row => row.Value));
+    }
+
+    /// <summary>Verifies that a seen species hides its base stats until "Show all species data" is on.</summary>
+    [Fact]
+    public void Seen_species_shows_stats_tab_only_with_all_species_data()
+    {
+        // Arrange
+        var statsProvider = Substitute.For<ISpeciesBaseStatsProvider>();
+        statsProvider.GetBaseStats(1, RegionalPokedex.OriginalUnova).Returns(new SpeciesBaseStats(45, 49, 49, 65, 65, 45));
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), baseStatsProvider: statsProvider);
+        var progress = new PokedexProgress(1, 0, 3, new HashSet<int> { 1 }, new HashSet<int>());
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
+        var tabsWithOptionOff = viewModel.DetailTabs.Select(option => option.Tab).ToArray();
+
+        // Act
+        viewModel.ShowAllSpeciesData = true;
+
+        // Assert
+        Assert.Equal([SpeciesDetailTab.Info], tabsWithOptionOff);
+        Assert.Equal([SpeciesDetailTab.Info, SpeciesDetailTab.Stats], viewModel.DetailTabs.Select(option => option.Tab));
+        Assert.NotNull(viewModel.SelectedSpeciesStats);
+    }
+
+    /// <summary>Verifies that the Stats tab stays selected for the next species that has stats.</summary>
+    [Fact]
+    public void Stats_tab_stays_selected_when_species_changes()
+    {
+        // Arrange
+        var statsProvider = Substitute.For<ISpeciesBaseStatsProvider>();
+        statsProvider.GetBaseStats(Arg.Any<int>(), RegionalPokedex.OriginalUnova).Returns(new SpeciesBaseStats(1, 1, 1, 1, 1, 1));
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), baseStatsProvider: statsProvider);
+        var progress = new PokedexProgress(2, 2, 3, new HashSet<int> { 1, 2 }, new HashSet<int> { 1, 2 });
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
+        viewModel.SelectedDetailTab = viewModel.DetailTabs.Single(option => option.Tab == SpeciesDetailTab.Stats);
+
+        // Act
+        viewModel.SelectedSpecies = viewModel.VisibleSpecies[1];
+
+        // Assert
+        Assert.True(viewModel.IsStatsTabSelected);
+        Assert.False(viewModel.IsInfoTabSelected);
+    }
+
+    /// <summary>Verifies that a species without stats for the save's game doesn't show the Stats tab.</summary>
+    [Fact]
+    public void Species_without_base_stats_hides_stats_tab()
+    {
+        // Arrange
+        var statsProvider = Substitute.For<ISpeciesBaseStatsProvider>();
+        statsProvider.GetBaseStats(Arg.Any<int>(), Arg.Any<RegionalPokedex>()).Returns((SpeciesBaseStats?)null);
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), baseStatsProvider: statsProvider);
+        var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 1 }, new HashSet<int> { 1 });
+
+        // Act
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.GameBoyAdvance, progress, RegionalPokedex.Kanto));
+
+        // Assert
+        Assert.Equal([SpeciesDetailTab.Info], viewModel.DetailTabs.Select(option => option.Tab));
+        Assert.Null(viewModel.SelectedSpeciesStats);
+    }
+
+    /// <summary>Verifies that the base stat rows are labeled in the order the games list them.</summary>
+    [Fact]
+    public void Base_stat_rows_follow_game_order()
+    {
+        // Arrange
+        var stats = new SpeciesBaseStats(1, 2, 3, 4, 5, 6);
+
+        // Act
+        var viewModel = SpeciesStatsViewModel.FromBaseStats(stats, CultureInfo.InvariantCulture);
+
+        // Assert
+        Assert.Equal(
+            [UiText.HitPointsStat, UiText.AttackStat, UiText.DefenseStat, UiText.SpecialAttackStat, UiText.SpecialDefenseStat, UiText.SpeedStat],
+            viewModel.Stats.Select(row => row.Label));
+        Assert.Equal([1, 2, 3, 4, 5, 6], viewModel.Stats.Select(row => row.Value));
+        Assert.Equal("21", viewModel.TotalText);
     }
 
     /// <summary>Verifies that the tab shortcut does nothing before a save is loaded.</summary>

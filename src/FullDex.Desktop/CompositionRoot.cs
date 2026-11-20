@@ -71,5 +71,6 @@ internal static class CompositionRoot
             new PkhexSpeciesNameProvider(),
             CreateRegionalPokedexProvider(),
             CreateSpeciesDetailsProvider(),
-            CreateUserPreferencesStore());
+            CreateUserPreferencesStore(),
+            new PkhexSpeciesBaseStatsProvider());
 }

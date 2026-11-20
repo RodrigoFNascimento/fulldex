@@ -98,7 +98,13 @@ The detail panel keeps the sprite band and the info card, and adds a row of tabs
 
 Each tab keeps its place when the selection changes, so you can compare species. A tab without data for the save's game, or for the current species state, isn't shown. A field the game doesn't have is left out, for example the hidden ability in Generation III and IV games. Keyboard users move between tabs with Ctrl+Tab and Ctrl+Shift+Tab, which wrap around at either end.
 
-`SpeciesDetailTab` lists the tabs in display order, and `MainWindowViewModel.DetailTabs` holds the tabs shown for the selected species. Today only Info has data. It holds the Pokédex description box.
+`SpeciesDetailTab` lists the tabs in display order, and `MainWindowViewModel.DetailTabs` holds the tabs shown for the selected species. Info holds the Pokédex description box. Stats holds the base stats.
+
+### Base stats
+
+The Stats tab shows HP, Attack, Defense, Sp. Atk, Sp. Def, and Speed as labeled bars on the black description-box background, each with its value, and the total below them. A full bar is 255, the highest base stat. The values come from the save's game, so a Black and White save shows Generation V stats, before later games changed them.
+
+FireRed and LeafGreen share a regional Pokédex, and so do Ruby, Sapphire, and Emerald, but their Deoxys stats differ. The save doesn't say which of those games created it, so the Stats tab is hidden for Deoxys in those saves rather than showing the wrong stats.
 
 ## Where things live
 
