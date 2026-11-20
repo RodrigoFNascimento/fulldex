@@ -87,4 +87,10 @@
   <data name="SpecialDefenseStat" xml:space="preserve"><value>Def. esp.</value></data>
   <data name="SpeedStat" xml:space="preserve"><value>Velocidad</value></data>
   <data name="BaseStatTotal" xml:space="preserve"><value>Total</value></data>
+  <data name="TypeEffectiveness" xml:space="preserve"><value>Daño recibido</value></data>
+  <data name="QuadrupleDamage" xml:space="preserve"><value>Daño cuádruple</value></data>
+  <data name="DoubleDamage" xml:space="preserve"><value>Daño doble</value></data>
+  <data name="HalfDamage" xml:space="preserve"><value>Mitad de daño</value></data>
+  <data name="QuarterDamage" xml:space="preserve"><value>Cuarto de daño</value></data>
+  <data name="NoDamage" xml:space="preserve"><value>Sin daño</value></data>
 </root>

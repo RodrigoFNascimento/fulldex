@@ -21,14 +21,14 @@ public partial class MainWindow : Window
     /// <param name="regionalPokedexProvider">The provider of regional Pokédex numbering.</param>
     /// <param name="speciesDetailsProvider">The provider of Pokédex entries.</param>
     /// <param name="preferencesStore">The store that remembers display options between launches.</param>
-    /// <param name="baseStatsProvider">The provider of per-game base stats.</param>
+    /// <param name="gameDataProvider">The provider of per-game species reference data.</param>
     public MainWindow(
         SaveFileReader saveFileReader,
         ISpeciesNameProvider speciesNameProvider,
         IRegionalPokedexProvider regionalPokedexProvider,
         ISpeciesDetailsProvider speciesDetailsProvider,
         IUserPreferencesStore preferencesStore,
-        ISpeciesBaseStatsProvider baseStatsProvider)
+        ISpeciesGameDataProvider gameDataProvider)
     {
         this.saveFileReader = saveFileReader;
         DataContext = new MainWindowViewModel(
@@ -36,7 +36,7 @@ public partial class MainWindow : Window
             regionalPokedexProvider,
             speciesDetailsProvider: speciesDetailsProvider,
             preferencesStore: preferencesStore,
-            baseStatsProvider: baseStatsProvider);
+            gameDataProvider: gameDataProvider);
         InitializeComponent();
     }
 

@@ -161,9 +161,9 @@ public sealed class SpeciesListViewModelTests
     public void Caught_species_with_base_stats_shows_stats_tab()
     {
         // Arrange
-        var statsProvider = Substitute.For<ISpeciesBaseStatsProvider>();
+        var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
         statsProvider.GetBaseStats(1, RegionalPokedex.OriginalUnova).Returns(new SpeciesBaseStats(45, 49, 49, 65, 65, 45));
-        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), baseStatsProvider: statsProvider);
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: statsProvider);
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 1 }, new HashSet<int> { 1 });
 
         // Act
@@ -180,9 +180,9 @@ public sealed class SpeciesListViewModelTests
     public void Seen_species_shows_stats_tab_only_with_all_species_data()
     {
         // Arrange
-        var statsProvider = Substitute.For<ISpeciesBaseStatsProvider>();
+        var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
         statsProvider.GetBaseStats(1, RegionalPokedex.OriginalUnova).Returns(new SpeciesBaseStats(45, 49, 49, 65, 65, 45));
-        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), baseStatsProvider: statsProvider);
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: statsProvider);
         var progress = new PokedexProgress(1, 0, 3, new HashSet<int> { 1 }, new HashSet<int>());
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
         var tabsWithOptionOff = viewModel.DetailTabs.Select(option => option.Tab).ToArray();
@@ -201,9 +201,9 @@ public sealed class SpeciesListViewModelTests
     public void Stats_tab_stays_selected_when_species_changes()
     {
         // Arrange
-        var statsProvider = Substitute.For<ISpeciesBaseStatsProvider>();
+        var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
         statsProvider.GetBaseStats(Arg.Any<int>(), RegionalPokedex.OriginalUnova).Returns(new SpeciesBaseStats(1, 1, 1, 1, 1, 1));
-        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), baseStatsProvider: statsProvider);
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: statsProvider);
         var progress = new PokedexProgress(2, 2, 3, new HashSet<int> { 1, 2 }, new HashSet<int> { 1, 2 });
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
         viewModel.SelectedDetailTab = viewModel.DetailTabs.Single(option => option.Tab == SpeciesDetailTab.Stats);
@@ -221,9 +221,9 @@ public sealed class SpeciesListViewModelTests
     public void Species_without_base_stats_hides_stats_tab()
     {
         // Arrange
-        var statsProvider = Substitute.For<ISpeciesBaseStatsProvider>();
+        var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
         statsProvider.GetBaseStats(Arg.Any<int>(), Arg.Any<RegionalPokedex>()).Returns((SpeciesBaseStats?)null);
-        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), baseStatsProvider: statsProvider);
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: statsProvider);
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 1 }, new HashSet<int> { 1 });
 
         // Act
@@ -250,6 +250,66 @@ public sealed class SpeciesListViewModelTests
             viewModel.Stats.Select(row => row.Label));
         Assert.Equal([1, 2, 3, 4, 5, 6], viewModel.Stats.Select(row => row.Value));
         Assert.Equal("21", viewModel.TotalText);
+    }
+
+    /// <summary>Verifies that the type effectiveness groups follow the multiplier order and skip regular damage.</summary>
+    [Fact]
+    public void Type_effectiveness_groups_attacking_types_by_multiplier()
+    {
+        // Arrange
+        var types = new SpeciesTypes(PokemonType.Grass, PokemonType.Poison);
+
+        // Act
+        var viewModel = SpeciesTypeEffectivenessViewModel.FromTypes(types, RegionalPokedex.Kanto);
+
+        // Assert
+        Assert.Equal(["×2", "×½", "×¼"], viewModel.Groups.Select(group => group.MultiplierText));
+        Assert.Equal(
+            [PokemonType.Flying, PokemonType.Fire, PokemonType.Psychic, PokemonType.Ice],
+            viewModel.Groups[0].Types.Select(badge => badge.Type));
+        Assert.Equal([PokemonType.Grass], viewModel.Groups[2].Types.Select(badge => badge.Type));
+        Assert.StartsWith(UiText.QuarterDamage, viewModel.Groups[2].AccessibleName, StringComparison.Ordinal);
+    }
+
+    /// <summary>Verifies that a species with types but no base stats for the save's game still shows the Stats tab.</summary>
+    [Fact]
+    public void Species_with_types_and_no_base_stats_shows_stats_tab()
+    {
+        // Arrange
+        var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
+        gameDataProvider.GetBaseStats(Arg.Any<int>(), Arg.Any<RegionalPokedex>()).Returns((SpeciesBaseStats?)null);
+        gameDataProvider.GetTypes(386, RegionalPokedex.Kanto).Returns(new SpeciesTypes(PokemonType.Psychic));
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
+        var progress = new PokedexProgress(1, 1, 386, new HashSet<int> { 386 }, new HashSet<int> { 386 });
+
+        // Act
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.GameBoyAdvance, progress, RegionalPokedex.Kanto));
+        viewModel.SelectedSpecies = viewModel.VisibleSpecies.Single(row => row.SpeciesId == 386);
+
+        // Assert
+        Assert.Contains(viewModel.DetailTabs, option => option.Tab == SpeciesDetailTab.Stats);
+        Assert.Null(viewModel.SelectedSpeciesStats);
+        Assert.NotNull(viewModel.SelectedSpeciesTypeEffectiveness);
+    }
+
+    /// <summary>Verifies that a seen species hides its type effectiveness until "Show all species data" is on.</summary>
+    [Fact]
+    public void Seen_species_hides_type_effectiveness_without_all_species_data()
+    {
+        // Arrange
+        var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
+        gameDataProvider.GetTypes(1, RegionalPokedex.OriginalUnova).Returns(new SpeciesTypes(PokemonType.Grass, PokemonType.Poison));
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
+        var progress = new PokedexProgress(1, 0, 3, new HashSet<int> { 1 }, new HashSet<int>());
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
+        var effectivenessWithOptionOff = viewModel.SelectedSpeciesTypeEffectiveness;
+
+        // Act
+        viewModel.ShowAllSpeciesData = true;
+
+        // Assert
+        Assert.Null(effectivenessWithOptionOff);
+        Assert.NotNull(viewModel.SelectedSpeciesTypeEffectiveness);
     }
 
     /// <summary>Verifies that the tab shortcut does nothing before a save is loaded.</summary>

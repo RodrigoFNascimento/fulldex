@@ -175,14 +175,17 @@
 				  ColumnDefinitions="5*,7*"
 				  Margin="0,20,0,16">
 				<Grid Grid.Column="0"
-					  RowDefinitions="*,Auto,Auto,Auto"
 					  Margin="0,0,24,0">
+					<Grid.RowDefinitions>
+						<RowDefinition Height="2*" MinHeight="96" MaxHeight="240" />
+						<RowDefinition Height="Auto" />
+						<RowDefinition Height="Auto" />
+						<RowDefinition Height="3*" MinHeight="84" />
+					</Grid.RowDefinitions>
 					<Border Grid.Row="0"
 							Background="{StaticResource PokedexBandBrush}"
 							BorderBrush="{StaticResource PokedexAccentBrush}"
 							BorderThickness="0,2"
-							MinHeight="96"
-							MaxHeight="240"
 							VerticalAlignment="Stretch"
 							ClipToBounds="True">
 						<Panel>
@@ -291,50 +294,97 @@
 					<Border Grid.Row="3"
 							Classes="descriptionBox"
 							IsVisible="{Binding IsInfoTabSelected}">
-						<TextBlock Text="{Binding SelectedSpeciesInfo.Description}"
-								   Classes.loading="{Binding SelectedSpeciesInfo.IsLoading}" />
+						<ScrollViewer>
+							<TextBlock Text="{Binding SelectedSpeciesInfo.Description}"
+									   Classes.loading="{Binding SelectedSpeciesInfo.IsLoading}" />
+						</ScrollViewer>
 					</Border>
 					<Border Grid.Row="3"
 							Classes="statsBox"
 							IsVisible="{Binding IsStatsTabSelected}">
-						<StackPanel Spacing="4">
-							<ItemsControl ItemsSource="{Binding SelectedSpeciesStats.Stats, FallbackValue={x:Null}}"
-										  automation:AutomationProperties.Name="{x:Static resources:UiText.BaseStats}">
-								<ItemsControl.ItemsPanel>
-									<ItemsPanelTemplate>
-										<StackPanel Spacing="4" />
-									</ItemsPanelTemplate>
-								</ItemsControl.ItemsPanel>
-								<ItemsControl.ItemTemplate>
-									<DataTemplate x:DataType="local:SpeciesStatRow">
+						<ScrollViewer>
+							<StackPanel Spacing="12"
+										Margin="0,0,8,0">
+								<StackPanel Spacing="4"
+											IsVisible="{Binding SelectedSpeciesStats, Converter={x:Static ObjectConverters.IsNotNull}}">
+									<ItemsControl ItemsSource="{Binding SelectedSpeciesStats.Stats, FallbackValue={x:Null}}"
+												  automation:AutomationProperties.Name="{x:Static resources:UiText.BaseStats}">
+										<ItemsControl.ItemsPanel>
+											<ItemsPanelTemplate>
+												<StackPanel Spacing="4" />
+											</ItemsPanelTemplate>
+										</ItemsControl.ItemsPanel>
+										<ItemsControl.ItemTemplate>
+											<DataTemplate x:DataType="local:SpeciesStatRow">
+												<Grid ColumnDefinitions="96,40,*"
+													  automation:AutomationProperties.Name="{Binding AccessibleName}">
+													<TextBlock Text="{Binding Label}" />
+													<TextBlock Grid.Column="1"
+															   Classes="statValue"
+															   Text="{Binding ValueText}" />
+													<ProgressBar Grid.Column="2"
+																 Classes="statBar"
+																 Minimum="0"
+																 Maximum="{x:Static local:SpeciesStatRow.MaximumValue}"
+																 Value="{Binding Value}"
+																 automation:AutomationProperties.Name="{Binding AccessibleName}" />
+												</Grid>
+											</DataTemplate>
+										</ItemsControl.ItemTemplate>
+									</ItemsControl>
+									<Border Classes="statTotal">
 										<Grid ColumnDefinitions="96,40,*"
-											  automation:AutomationProperties.Name="{Binding AccessibleName}">
-											<TextBlock Text="{Binding Label}" />
+											  automation:AutomationProperties.Name="{Binding SelectedSpeciesStats.TotalAccessibleName, FallbackValue={x:Null}}">
+											<TextBlock Text="{x:Static resources:UiText.BaseStatTotal}"
+													   FontWeight="SemiBold" />
 											<TextBlock Grid.Column="1"
 													   Classes="statValue"
-													   Text="{Binding ValueText}" />
-											<ProgressBar Grid.Column="2"
-														 Classes="statBar"
-														 Minimum="0"
-														 Maximum="{x:Static local:SpeciesStatRow.MaximumValue}"
-														 Value="{Binding Value}"
-														 automation:AutomationProperties.Name="{Binding AccessibleName}" />
+													   Text="{Binding SelectedSpeciesStats.TotalText, FallbackValue={x:Null}}"
+													   FontWeight="SemiBold" />
 										</Grid>
-									</DataTemplate>
-								</ItemsControl.ItemTemplate>
-							</ItemsControl>
-							<Border Classes="statTotal">
-								<Grid ColumnDefinitions="96,40,*"
-									  automation:AutomationProperties.Name="{Binding SelectedSpeciesStats.TotalAccessibleName, FallbackValue={x:Null}}">
-									<TextBlock Text="{x:Static resources:UiText.BaseStatTotal}"
-											   FontWeight="SemiBold" />
-									<TextBlock Grid.Column="1"
-											   Classes="statValue"
-											   Text="{Binding SelectedSpeciesStats.TotalText, FallbackValue={x:Null}}"
-											   FontWeight="SemiBold" />
-								</Grid>
-							</Border>
-						</StackPanel>
+									</Border>
+								</StackPanel>
+								<StackPanel Spacing="6"
+											IsVisible="{Binding SelectedSpeciesTypeEffectiveness, Converter={x:Static ObjectConverters.IsNotNull}}">
+									<TextBlock Classes="statsHeading"
+											   Text="{x:Static resources:UiText.TypeEffectiveness}" />
+									<ItemsControl ItemsSource="{Binding SelectedSpeciesTypeEffectiveness.Groups, FallbackValue={x:Null}}"
+												  automation:AutomationProperties.Name="{x:Static resources:UiText.TypeEffectiveness}">
+										<ItemsControl.ItemsPanel>
+											<ItemsPanelTemplate>
+												<StackPanel Spacing="6" />
+											</ItemsPanelTemplate>
+										</ItemsControl.ItemsPanel>
+										<ItemsControl.ItemTemplate>
+											<DataTemplate x:DataType="local:TypeEffectivenessGroup">
+												<Grid ColumnDefinitions="48,*"
+													  automation:AutomationProperties.Name="{Binding AccessibleName}">
+													<TextBlock Classes="multiplier"
+															   Text="{Binding MultiplierText}"
+															   automation:AutomationProperties.Name="{Binding MultiplierName}" />
+													<ItemsControl Grid.Column="1"
+																  ItemsSource="{Binding Types}">
+														<ItemsControl.ItemsPanel>
+															<ItemsPanelTemplate>
+																<WrapPanel ItemSpacing="6" LineSpacing="6" />
+															</ItemsPanelTemplate>
+														</ItemsControl.ItemsPanel>
+														<ItemsControl.ItemTemplate>
+															<DataTemplate x:DataType="local:PokemonTypeBadge">
+																<Border Classes="typeBadge"
+																		Background="{Binding BrushKey, Converter={x:Static local:ThemeBrushConverter.Instance}}">
+																	<TextBlock Text="{Binding Label}" />
+																</Border>
+															</DataTemplate>
+														</ItemsControl.ItemTemplate>
+													</ItemsControl>
+												</Grid>
+											</DataTemplate>
+										</ItemsControl.ItemTemplate>
+									</ItemsControl>
+								</StackPanel>
+							</StackPanel>
+						</ScrollViewer>
 					</Border>
 				</Grid>
 

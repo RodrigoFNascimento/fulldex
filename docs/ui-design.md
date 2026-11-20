@@ -98,13 +98,23 @@ The detail panel keeps the sprite band and the info card, and adds a row of tabs
 
 Each tab keeps its place when the selection changes, so you can compare species. A tab without data for the save's game, or for the current species state, isn't shown. A field the game doesn't have is left out, for example the hidden ability in Generation III and IV games. Keyboard users move between tabs with Ctrl+Tab and Ctrl+Shift+Tab, which wrap around at either end.
 
-`SpeciesDetailTab` lists the tabs in display order, and `MainWindowViewModel.DetailTabs` holds the tabs shown for the selected species. Info holds the Pokédex description box. Stats holds the base stats.
+`SpeciesDetailTab` lists the tabs in display order, and `MainWindowViewModel.DetailTabs` holds the tabs shown for the selected species. Info holds the Pokédex description box. Stats holds the base stats and type effectiveness.
+
+The tab content sits in a black box below the tab bar. The box grows with its content and scrolls when the content is taller than the space left under the info card, so the sprite band keeps between 96 and 240 pixels of height.
+
+The per-game reference data comes from `PkhexSpeciesGameDataProvider` in `src/FullDex.Infrastructure`. The desktop depends only on the `ISpeciesGameDataProvider` port, and each later item adds its data to that port.
 
 ### Base stats
 
 The Stats tab shows HP, Attack, Defense, Sp. Atk, Sp. Def, and Speed as labeled bars on the black description-box background, each with its value, and the total below them. A full bar is 255, the highest base stat. The values come from the save's game, so a Black and White save shows Generation V stats, before later games changed them.
 
-FireRed and LeafGreen share a regional Pokédex, and so do Ruby, Sapphire, and Emerald, but their Deoxys stats differ. The save doesn't say which of those games created it, so the Stats tab is hidden for Deoxys in those saves rather than showing the wrong stats.
+FireRed and LeafGreen share a regional Pokédex, and so do Ruby, Sapphire, and Emerald, but their Deoxys stats differ. The save doesn't say which of those games created it, so the base stats are hidden for Deoxys in those saves rather than showing the wrong stats.
+
+### Type effectiveness
+
+Below the base stats, the Stats tab shows the damage the species takes from each attacking type, grouped by multiplier: ×4, ×2, ×½, ×¼, and ×0. Each group lists its types as type badges, and types that deal regular damage aren't listed. A screen reader announces each group as the multiplier in words followed by the types, for example "Quarter damage: Grass".
+
+The species' types and the type chart come from the save's generation. All supported games use the Generation II to V chart, so there's no Fairy type, and Steel resists Ghost and Dark. The chart covers types only, not abilities such as Levitate. `TypeChart` in `src/FullDex.Domain` holds the chart.
 
 ## Where things live
 

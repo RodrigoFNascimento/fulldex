@@ -98,6 +98,24 @@ public static class UiText
     /// <summary>Gets the label of the base stat total.</summary>
     public static string BaseStatTotal => Get(nameof(BaseStatTotal));
 
+    /// <summary>Gets the heading of the type effectiveness against the species.</summary>
+    public static string TypeEffectiveness => Get(nameof(TypeEffectiveness));
+
+    /// <summary>Gets the name of the ×4 damage multiplier.</summary>
+    public static string QuadrupleDamage => Get(nameof(QuadrupleDamage));
+
+    /// <summary>Gets the name of the ×2 damage multiplier.</summary>
+    public static string DoubleDamage => Get(nameof(DoubleDamage));
+
+    /// <summary>Gets the name of the ×½ damage multiplier.</summary>
+    public static string HalfDamage => Get(nameof(HalfDamage));
+
+    /// <summary>Gets the name of the ×¼ damage multiplier.</summary>
+    public static string QuarterDamage => Get(nameof(QuarterDamage));
+
+    /// <summary>Gets the name of the ×0 damage multiplier.</summary>
+    public static string NoDamage => Get(nameof(NoDamage));
+
     /// <summary>Gets the label of the filter that shows every species.</summary>
     public static string AllSpecies => Get(nameof(AllSpecies));
 

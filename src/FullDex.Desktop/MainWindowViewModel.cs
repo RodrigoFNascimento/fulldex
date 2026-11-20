@@ -15,7 +15,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private readonly ISpeciesNameProvider speciesNameProvider;
     private readonly IRegionalPokedexProvider? regionalPokedexProvider;
     private readonly ISpeciesDetailsProvider? speciesDetailsProvider;
-    private readonly ISpeciesBaseStatsProvider? baseStatsProvider;
+    private readonly ISpeciesGameDataProvider? gameDataProvider;
     private readonly IUserPreferencesStore? preferencesStore;
     private readonly PokespriteImageLoader spriteLoader;
     private readonly Dictionary<(int SpeciesId, RegionalPokedex? Game, string Language), SpeciesDetails> loadedDetails = [];
@@ -23,6 +23,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private RegionalPokedex? saveGame;
     private SpeciesInfoViewModel selectedSpeciesInfo = SpeciesInfoViewModel.Unknown(CultureInfo.CurrentCulture);
     private SpeciesStatsViewModel? selectedSpeciesStats;
+    private SpeciesTypeEffectivenessViewModel? selectedSpeciesTypeEffectiveness;
     private CancellationTokenSource? spriteLoadCancellation;
     private CancellationTokenSource? pokedexViewCancellation;
     private string statusMessage = UiText.InitialStatus;
@@ -55,19 +56,19 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <param name="spriteLoader">The loader used to download species sprites.</param>
     /// <param name="speciesDetailsProvider">The provider of Pokédex entries, or <see langword="null"/> to show placeholders only.</param>
     /// <param name="preferencesStore">The store that remembers display options between launches, or <see langword="null"/> to use the defaults without saving changes.</param>
-    /// <param name="baseStatsProvider">The provider of per-game base stats, or <see langword="null"/> to hide the Stats tab.</param>
+    /// <param name="gameDataProvider">The provider of per-game species reference data, or <see langword="null"/> to hide the data it provides.</param>
     public MainWindowViewModel(
         ISpeciesNameProvider speciesNameProvider,
         IRegionalPokedexProvider? regionalPokedexProvider = null,
         PokespriteImageLoader? spriteLoader = null,
         ISpeciesDetailsProvider? speciesDetailsProvider = null,
         IUserPreferencesStore? preferencesStore = null,
-        ISpeciesBaseStatsProvider? baseStatsProvider = null)
+        ISpeciesGameDataProvider? gameDataProvider = null)
     {
         this.speciesNameProvider = speciesNameProvider ?? throw new ArgumentNullException(nameof(speciesNameProvider));
         this.regionalPokedexProvider = regionalPokedexProvider;
         this.speciesDetailsProvider = speciesDetailsProvider;
-        this.baseStatsProvider = baseStatsProvider;
+        this.gameDataProvider = gameDataProvider;
         this.spriteLoader = spriteLoader ?? new PokespriteImageLoader();
         StateFilters =
         [
@@ -293,6 +294,15 @@ internal sealed class MainWindowViewModel : ObservableObject
     {
         get => selectedSpeciesStats;
         private set => SetProperty(ref selectedSpeciesStats, value);
+    }
+
+    /// <summary>
+    /// Gets the type effectiveness shown in the Stats tab, or <see langword="null"/> when the selected species doesn't show it.
+    /// </summary>
+    public SpeciesTypeEffectivenessViewModel? SelectedSpeciesTypeEffectiveness
+    {
+        get => selectedSpeciesTypeEffectiveness;
+        private set => SetProperty(ref selectedSpeciesTypeEffectiveness, value);
     }
 
     /// <summary>
@@ -589,12 +599,19 @@ internal sealed class MainWindowViewModel : ObservableObject
     private void UpdateDetailTabs()
     {
         // Each species reference data entry on the roadmap adds its tab here when the selected species has that data.
-        SelectedSpeciesStats = GetSelectedSpeciesStats();
+        var culture = CultureInfo.CurrentCulture;
+        var source = GetSelectedGameDataSource();
+        SelectedSpeciesStats = source?.Provider.GetBaseStats(source.Value.SpeciesId, source.Value.Game) is { } stats
+            ? SpeciesStatsViewModel.FromBaseStats(stats, culture)
+            : null;
+        SelectedSpeciesTypeEffectiveness = source?.Provider.GetTypes(source.Value.SpeciesId, source.Value.Game) is { } types
+            ? SpeciesTypeEffectivenessViewModel.FromTypes(types, source.Value.Game)
+            : null;
         var tabs = new List<SpeciesDetailTabOption>();
         if (SelectedSpecies is not null)
         {
             tabs.Add(SpeciesDetailTabOption.For(SpeciesDetailTab.Info));
-            if (SelectedSpeciesStats is not null)
+            if (SelectedSpeciesStats is not null || SelectedSpeciesTypeEffectiveness is not null)
             {
                 tabs.Add(SpeciesDetailTabOption.For(SpeciesDetailTab.Stats));
             }
@@ -617,16 +634,10 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
     }
 
-    private SpeciesStatsViewModel? GetSelectedSpeciesStats()
-    {
-        if (SelectedSpecies is not { } row || !ShowsSpeciesData(row) || saveGame is not { } game || baseStatsProvider is null)
-        {
-            return null;
-        }
-
-        var stats = baseStatsProvider.GetBaseStats(row.SpeciesId, game);
-        return stats is null ? null : SpeciesStatsViewModel.FromBaseStats(stats, CultureInfo.CurrentCulture);
-    }
+    private (ISpeciesGameDataProvider Provider, int SpeciesId, RegionalPokedex Game)? GetSelectedGameDataSource() =>
+        SelectedSpecies is { } row && ShowsSpeciesData(row) && saveGame is { } game && gameDataProvider is not null
+            ? (gameDataProvider, row.SpeciesId, game)
+            : null;
 
     private void SavePreferences() =>
         preferencesStore?.Save(new UserPreferences(ShowUnseenSpecies, ShowAllSpeciesData));
