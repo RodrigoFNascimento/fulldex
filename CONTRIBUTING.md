@@ -63,4 +63,6 @@ Describe the behavior changed, the tests you ran, and any limitations or follow-
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE). FullDex builds are distributed under the GNU GPL version 3 or later because they include PKHeX.Core. See [License](README.md#license).
+
+When you add, remove, or update a package, update [third-party notices](THIRD-PARTY-NOTICES.md) with its version, license, and source, and check that its license is compatible with the GPL version 3.

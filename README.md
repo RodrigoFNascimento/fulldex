@@ -48,7 +48,13 @@ FullDex processes files selected by the user. The repository must not contain RO
 
 PKHeX.Core is an implementation dependency, not a license to redistribute game content. Keep it behind `FullDex.Infrastructure` so the rest of the application remains independent of save-format libraries.
 
-Read [docs/legal-and-data.md](docs/legal-and-data.md) before adding fixtures or reference data. Contributions are licensed under the [MIT License](LICENSE).
+Read [docs/legal-and-data.md](docs/legal-and-data.md) before adding fixtures or reference data.
+
+## License
+
+FullDex's own source code is licensed under the [MIT License](LICENSE), and contributions are accepted under the same license. You can reuse that code under MIT terms in any project.
+
+FullDex builds include [PKHeX.Core](https://github.com/kwsch/PKHeX), which is licensed under the GNU General Public License version 3 or later. A FullDex build as a whole is therefore distributed under the [GNU GPL version 3 or later](licenses/GPL-3.0.txt). The MIT License is compatible with the GPL, so both apply without conflict. See [third-party notices](THIRD-PARTY-NOTICES.md) for every package and its license.
 
 ## Documentation
 

@@ -62,6 +62,35 @@ When a caught species is selected, the info card shows its category, types, heig
 
 `PokeApiSpeciesDetailsProvider` in `src/FullDex.Infrastructure` retrieves and caches the entries. The desktop depends only on the `ISpeciesDetailsProvider` port.
 
+## Species reference data
+
+Planned. This section records the design for the [species reference data](roadmap.md#species-reference-data) items so they can be built one at a time. The games don't show this data in their Pokédex. It's what players otherwise look up on wikis.
+
+FullDex serves two kinds of players. Some want a more complete Pokédex that keeps the game's sense of mystery. Others want to complete their Pokédex and don't mind spoilers. The "Show all species data" option serves both, in the same way as "Show unseen Pokémon".
+
+### Who sees what
+
+| Species state | Option off (default) | Option on |
+| --- | --- | --- |
+| Caught | Pokédex entry and all reference data. | Same. |
+| Seen | Placeholders, as today. | Pokédex entry and all reference data. |
+| Not seen, shown | Placeholders. | Pokédex entry and all reference data. |
+| Not seen, hidden as `?????` | Nothing. | Nothing. Turn on "Show unseen Pokémon" too. |
+
+The option never reveals a hidden `?????` name, so the two options stay independent and each does one thing. Both live in the top bar's options and are remembered between launches.
+
+### Tabs
+
+The detail panel keeps the sprite band and the info card, and adds a row of tabs below them, styled after the black tab bar of the Black 2 and White 2 Pokédex. The tabs are Info, Stats, Moves, Evolution, and Area.
+
+- **Info**: the Pokédex entry, then abilities, gender ratio, catch rate, EV yield, base experience yield, leveling rate, base friendship, egg groups, and hatch time.
+- **Stats**: base stats as labeled bars with their values and total, then type effectiveness grouped by multiplier (×4, ×2, ×½, ×¼, ×0) using the type badges.
+- **Moves**: one table per learn method (level-up, TM and HM, egg, tutor). Columns are level or machine number, move name, type badge, category, and power. Power shows `—` for status moves. In Generation III games the category comes from the move's type, as in those games.
+- **Evolution**: the chain from first stage to last, with each method in words, for example "Level 16" or "Use Thunder Stone". Selecting a stage selects that species in the list.
+- **Area**: the save's game locations as a list of area, encounter method, and level range. No map.
+
+Each tab keeps its place when the selection changes, so you can compare species. A tab without data for the save's game, or for the current species state, isn't shown. A field the game doesn't have is left out, for example the hidden ability in Generation III and IV games. Keyboard users move between tabs with Ctrl+Tab and Ctrl+Shift+Tab.
+
 ## Where things live
 
 - Colors, brushes, and control styles: [`src/FullDex.Desktop/Themes/PokedexTheme.axaml`](../src/FullDex.Desktop/Themes/PokedexTheme.axaml). Add new colors here as named resources instead of hard-coding them in views.

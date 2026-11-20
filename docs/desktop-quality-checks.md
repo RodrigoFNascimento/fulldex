@@ -30,6 +30,8 @@ dotnet publish src/FullDex.Desktop/FullDex.Desktop.csproj -c Release -r win-x64 
 
 Replace `win-x64` with another supported runtime identifier when checking a different platform. Do not commit the generated `bin` or `obj` output. The automated check verifies that all supported identifiers and publish settings remain declared in the project file.
 
+Each published package contains `LICENSE`, `THIRD-PARTY-NOTICES.md`, and `licenses/GPL-3.0.txt` next to the executable. The builds include PKHeX.Core, so they're distributed under the GNU GPL version 3 or later. Publish a release only from a tagged commit of the public repository, so that its source code is available. An automated check verifies that the project file still publishes the license files.
+
 ## Verification
 
 Run the focused checks from the repository root:

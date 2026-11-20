@@ -98,6 +98,31 @@ public sealed class DesktopQualityChecks
         Assert.Equal("false", properties["SelfContained"], ignoreCase: true);
     }
 
+    /// <summary>Verifies desktop publishing ships the license texts and third-party notices.</summary>
+    [Fact]
+    public void Desktop_project_publishes_license_notices()
+    {
+        // Arrange
+        var project = XDocument.Load(Path.Combine(
+            AppContext.BaseDirectory,
+            "TestAssets",
+            "FullDex.Desktop.csproj"));
+
+        // Act
+        var publishedFiles = project.Descendants("None")
+            .Where(element => (string?)element.Attribute("CopyToPublishDirectory") == "PreserveNewest"
+                && (string?)element.Attribute("ExcludeFromSingleFile") == "true")
+            .SelectMany(element => ((string?)element.Attribute("Include") ?? string.Empty)
+                .Split(';', StringSplitOptions.RemoveEmptyEntries))
+            .Select(path => path.Replace('\\', '/'))
+            .ToArray();
+
+        // Assert
+        Assert.Contains("../../LICENSE", publishedFiles);
+        Assert.Contains("../../THIRD-PARTY-NOTICES.md", publishedFiles);
+        Assert.Contains("../../licenses/GPL-3.0.txt", publishedFiles);
+    }
+
     private static XDocument LoadMainWindowMarkup() =>
         XDocument.Load(Path.Combine(AppContext.BaseDirectory, "TestAssets", "MainWindow.axaml"));
 }

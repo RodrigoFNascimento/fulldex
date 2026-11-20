@@ -20,7 +20,7 @@ FullDex is a tool for reading save files supplied by the user. The repository di
 
 ## Third-party credits
 
-- [PKHeX.Core](https://github.com/kwsch/PKHeX) reads supported save-file formats. It remains an infrastructure dependency and is subject to its own license and terms.
+- [PKHeX.Core](https://github.com/kwsch/PKHeX) reads supported save-file formats. It remains an infrastructure dependency. It's licensed under the GNU GPL version 3 or later, so FullDex builds are distributed under that license while FullDex's own source code stays under the MIT License. See [License](../README.md#license) and [third-party notices](../THIRD-PARTY-NOTICES.md).
 - [PokéSprite](https://github.com/msikma/pokesprite) supplies the regular Pokémon sprites displayed in the desktop species list. FullDex references the `pokemon-gen8/regular` assets from the repository's raw GitHub URL and does not redistribute sprite files. PokéSprite is published under the [MIT License](https://github.com/msikma/pokesprite/blob/master/license.md).
 
 - [PokéAPI](https://pokeapi.co/) supplies regional Pokédex numbering for the regional view. FullDex requests the `pokedex` resource for the save's game at runtime, in line with the [PokéAPI fair use policy](https://pokeapi.co/docs/v2#fairuse), and doesn't commit or redistribute the data. Each response is cached in the user's local application data folder (`FullDex/pokeapi`) and reused without expiry, so each regional Pokédex is downloaded at most once per machine. Requests carry only the Pokédex name and a generic `FullDex` user agent.
@@ -45,4 +45,4 @@ Keep reference data decoupled from save parsing so it can be replaced without ch
 
 Do not attach save files or copyrighted assets to issues. Describe the format, offsets, flags, and reproduction steps using synthetic values or redacted screenshots that do not contain protected game content.
 
-The MIT license applies to this repository's original code and documentation. It does not replace the licenses or terms of third-party packages and data sources.
+The MIT license applies to this repository's original code and documentation. It does not replace the licenses or terms of third-party packages and data sources. Builds that include PKHeX.Core are distributed under the GNU GPL version 3 or later.
