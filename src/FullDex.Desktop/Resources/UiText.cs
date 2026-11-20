@@ -158,6 +158,48 @@ public static class UiText
     /// <summary>Gets the note shown for a species without evolutions.</summary>
     public static string DoesNotEvolve => Get(nameof(DoesNotEvolve));
 
+    /// <summary>Gets the title of the level-up moves section.</summary>
+    public static string LevelUpMoves => Get(nameof(LevelUpMoves));
+
+    /// <summary>Gets the title of the TM and HM moves section.</summary>
+    public static string MachineMoves => Get(nameof(MachineMoves));
+
+    /// <summary>Gets the title of the egg moves section.</summary>
+    public static string EggMoves => Get(nameof(EggMoves));
+
+    /// <summary>Gets the title of the move tutor section.</summary>
+    public static string TutorMoves => Get(nameof(TutorMoves));
+
+    /// <summary>Gets the header of the level column.</summary>
+    public static string LevelColumn => Get(nameof(LevelColumn));
+
+    /// <summary>Gets the header of the machine column.</summary>
+    public static string MachineColumn => Get(nameof(MachineColumn));
+
+    /// <summary>Gets the header of the move name column.</summary>
+    public static string MoveColumn => Get(nameof(MoveColumn));
+
+    /// <summary>Gets the header of the move type column.</summary>
+    public static string TypeColumn => Get(nameof(TypeColumn));
+
+    /// <summary>Gets the header of the move category column.</summary>
+    public static string CategoryColumn => Get(nameof(CategoryColumn));
+
+    /// <summary>Gets the header of the move power column.</summary>
+    public static string PowerColumn => Get(nameof(PowerColumn));
+
+    /// <summary>Gets the short placeholder shown while a value loads.</summary>
+    public static string LoadingShort => Get(nameof(LoadingShort));
+
+    /// <summary>Gets the placeholder shown when a value can't be loaded.</summary>
+    public static string UnknownValue => Get(nameof(UnknownValue));
+
+    /// <summary>Gets the accessible name of the Moves tab content.</summary>
+    public static string SpeciesMoves => Get(nameof(SpeciesMoves));
+
+    /// <summary>Gets the note shown when move power and categories can't be loaded.</summary>
+    public static string MoveDataUnavailable => Get(nameof(MoveDataUnavailable));
+
     /// <summary>Gets the value shown while a name loads.</summary>
     public static string LoadingValue => Get(nameof(LoadingValue));
 

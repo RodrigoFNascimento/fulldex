@@ -17,10 +17,15 @@ internal sealed class MainWindowViewModel : ObservableObject
     private readonly ISpeciesDetailsProvider? speciesDetailsProvider;
     private readonly ISpeciesGameDataProvider? gameDataProvider;
     private readonly IGameTextProvider? gameTextProvider;
+    private readonly IMoveDataProvider? moveDataProvider;
     private readonly IUserPreferencesStore? preferencesStore;
     private readonly PokespriteImageLoader spriteLoader;
     private readonly Dictionary<(int SpeciesId, RegionalPokedex? Game, string Language), SpeciesDetails> loadedDetails = [];
     private readonly Dictionary<(int AbilityId, string Language), string> loadedAbilityNames = [];
+    private readonly Dictionary<(int MoveId, RegionalPokedex Game), MoveBattleData> loadedMoveData = [];
+    private CancellationTokenSource? moveDataCancellation;
+    private SpeciesLearnset? selectedSpeciesLearnset;
+    private SpeciesMovesViewModel? selectedSpeciesMoves;
     private CancellationTokenSource? speciesInfoCancellation;
     private CancellationTokenSource? abilityNamesCancellation;
     private RegionalPokedex? saveGame;
@@ -64,6 +69,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <param name="preferencesStore">The store that remembers display options between launches, or <see langword="null"/> to use the defaults without saving changes.</param>
     /// <param name="gameDataProvider">The provider of per-game species reference data, or <see langword="null"/> to hide the data it provides.</param>
     /// <param name="gameTextProvider">The provider of localized ability names, or <see langword="null"/> to hide the abilities.</param>
+    /// <param name="moveDataProvider">The provider of move power and categories, or <see langword="null"/> to show them as unknown.</param>
     public MainWindowViewModel(
         ISpeciesNameProvider speciesNameProvider,
         IRegionalPokedexProvider? regionalPokedexProvider = null,
@@ -71,13 +77,15 @@ internal sealed class MainWindowViewModel : ObservableObject
         ISpeciesDetailsProvider? speciesDetailsProvider = null,
         IUserPreferencesStore? preferencesStore = null,
         ISpeciesGameDataProvider? gameDataProvider = null,
-        IGameTextProvider? gameTextProvider = null)
+        IGameTextProvider? gameTextProvider = null,
+        IMoveDataProvider? moveDataProvider = null)
     {
         this.speciesNameProvider = speciesNameProvider ?? throw new ArgumentNullException(nameof(speciesNameProvider));
         this.regionalPokedexProvider = regionalPokedexProvider;
         this.speciesDetailsProvider = speciesDetailsProvider;
         this.gameDataProvider = gameDataProvider;
         this.gameTextProvider = gameTextProvider;
+        this.moveDataProvider = moveDataProvider;
         this.spriteLoader = spriteLoader ?? new PokespriteImageLoader();
         StateFilters =
         [
@@ -314,6 +322,15 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets the moves shown in the Moves tab, or <see langword="null"/> when the selected species doesn't show them.
+    /// </summary>
+    public SpeciesMovesViewModel? SelectedSpeciesMoves
+    {
+        get => selectedSpeciesMoves;
+        private set => SetProperty(ref selectedSpeciesMoves, value);
+    }
+
+    /// <summary>
     /// Gets the evolution family shown in the Evolution tab, or <see langword="null"/> when the selected species doesn't show it.
     /// </summary>
     public SpeciesEvolutionViewModel? SelectedSpeciesEvolution
@@ -388,6 +405,16 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// Gets a value indicating whether the Stats tab is shown in the detail panel.
     /// </summary>
     public bool IsStatsTabSelected => SelectedDetailTab?.Tab == SpeciesDetailTab.Stats;
+
+    /// <summary>
+    /// Gets a value indicating whether the Moves tab is shown in the detail panel.
+    /// </summary>
+    public bool IsMovesTabSelected => SelectedDetailTab?.Tab == SpeciesDetailTab.Moves;
+
+    /// <summary>
+    /// Gets the task that completes when the move power and categories of the Moves tab have been shown.
+    /// </summary>
+    internal Task MovesChange { get; private set; } = Task.CompletedTask;
 
     /// <summary>
     /// Gets a value indicating whether the Evolution tab is shown in the detail panel.
@@ -756,6 +783,11 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         SetSelectedSpeciesGameDataRows(gameDataRows);
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        selectedSpeciesLearnset = source?.Provider.GetLearnset(source.Value.SpeciesId, source.Value.Game, language) is { } learnset
+            && SpeciesMovesViewModel.HasMoves(learnset)
+                ? learnset
+                : null;
         SelectedSpeciesEvolution = SelectedSpecies is { } selected
             && source?.Provider.GetEvolutionChain(source.Value.SpeciesId, source.Value.Game, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) is { } chain
                 ? SpeciesEvolutionViewModel.FromChain(
@@ -772,6 +804,11 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SelectedSpeciesStats is not null || SelectedSpeciesTypeEffectiveness is not null)
             {
                 tabs.Add(SpeciesDetailTabOption.For(SpeciesDetailTab.Stats));
+            }
+
+            if (selectedSpeciesLearnset is not null)
+            {
+                tabs.Add(SpeciesDetailTabOption.For(SpeciesDetailTab.Moves));
             }
 
             if (SelectedSpeciesEvolution is not null)
@@ -810,8 +847,97 @@ internal sealed class MainWindowViewModel : ObservableObject
             OnPropertyChanged(nameof(IsInfoTabSelected));
             OnPropertyChanged(nameof(IsStatsTabSelected));
             OnPropertyChanged(nameof(IsEvolutionTabSelected));
+            OnPropertyChanged(nameof(IsMovesTabSelected));
+        }
+
+        MovesChange = LoadMovesAsync();
+    }
+
+    private async Task LoadMovesAsync()
+    {
+        moveDataCancellation?.Cancel();
+        moveDataCancellation?.Dispose();
+        moveDataCancellation = null;
+
+        if (!IsMovesTabSelected || selectedSpeciesLearnset is not { } learnset || saveGame is not { } game)
+        {
+            SelectedSpeciesMoves = null;
+            return;
+        }
+
+        var culture = CultureInfo.CurrentCulture;
+        var moveIds = SpeciesMovesViewModel.GetMoveIds(learnset);
+        var known = new Dictionary<int, MoveBattleData>();
+        foreach (var id in moveIds)
+        {
+            if (loadedMoveData.TryGetValue((id, game), out var data))
+            {
+                known[id] = data;
+            }
+        }
+
+        var missing = moveIds.Where(id => !known.ContainsKey(id)).ToArray();
+        if (missing.Length == 0 || moveDataProvider is null)
+        {
+            SelectedSpeciesMoves = SpeciesMovesViewModel.Create(learnset, game, known, isLoading: false, culture);
+            return;
+        }
+
+        var cancellation = new CancellationTokenSource();
+        moveDataCancellation = cancellation;
+        SelectedSpeciesMoves = SpeciesMovesViewModel.Create(learnset, game, known, isLoading: true, culture);
+        try
+        {
+            if (SpeciesInfoDownloadDelay > TimeSpan.Zero)
+            {
+                await Task.Delay(SpeciesInfoDownloadDelay, cancellation.Token);
+            }
+
+            using var throttle = new SemaphoreSlim(MoveDataRequestLimit);
+            var failed = false;
+            await Task.WhenAll(missing.Select(async id =>
+            {
+                await throttle.WaitAsync(cancellation.Token);
+                try
+                {
+                    var data = await moveDataProvider.GetMoveAsync(id, game, cancellation.Token);
+                    lock (known)
+                    {
+                        known[id] = data;
+                    }
+                }
+                catch (MoveDataUnavailableException)
+                {
+                    failed = true;
+                }
+                finally
+                {
+                    throttle.Release();
+                }
+            }));
+
+            if (!cancellation.IsCancellationRequested)
+            {
+                foreach (var (id, data) in known)
+                {
+                    loadedMoveData[(id, game)] = data;
+                }
+
+                SelectedSpeciesMoves = SpeciesMovesViewModel.Create(learnset, game, known, isLoading: false, culture);
+                if (failed)
+                {
+                    StatusMessage = UiText.MoveDataUnavailable;
+                }
+            }
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
         }
     }
+
+
+    // A few requests at a time keep the first visit quick without flooding PokéAPI.
+    private const int MoveDataRequestLimit = 4;
 
     private string GetListedSpeciesName(int speciesId) =>
         species.FirstOrDefault(row => row.SpeciesId == speciesId)?.DisplayName

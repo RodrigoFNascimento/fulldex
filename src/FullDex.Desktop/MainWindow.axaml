@@ -413,6 +413,69 @@
 					</Border>
 					<Border Grid.Row="3"
 							Classes="statsBox"
+							IsVisible="{Binding IsMovesTabSelected}">
+						<ScrollViewer>
+							<ItemsControl ItemsSource="{Binding SelectedSpeciesMoves.Sections, FallbackValue={x:Null}}"
+										  Margin="0,0,8,0"
+										  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesMoves}">
+								<ItemsControl.ItemsPanel>
+									<ItemsPanelTemplate>
+										<StackPanel Spacing="12" />
+									</ItemsPanelTemplate>
+								</ItemsControl.ItemsPanel>
+								<ItemsControl.ItemTemplate>
+									<DataTemplate x:DataType="local:MoveSectionViewModel">
+										<StackPanel Spacing="2">
+											<TextBlock Classes="statsHeading"
+													   Text="{Binding Title}" />
+											<Grid Classes="moveHeader"
+												  ColumnDefinitions="48,*,80,72,40">
+												<TextBlock Text="{Binding LearnHeader}" />
+												<TextBlock Grid.Column="1"
+														   Text="{x:Static resources:UiText.MoveColumn}" />
+												<TextBlock Grid.Column="2"
+														   Text="{x:Static resources:UiText.TypeColumn}" />
+												<TextBlock Grid.Column="3"
+														   Text="{x:Static resources:UiText.CategoryColumn}" />
+												<TextBlock Grid.Column="4"
+														   Classes="statValue"
+														   Text="{x:Static resources:UiText.PowerColumn}" />
+											</Grid>
+											<ItemsControl ItemsSource="{Binding Rows}"
+														  automation:AutomationProperties.Name="{Binding Title}">
+												<ItemsControl.ItemTemplate>
+													<DataTemplate x:DataType="local:MoveRowViewModel">
+														<Border Classes="moveRow"
+																automation:AutomationProperties.Name="{Binding AccessibleName}">
+															<Grid ColumnDefinitions="48,*,80,72,40">
+																<TextBlock Text="{Binding LearnText}" />
+																<TextBlock Grid.Column="1"
+																		   Text="{Binding Name}"
+																		   TextTrimming="CharacterEllipsis" />
+																<Border Grid.Column="2"
+																		Classes="typeBadge small"
+																		IsVisible="{Binding Type, Converter={x:Static ObjectConverters.IsNotNull}}"
+																		Background="{Binding Type.BrushKey, FallbackValue={x:Null}, Converter={x:Static local:ThemeBrushConverter.Instance}}">
+																	<TextBlock Text="{Binding Type.Label, FallbackValue={x:Null}}" />
+																</Border>
+																<TextBlock Grid.Column="3"
+																		   Text="{Binding Category}" />
+																<TextBlock Grid.Column="4"
+																		   Classes="statValue"
+																		   Text="{Binding Power}" />
+															</Grid>
+														</Border>
+													</DataTemplate>
+												</ItemsControl.ItemTemplate>
+											</ItemsControl>
+										</StackPanel>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
+						</ScrollViewer>
+					</Border>
+					<Border Grid.Row="3"
+							Classes="statsBox"
 							IsVisible="{Binding IsEvolutionTabSelected}">
 						<ScrollViewer>
 							<StackPanel Spacing="4"

@@ -444,6 +444,23 @@
 		<Setter Property="Foreground" Value="{StaticResource PokedexMutedTextBrush}" />
 		<Setter Property="TextWrapping" Value="Wrap" />
 	</Style>
+	<Style Selector="Border.statsBox Grid.moveHeader TextBlock">
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="Foreground" Value="{StaticResource PokedexMutedTextBrush}" />
+	</Style>
+	<Style Selector="Border.statsBox Border.moveRow">
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexBandBrush}" />
+		<Setter Property="BorderThickness" Value="0,1,0,0" />
+		<Setter Property="Padding" Value="0,3" />
+	</Style>
+	<Style Selector="Border.typeBadge.small">
+		<Setter Property="MinWidth" Value="0" />
+		<Setter Property="Padding" Value="4,0" />
+		<Setter Property="Margin" Value="0,0,8,0" />
+	</Style>
+	<Style Selector="Border.typeBadge.small TextBlock">
+		<Setter Property="FontSize" Value="11" />
+	</Style>
 	<Style Selector="Border.statTotal">
 		<Setter Property="BorderBrush" Value="{StaticResource PokedexBandBrush}" />
 		<Setter Property="BorderThickness" Value="0,1,0,0" />

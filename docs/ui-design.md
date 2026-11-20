@@ -132,6 +132,21 @@ The values come from the save's game. When the games that share the save's regio
 
 The Info tab ends with the egg group, or both egg groups, for example "Monster / Grass", and the hatch time in steps. The hatch time is the species' egg cycles multiplied by the steps in one cycle in the save's generation: 256 in Generation III, 255 in Generation IV, and 257 in Generation V. So Bulbasaur hatches in 5,120 steps in a Generation III save and 5,140 steps in a Generation V save. Species that can't breed show the Undiscovered group, and still show a hatch time, because some of them, such as Pichu, hatch from eggs.
 
+### Moves
+
+The Moves tab has one table per learn method: Level-up, TM and HM, Egg moves, and Tutor. A method without moves isn't shown. The columns are the level or machine number, the move name, a small type badge, the category, and the power. Level-up moves keep the game's learn order, TMs come before HMs in machine order, and egg and tutor moves are sorted by name. Power shows `—` for a move without fixed power, such as a status move or Low Kick.
+
+The moves match the save's game:
+
+- The learnsets, machine numbers, and move types come from that game, so Pikachu learns Electro Ball only in Generation V saves, and TM24 is Thunderbolt in every supported generation.
+- FireRed and LeafGreen show their own 15 tutor moves and the ultimate moves, not Emerald's longer tutor list.
+- Ruby and Sapphire have no move tutors, but Emerald does, and the save doesn't say which of those games created it. A learn method that the games sharing the regional Pokédex disagree on is left out, so Hoenn saves have no Tutor table.
+- Generation III games set a damaging move's category by its type, so Fire moves are special and Fighting moves are physical. Later games use each move's own category.
+
+Move names and types come from PKHeX.Core, so the table appears at once. Power and category come from PokéAPI, using the power the save's game used: Tackle has 35 power in Generation III and IV saves and 50 in Generation V saves. They load only while the Moves tab is open, a few moves at a time, and each move is downloaded at most once per machine. While they load, those columns show `…`. Moves that can't be loaded show `?`, and the status bar says why.
+
+`PkhexLearnsets` and `PokeApiMoveDataProvider` in `src/FullDex.Infrastructure` provide the data. The desktop depends only on the `ISpeciesGameDataProvider` and `IMoveDataProvider` ports.
+
 ### Evolution
 
 The Evolution tab lists the species' family from the first stage to the last. Each later stage is indented under the stage it evolves from, with its method in words below its name, for example "Level 16", "Use Thunder Stone", or "Trade holding Metal Coat". A branching family such as Eevee's lists every branch under its parent, in National Pokédex order, and a stage reached in two ways joins them with "or". The selected species is highlighted, and selecting another stage selects that species in the list, clearing the search and state filter when they hide it. A stage that the current Pokédex view doesn't list can't be selected. A species that doesn't evolve shows a note instead of a chain.

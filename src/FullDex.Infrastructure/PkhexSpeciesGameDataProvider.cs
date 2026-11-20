@@ -72,6 +72,16 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
             : null;
     }
 
+    /// <inheritdoc />
+    public SpeciesLearnset? GetLearnset(int speciesId, RegionalPokedex game, string languageCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(languageCode);
+        var tables = GetTables(game);
+        return tables.Length > 0
+            ? PkhexLearnsets.Create(speciesId, game, tables.Min(table => table.MaxSpeciesID), languageCode.ToLowerInvariant())
+            : null;
+    }
+
     private static bool HasSpecies(int speciesId, RegionalPokedex game)
     {
         var tables = GetTables(game);

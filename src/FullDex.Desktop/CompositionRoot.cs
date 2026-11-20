@@ -62,6 +62,13 @@ internal static class CompositionRoot
         new PokeApiGameTextProvider(PokeApiClient.Value, PokeApiCacheDirectory);
 
     /// <summary>
+    /// Creates the provider that retrieves move power and categories from PokéAPI.
+    /// </summary>
+    /// <returns>The configured move data provider.</returns>
+    public static IMoveDataProvider CreateMoveDataProvider() =>
+        new PokeApiMoveDataProvider(PokeApiClient.Value, PokeApiCacheDirectory);
+
+    /// <summary>
     /// Creates the store that remembers display options between launches.
     /// </summary>
     /// <returns>The configured preferences store.</returns>
@@ -80,5 +87,6 @@ internal static class CompositionRoot
             CreateSpeciesDetailsProvider(),
             CreateUserPreferencesStore(),
             new PkhexSpeciesGameDataProvider(),
-            CreateGameTextProvider());
+            CreateGameTextProvider(),
+            CreateMoveDataProvider());
 }

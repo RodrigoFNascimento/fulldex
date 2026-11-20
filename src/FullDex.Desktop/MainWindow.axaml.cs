@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     /// <param name="preferencesStore">The store that remembers display options between launches.</param>
     /// <param name="gameDataProvider">The provider of per-game species reference data.</param>
     /// <param name="gameTextProvider">The provider of localized ability names.</param>
+    /// <param name="moveDataProvider">The provider of move power and categories.</param>
     public MainWindow(
         SaveFileReader saveFileReader,
         ISpeciesNameProvider speciesNameProvider,
@@ -30,7 +31,8 @@ public partial class MainWindow : Window
         ISpeciesDetailsProvider speciesDetailsProvider,
         IUserPreferencesStore preferencesStore,
         ISpeciesGameDataProvider gameDataProvider,
-        IGameTextProvider gameTextProvider)
+        IGameTextProvider gameTextProvider,
+        IMoveDataProvider moveDataProvider)
     {
         this.saveFileReader = saveFileReader;
         DataContext = new MainWindowViewModel(
@@ -39,7 +41,8 @@ public partial class MainWindow : Window
             speciesDetailsProvider: speciesDetailsProvider,
             preferencesStore: preferencesStore,
             gameDataProvider: gameDataProvider,
-            gameTextProvider: gameTextProvider);
+            gameTextProvider: gameTextProvider,
+            moveDataProvider: moveDataProvider);
         InitializeComponent();
     }
 

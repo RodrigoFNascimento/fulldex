@@ -154,6 +154,23 @@
   <data name="EvolutionConditionSeparator" xml:space="preserve"><value> or </value></data>
   <data name="EvolutionChain" xml:space="preserve"><value>Evolution chain</value></data>
   <data name="DoesNotEvolve" xml:space="preserve"><value>This Pokémon doesn't evolve.</value></data>
+  <data name="LevelUpMoves" xml:space="preserve"><value>Level-up</value></data>
+  <data name="MachineMoves" xml:space="preserve"><value>TM and HM</value></data>
+  <data name="EggMoves" xml:space="preserve"><value>Egg moves</value></data>
+  <data name="TutorMoves" xml:space="preserve"><value>Tutor</value></data>
+  <data name="LevelColumn" xml:space="preserve"><value>Lv.</value></data>
+  <data name="MachineColumn" xml:space="preserve"><value>No.</value></data>
+  <data name="MoveColumn" xml:space="preserve"><value>Move</value></data>
+  <data name="TypeColumn" xml:space="preserve"><value>Type</value></data>
+  <data name="CategoryColumn" xml:space="preserve"><value>Cat.</value></data>
+  <data name="PowerColumn" xml:space="preserve"><value>Pwr.</value></data>
+  <data name="MoveCategoryPhysical" xml:space="preserve"><value>Physical</value></data>
+  <data name="MoveCategorySpecial" xml:space="preserve"><value>Special</value></data>
+  <data name="MoveCategoryStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="LoadingShort" xml:space="preserve"><value>…</value></data>
+  <data name="UnknownValue" xml:space="preserve"><value>?</value></data>
+  <data name="SpeciesMoves" xml:space="preserve"><value>Moves the species learns</value></data>
+  <data name="MoveDataUnavailable" xml:space="preserve"><value>Move power and categories couldn't be loaded.</value></data>
   <data name="LoadingValue" xml:space="preserve"><value>Loading…</value></data>
   <data name="NameUnavailable" xml:space="preserve"><value>Couldn't be loaded</value></data>
   <data name="SpeciesData" xml:space="preserve"><value>Species data</value></data>

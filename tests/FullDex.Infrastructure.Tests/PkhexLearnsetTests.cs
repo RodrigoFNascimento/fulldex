@@ -1,0 +1,126 @@
+using FullDex.Application;
+using FullDex.Domain;
+using Xunit;
+
+namespace FullDex.Infrastructure.Tests;
+
+/// <summary>
+/// Tests the learnsets built from the PKHeX.Core learn sources.
+/// </summary>
+public sealed class PkhexLearnsetTests
+{
+    /// <summary>Verifies that level-up moves come from the save's game, in learn order, with levels and types.</summary>
+    [Fact]
+    public void Level_up_moves_follow_the_game()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var heartGold = provider.GetLearnset(25, RegionalPokedex.UpdatedJohto, "en");
+        var black2 = provider.GetLearnset(25, RegionalPokedex.UpdatedUnova, "en");
+
+        // Assert
+        Assert.Equal(new LearnableMove(84, "Thunder Shock", PokemonType.Electric, Level: 1), heartGold!.LevelUp![0]);
+        Assert.Contains(new LearnableMove(486, "Electro Ball", PokemonType.Electric, Level: 18), black2!.LevelUp!);
+        Assert.DoesNotContain(heartGold.LevelUp, move => move.MoveId == 486);
+    }
+
+    /// <summary>Verifies that machine moves are labeled with the generation's TM and HM numbers, TMs first.</summary>
+    [Theory]
+    [InlineData(RegionalPokedex.Hoenn)]
+    [InlineData(RegionalPokedex.OriginalSinnoh)]
+    [InlineData(RegionalPokedex.OriginalUnova)]
+    public void Machines_use_tm_and_hm_numbers(RegionalPokedex game)
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var machines = provider.GetLearnset(25, game, "en")!.Machines!;
+
+        // Assert
+        Assert.Contains(machines, move => move.Name == "Thunderbolt" && move.Machine == "TM24");
+        Assert.Contains(machines, move => move.Name == "Strength" && move.Machine == "HM04");
+        Assert.True(machines.TakeWhile(move => move.Machine!.StartsWith("TM", StringComparison.Ordinal)).Count()
+            == machines.Count(move => move.Machine!.StartsWith("TM", StringComparison.Ordinal)));
+    }
+
+    /// <summary>Verifies that FireRed and LeafGreen list their own tutor moves, including the ultimate move.</summary>
+    [Fact]
+    public void FireRed_and_LeafGreen_tutors_include_their_own_moves()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var tutors = provider.GetLearnset(6, RegionalPokedex.Kanto, "en")!.Tutor!.Select(move => move.Name).ToArray();
+
+        // Assert
+        Assert.Contains("Blast Burn", tutors);
+        Assert.Contains("Mega Punch", tutors);
+        Assert.DoesNotContain("Fire Punch", tutors);
+    }
+
+    /// <summary>Verifies that tutor moves are left out where the games sharing the regional Pokédex disagree, as Ruby and Sapphire have no tutors.</summary>
+    [Fact]
+    public void Tutors_are_left_out_when_games_disagree()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var learnset = provider.GetLearnset(6, RegionalPokedex.Hoenn, "en");
+
+        // Assert
+        Assert.Null(learnset!.Tutor);
+        Assert.NotNull(learnset.LevelUp);
+    }
+
+    /// <summary>Verifies that egg moves are listed and move names use the requested language.</summary>
+    [Fact]
+    public void Egg_moves_use_the_requested_language()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var egg = provider.GetLearnset(4, RegionalPokedex.ExtendedSinnoh, "es")!.Egg!;
+
+        // Assert
+        Assert.Contains(egg, move => move.MoveId == 200 && move.Name == "Enfado");
+    }
+
+    /// <summary>Verifies that every species of every supported game has a learnset and an evolution family.</summary>
+    [Fact]
+    public void Every_species_of_every_game_has_reference_data()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+        var games = Enum.GetValues<RegionalPokedex>();
+
+        // Act
+        var missing = games
+            .SelectMany(game => Enumerable.Range(1, game is RegionalPokedex.Kanto or RegionalPokedex.Hoenn ? 386 : game is RegionalPokedex.OriginalUnova or RegionalPokedex.UpdatedUnova ? 649 : 493)
+                .Where(species => provider.GetLearnset(species, game, "en") is null || provider.GetEvolutionChain(species, game, "en") is null)
+                .Select(species => (game, species)))
+            .ToArray();
+
+        // Assert
+        Assert.Empty(missing);
+    }
+
+    /// <summary>Verifies that a species outside the game has no learnset.</summary>
+    [Fact]
+    public void Species_outside_the_game_has_no_learnset()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var learnset = provider.GetLearnset(494, RegionalPokedex.ExtendedSinnoh, "en");
+
+        // Assert
+        Assert.Null(learnset);
+    }
+}

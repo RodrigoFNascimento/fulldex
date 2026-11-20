@@ -56,7 +56,7 @@ Each entry adds wiki-style data that the games don't show in their Pokédex, ada
 - [x] Show gender ratio, or genderless.
 - [x] Show breeding data: egg groups and hatch time in steps, using the step count of the save's generation.
 - [x] Show the evolution chain with methods, limited to species and methods that exist in the save's game.
-- [ ] Show the learnset for the save's game: level-up, TM and HM, egg, and tutor moves, with the level or machine number, move name, type, category, and power. Move type, category, and power match the save's generation.
+- [x] Show the learnset for the save's game: level-up, TM and HM, egg, and tutor moves, with the level or machine number, move name, type, category, and power. Move type, category, and power match the save's generation.
 - [ ] Show game locations as a list of areas and encounter methods for the save's game, without a map.
 
 ## Motion

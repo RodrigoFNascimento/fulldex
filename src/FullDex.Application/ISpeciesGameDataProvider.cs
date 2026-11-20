@@ -85,6 +85,18 @@ public interface ISpeciesGameDataProvider
     /// <param name="languageCode">The two-letter code of the preferred language of item and move names. English is used when the language has no text.</param>
     /// <returns>The family, which has one stage for a species that doesn't evolve, or <see langword="null"/> when the game doesn't have the species.</returns>
     EvolutionChain? GetEvolutionChain(int speciesId, RegionalPokedex game, string languageCode);
+
+    /// <summary>
+    /// Gets the moves a species learns in the save's game.
+    /// </summary>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="game">The regional Pokédex of the save's game, which selects that game's learnset and move types.</param>
+    /// <param name="languageCode">The two-letter code of the preferred language of move names. English is used when the language has no text.</param>
+    /// <returns>
+    /// The learnset, or <see langword="null"/> when the game doesn't have the species. A learn method the games that
+    /// share the regional Pokédex disagree on is <see langword="null"/>.
+    /// </returns>
+    SpeciesLearnset? GetLearnset(int speciesId, RegionalPokedex game, string languageCode);
 }
 
 /// <summary>

@@ -17,8 +17,7 @@ public sealed class PokeApiGameTextProvider : IGameTextProvider
 {
     private const string FallbackLanguage = "en";
 
-    private readonly HttpClient httpClient;
-    private readonly string cacheDirectory;
+    private readonly PokeApiResourceCache cache;
     private readonly ConcurrentDictionary<(string Resource, int Id), IReadOnlyDictionary<string, string>> memoryCache = new();
 
     /// <summary>
@@ -28,9 +27,12 @@ public sealed class PokeApiGameTextProvider : IGameTextProvider
     /// <param name="cacheDirectory">The directory that stores cached names.</param>
     public PokeApiGameTextProvider(HttpClient httpClient, string cacheDirectory)
     {
-        this.httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        ArgumentNullException.ThrowIfNull(httpClient);
         ArgumentException.ThrowIfNullOrWhiteSpace(cacheDirectory);
-        this.cacheDirectory = cacheDirectory;
+        cache = new PokeApiResourceCache(
+            httpClient,
+            cacheDirectory,
+            (message, inner) => inner is null ? new GameTextUnavailableException(message) : new GameTextUnavailableException(message, inner));
     }
 
     /// <inheritdoc />
@@ -122,77 +124,14 @@ public sealed class PokeApiGameTextProvider : IGameTextProvider
             return cached;
         }
 
-        var cachePath = Path.Combine(cacheDirectory, $"{resource}-{id}.json");
-        var names = await TryReadCacheAsync(cachePath, id, cancellationToken).ConfigureAwait(false);
-        if (names is null)
-        {
-            var reduced = Reduce(await DownloadAsync($"{resource}/{id}/", cancellationToken).ConfigureAwait(false));
-            names = Parse(reduced, id);
-            await TryWriteCacheAsync(cachePath, reduced, cancellationToken).ConfigureAwait(false);
-        }
-
+        var names = await cache.GetAsync(
+            resource,
+            id,
+            Reduce,
+            json => Parse(json, id),
+            exception => exception is GameTextUnavailableException,
+            cancellationToken).ConfigureAwait(false);
         memoryCache[(resource, id)] = names;
         return names;
-    }
-
-    private async Task<string> DownloadAsync(string relativePath, CancellationToken cancellationToken)
-    {
-        try
-        {
-            return await httpClient
-                .GetStringAsync(new Uri(PokeApiSpeciesDetailsProvider.ApiRoot, relativePath), cancellationToken)
-                .ConfigureAwait(false);
-        }
-        catch (HttpRequestException exception)
-        {
-            throw new GameTextUnavailableException("PokéAPI could not be reached.", exception);
-        }
-        catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
-        {
-            throw new GameTextUnavailableException("PokéAPI did not respond in time.", exception);
-        }
-    }
-
-    private static async Task<IReadOnlyDictionary<string, string>?> TryReadCacheAsync(
-        string cachePath,
-        int id,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            return Parse(await File.ReadAllTextAsync(cachePath, cancellationToken).ConfigureAwait(false), id);
-        }
-        catch (Exception exception) when (exception is IOException
-            or UnauthorizedAccessException
-            or GameTextUnavailableException)
-        {
-            return null;
-        }
-    }
-
-    private async Task TryWriteCacheAsync(string cachePath, string json, CancellationToken cancellationToken)
-    {
-        var temporaryPath = $"{cachePath}.{Guid.NewGuid():N}.tmp";
-        try
-        {
-            Directory.CreateDirectory(cacheDirectory);
-            await File.WriteAllTextAsync(temporaryPath, json, cancellationToken).ConfigureAwait(false);
-            File.Move(temporaryPath, cachePath, overwrite: true);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            TryDelete(temporaryPath);
-        }
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            File.Delete(path);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-        }
     }
 }
