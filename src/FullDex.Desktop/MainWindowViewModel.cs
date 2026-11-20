@@ -713,6 +713,11 @@ internal sealed class MainWindowViewModel : ObservableObject
             gameDataRows.AddRange(SpeciesTrainingRows.Create(training, culture));
         }
 
+        if (source?.Provider.GetBreedingData(source.Value.SpeciesId, source.Value.Game) is { } breeding)
+        {
+            gameDataRows.AddRange(SpeciesBreedingRows.Create(breeding, culture));
+        }
+
         SetSelectedSpeciesGameDataRows(gameDataRows);
         var tabs = new List<SpeciesDetailTabOption>();
         if (SelectedSpecies is not null)

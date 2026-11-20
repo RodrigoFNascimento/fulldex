@@ -40,6 +40,27 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
     public GenderRatio? GetGenderRatio(int speciesId, RegionalPokedex game) =>
         GetAgreedValue(speciesId, game, info => GenderRatio.FromGameValue(info.Gender));
 
+    /// <inheritdoc />
+    public SpeciesBreedingData? GetBreedingData(int speciesId, RegionalPokedex game) =>
+        HasSpecies(speciesId, game)
+            ? new SpeciesBreedingData(
+                GetAgreedValue(speciesId, game, ToEggGroups),
+                GetAgreedNumber(speciesId, game, info => info.HatchCycles * GetStepsPerEggCycle(game)))
+            : null;
+
+    /// <summary>
+    /// Gets the number of steps in one egg cycle in the games that use a regional Pokédex.
+    /// </summary>
+    /// <param name="game">The regional Pokédex of the save's game.</param>
+    /// <returns>256 in Generation III, 255 in Generation IV, and 257 in Generation V.</returns>
+    internal static int GetStepsPerEggCycle(RegionalPokedex game) => game switch
+    {
+        RegionalPokedex.Kanto or RegionalPokedex.Hoenn => 256,
+        RegionalPokedex.OriginalSinnoh or RegionalPokedex.ExtendedSinnoh or RegionalPokedex.UpdatedJohto => 255,
+        RegionalPokedex.OriginalUnova or RegionalPokedex.UpdatedUnova => 257,
+        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The regional Pokédex is not supported.")
+    };
+
     private static bool HasSpecies(int speciesId, RegionalPokedex game)
     {
         var tables = GetTables(game);
@@ -86,6 +107,14 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
             .ToArray();
         var hidden = info is IPersonalAbility12H { AbilityH: > 0 } withHidden ? withHidden.AbilityH : (int?)null;
         return new SpeciesAbilities(regular, hidden);
+    }
+
+    private static SpeciesEggGroups ToEggGroups(IPersonalInfo info)
+    {
+        // A species in one egg group repeats it in both slots.
+        var first = (Domain.EggGroup)info.EggGroup1;
+        var second = (Domain.EggGroup)info.EggGroup2;
+        return new SpeciesEggGroups(first, second == first ? null : second);
     }
 
     private static SpeciesTypes ToTypes(IPersonalInfo info)

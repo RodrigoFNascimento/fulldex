@@ -128,6 +128,10 @@ After the gender ratio, the Info tab shows the catch rate, the EV yield, the bas
 
 The values come from the save's game. When the games that share the save's regional Pokédex disagree on one of them, only that row is left out.
 
+### Breeding
+
+The Info tab ends with the egg group, or both egg groups, for example "Monster / Grass", and the hatch time in steps. The hatch time is the species' egg cycles multiplied by the steps in one cycle in the save's generation: 256 in Generation III, 255 in Generation IV, and 257 in Generation V. So Bulbasaur hatches in 5,120 steps in a Generation III save and 5,140 steps in a Generation V save. Species that can't breed show the Undiscovered group, and still show a hatch time, because some of them, such as Pichu, hatch from eggs.
+
 ### Type effectiveness
 
 Below the base stats, the Stats tab shows the damage the species takes from each attacking type, grouped by multiplier: ×4, ×2, ×½, ×¼, and ×0. Each group lists its types as type badges, and types that deal regular damage aren't listed. A screen reader announces each group as the multiplier in words followed by the types, for example "Quarter damage: Grass".

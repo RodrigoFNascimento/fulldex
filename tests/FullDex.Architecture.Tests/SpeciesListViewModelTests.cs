@@ -349,6 +349,25 @@ public sealed class SpeciesListViewModelTests
         Assert.Equal(4, rows.Count);
     }
 
+    /// <summary>Verifies that the breeding rows name the egg groups and give the hatch time in steps.</summary>
+    [Fact]
+    public void Breeding_rows_name_egg_groups_and_hatch_steps()
+    {
+        // Arrange
+        var data = new SpeciesBreedingData(new SpeciesEggGroups(EggGroup.Monster, EggGroup.Grass), 5140);
+
+        // Act
+        var rows = SpeciesBreedingRows.Create(data, CultureInfo.InvariantCulture);
+
+        // Assert
+        Assert.Equal(
+            [
+                new SpeciesDataRow(UiText.EggGroupsLabel, $"{UiText.Get("EggGroupMonster")} / {UiText.Get("EggGroupGrass")}"),
+                new SpeciesDataRow(UiText.HatchTimeLabel, string.Format(CultureInfo.InvariantCulture, UiText.HatchStepsFormat, "5,140"))
+            ],
+            rows);
+    }
+
     /// <summary>Verifies that a caught species shows its training rows in the Info tab.</summary>
     [Fact]
     public void Caught_species_shows_training_rows()

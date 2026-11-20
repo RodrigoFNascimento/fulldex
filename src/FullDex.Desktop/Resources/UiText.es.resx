@@ -106,6 +106,25 @@
   <data name="LevelingRateMediumSlow" xml:space="preserve"><value>Medio lento</value></data>
   <data name="LevelingRateFast" xml:space="preserve"><value>Rápido</value></data>
   <data name="LevelingRateSlow" xml:space="preserve"><value>Lento</value></data>
+  <data name="EggGroupLabel" xml:space="preserve"><value>Grupo huevo</value></data>
+  <data name="EggGroupsLabel" xml:space="preserve"><value>Grupos huevo</value></data>
+  <data name="HatchTimeLabel" xml:space="preserve"><value>Eclosión</value></data>
+  <data name="HatchStepsFormat" xml:space="preserve"><value>{0} pasos</value></data>
+  <data name="EggGroupMonster" xml:space="preserve"><value>Monstruo</value></data>
+  <data name="EggGroupWater1" xml:space="preserve"><value>Agua 1</value></data>
+  <data name="EggGroupBug" xml:space="preserve"><value>Bicho</value></data>
+  <data name="EggGroupFlying" xml:space="preserve"><value>Volador</value></data>
+  <data name="EggGroupField" xml:space="preserve"><value>Campo</value></data>
+  <data name="EggGroupFairy" xml:space="preserve"><value>Hada</value></data>
+  <data name="EggGroupGrass" xml:space="preserve"><value>Planta</value></data>
+  <data name="EggGroupHumanLike" xml:space="preserve"><value>Humanoide</value></data>
+  <data name="EggGroupWater3" xml:space="preserve"><value>Agua 3</value></data>
+  <data name="EggGroupMineral" xml:space="preserve"><value>Mineral</value></data>
+  <data name="EggGroupAmorphous" xml:space="preserve"><value>Amorfo</value></data>
+  <data name="EggGroupWater2" xml:space="preserve"><value>Agua 2</value></data>
+  <data name="EggGroupDitto" xml:space="preserve"><value>Ditto</value></data>
+  <data name="EggGroupDragon" xml:space="preserve"><value>Dragón</value></data>
+  <data name="EggGroupUndiscovered" xml:space="preserve"><value>Desconocido</value></data>
   <data name="LoadingValue" xml:space="preserve"><value>Cargando…</value></data>
   <data name="NameUnavailable" xml:space="preserve"><value>No se pudo cargar</value></data>
   <data name="SpeciesData" xml:space="preserve"><value>Datos de la especie</value></data>

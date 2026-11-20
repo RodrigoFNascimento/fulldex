@@ -214,6 +214,37 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(GenderRatio.Genderless, genderless);
     }
 
+    /// <summary>Verifies that the hatch time uses the step count of the save's generation.</summary>
+    [Theory]
+    [InlineData(RegionalPokedex.Hoenn, 5120)]
+    [InlineData(RegionalPokedex.ExtendedSinnoh, 5100)]
+    [InlineData(RegionalPokedex.OriginalUnova, 5140)]
+    public void Hatch_steps_follow_the_generation(RegionalPokedex game, int expectedSteps)
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var data = provider.GetBreedingData(1, game);
+
+        // Assert
+        Assert.Equal(new SpeciesBreedingData(new SpeciesEggGroups(EggGroup.Monster, EggGroup.Grass), expectedSteps), data);
+    }
+
+    /// <summary>Verifies that a species in one egg group has no second group.</summary>
+    [Fact]
+    public void Returns_single_egg_group_without_second_group()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var data = provider.GetBreedingData(150, RegionalPokedex.Kanto);
+
+        // Assert
+        Assert.Equal(new SpeciesEggGroups(EggGroup.Undiscovered), data?.EggGroups);
+    }
+
     /// <summary>Verifies that an invalid species identifier has no stats.</summary>
     [Fact]
     public void Returns_null_for_invalid_species_identifier()

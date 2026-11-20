@@ -106,6 +106,25 @@
   <data name="LevelingRateMediumSlow" xml:space="preserve"><value>Medium Slow</value></data>
   <data name="LevelingRateFast" xml:space="preserve"><value>Fast</value></data>
   <data name="LevelingRateSlow" xml:space="preserve"><value>Slow</value></data>
+  <data name="EggGroupLabel" xml:space="preserve"><value>Egg group</value></data>
+  <data name="EggGroupsLabel" xml:space="preserve"><value>Egg groups</value></data>
+  <data name="HatchTimeLabel" xml:space="preserve"><value>Hatch time</value></data>
+  <data name="HatchStepsFormat" xml:space="preserve"><value>{0} steps</value></data>
+  <data name="EggGroupMonster" xml:space="preserve"><value>Monster</value></data>
+  <data name="EggGroupWater1" xml:space="preserve"><value>Water 1</value></data>
+  <data name="EggGroupBug" xml:space="preserve"><value>Bug</value></data>
+  <data name="EggGroupFlying" xml:space="preserve"><value>Flying</value></data>
+  <data name="EggGroupField" xml:space="preserve"><value>Field</value></data>
+  <data name="EggGroupFairy" xml:space="preserve"><value>Fairy</value></data>
+  <data name="EggGroupGrass" xml:space="preserve"><value>Grass</value></data>
+  <data name="EggGroupHumanLike" xml:space="preserve"><value>Human-Like</value></data>
+  <data name="EggGroupWater3" xml:space="preserve"><value>Water 3</value></data>
+  <data name="EggGroupMineral" xml:space="preserve"><value>Mineral</value></data>
+  <data name="EggGroupAmorphous" xml:space="preserve"><value>Amorphous</value></data>
+  <data name="EggGroupWater2" xml:space="preserve"><value>Water 2</value></data>
+  <data name="EggGroupDitto" xml:space="preserve"><value>Ditto</value></data>
+  <data name="EggGroupDragon" xml:space="preserve"><value>Dragon</value></data>
+  <data name="EggGroupUndiscovered" xml:space="preserve"><value>Undiscovered</value></data>
   <data name="LoadingValue" xml:space="preserve"><value>Loading…</value></data>
   <data name="NameUnavailable" xml:space="preserve"><value>Couldn't be loaded</value></data>
   <data name="SpeciesData" xml:space="preserve"><value>Species data</value></data>

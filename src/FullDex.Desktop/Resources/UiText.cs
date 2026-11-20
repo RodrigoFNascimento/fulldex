@@ -137,6 +137,18 @@ public static class UiText
     /// <summary>Gets the label of a species' base friendship.</summary>
     public static string BaseFriendshipLabel => Get(nameof(BaseFriendshipLabel));
 
+    /// <summary>Gets the label of a species' only egg group.</summary>
+    public static string EggGroupLabel => Get(nameof(EggGroupLabel));
+
+    /// <summary>Gets the label of a species' two egg groups.</summary>
+    public static string EggGroupsLabel => Get(nameof(EggGroupsLabel));
+
+    /// <summary>Gets the label of the steps needed to hatch a species' egg.</summary>
+    public static string HatchTimeLabel => Get(nameof(HatchTimeLabel));
+
+    /// <summary>Gets the hatch time format, with a step count placeholder.</summary>
+    public static string HatchStepsFormat => Get(nameof(HatchStepsFormat));
+
     /// <summary>Gets the value shown while a name loads.</summary>
     public static string LoadingValue => Get(nameof(LoadingValue));
 
