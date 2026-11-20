@@ -31,3 +31,5 @@ This roadmap records implementation order, not a promise of feature completeness
 - [x] Add unsupported-format and malformed-file diagnostics.
 - [x] Add accessibility, localization, and platform packaging checks. See [desktop quality checks](desktop-quality-checks.md).
 - [x] Display externally hosted PokéSprite assets with documented attribution.
+- [x] Apply a Pokédex-inspired theme to the species list, with a selected-species detail panel.
+- [ ] Add species search and seen/caught filters.

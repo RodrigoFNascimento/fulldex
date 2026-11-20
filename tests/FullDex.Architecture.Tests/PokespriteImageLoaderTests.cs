@@ -26,7 +26,7 @@ public sealed class PokespriteImageLoaderTests
     public void Exposes_sprite_assigned_to_species_row()
     {
         // Arrange
-        var row = new FullDex.Desktop.SpeciesStateViewModel(1, "Bulbasaur", "Seen");
+        var row = new FullDex.Desktop.SpeciesStateViewModel(1, "Bulbasaur", FullDex.Desktop.SpeciesProgressState.Seen);
 
         // Act
         row.SetSprite(null);

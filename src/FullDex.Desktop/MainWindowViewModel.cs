@@ -21,6 +21,9 @@ internal sealed class MainWindowViewModel : ObservableObject
     private string completionSummary = string.Empty;
     private string diagnosticSummary = string.Empty;
     private IReadOnlyList<SpeciesStateViewModel> species = [];
+    private SpeciesStateViewModel? selectedSpecies;
+    private bool showUnseenSpecies;
+    private bool unseenSpritesRequested;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
@@ -103,6 +106,30 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets or sets the species shown in the detail panel.
+    /// </summary>
+    public SpeciesStateViewModel? SelectedSpecies
+    {
+        get => selectedSpecies;
+        set => SetProperty(ref selectedSpecies, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the names and sprites of unseen species are shown.
+    /// </summary>
+    public bool ShowUnseenSpecies
+    {
+        get => showUnseenSpecies;
+        set
+        {
+            if (SetProperty(ref showUnseenSpecies, value))
+            {
+                ApplyUnseenVisibility();
+            }
+        }
+    }
+
+    /// <summary>
     /// Displays progress from a parsed save-file result.
     /// </summary>
     /// <param name="result">The parsed save-file result.</param>
@@ -121,10 +148,13 @@ internal sealed class MainWindowViewModel : ObservableObject
             FormatPercentage(progress.CaughtCount, progress.TotalSpecies));
         var rows = CreateSpeciesRows(progress, speciesNameProvider);
         Species = rows;
+        SelectedSpecies = rows.Count > 0 ? rows[0] : null;
         spriteLoadCancellation?.Cancel();
         spriteLoadCancellation?.Dispose();
         spriteLoadCancellation = new CancellationTokenSource();
-        _ = LoadSpritesAsync(rows, spriteLoadCancellation.Token);
+        unseenSpritesRequested = false;
+        ApplyUnseenVisibility();
+        _ = LoadSpritesAsync(rows.Where(row => !row.IsNotSeen), spriteLoadCancellation.Token);
     }
 
     /// <summary>
@@ -152,10 +182,10 @@ internal sealed class MainWindowViewModel : ObservableObject
         for (var speciesId = 1; speciesId <= progress.TotalSpecies; speciesId++)
         {
             var state = progress.CaughtSpecies.Contains(speciesId)
-                ? UiText.Caught
+                ? SpeciesProgressState.Caught
                 : progress.SeenSpecies.Contains(speciesId)
-                    ? UiText.Seen
-                    : UiText.Get("NotSeen");
+                    ? SpeciesProgressState.Seen
+                    : SpeciesProgressState.NotSeen;
 
             rows.Add(new SpeciesStateViewModel(
                 speciesId,
@@ -167,12 +197,26 @@ internal sealed class MainWindowViewModel : ObservableObject
         return rows;
     }
 
+    private void ApplyUnseenVisibility()
+    {
+        foreach (var row in Species)
+        {
+            row.SetRevealed(ShowUnseenSpecies);
+        }
+
+        if (ShowUnseenSpecies && !unseenSpritesRequested && spriteLoadCancellation is not null)
+        {
+            unseenSpritesRequested = true;
+            _ = LoadSpritesAsync(Species.Where(row => row.IsNotSeen), spriteLoadCancellation.Token);
+        }
+    }
+
     private async Task LoadSpritesAsync(
-        IReadOnlyList<SpeciesStateViewModel> rows,
+        IEnumerable<SpeciesStateViewModel> rows,
         CancellationToken cancellationToken)
     {
         using var limiter = new SemaphoreSlim(8);
-        var tasks = rows.Select(row => LoadSpriteAsync(row, limiter, cancellationToken));
+        var tasks = rows.Where(row => row.SpriteUrl is not null).Select(row => LoadSpriteAsync(row, limiter, cancellationToken));
         try
         {
             await Task.WhenAll(tasks);

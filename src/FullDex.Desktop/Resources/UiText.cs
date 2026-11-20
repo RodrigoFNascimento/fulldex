@@ -38,6 +38,21 @@ public static class UiText
     /// <summary>Gets the caught label.</summary>
     public static string Caught => Get(nameof(Caught));
 
+    /// <summary>Gets the not-seen label.</summary>
+    public static string NotSeen => Get(nameof(NotSeen));
+
+    /// <summary>Gets the placeholder name shown for species that have not been seen.</summary>
+    public static string UnknownSpeciesName => Get(nameof(UnknownSpeciesName));
+
+    /// <summary>Gets the name announced by assistive technologies for species that have not been seen.</summary>
+    public static string UnknownSpeciesAccessibleName => Get(nameof(UnknownSpeciesAccessibleName));
+
+    /// <summary>Gets the accessible species-row format, with number, name, and state placeholders.</summary>
+    public static string SpeciesAccessibleNameFormat => Get(nameof(SpeciesAccessibleNameFormat));
+
+    /// <summary>Gets the label of the option that shows unseen species.</summary>
+    public static string ShowUnseenSpecies => Get(nameof(ShowUnseenSpecies));
+
     /// <summary>Gets the completion label.</summary>
     public static string Completion => Get(nameof(Completion));
 

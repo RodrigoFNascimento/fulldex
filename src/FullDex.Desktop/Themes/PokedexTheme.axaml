@@ -1,0 +1,205 @@
+<Styles xmlns="https://github.com/avaloniaui"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+	<Styles.Resources>
+		<Color x:Key="PokedexRedColor">#B3261E</Color>
+		<Color x:Key="PokedexRedDarkColor">#8A1A14</Color>
+		<Color x:Key="PokedexInkColor">#141414</Color>
+		<Color x:Key="PokedexBandColor">#3A3A3A</Color>
+		<Color x:Key="PokedexAccentColor">#E8B923</Color>
+		<Color x:Key="PokedexPanelColor">#EFEFEF</Color>
+		<Color x:Key="PokedexSelectedColor">#5A3A2A</Color>
+		<Color x:Key="PokedexSelectedTextColor">#F5D47A</Color>
+
+		<SolidColorBrush x:Key="PokedexRedBrush" Color="{StaticResource PokedexRedColor}" />
+		<SolidColorBrush x:Key="PokedexRedDarkBrush" Color="{StaticResource PokedexRedDarkColor}" />
+		<SolidColorBrush x:Key="PokedexInkBrush" Color="{StaticResource PokedexInkColor}" />
+		<SolidColorBrush x:Key="PokedexBandBrush" Color="{StaticResource PokedexBandColor}" />
+		<SolidColorBrush x:Key="PokedexAccentBrush" Color="{StaticResource PokedexAccentColor}" />
+		<SolidColorBrush x:Key="PokedexPanelBrush" Color="{StaticResource PokedexPanelColor}" />
+		<SolidColorBrush x:Key="PokedexPanelTextBrush" Color="#222222" />
+		<SolidColorBrush x:Key="PokedexMutedTextBrush" Color="#9A9A9A" />
+		<SolidColorBrush x:Key="PokedexSelectedBrush" Color="{StaticResource PokedexSelectedColor}" />
+		<SolidColorBrush x:Key="PokedexSelectedTextBrush" Color="{StaticResource PokedexSelectedTextColor}" />
+		<SolidColorBrush x:Key="PokedexHoverBrush" Color="#2A2A2A" />
+		<SolidColorBrush x:Key="PokedexBallRedBrush" Color="#E2504A" />
+		<SolidColorBrush x:Key="PokedexDiagnosticBrush" Color="#F7E3E1" />
+		<SolidColorBrush x:Key="PokedexDiagnosticTextBrush" Color="#5A1410" />
+
+		<DrawingBrush x:Key="PokedexGridBrush"
+					  TileMode="Tile"
+					  Stretch="None"
+					  AlignmentX="Left"
+					  AlignmentY="Top"
+					  DestinationRect="0,0,16,16"
+					  SourceRect="0,0,16,16">
+			<DrawingBrush.Drawing>
+				<DrawingGroup>
+					<GeometryDrawing Brush="{StaticResource PokedexRedBrush}"
+									 Geometry="M0,0 H16 V16 H0 Z" />
+					<GeometryDrawing Brush="{StaticResource PokedexRedDarkBrush}"
+									 Geometry="M0,0 H16 V1 H0 Z M0,0 H1 V16 H0 Z" />
+				</DrawingGroup>
+			</DrawingBrush.Drawing>
+		</DrawingBrush>
+	</Styles.Resources>
+
+	<Style Selector="Window.pokedex">
+		<Setter Property="Background" Value="{StaticResource PokedexGridBrush}" />
+	</Style>
+
+	<Style Selector="Border.bar">
+		<Setter Property="Background" Value="{StaticResource PokedexInkBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+		<Setter Property="Padding" Value="16,10" />
+	</Style>
+	<Style Selector="Border.bar TextBlock">
+		<Setter Property="Foreground" Value="White" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+
+	<Style Selector="Border.chip">
+		<Setter Property="Background" Value="{StaticResource PokedexPanelBrush}" />
+		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="Padding" Value="10,4" />
+	</Style>
+	<Style Selector="Border.chip TextBlock">
+		<Setter Property="Foreground" Value="{StaticResource PokedexPanelTextBrush}" />
+	</Style>
+
+	<Style Selector="Border.card">
+		<Setter Property="Background" Value="{StaticResource PokedexPanelBrush}" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="16,12" />
+	</Style>
+	<Style Selector="Border.card TextBlock">
+		<Setter Property="Foreground" Value="{StaticResource PokedexPanelTextBrush}" />
+	</Style>
+
+	<Style Selector="Button.barButton">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Foreground" Value="White" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="Padding" Value="12,5" />
+	</Style>
+	<Style Selector="Button.barButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{StaticResource PokedexSelectedBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource PokedexSelectedTextBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="Button.barButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{StaticResource PokedexInkBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource PokedexSelectedTextBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="Border.card Button.barButton">
+		<Setter Property="Background" Value="{StaticResource PokedexInkBrush}" />
+	</Style>
+
+	<Style Selector="ListBox.species">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Padding" Value="0" />
+	</Style>
+	<Style Selector="ListBox.species ListBoxItem">
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="Margin" Value="0,0,8,4" />
+	</Style>
+	<Style Selector="ListBox.species ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+	<Style Selector="ListBox.species ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+	<Style Selector="ListBox.species ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+	<Style Selector="ListBox.species ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+	<Style Selector="ListBox.species ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+
+	<Style Selector="Border.rowFill">
+		<Setter Property="Background" Value="{StaticResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="Path.rowFill">
+		<Setter Property="Fill" Value="{StaticResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:pointerover Border.rowFill">
+		<Setter Property="Background" Value="{StaticResource PokedexHoverBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:pointerover Path.rowFill">
+		<Setter Property="Fill" Value="{StaticResource PokedexHoverBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:selected Border.rowFill">
+		<Setter Property="Background" Value="{StaticResource PokedexSelectedBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:selected Path.rowFill">
+		<Setter Property="Fill" Value="{StaticResource PokedexSelectedBrush}" />
+	</Style>
+
+	<Style Selector="TextBlock.rowText">
+		<Setter Property="Foreground" Value="White" />
+		<Setter Property="FontSize" Value="16" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="TextBlock.rowText.notSeen">
+		<Setter Property="Foreground" Value="{StaticResource PokedexMutedTextBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:selected TextBlock.rowText">
+		<Setter Property="Foreground" Value="{StaticResource PokedexSelectedTextBrush}" />
+	</Style>
+
+	<Style Selector="Border.iconFrame">
+		<Setter Property="Width" Value="60" />
+		<Setter Property="Height" Value="40" />
+		<Setter Property="CornerRadius" Value="12" />
+		<Setter Property="BorderThickness" Value="2" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+		<Setter Property="Background" Value="#262626" />
+		<Setter Property="ClipToBounds" Value="True" />
+	</Style>
+	<Style Selector="ListBoxItem:selected Border.iconFrame">
+		<Setter Property="BorderBrush" Value="White" />
+	</Style>
+
+	<Style Selector="Ellipse.seenMarker">
+		<Setter Property="Stroke" Value="#BDBDBD" />
+		<Setter Property="StrokeThickness" Value="1.5" />
+	</Style>
+	<Style Selector="Ellipse.notSeenMarker">
+		<Setter Property="Stroke" Value="#6E6E6E" />
+		<Setter Property="StrokeThickness" Value="1.5" />
+		<Setter Property="StrokeDashArray" Value="2,2" />
+	</Style>
+	<Style Selector="ListBoxItem:selected Ellipse.seenMarker">
+		<Setter Property="Stroke" Value="{StaticResource PokedexSelectedTextBrush}" />
+	</Style>
+
+	<Style Selector="Image.revealedUnseen">
+		<Setter Property="Opacity" Value="0.45" />
+	</Style>
+
+	<Style Selector="CheckBox.barToggle">
+		<Setter Property="Foreground" Value="White" />
+	</Style>
+	<Style Selector="CheckBox.barToggle:checked /template/ Border#NormalRectangle">
+		<Setter Property="Background" Value="{StaticResource PokedexAccentBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="CheckBox.barToggle:checked /template/ Path#CheckGlyph">
+		<Setter Property="Fill" Value="{StaticResource PokedexInkBrush}" />
+	</Style>
+
+	<Style Selector="Border.stateBadge">
+		<Setter Property="Background" Value="{StaticResource PokedexSelectedBrush}" />
+		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="Padding" Value="8,3" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+	</Style>
+	<Style Selector="Border.stateBadge TextBlock">
+		<Setter Property="Foreground" Value="{StaticResource PokedexSelectedTextBrush}" />
+	</Style>
+</Styles>

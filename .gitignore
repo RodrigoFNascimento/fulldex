@@ -429,3 +429,6 @@ FodyWeavers.xsd
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Local UI reference screenshots (copyrighted game captures; never commit)
+design-references/

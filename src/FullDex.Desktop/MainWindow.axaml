@@ -5,113 +5,238 @@
 		xmlns:automation="using:Avalonia.Automation"
 		x:Class="FullDex.Desktop.MainWindow"
 		x:DataType="local:MainWindowViewModel"
+		Classes="pokedex"
 		Title="{x:Static resources:UiText.AppTitle}"
 		Width="1000"
 		Height="700"
+		MinWidth="760"
+		MinHeight="520"
 		DragDrop.AllowDrop="True"
 		DragDrop.DragOver="Window_OnDragOver"
 		DragDrop.Drop="Window_OnDrop">
-	<ScrollViewer HorizontalScrollBarVisibility="Disabled">
-		<StackPanel Margin="32" Spacing="24">
-			<StackPanel Spacing="8">
-				<TextBlock Text="{x:Static resources:UiText.AppHeading}"
-						   FontSize="28"
-						   FontWeight="Bold" />
-				<TextBlock Text="{x:Static resources:UiText.IntroductoryDescription}"
-						   Opacity="0.7" />
-			</StackPanel>
+	<DockPanel>
+		<Border DockPanel.Dock="Top"
+				Classes="bar"
+				BorderThickness="0,0,0,3">
+			<Grid ColumnDefinitions="Auto,Auto,*,Auto">
+				<Rectangle Grid.Column="0"
+						   Width="4"
+						   Height="20"
+						   Margin="0,0,10,0"
+						   Fill="{StaticResource PokedexAccentBrush}" />
+				<StackPanel Grid.Column="1"
+							Orientation="Horizontal"
+							Spacing="12">
+					<TextBlock Text="{x:Static resources:UiText.AppTitle}"
+							   FontSize="18"
+							   FontWeight="SemiBold" />
+					<TextBlock Text="{Binding PlatformText}"
+							   IsVisible="{Binding HasProgress}"
+							   Foreground="{StaticResource PokedexMutedTextBrush}" />
+				</StackPanel>
+				<StackPanel Grid.Column="3"
+							Orientation="Horizontal"
+							Spacing="10">
+					<StackPanel Orientation="Horizontal"
+								Spacing="10"
+								IsVisible="{Binding HasProgress}">
+						<CheckBox Classes="barToggle"
+								  IsChecked="{Binding ShowUnseenSpecies}"
+								  Content="{x:Static resources:UiText.ShowUnseenSpecies}"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowUnseenSpecies}"
+								  Margin="0,0,8,0" />
+						<Border Classes="chip">
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<TextBlock Text="{x:Static resources:UiText.Seen}" />
+								<TextBlock Text="{Binding SeenSummary}" FontWeight="SemiBold" />
+							</StackPanel>
+						</Border>
+						<Border Classes="chip">
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<TextBlock Text="{x:Static resources:UiText.Caught}" />
+								<TextBlock Text="{Binding CaughtSummary}" FontWeight="SemiBold" />
+							</StackPanel>
+						</Border>
+						<TextBlock Text="{Binding CompletionSummary}"
+								   Foreground="{StaticResource PokedexAccentBrush}"
+								   Margin="4,0" />
+					</StackPanel>
+					<Button Classes="barButton"
+							Content="{x:Static resources:UiText.SelectSaveFile}"
+							automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFile}"
+							Click="SelectFileButton_OnClick" />
+				</StackPanel>
+			</Grid>
+		</Border>
 
-			<StackPanel Orientation="Horizontal" Spacing="12">
-				<Button Content="{x:Static resources:UiText.SelectSaveFile}"
-						automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFile}"
-						Click="SelectFileButton_OnClick" />
-				<TextBlock Text="{x:Static resources:UiText.DragAndDropInstruction}"
-					   VerticalAlignment="Center"
-					   Opacity="0.7" />
-			</StackPanel>
-
+		<Border DockPanel.Dock="Bottom"
+				Classes="bar"
+				BorderThickness="0,3,0,0"
+				Padding="16,6">
 			<TextBlock x:Name="StatusText"
 					   Text="{x:Static resources:UiText.InitialStatus}"
+					   FontSize="13"
+					   TextTrimming="CharacterEllipsis" />
+		</Border>
+
+		<Border DockPanel.Dock="Top"
+				IsVisible="{Binding HasDiagnostic}"
+				Margin="16,16,16,0"
+				Padding="12"
+				CornerRadius="6"
+				Background="{StaticResource PokedexDiagnosticBrush}">
+			<TextBlock Text="{Binding DiagnosticSummary}"
+					   Foreground="{StaticResource PokedexDiagnosticTextBrush}"
 					   TextWrapping="Wrap" />
+		</Border>
 
-			<Border IsVisible="{Binding HasDiagnostic}"
-						Padding="12"
-						CornerRadius="6"
-						Background="#33D32F2F">
-				<TextBlock Text="{Binding DiagnosticSummary}"
-						   TextWrapping="Wrap" />
-			</Border>
-
-			<Border IsVisible="{Binding HasProgress}"
-						Padding="24"
-						CornerRadius="8"
-						Background="{DynamicResource SystemControlBackgroundAltHighBrush}">
-				<StackPanel Spacing="16">
-					<StackPanel Spacing="4">
-								<TextBlock Text="{x:Static resources:UiText.ProgressSummary}"
-								   FontSize="22"
-								   FontWeight="SemiBold" />
-						<TextBlock Text="{Binding PlatformText}"
-								   Opacity="0.7" />
+		<Panel>
+			<Border Classes="card"
+					IsVisible="{Binding !HasProgress}"
+					HorizontalAlignment="Center"
+					VerticalAlignment="Center"
+					MaxWidth="440"
+					Padding="28,24">
+				<StackPanel Spacing="12">
+					<TextBlock Text="{x:Static resources:UiText.AppHeading}"
+							   FontSize="22"
+							   FontWeight="SemiBold"
+							   TextWrapping="Wrap" />
+					<TextBlock Text="{x:Static resources:UiText.IntroductoryDescription}"
+							   TextWrapping="Wrap" />
+					<StackPanel Orientation="Horizontal"
+								Spacing="12"
+								Margin="0,4,0,0">
+						<Button Classes="barButton"
+								Content="{x:Static resources:UiText.SelectSaveFile}"
+								automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFile}"
+								Click="SelectFileButton_OnClick" />
+						<TextBlock Text="{x:Static resources:UiText.DragAndDropInstruction}"
+								   Foreground="#5F5F5F"
+								   VerticalAlignment="Center"
+								   TextWrapping="Wrap"
+								   MaxWidth="220" />
 					</StackPanel>
-
-					<Grid ColumnDefinitions="*,*,*"
-						  ColumnSpacing="24">
-						<StackPanel Grid.Column="0" Spacing="4">
-							<TextBlock Text="{x:Static resources:UiText.Seen}"
-								   Opacity="0.7" />
-							<TextBlock Text="{Binding SeenSummary}"
-									   FontSize="20"
-									   FontWeight="SemiBold" />
-						</StackPanel>
-						<StackPanel Grid.Column="1" Spacing="4">
-							<TextBlock Text="{x:Static resources:UiText.Caught}"
-								   Opacity="0.7" />
-							<TextBlock Text="{Binding CaughtSummary}"
-									   FontSize="20"
-									   FontWeight="SemiBold" />
-						</StackPanel>
-						<StackPanel Grid.Column="2" Spacing="4">
-							<TextBlock Text="{x:Static resources:UiText.Completion}"
-								   Opacity="0.7" />
-							<TextBlock Text="{Binding CompletionSummary}"
-									   FontSize="20"
-									   FontWeight="SemiBold" />
-						</StackPanel>
-					</Grid>
 				</StackPanel>
 			</Border>
 
-			<StackPanel IsVisible="{Binding HasProgress}"
-						Spacing="8">
-				<TextBlock Text="{x:Static resources:UiText.SpeciesStates}"
-						   FontSize="22"
-						   FontWeight="SemiBold" />
-				<ListBox ItemsSource="{Binding Species}"
-						 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesStates}"
-						 Height="320">
+			<Grid IsVisible="{Binding HasProgress}"
+				  ColumnDefinitions="5*,7*"
+				  Margin="0,20,0,16">
+				<StackPanel Grid.Column="0"
+							Spacing="16"
+							VerticalAlignment="Center">
+					<Border Background="{StaticResource PokedexBandBrush}"
+							BorderBrush="{StaticResource PokedexAccentBrush}"
+							BorderThickness="0,2"
+							Height="240"
+							ClipToBounds="True"
+							Margin="0,0,24,0">
+						<Panel>
+							<Image Source="{Binding SelectedSpecies.Sprite, FallbackValue={x:Null}}"
+								   IsVisible="{Binding SelectedSpecies.ShowsIdentity, FallbackValue=False}"
+								   Classes.revealedUnseen="{Binding SelectedSpecies.IsRevealedUnseen, FallbackValue=False}"
+								   RenderOptions.BitmapInterpolationMode="None"
+								   Width="272"
+								   Height="224"
+								   Margin="0,-24,0,0"
+								   Stretch="Uniform"
+								   automation:AutomationProperties.Name="{Binding SelectedSpecies.AccessibleName, FallbackValue={x:Null}}" />
+							<TextBlock Text="{x:Static resources:UiText.UnknownSpeciesName}"
+									   IsVisible="{Binding !SelectedSpecies.ShowsIdentity, FallbackValue=False}"
+									   Foreground="{StaticResource PokedexMutedTextBrush}"
+									   FontSize="40"
+									   HorizontalAlignment="Center"
+									   VerticalAlignment="Center" />
+						</Panel>
+					</Border>
+					<Border Classes="card"
+							Margin="24,0,32,0">
+						<StackPanel Spacing="10">
+							<Grid ColumnDefinitions="Auto,*">
+								<TextBlock Text="{Binding SelectedSpecies.NumberText, FallbackValue={x:Null}}"
+										   FontSize="18"
+										   VerticalAlignment="Center" />
+								<TextBlock Grid.Column="1"
+										   Text="{Binding SelectedSpecies.DisplayName, FallbackValue={x:Null}}"
+										   FontSize="22"
+										   FontWeight="SemiBold"
+										   HorizontalAlignment="Right"
+										   TextTrimming="CharacterEllipsis" />
+							</Grid>
+							<Border Classes="stateBadge">
+								<TextBlock Text="{Binding SelectedSpecies.State, FallbackValue={x:Null}}"
+										   FontSize="13" />
+							</Border>
+						</StackPanel>
+					</Border>
+				</StackPanel>
+
+				<ListBox Grid.Column="1"
+						 Classes="species"
+						 ItemsSource="{Binding Species}"
+						 SelectedItem="{Binding SelectedSpecies}"
+						 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesStates}">
 					<ListBox.ItemTemplate>
 						<DataTemplate x:DataType="local:SpeciesStateViewModel">
-							<Grid ColumnDefinitions="56,80,*,120"
-								  Margin="8">
-								<Image Grid.Column="0"
-									   Source="{Binding Sprite}"
-									   Width="48"
-									   Height="48"
-									   Stretch="Uniform"
-									   AutomationProperties.Name="{Binding Name}" />
-								<TextBlock Grid.Column="1"
-										   Text="{Binding SpeciesId, StringFormat=#\{0\}}" />
-								<TextBlock Grid.Column="2"
-										   Text="{Binding Name}" />
-								<TextBlock Grid.Column="3"
-										   Text="{Binding State}"
-										   HorizontalAlignment="Right" />
+							<Grid ColumnDefinitions="*,16"
+								  Height="48"
+								  automation:AutomationProperties.Name="{Binding AccessibleName}">
+								<Border Grid.Column="0" Classes="rowFill" />
+								<Path Grid.Column="1"
+									  Classes="rowFill"
+									  Data="M0,0 L1,0 L0,1 Z"
+									  Stretch="Fill" />
+								<Grid Grid.Column="0"
+									  ColumnDefinitions="72,28,52,*"
+									  Margin="6,0,0,0">
+									<Border Grid.Column="0"
+											Classes="iconFrame"
+											IsVisible="{Binding ShowsIdentity}">
+										<Image Source="{Binding Sprite}"
+											   Classes.revealedUnseen="{Binding IsRevealedUnseen}"
+											   RenderOptions.BitmapInterpolationMode="None"
+											   Width="68"
+											   Height="56"
+											   Margin="0,-12,0,0"
+											   Stretch="Uniform" />
+									</Border>
+									<Panel Grid.Column="1"
+										   Width="18"
+										   Height="18"
+										   VerticalAlignment="Center">
+										<Ellipse Classes="notSeenMarker"
+												 IsVisible="{Binding IsNotSeen}" />
+										<Ellipse Classes="seenMarker"
+												 IsVisible="{Binding IsSeenOnly}" />
+										<Panel IsVisible="{Binding IsCaught}">
+											<Ellipse Fill="White" />
+											<Path Data="M0,9 A9,9 0 0 1 18,9 Z"
+												  Fill="{StaticResource PokedexBallRedBrush}" />
+											<Rectangle Height="2"
+													   Fill="{StaticResource PokedexInkBrush}" />
+											<Ellipse Width="7"
+													 Height="7"
+													 Fill="White"
+													 Stroke="{StaticResource PokedexInkBrush}"
+													 StrokeThickness="1.5" />
+										</Panel>
+									</Panel>
+									<TextBlock Grid.Column="2"
+											   Classes="rowText"
+											   Classes.notSeen="{Binding IsNotSeen}"
+											   Text="{Binding NumberText}" />
+									<TextBlock Grid.Column="3"
+											   Classes="rowText"
+											   Classes.notSeen="{Binding IsNotSeen}"
+											   Text="{Binding DisplayName}"
+											   TextTrimming="CharacterEllipsis" />
+								</Grid>
 							</Grid>
 						</DataTemplate>
 					</ListBox.ItemTemplate>
 				</ListBox>
-			</StackPanel>
-		</StackPanel>
-	</ScrollViewer>
+			</Grid>
+		</Panel>
+	</DockPanel>
 </Window>

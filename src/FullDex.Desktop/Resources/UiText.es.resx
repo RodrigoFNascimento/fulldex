@@ -25,4 +25,8 @@
   <data name="MalformedFile" xml:space="preserve"><value>Archivo no válido</value></data>
   <data name="FileAccessError" xml:space="preserve"><value>Error de acceso al archivo</value></data>
   <data name="FileReadError" xml:space="preserve"><value>Error al leer el archivo</value></data>
+  <data name="UnknownSpeciesName" xml:space="preserve"><value>?????</value></data>
+  <data name="UnknownSpeciesAccessibleName" xml:space="preserve"><value>Especie desconocida</value></data>
+  <data name="SpeciesAccessibleNameFormat" xml:space="preserve"><value>Número {0}, {1}, {2}</value></data>
+  <data name="ShowUnseenSpecies" xml:space="preserve"><value>Mostrar Pokémon no vistos</value></data>
 </root>
