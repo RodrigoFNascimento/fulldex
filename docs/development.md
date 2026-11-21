@@ -25,6 +25,8 @@ dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
 
 Run the narrowest test project first while developing a component, then run the full solution test suite before opening a pull request.
 
+The `tools/FullDex.RegionMapTools` console project lists a game's places with encounters and draws previews of the region maps. See the region-maps skill in [.claude/skills/region-maps](../.claude/skills/region-maps/SKILL.md) for its commands and the map workflow.
+
 Treat compiler warnings as issues: address every warning introduced by the latest changes before finishing, and verify the result with a build.
 
 ## XML documentation

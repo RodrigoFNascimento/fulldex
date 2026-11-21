@@ -82,6 +82,7 @@ Detailed guidance lives in [.claude/skills](.claude/skills/README.md), one folde
 - **pragmatic-programmer**: DRY, orthogonality, tracer bullets, design by contract, and reversible decisions.
 - **refactoring-patterns**: behavior-preserving refactoring, extracting methods, simplifying conditionals, and reducing technical debt.
 - **refactoring-ui**: visual hierarchy, spacing, color, depth, design tokens, and web component styling.
+- **region-maps**: FullDex's schematic region maps: drawing rules, the screenshot workflow, the region map tools, location numbers, and the shared map tests.
 - **release-it**: timeouts, retries, circuit breakers, bulkheads, health checks, and deployment resilience.
 - **software-design-philosophy**: deep modules, information hiding, complexity management, and abstraction design.
 - **system-design**: scalable distributed systems, load balancing, caching, queues, database scaling, and capacity planning.

@@ -1,0 +1,233 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using FullDex.Application;
+using FullDex.Desktop;
+using FullDex.Domain;
+using FullDex.Infrastructure;
+using PKHeX.Core;
+
+namespace FullDex.RegionMapTools;
+
+/// <summary>
+/// Runs the developer commands used to draw and check FullDex's region maps.
+/// </summary>
+/// <remarks>
+/// The commands only read PKHeX.Core data and FullDex's own maps, and write images of them. They never read or write
+/// game files. See the region-maps skill in <c>.claude/skills/region-maps</c> for the workflow.
+/// </remarks>
+internal static class Program
+{
+    private const string Usage = """
+        Usage: dotnet run --project tools/FullDex.RegionMapTools -- <command> <game> [arguments]
+
+        <game> is a RegionalPokedex value: Kanto, Hoenn, OriginalSinnoh, ExtendedSinnoh, UpdatedJohto,
+        OriginalUnova, or UpdatedUnova.
+
+        Commands:
+          places <game>                              List every place with encounters, its species count, and
+                                                     whether the map has it.
+          locations <game> [text]                    List the game's location numbers and names, optionally
+                                                     only those whose name contains the text.
+          preview <game> <species> <out.png> [width] Draw the map with a species' places highlighted. Species 0
+                                                     highlights nothing. Width defaults to 900.
+          compare <game> <screenshot.png> <out.png>  Draw the map over an in-game town map screenshot, scaled to
+                                                     the map's coordinate space, to check positions.
+          labels <screenshot.png> <points.txt> <out.png>
+                                                     Number points on a screenshot. Each line of points.txt is
+                                                     "<label> <x> <y>" in screenshot pixels.
+        """;
+
+    private static readonly IBrush Background = new SolidColorBrush(Color.Parse("#141414"));
+
+    /// <summary>
+    /// Runs a command.
+    /// </summary>
+    /// <param name="args">The command and its arguments.</param>
+    /// <returns>Zero on success, or one for a usage error.</returns>
+    public static int Main(string[] args)
+    {
+        try
+        {
+            return args switch
+            {
+                ["places", var game] => Places(ParseGame(game)),
+                ["locations", var game] => Locations(ParseGame(game), null),
+                ["locations", var game, var text] => Locations(ParseGame(game), text),
+                ["preview", var game, var species, var output] => Preview(ParseGame(game), int.Parse(species, CultureInfo.InvariantCulture), output, 900),
+                ["preview", var game, var species, var output, var width] => Preview(ParseGame(game), int.Parse(species, CultureInfo.InvariantCulture), output, double.Parse(width, CultureInfo.InvariantCulture)),
+                ["compare", var game, var screenshot, var output] => Compare(ParseGame(game), screenshot, output),
+                ["labels", var screenshot, var points, var output] => Labels(screenshot, points, output),
+                _ => Fail(Usage)
+            };
+        }
+        catch (Exception exception) when (exception is ArgumentException or FormatException or IOException)
+        {
+            return Fail(exception.Message);
+        }
+    }
+
+    private static int Places(RegionalPokedex game)
+    {
+        var provider = new PkhexSpeciesGameDataProvider();
+        var map = provider.GetRegionMap(game);
+        var towns = map?.Stops.Where(stop => stop.IsTown).SelectMany(stop => stop.LocationIds).ToHashSet() ?? [];
+        var places = map?.Lines.SelectMany(line => line.LocationIds)
+            .Concat(map.Stops.Where(stop => !stop.IsTown).SelectMany(stop => stop.LocationIds))
+            .ToHashSet() ?? [];
+        var found = Enumerable.Range(1, 1025)
+            .Select(speciesId => (SpeciesId: speciesId, Locations: provider.GetLocations(speciesId, game, "en")))
+            .TakeWhile(item => item.Locations is not null)
+            .SelectMany(item => item.Locations!.Select(location => (item.SpeciesId, location.LocationId, location.AreaName)))
+            .GroupBy(item => (item.LocationId, item.AreaName))
+            .OrderBy(group => group.Key.LocationId);
+        Console.WriteLine(map is null ? "FullDex has no map of this game yet." : "Status: town, place, or MISSING from the map.");
+        foreach (var group in found)
+        {
+            var status = map is null ? string.Empty
+                : towns.Contains(group.Key.LocationId) ? "town"
+                : places.Contains(group.Key.LocationId) ? "place"
+                : "MISSING";
+            var species = group.Select(item => item.SpeciesId).Distinct().ToArray();
+            Console.WriteLine($"{group.Key.LocationId,6}  {group.Key.AreaName,-28} {species.Length,3} species  {status,-7}  e.g. {string.Join(", ", species.Take(6))}");
+        }
+
+        return 0;
+    }
+
+    private static int Locations(RegionalPokedex game, string? text)
+    {
+        var (generation, version) = GetGeneration(game);
+        var strings = GameInfo.GetStrings("en");
+        for (var id = 0; id < 1000; id++)
+        {
+            var name = strings.GetLocationName(false, (ushort)id, generation, generation, version);
+            if (!string.IsNullOrWhiteSpace(name) && name != "----"
+                && (text is null || name.Contains(text, StringComparison.OrdinalIgnoreCase)))
+            {
+                Console.WriteLine($"{id,4}  {name}");
+            }
+        }
+
+        return 0;
+    }
+
+    private static int Preview(RegionalPokedex game, int speciesId, string output, double width)
+    {
+        var provider = new PkhexSpeciesGameDataProvider();
+        var map = provider.GetRegionMap(game) ?? throw new ArgumentException($"FullDex has no map of {game}.");
+        IReadOnlyList<SpeciesLocation> locations = speciesId == 0 ? [] : provider.GetLocations(speciesId, game, "en") ?? [];
+        foreach (var location in locations)
+        {
+            Console.WriteLine($"{location.LocationId,6}  {location.AreaName}");
+        }
+
+        StartAvalonia();
+        var view = new RegionMapView { Map = SpeciesLocationsViewModel.FromLocations(locations, CultureInfo.InvariantCulture, map).Map };
+        var root = new Border { Background = Background, Padding = new Thickness(16, 10), Width = width, Child = view };
+        Save(root, new Size(width, double.PositiveInfinity), 2, output);
+        return 0;
+    }
+
+    private static int Compare(RegionalPokedex game, string screenshot, string output)
+    {
+        var map = new PkhexSpeciesGameDataProvider().GetRegionMap(game) ?? throw new ArgumentException($"FullDex has no map of {game}.");
+        StartAvalonia();
+        using var image = new Bitmap(screenshot);
+        var root = new Panel
+        {
+            Width = map.Width,
+            Height = map.Height,
+            Children =
+            {
+                new Image { Source = image, Stretch = Stretch.Fill },
+                new RegionMapView { Map = new SpeciesAreaMap(map, new HashSet<int>()), Opacity = 0.8 }
+            }
+        };
+        Save(root, new Size(map.Width, map.Height), 1, output);
+        return 0;
+    }
+
+    private static int Labels(string screenshot, string pointsFile, string output)
+    {
+        var points = File.ReadAllLines(pointsFile)
+            .Where(line => line.Trim().Length > 0 && !line.TrimStart().StartsWith('#'))
+            .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Select(parts => (Label: parts[0], X: double.Parse(parts[1], CultureInfo.InvariantCulture), Y: double.Parse(parts[2], CultureInfo.InvariantCulture)))
+            .ToArray();
+        StartAvalonia();
+        using var image = new Bitmap(screenshot);
+        var canvas = new Canvas { Width = image.Size.Width, Height = image.Size.Height };
+        canvas.Children.Add(new Image { Source = image, Width = image.Size.Width, Height = image.Size.Height });
+        foreach (var (label, x, y) in points)
+        {
+            var marker = new Border
+            {
+                Background = Brushes.Red,
+                BorderBrush = Brushes.White,
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(3),
+                Padding = new Thickness(2, 0),
+                Child = new TextBlock { Text = label, Foreground = Brushes.White, FontSize = 11, FontWeight = FontWeight.Bold }
+            };
+            Canvas.SetLeft(marker, x + 4);
+            Canvas.SetTop(marker, y - 16);
+            canvas.Children.Add(marker);
+            var dot = new Avalonia.Controls.Shapes.Ellipse { Width = 5, Height = 5, Fill = Brushes.Red };
+            Canvas.SetLeft(dot, x - 2.5);
+            Canvas.SetTop(dot, y - 2.5);
+            canvas.Children.Add(dot);
+        }
+
+        Save(canvas, image.Size, 1, output);
+        return 0;
+    }
+
+    private static void StartAvalonia() =>
+        AppBuilder.Configure<Avalonia.Application>()
+            .UseSkia()
+            .WithInterFont()
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+            .SetupWithoutStarting();
+
+    private static void Save(Control root, Size available, double scale, string output)
+    {
+        var window = new Window { Content = root, SizeToContent = SizeToContent.WidthAndHeight };
+        window.Show();
+        root.Measure(available);
+        root.Arrange(new Rect(root.DesiredSize));
+        var size = root.DesiredSize;
+        using var bitmap = new RenderTargetBitmap(
+            new PixelSize((int)Math.Ceiling(size.Width * scale), (int)Math.Ceiling(size.Height * scale)),
+            new Vector(96 * scale, 96 * scale));
+        bitmap.Render(root);
+        bitmap.Save(output);
+        Console.WriteLine($"Saved {output}");
+    }
+
+    private static (byte Generation, GameVersion Version) GetGeneration(RegionalPokedex game) => game switch
+    {
+        RegionalPokedex.Kanto => (3, GameVersion.FR),
+        RegionalPokedex.Hoenn => (3, GameVersion.E),
+        RegionalPokedex.OriginalSinnoh => (4, GameVersion.D),
+        RegionalPokedex.ExtendedSinnoh => (4, GameVersion.Pt),
+        RegionalPokedex.UpdatedJohto => (4, GameVersion.HG),
+        RegionalPokedex.OriginalUnova => (5, GameVersion.W),
+        RegionalPokedex.UpdatedUnova => (5, GameVersion.W2),
+        _ => throw new ArgumentException($"{game} is not supported.")
+    };
+
+    private static RegionalPokedex ParseGame(string value) =>
+        Enum.TryParse<RegionalPokedex>(value, ignoreCase: true, out var game)
+            ? game
+            : throw new ArgumentException($"Unknown game \"{value}\".{Environment.NewLine}{Usage}");
+
+    private static int Fail(string message)
+    {
+        Console.Error.WriteLine(message);
+        return 1;
+    }
+}

@@ -11,6 +11,7 @@
   </PropertyGroup>
 	<ItemGroup>
 	<InternalsVisibleTo Include="FullDex.Architecture.Tests" />
+	<InternalsVisibleTo Include="FullDex.RegionMapTools" />
   </ItemGroup>
   <ItemGroup>
 	<PackageReference Include="Avalonia" Version="11.3.9" />

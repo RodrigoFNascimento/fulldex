@@ -4,55 +4,102 @@ using Xunit;
 namespace FullDex.Infrastructure.Tests;
 
 /// <summary>
-/// Tests the schematic region maps drawn for FullDex.
+/// Tests the schematic region maps drawn for FullDex. Every game with a map runs the same checks.
 /// </summary>
 public sealed class SchematicRegionMapTests
 {
-    private const int HiddenGrotto = 143;
-    private const int NaturePreserve = 147;
     private const int FirstSpecialLocation = 30000;
 
-    /// <summary>Verifies that only Black 2 and White 2 have a map, with every town of the region.</summary>
+    /// <summary>
+    /// Gets each game that has a map, with the location numbers of the places with encounters that the map leaves out
+    /// on purpose because the in-game town map doesn't show them.
+    /// </summary>
+    public static TheoryData<RegionalPokedex, int[]> MappedGames => new()
+    {
+        // Hidden Grotto and Nature Preserve.
+        { RegionalPokedex.UpdatedUnova, [143, 147] }
+    };
+
+    /// <summary>Gets each game that has a map.</summary>
+    public static TheoryData<RegionalPokedex> GamesWithMap => new(MappedGames.Select(row => row.Data.Item1));
+
+    /// <summary>Verifies that every game that has a map is listed in <see cref="MappedGames"/>, so its map is checked.</summary>
     [Fact]
-    public void Only_updated_unova_has_a_map_with_its_towns()
+    public void Every_game_with_a_map_is_checked()
     {
         // Arrange
         var provider = new PkhexSpeciesGameDataProvider();
+        var listed = GamesWithMap.Select(row => row.Data).ToHashSet();
 
         // Act
-        var unova = provider.GetRegionMap(RegionalPokedex.UpdatedUnova)!;
-        var kanto = provider.GetRegionMap(RegionalPokedex.Kanto);
+        var withMap = Enum.GetValues<RegionalPokedex>().Where(game => provider.GetRegionMap(game) is not null).ToHashSet();
 
         // Assert
-        Assert.Null(kanto);
-        Assert.Equal(19, unova.Stops.Count(stop => stop.IsTown));
-        Assert.All(unova.Lines, line => Assert.True(line.Points.Count >= 2));
+        Assert.Equal(listed.Order(), withMap.Order());
+    }
+
+    /// <summary>Verifies that every line has a start and an end, and every point is inside the map.</summary>
+    /// <param name="game">The game whose map is checked.</param>
+    [Theory]
+    [MemberData(nameof(GamesWithMap))]
+    public void Map_points_are_inside_the_map(RegionalPokedex game)
+    {
+        // Arrange
+        var map = new PkhexSpeciesGameDataProvider().GetRegionMap(game)!;
+
+        // Act
+        var points = map.Lines.SelectMany(line => line.Points).Concat(map.Stops.Select(stop => stop.Position)).ToArray();
+
+        // Assert
+        Assert.All(map.Lines, line => Assert.True(line.Points.Count >= 2));
+        Assert.All(points, point => Assert.InRange(point.X, 0, map.Width));
+        Assert.All(points, point => Assert.InRange(point.Y, 0, map.Height));
+        Assert.Contains(map.Stops, stop => stop.IsTown);
     }
 
     /// <summary>
-    /// Verifies that the map shows exactly the places with encounters, apart from the ones the in-game town map
-    /// doesn't show and the trades that have no place.
+    /// Verifies that the map shows exactly the places with encounters, apart from the ones left out on purpose and the
+    /// trades that have no place. Towns are always shown, with or without encounters.
     /// </summary>
-    [Fact]
-    public void Map_shows_exactly_the_places_with_encounters()
+    /// <param name="game">The game whose map is checked.</param>
+    /// <param name="leftOut">The places with encounters that the map leaves out on purpose.</param>
+    [Theory]
+    [MemberData(nameof(MappedGames))]
+    public void Map_shows_exactly_the_places_with_encounters(RegionalPokedex game, int[] leftOut)
     {
         // Arrange
         var provider = new PkhexSpeciesGameDataProvider();
-        var map = provider.GetRegionMap(RegionalPokedex.UpdatedUnova)!;
+        var map = provider.GetRegionMap(game)!;
         var mappedPlaces = map.Lines.SelectMany(line => line.LocationIds)
             .Concat(map.Stops.Where(stop => !stop.IsTown).SelectMany(stop => stop.LocationIds))
             .ToHashSet();
         var mappedTowns = map.Stops.Where(stop => stop.IsTown).SelectMany(stop => stop.LocationIds);
 
         // Act
-        var encounterPlaces = Enumerable.Range(1, 649)
-            .SelectMany(speciesId => provider.GetLocations(speciesId, RegionalPokedex.UpdatedUnova, "en") ?? [])
+        var encounterPlaces = Enumerable.Range(1, 1025)
+            .Select(speciesId => provider.GetLocations(speciesId, game, "en"))
+            .TakeWhile(locations => locations is not null)
+            .SelectMany(locations => locations!)
             .Select(location => location.LocationId)
-            .Where(id => id is not (HiddenGrotto or NaturePreserve) && id < FirstSpecialLocation)
+            .Where(id => !leftOut.Contains(id) && id < FirstSpecialLocation)
             .ToHashSet();
 
         // Assert
         Assert.Empty(encounterPlaces.Except(mappedPlaces).Except(mappedTowns));
         Assert.Empty(mappedPlaces.Except(encounterPlaces));
+    }
+
+    /// <summary>Verifies that Black 2 and White 2 show every town of Unova.</summary>
+    [Fact]
+    public void Updated_unova_has_every_town()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var map = provider.GetRegionMap(RegionalPokedex.UpdatedUnova)!;
+
+        // Assert
+        Assert.Equal(19, map.Stops.Count(stop => stop.IsTown));
     }
 }

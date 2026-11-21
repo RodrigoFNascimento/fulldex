@@ -1,0 +1,95 @@
+---
+name: region-maps
+description: 'Draw or fix a FullDex region map for the Area tab: the subway-style schematic of a game''s region that highlights where a species is found. Use when adding a map for another game (FireRed and LeafGreen, Ruby and Sapphire, Emerald, Diamond and Pearl, Platinum, HeartGold and SoulSilver, Black and White), moving a town, route, or area on an existing map, or checking a map against in-game town map screenshots. Covers the drawing rules, the screenshot workflow, the region map tools, location numbers, and the shared map tests.'
+---
+
+# Region maps
+
+FullDex draws one schematic, subway-style map per region for the Area tab. The places where the selected species is found light up in the accent color. The [UI design notes](../../../docs/ui-design.md#region-map) record what the map shows, and the [roadmap](../../../docs/roadmap.md#region-maps) tracks which games have one. Black 2 and White 2 were the first. Use their layout in `src/FullDex.Infrastructure/SchematicRegionMaps.cs` as the model.
+
+## Rules
+
+These were settled with the project owner while drawing Black 2 and White 2. Don't re-decide them.
+
+- **Follow the in-game town map.** Take positions and connections from a screenshot of the game's own town map, not from fan maps or wikis. Draw them in FullDex's own style: straight lines, plain circles and dots. Never copy, trace, or commit the game's artwork.
+- **No names on the map.** The in-game town map has none either. The list below the map names the places.
+- **Towns and places with encounters only.** Draw every town, with or without encounters. Draw any other place only if FullDex lists encounters there. Leave out places without encounters, such as story-only buildings, event places, and item-only places.
+- **Places the town map doesn't show stay in the list only.** For example, Nature Preserve is reached only by plane, and Hidden Grottos share one location number. Add them to the test's left-out list (see Tests).
+- **Areas stand apart from the lines.** Draw an area as a dot with no line to it, unless the in-game map draws a line to it.
+- **Dotted lines mean underground passages**, such as tunnels and sewers, as on the in-game map. Water routes are solid, because the in-game map doesn't mark them.
+- **Connectors.** A bridge or path with no encounters, which joins routes that do have them, is a `Connector` with no location numbers. It draws gray and never lights up.
+- **Merge sub-areas.** Give a place every location number that belongs to it. For example, Mistralton Cave is `[54, 74]` because Guidance Chamber is inside it, and Clay Tunnel includes the Underground Ruins and its chambers.
+- **A town that differs between paired games** goes on one stop with both numbers, for example White Forest and Black City as `[51, 50]`.
+
+## Workflow
+
+Each step is cheap if done in order. Most of the Black 2 and White 2 cost came from confirming placements one screenshot at a time, so batch the questions.
+
+1. **List what must be on the map.** Run `places <game>` (see Tools). It lists every place with encounters, with its location number and species count. Everything on it must end up on the map, in a town, or on the test's left-out list.
+2. **Get one clean screenshot** of the in-game town map from the project owner. Save it under the ignored `design-references/<game>/` folder. Its pixel size becomes the map's coordinate space, for example `map.Build(1275, 835)` for a 1275 × 835 screenshot, so positions can be read straight from it.
+3. **Label the screenshot.** Write each square, circle, and line segment you can see, as `<number> <x> <y>`, to a points file in the scratchpad. Run `labels` to number them on the screenshot, and send the image to the project owner. Ask them to reply with which place each number is, for example "7 = Rock Tunnel". Ask for a cursor screenshot only for the few numbers they can't name. When a number has no encounters, it stays off the map.
+4. **Draw the layout** in `SchematicRegionMaps.cs`, with one `Create<Region>` method per region and a comment naming each line and stop. Draw lines first and towns last, so towns draw on top.
+5. **Check it.** Run `compare` to draw the map over the screenshot, and look at the result. Every circle and dot should sit on its in-game square. Run `preview` for two or three species with many places to see the highlight.
+6. **Run the map tests** (see Tests) and fix anything they report.
+7. **Update the docs.** Check the game in the [roadmap](../../../docs/roadmap.md#region-maps), and add anything new about the map to the [UI design notes](../../../docs/ui-design.md#region-map).
+
+## Tools
+
+`tools/FullDex.RegionMapTools` is a console project in the solution. Run it from the repository root:
+
+```powershell
+dotnet run --project tools/FullDex.RegionMapTools -- places UpdatedUnova
+dotnet run --project tools/FullDex.RegionMapTools -- locations UpdatedUnova cave
+dotnet run --project tools/FullDex.RegionMapTools -- preview UpdatedUnova 550 <scratchpad>/basculin.png
+dotnet run --project tools/FullDex.RegionMapTools -- compare UpdatedUnova design-references/bw2/unova-region-map-a.png <scratchpad>/compare.png
+dotnet run --project tools/FullDex.RegionMapTools -- labels design-references/bw2/unova-region-map-a.png <scratchpad>/points.txt <scratchpad>/labels.png
+```
+
+- `places <game>` lists every place with encounters, its species count and some species numbers, and whether the map shows it as a town, a place, or is `MISSING` it.
+- `locations <game> [text]` lists the generation's location numbers and names, optionally filtered by name.
+- `preview <game> <species> <out.png> [width]` draws the map with a species' places highlighted. Species `0` highlights nothing.
+- `compare <game> <screenshot.png> <out.png>` draws the map over the screenshot at the map's coordinates.
+- `labels <screenshot.png> <points.txt> <out.png>` numbers points on a screenshot. Lines starting with `#` are comments.
+
+`<game>` is a `RegionalPokedex` value. Write output images to the scratchpad, never to the repository.
+
+## Game data
+
+- **Location numbers differ in every generation.** Always look them up with `locations` for the game you're drawing. Don't reuse numbers from another generation.
+- **Names can carry a version suffix** such as "Victory Road (B2/W2)". The map has no names, so it doesn't matter there, but use the number, not the name, to tell places apart.
+- **Some places have a story event but no encounters.** For example, the Lake Guardians' event starts at Cave of Being, but you catch them in Nacrene City, Celestial Tower, and on Route 23, where the game data puts them. Trust `places`, not memory.
+- **Special locations** of 30000 and above, such as in-game trades, aren't places. The tests ignore them.
+- **Which game made the save.** Emerald saves and the Generation V saves of Black, White, Black 2, and White 2 record it, so the Area tab shows only that game's encounters. FireRed and LeafGreen, Ruby and Sapphire, Diamond and Pearl, and HeartGold and SoulSilver saves don't, so both games' encounters light up.
+- **Per-game notes for the maps still to draw:**
+  - FireRed and LeafGreen have Kanto and the Sevii Islands, which the game shows as separate town maps. Draw the islands in their own corner or panel of the same map.
+  - Emerald adds the Battle Frontier to Hoenn. Ruby and Sapphire don't have it.
+  - Platinum changes some Sinnoh places from Diamond and Pearl, such as Distortion World. Check `places` for both regional Pokédexes.
+  - HeartGold and SoulSilver have Johto and Kanto, which the game shows as two maps.
+  - Black and White share Unova's shape with Black 2 and White 2, but many places differ. Start from a new screenshot.
+
+## Tests
+
+`tests/FullDex.Infrastructure.Tests/SchematicRegionMapTests.cs` runs the same checks on every game with a map. When you add a map, add the game to `MappedGames` with the location numbers it leaves out on purpose. `Every_game_with_a_map_is_checked` fails until you do. The checks are:
+
+- every point is inside the map, and every line has a start and an end
+- the map shows exactly the places with encounters, apart from the ones left out on purpose
+- the map has towns
+
+Run them with:
+
+```powershell
+dotnet test tests/FullDex.Infrastructure.Tests/FullDex.Infrastructure.Tests.csproj --filter "FullyQualifiedName~SchematicRegionMapTests"
+```
+
+## Code map
+
+- `src/FullDex.Application/RegionMap.cs`: the map records. `RegionMapLine.IsPassage` draws a line dotted.
+- `src/FullDex.Infrastructure/SchematicRegionMaps.cs`: the layouts and their builder, with `Line`, `Passage`, `Connector`, `Area`, and `Town`.
+- `src/FullDex.Desktop/RegionMapView.cs`: draws a map and scales it to the panel width.
+- `src/FullDex.Desktop/SpeciesAreaMap.cs`: pairs a map with the location numbers to highlight.
+
+## Working tips
+
+- Write long scripts to a file in the scratchpad and run the file. Inline shell heredocs break on code with apostrophes.
+- Python imaging libraries aren't installed. Use `compare` and `labels` to work with images.
+- Read a screenshot once and note the coordinates you need, rather than reading it again.

@@ -178,7 +178,7 @@ Above the list, the Area tab shows a subway-style map of the save's region, for 
 - Only the towns and the places with encounters are drawn. Places the in-game town map doesn't show, such as Nature Preserve and Hidden Grottos, appear only in the list.
 - The map scales to the panel width and keeps its aspect ratio.
 
-`SchematicRegionMaps` in `src/FullDex.Infrastructure` holds the layouts, and `RegionMapView` in `src/FullDex.Desktop` draws them. Black 2 and White 2 have a map. The [roadmap](roadmap.md#region-maps) tracks the other games.
+`SchematicRegionMaps` in `src/FullDex.Infrastructure` holds the layouts, and `RegionMapView` in `src/FullDex.Desktop` draws them. Black 2 and White 2 have a map. The [roadmap](roadmap.md#region-maps) tracks the other games, and the region-maps skill in [.claude/skills/region-maps](../.claude/skills/region-maps/SKILL.md) describes how to draw one.
 
 ### Type effectiveness
 

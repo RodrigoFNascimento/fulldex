@@ -14,6 +14,7 @@ This folder contains reusable guidance for specialized software development task
 | [pragmatic-programmer](pragmatic-programmer/SKILL.md) | Apply practical software craftsmanship principles such as DRY, orthogonality, tracer bullets, and design by contract. |
 | [refactoring-patterns](refactoring-patterns/SKILL.md) | Improve code structure safely with behavior-preserving refactoring transformations. |
 | [refactoring-ui](refactoring-ui/SKILL.md) | Improve web interfaces through better visual hierarchy, spacing, color, depth, and design tokens. |
+| [region-maps](region-maps/SKILL.md) | Draw and check FullDex's schematic region maps from in-game town map screenshots, with the map tools and tests. |
 | [release-it](release-it/SKILL.md) | Build resilient production systems with stability patterns such as timeouts, retries, circuit breakers, and health checks. |
 | [software-design-philosophy](software-design-philosophy/SKILL.md) | Manage complexity with deep modules, information hiding, and carefully designed abstractions. |
 | [system-design](system-design/SKILL.md) | Design scalable distributed systems using load balancing, caching, database scaling, and messaging. |
