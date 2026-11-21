@@ -209,6 +209,9 @@ public static class UiText
     /// <summary>Gets the accessible name of the Area tab content.</summary>
     public static string SpeciesLocations => Get(nameof(SpeciesLocations));
 
+    /// <summary>Gets the accessible name of the region map in the Area tab.</summary>
+    public static string SpeciesAreaMap => Get(nameof(SpeciesAreaMap));
+
     /// <summary>Gets the note shown for a species that can't be found in the save's game.</summary>
     public static string NotFoundInGame => Get(nameof(NotFoundInGame));
 

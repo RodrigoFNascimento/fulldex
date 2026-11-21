@@ -92,6 +92,9 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
             : null;
     }
 
+    /// <inheritdoc />
+    public RegionMap? GetRegionMap(RegionalPokedex game) => SchematicRegionMaps.Create(game);
+
     private static bool HasSpecies(int speciesId, RegionalPokedex game)
     {
         var tables = GetTables(game);

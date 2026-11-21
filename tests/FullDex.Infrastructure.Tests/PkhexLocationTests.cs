@@ -20,8 +20,8 @@ public sealed class PkhexLocationTests
         var locations = provider.GetLocations(25, RegionalPokedex.Kanto, "en")!;
 
         // Assert
-        Assert.Contains(new SpeciesLocation("Viridian Forest", EncounterMethod.Walking, 3, 5, []), locations);
-        Assert.Contains(new SpeciesLocation("Power Plant", EncounterMethod.Walking, 22, 26, []), locations);
+        Assert.Contains(new SpeciesLocation("Viridian Forest", EncounterMethod.Walking, 3, 5, [], 126), locations);
+        Assert.Contains(new SpeciesLocation("Power Plant", EncounterMethod.Walking, 22, 26, [], 142), locations);
         Assert.Single(locations, location => location.AreaName == "Viridian Forest");
     }
 

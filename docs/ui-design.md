@@ -20,7 +20,7 @@ Adapt for the desktop:
 - Put the seen and caught counts, completion, options, and file selection in the top bar. Put the search box, state filters, and status messages in the bottom bar.
 - Use the platform's default sans-serif font everywhere. Don't use a pixel font.
 - Support mouse hover and keyboard navigation in the list.
-- Show the number, name, sprite, and seen/caught state for every species, and the Pokédex entry for caught species. Don't show footprints, cries, forms, or area maps.
+- Show the number, name, sprite, and seen/caught state for every species, and the Pokédex entry for caught species. Don't show footprints, cries, or forms. Area maps are FullDex's own schematic drawings, not the games' artwork.
 
 ## Decisions
 
@@ -94,7 +94,7 @@ The detail panel keeps the sprite band and the info card, and adds a row of tabs
 - **Stats**: base stats as labeled bars with their values and total, then type effectiveness grouped by multiplier (×4, ×2, ×½, ×¼, ×0) using the type badges.
 - **Moves**: one table per learn method (level-up, TM and HM, egg, tutor). Columns are level or machine number, move name, type badge, category, and power. Power shows `—` for status moves. In Generation III games the category comes from the move's type, as in those games.
 - **Evolution**: the chain from first stage to last, with each method in words, for example "Level 16" or "Use Thunder Stone". Selecting a stage selects that species in the list.
-- **Area**: the save's game locations as a list of area, encounter method, and level range. No map.
+- **Area**: a schematic map of the save's region, where FullDex has one, and the save's game locations as a list of area, encounter method, and level range.
 
 Each tab keeps its place when the selection changes, so you can compare species. A tab without data for the save's game, or for the current species state, isn't shown. A field the game doesn't have is left out, for example the hidden ability in Generation III and IV games. Keyboard users move between tabs with Ctrl+Tab and Ctrl+Shift+Tab, which wrap around at either end.
 
@@ -161,11 +161,24 @@ Item and move names come from the PKHeX.Core text in the app's language, with En
 
 ### Area
 
-The Area tab lists where the species is found in the save's game, one row per area and encounter method. Each row shows the area name, the method below it, and the level or level range on the right, for example "Lv. 3–5". When only some games of the save's pair have the encounter, the row names them, for example "FireRed". There's no map. A species that can't be found in the game shows a note saying to evolve, breed, or trade for it.
+The Area tab lists where the species is found in the save's game, one row per area and encounter method. Each row shows the area name, the method below it, and the level or level range on the right, for example "Lv. 3–5". When only some games of the save's pair have the encounter, the row names them, for example "FireRed". A species that can't be found in the game shows a note saying to evolve, breed, or trade for it.
 
 The methods are walking, surfing, the Old Rod, Good Rod, and Super Rod, Rock Smash, Headbutt, swarms, honey trees, the Bug-Catching Contest, Hidden Grottoes, gifts and special encounters such as legendary Pokémon, and in-game trades. Generation V tables don't separate grass, caves, shaking grass, and dust clouds, so those all show as walking.
 
 Only the species' own encounters in the save's games are listed. Eggs, pre-evolutions, event distributions, the Pokéwalker, the Entree Forest, and other games such as Pokémon Colosseum are left out. Area names come from the PKHeX.Core text in the app's language. `PkhexLocations` in `src/FullDex.Infrastructure` builds the list.
+
+#### Region map
+
+Above the list, the Area tab shows a subway-style map of the save's region, for the games that have one. The places where the species is found are drawn in the accent color, and the rest of the map is gray, so you can see where they are.
+
+- Positions and connections follow the in-game town map, drawn in FullDex's own style. FullDex doesn't copy or trace the games' map artwork.
+- The map has no names, like the in-game town map. The list below it names the places.
+- Towns are white-ringed circles, and the other places are dots. Most places stand apart from the lines, as on the in-game map.
+- Underground passages such as Clay Tunnel and Relic Passage are dotted, as on the in-game map.
+- Only the towns and the places with encounters are drawn. Places the in-game town map doesn't show, such as Nature Preserve and Hidden Grottos, appear only in the list.
+- The map scales to the panel width and keeps its aspect ratio.
+
+`SchematicRegionMaps` in `src/FullDex.Infrastructure` holds the layouts, and `RegionMapView` in `src/FullDex.Desktop` draws them. Black 2 and White 2 have a map. The [roadmap](roadmap.md#region-maps) tracks the other games.
 
 ### Type effectiveness
 

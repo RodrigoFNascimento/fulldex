@@ -11,16 +11,19 @@ namespace FullDex.Application;
 /// The localized names of the games that have this encounter, or an empty list when every game that shares the save's
 /// regional Pokédex has it.
 /// </param>
+/// <param name="LocationId">The game's location number of the area, which differs between generations.</param>
 public sealed record SpeciesLocation(
     string AreaName,
     EncounterMethod Method,
     int LevelMin,
     int LevelMax,
-    IReadOnlyList<string> VersionNames)
+    IReadOnlyList<string> VersionNames,
+    int LocationId)
 {
     /// <inheritdoc />
     public bool Equals(SpeciesLocation? other) =>
         other is not null
+        && LocationId == other.LocationId
         && AreaName == other.AreaName
         && Method == other.Method
         && LevelMin == other.LevelMin

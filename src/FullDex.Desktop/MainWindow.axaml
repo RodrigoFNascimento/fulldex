@@ -520,6 +520,10 @@
 							IsVisible="{Binding IsAreaTabSelected}">
 						<ScrollViewer>
 							<StackPanel Margin="0,0,8,0">
+								<local:RegionMapView Map="{Binding SelectedSpeciesLocations.Map, FallbackValue={x:Null}}"
+													 IsVisible="{Binding SelectedSpeciesLocations.HasMap, FallbackValue=False}"
+													 Margin="0,4,0,10"
+													 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesAreaMap}" />
 								<ItemsControl ItemsSource="{Binding SelectedSpeciesLocations.Rows, FallbackValue={x:Null}}"
 											  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesLocations}">
 									<ItemsControl.ItemTemplate>

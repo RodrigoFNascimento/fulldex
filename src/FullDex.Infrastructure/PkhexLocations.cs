@@ -61,7 +61,8 @@ internal static class PkhexLocations
                     group.Max(item => item.LevelMax),
                     groupVersions.Length == versions.Length
                         ? []
-                        : versions.Where(groupVersions.Contains).Select(version => strings.gamelist[(int)version]).ToArray());
+                        : versions.Where(groupVersions.Contains).Select(version => strings.gamelist[(int)version]).ToArray(),
+                    group.Key.Location);
             })
             .ToArray();
     }

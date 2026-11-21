@@ -6,7 +6,7 @@ FullDex is a tool for reading save files supplied by the user. The repository di
 
 - ROMs, firmware, emulator files, or proprietary binaries
 - User save files or personal save metadata
-- Sprites, music, extracted game text, maps, or other copyrighted assets
+- Sprites, music, extracted game text, map artwork, or other copyrighted assets
 - Decompiled or redistributed proprietary game code
 - Reference datasets without documented provenance and redistribution rights
 
@@ -17,6 +17,7 @@ FullDex is a tool for reading save files supplied by the user. The repository di
 - Synthetic test bytes created specifically to test parser behavior
 - User-provided files used locally and excluded by `.gitignore`
 - External reference data whose source, version, license, and update process are documented
+- Region maps drawn for FullDex as original schematic diagrams. They record only which towns and places connect, and their approximate layout, and don't copy or trace the games' map artwork. Screenshots used as references stay in the ignored `design-references/` folder.
 
 ## Third-party credits
 

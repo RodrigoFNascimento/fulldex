@@ -20,8 +20,8 @@ public sealed class SpeciesLocationsViewTests
         // Arrange
         SpeciesLocation[] locations =
         [
-            new("Viridian Forest", EncounterMethod.Walking, 3, 5, []),
-            new("Route 4", EncounterMethod.Walking, 6, 6, ["FireRed"])
+            new("Viridian Forest", EncounterMethod.Walking, 3, 5, [], 126),
+            new("Route 4", EncounterMethod.Walking, 6, 6, ["FireRed"], 104)
         ];
 
         // Act
@@ -35,6 +35,25 @@ public sealed class SpeciesLocationsViewTests
             ],
             viewModel.Rows);
         Assert.False(viewModel.IsNotFound);
+    }
+
+    /// <summary>Verifies that the region map highlights the lines and stops where the species is found.</summary>
+    [Fact]
+    public void Map_highlights_the_species_locations()
+    {
+        // Arrange
+        SpeciesLocation[] locations = [new("Route 4", EncounterMethod.Walking, 6, 6, [], 17)];
+        var route = new RegionMapLine([17], [new MapPoint(0, 0), new MapPoint(0, 10)], false);
+        var town = new RegionMapStop([8], new MapPoint(0, 10), true);
+        var regionMap = new RegionMap(10, 10, [route], [town]);
+
+        // Act
+        var viewModel = SpeciesLocationsViewModel.FromLocations(locations, CultureInfo.InvariantCulture, regionMap);
+
+        // Assert
+        Assert.True(viewModel.HasMap);
+        Assert.True(viewModel.Map!.IsHighlighted(route.LocationIds));
+        Assert.False(viewModel.Map.IsHighlighted(town.LocationIds));
     }
 
     /// <summary>Verifies that a caught species shows the Area tab, with a note when it can't be found in the game.</summary>

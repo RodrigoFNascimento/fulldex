@@ -804,7 +804,10 @@ internal sealed class MainWindowViewModel : ObservableObject
                 ? learnset
                 : null;
         SelectedSpeciesLocations = source?.Provider.GetLocations(source.Value.SpeciesId, source.Value.Game, language) is { } locations
-            ? SpeciesLocationsViewModel.FromLocations(locations, culture)
+            ? SpeciesLocationsViewModel.FromLocations(
+                locations,
+                culture,
+                source.Value.Provider.GetRegionMap(source.Value.Game))
             : null;
         SelectedSpeciesEvolution = SelectedSpecies is { } selected
             && source?.Provider.GetEvolutionChain(source.Value.SpeciesId, source.Value.Game, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) is { } chain

@@ -187,6 +187,7 @@
   <data name="LevelFormat" xml:space="preserve"><value>Lv. {0}</value></data>
   <data name="LevelRangeFormat" xml:space="preserve"><value>Lv. {0}–{1}</value></data>
   <data name="SpeciesLocations" xml:space="preserve"><value>Areas where the species is found</value></data>
+  <data name="SpeciesAreaMap" xml:space="preserve"><value>Map of the areas where the species is found</value></data>
   <data name="NotFoundInGame" xml:space="preserve"><value>Not found in this game. Evolve, breed, or trade for it.</value></data>
   <data name="LoadingValue" xml:space="preserve"><value>Loading…</value></data>
   <data name="NameUnavailable" xml:space="preserve"><value>Couldn't be loaded</value></data>

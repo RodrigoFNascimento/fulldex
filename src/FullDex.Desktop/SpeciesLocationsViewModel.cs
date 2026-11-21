@@ -29,10 +29,21 @@ internal sealed record SpeciesLocationRow(string AreaName, string Method, string
 /// </summary>
 internal sealed class SpeciesLocationsViewModel
 {
-    private SpeciesLocationsViewModel(IReadOnlyList<SpeciesLocationRow> rows)
+    private SpeciesLocationsViewModel(IReadOnlyList<SpeciesLocationRow> rows, SpeciesAreaMap? map)
     {
         Rows = rows;
+        Map = map;
     }
+
+    /// <summary>
+    /// Gets the region map with the species' areas highlighted, or <see langword="null"/> when the region has no map.
+    /// </summary>
+    public SpeciesAreaMap? Map { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the region map is shown.
+    /// </summary>
+    public bool HasMap => Map is not null;
 
     /// <summary>
     /// Gets the areas in the order the game's encounter tables list them.
@@ -49,8 +60,12 @@ internal sealed class SpeciesLocationsViewModel
     /// </summary>
     /// <param name="locations">The species' locations in the save's game.</param>
     /// <param name="culture">The culture whose number format applies.</param>
+    /// <param name="regionMap">The schematic map of the save's region, or <see langword="null"/> when it has none.</param>
     /// <returns>The Area tab content.</returns>
-    public static SpeciesLocationsViewModel FromLocations(IReadOnlyList<SpeciesLocation> locations, CultureInfo culture)
+    public static SpeciesLocationsViewModel FromLocations(
+        IReadOnlyList<SpeciesLocation> locations,
+        CultureInfo culture,
+        RegionMap? regionMap = null)
     {
         ArgumentNullException.ThrowIfNull(locations);
         ArgumentNullException.ThrowIfNull(culture);
@@ -63,6 +78,9 @@ internal sealed class SpeciesLocationsViewModel
                     ? string.Format(culture, UiText.LevelFormat, location.LevelMin)
                     : string.Format(culture, UiText.LevelRangeFormat, location.LevelMin, location.LevelMax),
                 string.Join(", ", location.VersionNames)))
-            .ToArray());
+            .ToArray(),
+            regionMap is null
+                ? null
+                : new SpeciesAreaMap(regionMap, locations.Select(location => location.LocationId).ToHashSet()));
     }
 }

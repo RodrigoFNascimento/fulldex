@@ -109,6 +109,13 @@ public interface ISpeciesGameDataProvider
     /// game doesn't have the species.
     /// </returns>
     IReadOnlyList<SpeciesLocation>? GetLocations(int speciesId, RegionalPokedex game, string languageCode);
+
+    /// <summary>
+    /// Gets the schematic map of the save's region.
+    /// </summary>
+    /// <param name="game">The regional Pokédex of the save's game.</param>
+    /// <returns>The map, or <see langword="null"/> when FullDex has no map of the region.</returns>
+    RegionMap? GetRegionMap(RegionalPokedex game);
 }
 
 /// <summary>
