@@ -32,4 +32,32 @@ public sealed class RegionalPokedexMappingTests
         // Assert
         Assert.Equal(saves.Select(item => (RegionalPokedex?)item.Expected), mapped);
     }
+
+    /// <summary>
+    /// Verifies that Emerald and the Generation V games are told apart from the other games of their regional
+    /// Pokédex, and that the other paired games aren't.
+    /// </summary>
+    [Fact]
+    public void Single_game_is_known_only_when_the_save_records_it()
+    {
+        // Arrange
+        var saves = new (SaveFile Save, SaveGame? Expected)[]
+        {
+            (new SAV3FRLG(), null),
+            (new SAV3RS(), null),
+            (new SAV3E(), SaveGame.Emerald),
+            (new SAV4DP(), null),
+            (new SAV4HGSS(), null),
+            (new SAV5BW { Version = GameVersion.B }, SaveGame.Black),
+            (new SAV5BW { Version = GameVersion.W }, SaveGame.White),
+            (new SAV5B2W2 { Version = GameVersion.B2 }, SaveGame.Black2),
+            (new SAV5B2W2 { Version = GameVersion.W2 }, SaveGame.White2)
+        };
+
+        // Act
+        var games = saves.Select(item => PkhexSaveFileParser.GetGame(item.Save)).ToArray();
+
+        // Assert
+        Assert.Equal(saves.Select(item => item.Expected), games);
+    }
 }

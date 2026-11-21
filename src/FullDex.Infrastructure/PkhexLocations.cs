@@ -19,10 +19,11 @@ internal static class PkhexLocations
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
     /// <param name="game">The regional Pokédex of the save's game.</param>
+    /// <param name="saveGame">The single game that created the save, or <see langword="null"/> for every game of the regional Pokédex.</param>
     /// <param name="maxSpeciesId">The highest species identifier the game has.</param>
     /// <param name="languageCode">The two-letter code of the language of area and game names. English is used for languages PKHeX.Core doesn't have.</param>
     /// <returns>The locations in table order, or <see langword="null"/> when the game doesn't have the species.</returns>
-    public static IReadOnlyList<SpeciesLocation>? Create(int speciesId, RegionalPokedex game, int maxSpeciesId, string languageCode)
+    public static IReadOnlyList<SpeciesLocation>? Create(int speciesId, RegionalPokedex game, SaveGame? saveGame, int maxSpeciesId, string languageCode)
     {
         if (speciesId <= 0 || speciesId > maxSpeciesId)
         {
@@ -30,7 +31,7 @@ internal static class PkhexLocations
         }
 
         var strings = GameInfo.GetStrings(languageCode);
-        var versions = GetVersions(game);
+        var versions = GetVersions(game, saveGame);
         var generation = GetGeneration(game);
         var found = new List<(ushort Location, EncounterMethod Method, int LevelMin, int LevelMax, GameVersion Version)>();
         foreach (var version in versions)
@@ -66,6 +67,22 @@ internal static class PkhexLocations
             })
             .ToArray();
     }
+
+    private static GameVersion[] GetVersions(RegionalPokedex game, SaveGame? saveGame)
+    {
+        var versions = GetVersions(game);
+        return saveGame is { } single && versions.Contains(ToVersion(single)) ? [ToVersion(single)] : versions;
+    }
+
+    private static GameVersion ToVersion(SaveGame game) => game switch
+    {
+        SaveGame.Emerald => GameVersion.E,
+        SaveGame.Black => GameVersion.B,
+        SaveGame.White => GameVersion.W,
+        SaveGame.Black2 => GameVersion.B2,
+        SaveGame.White2 => GameVersion.W2,
+        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game is not supported.")
+    };
 
     private static GameVersion[] GetVersions(RegionalPokedex game) => game switch
     {

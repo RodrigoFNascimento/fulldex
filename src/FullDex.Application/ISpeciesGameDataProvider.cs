@@ -104,11 +104,15 @@ public interface ISpeciesGameDataProvider
     /// <param name="speciesId">The stable national species identifier.</param>
     /// <param name="game">The regional Pokédex of the save's game, which selects that game's encounters.</param>
     /// <param name="languageCode">The two-letter code of the preferred language of area and game names. English is used when the language has no text.</param>
+    /// <param name="saveGame">
+    /// The single game that created the save, which limits the locations to that game's encounters, or
+    /// <see langword="null"/> for the encounters of every game of the regional Pokédex.
+    /// </param>
     /// <returns>
     /// The locations, which are empty when the species can't be found in the game, or <see langword="null"/> when the
     /// game doesn't have the species.
     /// </returns>
-    IReadOnlyList<SpeciesLocation>? GetLocations(int speciesId, RegionalPokedex game, string languageCode);
+    IReadOnlyList<SpeciesLocation>? GetLocations(int speciesId, RegionalPokedex game, string languageCode, SaveGame? saveGame = null);
 
     /// <summary>
     /// Gets the schematic map of the save's region.

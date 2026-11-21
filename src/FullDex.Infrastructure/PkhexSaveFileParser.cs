@@ -80,17 +80,17 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV3 save)
     {
-        return CreateReadResult(kind, GetRegionalPokedex(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
+        return CreateReadResult(kind, GetRegionalPokedex(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
     }
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV4 save)
     {
-        return CreateReadResult(kind, GetRegionalPokedex(save), save.MaxSpeciesID, save.Dex.GetSeen, save.Dex.GetCaught);
+        return CreateReadResult(kind, GetRegionalPokedex(save), GetGame(save), save.MaxSpeciesID, save.Dex.GetSeen, save.Dex.GetCaught);
     }
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV5 save)
     {
-        return CreateReadResult(kind, GetRegionalPokedex(save), save.MaxSpeciesID, save.Zukan.GetSeen, save.Zukan.GetCaught);
+        return CreateReadResult(kind, GetRegionalPokedex(save), GetGame(save), save.MaxSpeciesID, save.Zukan.GetSeen, save.Zukan.GetCaught);
     }
 
     /// <summary>
@@ -110,9 +110,33 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         _ => null
     };
 
+    /// <summary>
+    /// Gets the single game that created a save, for the saves that tell it apart from the other games of its regional
+    /// Pokédex.
+    /// </summary>
+    /// <param name="save">The parsed save file.</param>
+    /// <returns>
+    /// The game, or <see langword="null"/> when the save doesn't record it. Emerald has a save layout of its own, and
+    /// Generation V saves record their game in the trainer data. Saves of the other paired games record neither.
+    /// </returns>
+    internal static SaveGame? GetGame(SaveFile save) => save switch
+    {
+        SAV3E => SaveGame.Emerald,
+        SAV5 => save.Version switch
+        {
+            GameVersion.B => SaveGame.Black,
+            GameVersion.W => SaveGame.White,
+            GameVersion.B2 => SaveGame.Black2,
+            GameVersion.W2 => SaveGame.White2,
+            _ => null
+        },
+        _ => null
+    };
+
     private static SaveFileReadResult CreateReadResult(
         SaveFileKind kind,
         RegionalPokedex? regionalPokedex,
+        SaveGame? game,
         ushort maxSpeciesId,
         Func<ushort, bool> getSeen,
         Func<ushort, bool> getCaught)
@@ -129,6 +153,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         return new SaveFileReadResult(
             kind,
             PokedexProgressMapper.Map(seenFlags, caughtFlags),
-            regionalPokedex);
+            regionalPokedex,
+            game);
     }
 }

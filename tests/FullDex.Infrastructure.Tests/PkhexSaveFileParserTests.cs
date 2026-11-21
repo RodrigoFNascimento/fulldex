@@ -1,4 +1,6 @@
+using FullDex.Domain;
 using FullDex.Infrastructure.Tests.Fixtures;
+using PKHeX.Core;
 using Xunit;
 
 namespace FullDex.Infrastructure.Tests;
@@ -8,6 +10,27 @@ namespace FullDex.Infrastructure.Tests;
 /// </summary>
 public sealed class PkhexSaveFileParserTests
 {
+    /// <summary>Verifies that a Black 2 or White 2 save reports the game recorded in its data.</summary>
+    /// <param name="version">The game written into the synthetic save.</param>
+    /// <param name="expected">The game the parser should report.</param>
+    [Theory]
+    [InlineData(GameVersion.B2, SaveGame.Black2)]
+    [InlineData(GameVersion.W2, SaveGame.White2)]
+    public async Task Reports_the_game_recorded_in_a_black_2_or_white_2_save(GameVersion version, SaveGame expected)
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var save = new SAV5B2W2 { Version = version };
+        await using var saveFile = new MemoryStream(save.Write().ToArray());
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(RegionalPokedex.UpdatedUnova, result.RegionalPokedex);
+        Assert.Equal(expected, result.Game);
+    }
+
     /// <summary>
     /// Verifies that save data with an invalid Game Boy Advance container size is rejected.
     /// </summary>

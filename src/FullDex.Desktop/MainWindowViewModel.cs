@@ -29,6 +29,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private CancellationTokenSource? speciesInfoCancellation;
     private CancellationTokenSource? abilityNamesCancellation;
     private RegionalPokedex? saveGame;
+    private SaveGame? saveSingleGame;
     private SpeciesInfoViewModel selectedSpeciesInfo = SpeciesInfoViewModel.Unknown(CultureInfo.CurrentCulture);
     private SpeciesStatsViewModel? selectedSpeciesStats;
     private SpeciesTypeEffectivenessViewModel? selectedSpeciesTypeEffectiveness;
@@ -526,6 +527,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
         var progress = result.Progress;
         saveGame = result.RegionalPokedex;
+        saveSingleGame = result.Game;
         SetDiagnosticSummary(string.Empty);
         HasProgress = true;
         PlatformText = string.Format(UiText.PlatformPokedexFormat, PlatformDisplayNames.Get(result.Kind));
@@ -803,7 +805,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             && SpeciesMovesViewModel.HasMoves(learnset)
                 ? learnset
                 : null;
-        SelectedSpeciesLocations = source?.Provider.GetLocations(source.Value.SpeciesId, source.Value.Game, language) is { } locations
+        SelectedSpeciesLocations = source?.Provider.GetLocations(source.Value.SpeciesId, source.Value.Game, language, saveSingleGame) is { } locations
             ? SpeciesLocationsViewModel.FromLocations(
                 locations,
                 culture,

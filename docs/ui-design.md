@@ -161,7 +161,7 @@ Item and move names come from the PKHeX.Core text in the app's language, with En
 
 ### Area
 
-The Area tab lists where the species is found in the save's game, one row per area and encounter method. Each row shows the area name, the method below it, and the level or level range on the right, for example "Lv. 3–5". When only some games of the save's pair have the encounter, the row names them, for example "FireRed". A species that can't be found in the game shows a note saying to evolve, breed, or trade for it.
+The Area tab lists where the species is found in the save's game, one row per area and encounter method. Each row shows the area name, the method below it, and the level or level range on the right, for example "Lv. 3–5". When the save records its game, only that game's encounters are listed and drawn on the map. Emerald saves and the Generation V saves of Black, White, Black 2, and White 2 do. The other paired games don't, so the tab shows the encounters of both games, and when only one of them has an encounter, the row names it, for example "FireRed". A species that can't be found in the game shows a note saying to evolve, breed, or trade for it.
 
 The methods are walking, surfing, the Old Rod, Good Rod, and Super Rod, Rock Smash, Headbutt, swarms, honey trees, the Bug-Catching Contest, Hidden Grottoes, gifts and special encounters such as legendary Pokémon, and in-game trades. Generation V tables don't separate grass, caves, shaking grass, and dust clouds, so those all show as walking.
 

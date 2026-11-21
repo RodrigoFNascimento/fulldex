@@ -83,12 +83,12 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
     }
 
     /// <inheritdoc />
-    public IReadOnlyList<SpeciesLocation>? GetLocations(int speciesId, RegionalPokedex game, string languageCode)
+    public IReadOnlyList<SpeciesLocation>? GetLocations(int speciesId, RegionalPokedex game, string languageCode, SaveGame? saveGame = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(languageCode);
         var tables = GetTables(game);
         return tables.Length > 0
-            ? PkhexLocations.Create(speciesId, game, tables.Min(table => table.MaxSpeciesID), languageCode.ToLowerInvariant())
+            ? PkhexLocations.Create(speciesId, game, saveGame, tables.Min(table => table.MaxSpeciesID), languageCode.ToLowerInvariant())
             : null;
     }
 

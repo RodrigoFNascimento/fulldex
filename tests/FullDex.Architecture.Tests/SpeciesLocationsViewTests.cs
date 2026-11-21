@@ -75,6 +75,24 @@ public sealed class SpeciesLocationsViewTests
         Assert.True(viewModel.SelectedSpeciesLocations!.IsNotFound);
     }
 
+    /// <summary>Verifies that the Area tab asks for the encounters of the save's single game when the save records it.</summary>
+    [Fact]
+    public void Area_tab_uses_the_save_game()
+    {
+        // Arrange
+        var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
+        gameDataProvider.GetLocations(Arg.Any<int>(), Arg.Any<RegionalPokedex>(), Arg.Any<string>(), Arg.Any<SaveGame?>()).Returns([]);
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
+        var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 2 }, new HashSet<int> { 2 });
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.UpdatedUnova, SaveGame.White2));
+
+        // Act
+        viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 2);
+
+        // Assert
+        gameDataProvider.Received().GetLocations(2, RegionalPokedex.UpdatedUnova, Arg.Any<string>(), SaveGame.White2);
+    }
+
     /// <summary>Verifies that a seen species hides the Area tab until "Show all species data" is on.</summary>
     [Fact]
     public void Seen_species_hides_area_tab()

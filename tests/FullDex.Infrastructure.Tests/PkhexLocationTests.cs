@@ -57,6 +57,23 @@ public sealed class PkhexLocationTests
         Assert.All(ekans, location => Assert.Equal(["FireRed"], location.VersionNames));
     }
 
+    /// <summary>Verifies that the save's single game limits the locations to that game's encounters.</summary>
+    [Fact]
+    public void Save_game_keeps_only_its_own_encounters()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var gothitaInWhite2 = provider.GetLocations(574, RegionalPokedex.UpdatedUnova, "en", SaveGame.White2)!;
+        var solosisInWhite2 = provider.GetLocations(577, RegionalPokedex.UpdatedUnova, "en", SaveGame.White2)!;
+
+        // Assert
+        Assert.Empty(gothitaInWhite2);
+        Assert.NotEmpty(solosisInWhite2);
+        Assert.All(solosisInWhite2, location => Assert.Empty(location.VersionNames));
+    }
+
     /// <summary>Verifies that fishing methods and the requested language are used.</summary>
     [Fact]
     public void Fishing_methods_and_language()
