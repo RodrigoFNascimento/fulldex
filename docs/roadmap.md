@@ -59,6 +59,15 @@ Each entry adds wiki-style data that the games don't show in their Pokédex, ada
 - [x] Show the learnset for the save's game: level-up, TM and HM, egg, and tutor moves, with the level or machine number, move name, type, category, and power. Move type, category, and power match the save's generation.
 - [x] Show game locations as a list of areas and encounter methods for the save's game, without a map.
 
-## Motion
+## Region maps
 
-- [ ] Add motion: an animated selection highlight, smooth list scrolling, and a transition when the detail panel changes. Capture a short reference video for each animation first.
+Each entry adds a schematic, subway-style map of the game's region to the Area tab, as described in [UI design](ui-design.md#region-map). Games that share a region and its town map share one entry.
+
+- [ ] FireRed and LeafGreen: Kanto and the Sevii Islands.
+- [ ] Ruby and Sapphire: Hoenn.
+- [ ] Emerald: Hoenn, with the Battle Frontier.
+- [ ] Diamond and Pearl: Sinnoh.
+- [ ] Platinum: Sinnoh.
+- [ ] HeartGold and SoulSilver: Johto and Kanto.
+- [ ] Black and White: Unova.
+- [x] Black 2 and White 2: Unova.
