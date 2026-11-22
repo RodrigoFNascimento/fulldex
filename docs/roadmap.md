@@ -72,6 +72,18 @@ Each entry adds a schematic, subway-style map of the game's region to the Area t
 - [x] Black and White: Unova.
 - [x] Black 2 and White 2: Unova.
 
+## Code health
+
+Each item improves the desktop app on its own and also makes a future port easier. Work that only a port needs isn't listed here. See [ADR 0002](adr/0002-desktop-only-until-a-port-is-planned.md) for the decision and [other platforms](platform-ports.md) for the assessment. Keep each item to its simplest version.
+
+- [ ] Add continuous integration that runs `dotnet build` and `dotnet test` on Windows, Linux, and macOS, because the desktop project publishes for all three.
+- [ ] Move `PokeApiRegionalPokedexProvider` and `PokeApiSpeciesDetailsProvider` onto `PokeApiResourceCache`, so that one file cache replaces their own copies of the read, write, and cleanup logic. Keep the cache file-based.
+- [ ] Add full keyboard navigation: arrow keys through the species list and detail tabs, consistent Enter and Esc behavior, a logical tab order, and visible focus styles. Extend the existing key handling in `MainWindow` without an input-action layer.
+- [ ] Make information that appears only on hover or in a tooltip available without hovering.
+- [ ] Review the responsibilities of `MainWindowViewModel` and move those that belong to a detail tab into that tab's view model.
+
+Add a bundled font only if the Linux or macOS builds render text poorly, and a stacked layout for narrow windows only if the 760-pixel minimum width gets in the way.
+
 ## Nintendo 3DS games
 
 Support for the mainline Nintendo 3DS games: X and Y, Omega Ruby and Alpha Sapphire, Sun and Moon, and Ultra Sun and Ultra Moon. PKHeX.Core reads their saves and bundles their per-game data, and PokéAPI has their Pokédex entries, move data, and regional Pokédexes. The species keep the PokéSprite pixel-art sprites, which already cover every species of these games, so the look doesn't change. 3D models aren't used, because they have no documented redistribution terms.

@@ -62,10 +62,12 @@ FullDex builds include [PKHeX.Core](https://github.com/kwsch/PKHeX), which is li
 ## Documentation
 
 - [Architecture](docs/architecture.md)
-- [Architecture decision record](docs/adr/0001-layered-dependency-boundaries.md)
+- [ADR 0001: Keep save parsing behind inward-facing application ports](docs/adr/0001-layered-dependency-boundaries.md)
+- [ADR 0002: Keep FullDex a desktop app until a port is planned](docs/adr/0002-desktop-only-until-a-port-is-planned.md)
 - [Contributing](CONTRIBUTING.md)
 - [Development guide](docs/development.md)
 - [GBA save support](docs/gba-save-support.md)
 - [Legal and data policy](docs/legal-and-data.md)
+- [Other platforms](docs/platform-ports.md)
 - [Roadmap](docs/roadmap.md)
 - [UI design](docs/ui-design.md)

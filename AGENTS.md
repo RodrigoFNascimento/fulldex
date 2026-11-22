@@ -24,6 +24,8 @@ FullDex is a .NET 10 Avalonia desktop application that reads user-supplied Game 
 
 Before changing the desktop interface, read [the UI design notes](docs/ui-design.md) and check the open items in [the roadmap](docs/roadmap.md).
 
+Before proposing or planning a port to another platform (web, mobile, handhelds, or consoles), or preparation work for one, read [ADR 0002](docs/adr/0002-desktop-only-until-a-port-is-planned.md) and [the platform assessment](docs/platform-ports.md). Preparation that only a port needs waits until a port is planned.
+
 Keep dependencies pointing inward. Do not reference Avalonia or PKHeX.Core from the domain. Do not put save-format parsing in view models.
 
 Before adding data or fixtures, read [the legal and data policy](docs/legal-and-data.md). Never commit ROMs, save files, sprites, extracted game text, proprietary binaries, or reference data without documented provenance and redistribution rights.
