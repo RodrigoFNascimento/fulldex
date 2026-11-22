@@ -17,6 +17,10 @@ public sealed class SchematicRegionMapTests
     /// </summary>
     public static TheoryData<RegionalPokedex, int[]> MappedGames => new()
     {
+        // Every place with encounters in Diamond, Pearl, and Platinum is on the town map.
+        { RegionalPokedex.OriginalSinnoh, [] },
+        { RegionalPokedex.ExtendedSinnoh, [] },
+
         // Sinjoh Ruins and Embedded Tower, which neither town map has a square for.
         { RegionalPokedex.UpdatedJohto, [231, 232] },
 
@@ -122,6 +126,26 @@ public sealed class SchematicRegionMapTests
 
         // Assert
         Assert.Equal(14, map.Stops.Count(stop => stop.IsTown));
+    }
+
+    /// <summary>
+    /// Verifies that Diamond, Pearl, and Platinum show every town of Sinnoh, the Pokémon League, and the three Battle
+    /// Zone areas.
+    /// </summary>
+    /// <param name="game">The game whose map is checked.</param>
+    [Theory]
+    [InlineData(RegionalPokedex.OriginalSinnoh)]
+    [InlineData(RegionalPokedex.ExtendedSinnoh)]
+    public void Sinnoh_has_every_town(RegionalPokedex game)
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var map = provider.GetRegionMap(game)!;
+
+        // Assert
+        Assert.Equal(18, map.Stops.Count(stop => stop.IsTown));
     }
 
     /// <summary>Verifies that HeartGold and SoulSilver show every town of Johto and Kanto, and Indigo Plateau.</summary>

@@ -20,11 +20,136 @@ internal static class SchematicRegionMaps
     /// <returns>The map, or <see langword="null"/> when FullDex has no map of the region.</returns>
     public static RegionMap? Create(RegionalPokedex game) => game switch
     {
+        RegionalPokedex.OriginalSinnoh => CreateSinnoh(isPlatinum: false),
+        RegionalPokedex.ExtendedSinnoh => CreateSinnoh(isPlatinum: true),
         RegionalPokedex.UpdatedJohto => CreateJohtoAndKanto(),
         RegionalPokedex.OriginalUnova => CreateOriginalUnova(),
         RegionalPokedex.UpdatedUnova => CreateUpdatedUnova(),
         _ => null
     };
+
+    private static RegionMap CreateSinnoh(bool isPlatinum)
+    {
+        var map = new Builder();
+
+        // Positions and connections follow the Platinum town map, 96 to the left of the screenshot's edge, which is
+        // empty. Diamond and Pearl share the layout; Platinum adds Flower Paradise, Newmoon Island, Distortion World,
+        // and the three ruins of the legendary golems, which are drawn only for Platinum. Pal Park, Fullmoon Island,
+        // and the lakefronts and paths without encounters are left out or drawn as connectors.
+        int[] Platinum(int[] common, params int[] platinumOnly) => isPlatinum ? [.. common, .. platinumOnly] : common;
+
+        // South-west: Twinleaf and Sandgem, up to Jubilife, and the sea routes down to Pal Park.
+        map.Line([16], (134, 787), (134, 750), (204, 750));          // Route 201
+        map.Connector((134, 750), (89, 750));                         // Verity Lakefront
+        map.Area([76], 89, 750);                                      // Lake Verity
+        map.Line([17], (204, 750), (204, 648));                       // Route 202
+        map.Line([34], (204, 750), (204, 822));                       // Route 219
+        map.Line([35], (204, 822), (276, 822));                       // Route 220
+        map.Line([36], (276, 822), (349, 822));                       // Route 221, to Pal Park
+        map.Line([33], (62, 648), (204, 648));                        // Route 218
+        map.Area(Platinum([69], 123), 134, 355);                      // Iron Island, with Iron Ruins in Platinum
+        if (isPlatinum)
+        {
+            map.Area([79], 169, 105);                                 // Newmoon Island
+        }
+
+        // West: Jubilife east to Oreburgh, and north through Floaroma and Eterna Forest to Eterna.
+        map.Line([18], (204, 648), (276, 648));                       // Route 203
+        map.Line([59], (276, 648), (349, 648));                       // Oreburgh Gate
+        map.Area([59], 304, 648);
+        map.Line([19], (204, 648), (204, 525));                       // Route 204
+        map.Area([57], 204, 600);                                     // Ravaged Path
+        map.Line([20], (204, 525), (204, 392));                       // Route 205, north of Floaroma
+        map.Line([20], (204, 525), (276, 525));                       // Route 205, east to Valley Windworks
+        map.Area([47], 276, 525);                                     // Valley Windworks
+        map.Area([49], 172, 470);                                     // Fuego Ironworks
+        map.Line([48], (204, 392), (284, 392));                       // Eterna Forest
+        map.Area([48], 257, 392);
+        map.Area([70], 257, 420);                                     // Old Chateau
+        map.Line([20], (284, 392), (349, 392));                       // Route 205, to Eterna
+
+        // Middle: Eterna down Cycling Road to Oreburgh, Mt. Coronet, and Hearthome.
+        map.Line([21], (349, 392), (349, 595));                       // Route 206
+        map.Area([65], 324, 484);                                     // Wayward Cave
+        map.Line([22], (349, 648), (349, 595), (456, 595));           // Route 207
+        map.Line([50, 51], (456, 250), (456, 595));                   // Mt. Coronet, with Spear Pillar
+        map.Area([50, 51], 456, 500);
+        map.Line([23], (456, 595), (534, 595));                       // Route 208
+        map.Line([26], (349, 392), (529, 392));                       // Route 211, across Mt. Coronet
+
+        // North: Mt. Coronet up to Snowpoint.
+        map.Line([31], (456, 250), (349, 250));                       // Route 216
+        map.Line(Platinum([32], 124), (349, 250), (349, 52));         // Route 217, with Iceberg Ruins in Platinum
+        map.Line([74], (349, 52), (421, 52));                         // Acuity Lakefront
+        map.Area([78, 89], 369, 52);                                  // Lake Acuity and its cavern
+
+        // Middle-east: Celestic to Solaceon and Veilstone, and back to Hearthome.
+        map.Line([25], (529, 392), (644, 392), (644, 537));           // Route 210
+        map.Line([30], (644, 470), (809, 470));                       // Route 215
+        map.Line([24], (534, 595), (644, 595), (644, 537));           // Route 209
+
+        // South-east: Hearthome down to Pastoria, Lake Valor, and Sunyshore.
+        map.Line([27], (534, 595), (534, 745), (689, 745));           // Route 212
+        map.Area([68], 504, 650);                                     // Trophy Garden
+        map.Line([28], (689, 745), (809, 745));                       // Route 213
+        map.Line([73], (809, 745), (809, 668));                       // Valor Lakefront
+        map.Area([77, 88], 779, 645);                                 // Lake Valor and its cavern
+        map.Line([29], (809, 668), (809, 470));                       // Route 214
+        map.Area([66, 67], 782, 545);                                 // Ruin Maniac Cave and Maniac Tunnel
+        map.Connector((809, 580), (864, 580));                        // Spring Path
+        map.Area([61], 864, 580);                                     // Sendoff Spring
+        map.Area(Platinum([62], 117), 892, 560);                      // Turnback Cave, with Distortion World in Platinum
+        map.Line([37], (809, 668), (959, 668));                       // Route 222
+
+        // East: Sunyshore up to the Pokémon League, and on to Route 224.
+        map.Line([38], (959, 668), (959, 463));                       // Route 223
+        map.Line([54], (959, 463), (959, 427));                       // Victory Road
+        map.Area([54], 959, 463);
+        map.Line([39], (959, 427), (1031, 427), (1031, 300));         // Route 224
+        if (isPlatinum)
+        {
+            map.Connector((1031, 300), (1031, 40));                   // Seabreak Path
+            map.Area([63], 1031, 40);                                 // Flower Paradise
+        }
+
+        // North-east: the Battle Zone.
+        map.Line([40], (739, 285), (739, 177));                       // Route 225
+        map.Line([41], (739, 177), (889, 177));                       // Route 226
+        map.Line([42], (849, 177), (849, 73));                        // Route 227
+        map.Area([84], 849, 73);                                      // Stark Mountain
+        map.Line(Platinum([43], 125), (889, 177), (889, 285));        // Route 228, with Rock Peak Ruins in Platinum
+        map.Line([45], (739, 285), (889, 285));                       // Route 230
+        map.Line([44], (889, 285), (924, 285), (924, 320));           // Route 229
+
+        // Towns last, so they draw over the lines.
+        map.Town([1], 134, 787);                                      // Twinleaf Town
+        map.Town([2], 204, 750);                                      // Sandgem Town
+        map.Town([6], 204, 648);                                      // Jubilife City
+        map.Town([7], 62, 648);                                       // Canalave City
+        map.Town([8, 94], 349, 648);                                  // Oreburgh City, with the Mining Museum's fossils
+        map.Town([3], 204, 525);                                      // Floaroma Town
+        map.Town([9], 349, 392);                                      // Eterna City
+        map.Town([5], 529, 392);                                      // Celestic Town
+        map.Town([14], 421, 52);                                      // Snowpoint City
+        map.Town([4], 644, 537);                                      // Solaceon Town
+        map.Town([12], 809, 470);                                     // Veilstone City
+        map.Town([10], 534, 595);                                     // Hearthome City
+        map.Town([11], 689, 745);                                     // Pastoria City
+        map.Town([13], 959, 668);                                     // Sunyshore City
+        map.Town([15], 959, 427);                                     // Pokémon League
+        map.Town([81], 739, 285);                                     // Fight Area
+        map.Town([82], 739, 177);                                     // Survival Area
+        map.Town([83], 924, 320);                                     // Resort Area
+
+        // Places inside a town's square on the town map, drawn after the towns so they stay visible.
+        map.Area([46], 349, 680);                                     // Oreburgh Mine
+        map.Area([58], 204, 498);                                     // Floaroma Meadow
+        map.Area([64], 421, 26);                                      // Snowpoint Temple
+        map.Area([53], 674, 537);                                     // Solaceon Ruins
+        map.Area([52], 689, 715);                                     // Great Marsh
+
+        return map.Build(1106, 860);
+    }
 
     private static RegionMap CreateJohtoAndKanto()
     {

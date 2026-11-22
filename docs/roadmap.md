@@ -66,8 +66,8 @@ Each entry adds a schematic, subway-style map of the game's region to the Area t
 - [ ] FireRed and LeafGreen: Kanto and the Sevii Islands.
 - [ ] Ruby and Sapphire: Hoenn.
 - [ ] Emerald: Hoenn, with the Battle Frontier.
-- [ ] Diamond and Pearl: Sinnoh.
-- [ ] Platinum: Sinnoh.
+- [x] Diamond and Pearl: Sinnoh.
+- [x] Platinum: Sinnoh.
 - [x] HeartGold and SoulSilver: Johto and Kanto.
 - [x] Black and White: Unova.
 - [x] Black 2 and White 2: Unova.

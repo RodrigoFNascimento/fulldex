@@ -64,7 +64,7 @@ dotnet run --project tools/FullDex.RegionMapTools -- labels design-references/bw
 - **Per-game notes for the maps still to draw:**
   - FireRed and LeafGreen have Kanto and the Sevii Islands, which the game shows as separate town maps. Draw the islands in their own corner or panel of the same map.
   - Emerald adds the Battle Frontier to Hoenn. Ruby and Sapphire don't have it.
-  - Platinum changes some Sinnoh places from Diamond and Pearl, such as Distortion World. Check `places` for both regional Pokédexes.
+  - Diamond, Pearl, and Platinum share `CreateSinnoh`, which adds Platinum's own places, such as Distortion World, only for Platinum, because the tests fail on a place a game has no encounters at. Its coordinates are the screenshot's minus its empty 96-pixel left margin, so compare it with `compare ExtendedSinnoh <screenshot.png> <out.png> -96 0`.
   - HeartGold and SoulSilver have Johto and Kanto, which the game shows as two maps. FullDex draws them as one, with Kanto 430 to the right so that Tohjo Falls is the same point on both. Generation IV special locations start at 2000.
   - Black and White share Unova's shape with Black 2 and White 2, but many places differ. Start from a new screenshot.
 
