@@ -58,6 +58,6 @@ public sealed class SpeciesGenderRowTests
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
 
         // Assert
-        Assert.Equal([UiText.GenderRatioLabel, UiText.CatchRateLabel], viewModel.SelectedSpeciesDataRows.Select(row => row.Label));
+        Assert.Equal([UiText.GenderRatioLabel, UiText.CatchRateLabel], viewModel.InfoTab.DataRows.Select(row => row.Label));
     }
 }

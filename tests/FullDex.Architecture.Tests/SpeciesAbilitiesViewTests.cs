@@ -32,8 +32,8 @@ public sealed class SpeciesAbilitiesViewTests
         // Assert
         Assert.Equal(
             [new SpeciesDataRow(UiText.AbilityLabel, "Overgrow"), new SpeciesDataRow(UiText.HiddenAbilityLabel, "Chlorophyll")],
-            viewModel.SelectedSpeciesDataRows);
-        Assert.True(viewModel.HasSelectedSpeciesDataRows);
+            viewModel.InfoTab.DataRows);
+        Assert.True(viewModel.InfoTab.HasDataRows);
     }
 
     /// <summary>Verifies that two regular abilities share one row, and a game without hidden abilities has no hidden ability row.</summary>
@@ -51,7 +51,7 @@ public sealed class SpeciesAbilitiesViewTests
         await viewModel.SpeciesInfoChange;
 
         // Assert
-        Assert.Equal([new SpeciesDataRow(UiText.AbilitiesLabel, "Static / Lightningrod")], viewModel.SelectedSpeciesDataRows);
+        Assert.Equal([new SpeciesDataRow(UiText.AbilitiesLabel, "Static / Lightningrod")], viewModel.InfoTab.DataRows);
     }
 
     /// <summary>Verifies that a seen species hides its abilities without requesting names.</summary>
@@ -67,8 +67,8 @@ public sealed class SpeciesAbilitiesViewTests
         await viewModel.SpeciesInfoChange;
 
         // Assert
-        Assert.Null(viewModel.SelectedSpeciesAbilities);
-        Assert.Empty(viewModel.SelectedSpeciesDataRows);
+        Assert.Null(viewModel.InfoTab.Abilities);
+        Assert.Empty(viewModel.InfoTab.DataRows);
         _ = textProvider.DidNotReceive().GetAbilityNameAsync(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
     }
 
@@ -89,8 +89,8 @@ public sealed class SpeciesAbilitiesViewTests
         // Assert
         Assert.Equal(
             [new SpeciesDataRow(UiText.AbilitiesLabel, UiText.NameUnavailable), new SpeciesDataRow(UiText.HiddenAbilityLabel, UiText.NameUnavailable)],
-            viewModel.SelectedSpeciesDataRows);
-        Assert.False(viewModel.SelectedSpeciesAbilities?.IsLoading);
+            viewModel.InfoTab.DataRows);
+        Assert.False(viewModel.InfoTab.Abilities?.IsLoading);
     }
 
     private static MainWindowViewModel CreateViewModel(SpeciesAbilities abilities, IGameTextProvider textProvider)

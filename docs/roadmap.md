@@ -80,7 +80,7 @@ Each item improves the desktop app on its own and also makes a future port easie
 - [x] Move `PokeApiRegionalPokedexProvider` and `PokeApiSpeciesDetailsProvider` onto `PokeApiResourceCache`, so that one file cache replaces their own copies of the read, write, and cleanup logic. Keep the cache file-based.
 - [x] Add full keyboard navigation: arrow keys through the species list and detail tabs, consistent Enter and Esc behavior, a logical tab order, and visible focus styles. Extend the existing key handling in `MainWindow` without an input-action layer.
 - [x] Make information that appears only on hover or in a tooltip available without hovering.
-- [ ] Review the responsibilities of `MainWindowViewModel` and move those that belong to a detail tab into that tab's view model.
+- [x] Review the responsibilities of `MainWindowViewModel` and move those that belong to a detail tab into that tab's view model.
 
 Add a bundled font only if the Linux or macOS builds render text poorly, and a stacked layout for narrow windows only if the 760-pixel minimum width gets in the way.
 

@@ -76,8 +76,8 @@ public sealed class SpeciesMovesViewTests
         // Assert
         Assert.Equal(0, requestsBeforeSelecting);
         Assert.True(viewModel.IsMovesTabSelected);
-        Assert.False(viewModel.SelectedSpeciesMoves!.IsLoading);
-        Assert.Equal("40", viewModel.SelectedSpeciesMoves.Sections[0].Rows[0].Power);
+        Assert.False(viewModel.MovesTab.Moves!.IsLoading);
+        Assert.Equal("40", viewModel.MovesTab.Moves.Sections[0].Rows[0].Power);
     }
 
     /// <summary>Verifies that move data that can't be loaded shows placeholders and a status message.</summary>
@@ -96,7 +96,7 @@ public sealed class SpeciesMovesViewTests
         await viewModel.MovesChange;
 
         // Assert
-        Assert.Equal(UiText.UnknownValue, viewModel.SelectedSpeciesMoves!.Sections[0].Rows[0].Power);
+        Assert.Equal(UiText.UnknownValue, viewModel.MovesTab.Moves!.Sections[0].Rows[0].Power);
         Assert.Equal(UiText.MoveDataUnavailable, viewModel.StatusMessage);
     }
 

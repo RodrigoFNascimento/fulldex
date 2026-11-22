@@ -376,8 +376,8 @@
 										Margin="0,0,8,0">
 								<TextBlock Text="{Binding SelectedSpeciesInfo.Description}"
 										   Classes.loading="{Binding SelectedSpeciesInfo.IsLoading}" />
-								<ItemsControl ItemsSource="{Binding SelectedSpeciesDataRows}"
-											  IsVisible="{Binding HasSelectedSpeciesDataRows}"
+								<ItemsControl ItemsSource="{Binding InfoTab.DataRows}"
+											  IsVisible="{Binding InfoTab.HasDataRows}"
 											  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesData}">
 									<ItemsControl.ItemsPanel>
 										<ItemsPanelTemplate>
@@ -492,7 +492,7 @@
 							Classes="statsBox"
 							IsVisible="{Binding IsMovesTabSelected}">
 						<ScrollViewer Classes="tabContent">
-							<ItemsControl ItemsSource="{Binding SelectedSpeciesMoves.Sections, FallbackValue={x:Null}}"
+							<ItemsControl ItemsSource="{Binding MovesTab.Moves.Sections, FallbackValue={x:Null}}"
 										  Margin="0,0,8,0"
 										  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesMoves}">
 								<ItemsControl.ItemsPanel>

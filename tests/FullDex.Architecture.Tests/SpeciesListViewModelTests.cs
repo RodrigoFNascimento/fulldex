@@ -386,8 +386,8 @@ public sealed class SpeciesListViewModelTests
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
 
         // Assert
-        Assert.Equal(5, viewModel.SelectedSpeciesDataRows.Count);
-        Assert.True(viewModel.HasSelectedSpeciesDataRows);
+        Assert.Equal(5, viewModel.InfoTab.DataRows.Count);
+        Assert.True(viewModel.InfoTab.HasDataRows);
     }
 
     /// <summary>Verifies that the tab shortcut does nothing before a save is loaded.</summary>
