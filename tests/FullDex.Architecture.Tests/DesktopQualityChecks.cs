@@ -96,6 +96,23 @@ public sealed class DesktopQualityChecks
         Assert.All(scrollViewers, classes => Assert.Equal("tabContent", classes));
     }
 
+    /// <summary>Verifies no information is shown only in a tooltip, which keyboard and touch users can't open.</summary>
+    [Fact]
+    public void Information_does_not_depend_on_tooltips()
+    {
+        // Arrange
+        var document = LoadMainWindowMarkup();
+
+        // Act
+        var tooltips = document.Descendants()
+            .Where(element => element.Name.LocalName.StartsWith("ToolTip", StringComparison.Ordinal)
+                || element.Attributes().Any(attribute => attribute.Name.LocalName.StartsWith("ToolTip.", StringComparison.Ordinal)))
+            .ToArray();
+
+        // Assert
+        Assert.Empty(tooltips);
+    }
+
     /// <summary>Verifies the neutral and Spanish resource values are available.</summary>
     [Fact]
     public void Localization_resources_provide_neutral_and_spanish_values()

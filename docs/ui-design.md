@@ -39,6 +39,7 @@ Adapt for the desktop:
 | Height and weight use feet, inches, and pounds where the region doesn't use the metric system, and meters and kilograms elsewhere. | Matches the English games in the United States and reads naturally in other regions. |
 | Each type badge has its own color, darkened so white text stays readable. | Type colors are a quick visual cue. They're drawn in XAML, not copied from the game. |
 | Animations come last. | The structure and palette matter more than motion. |
+| No information appears only on hover or in a tooltip. Hover changes only a background, and everything it highlights is also shown by selection or keyboard focus. | Keyboard, controller, and touch users can't hover. The architecture tests reject tooltips in `MainWindow.axaml`. |
 | Display options are remembered between launches, and a missing or unreadable preferences file falls back to the defaults without an error. | A preference is a convenience, so failing to read or save it shouldn't interrupt the user. See [Preferences](#preferences). |
 
 ## Keyboard navigation
