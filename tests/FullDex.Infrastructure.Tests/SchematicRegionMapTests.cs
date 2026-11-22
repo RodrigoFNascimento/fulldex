@@ -20,6 +20,9 @@ public sealed class SchematicRegionMapTests
         // Sinjoh Ruins and Embedded Tower, which neither town map has a square for.
         { RegionalPokedex.UpdatedJohto, [231, 232] },
 
+        // Liberty Garden, which the town map has no square for.
+        { RegionalPokedex.OriginalUnova, [62] },
+
         // Hidden Grotto and Nature Preserve.
         { RegionalPokedex.UpdatedUnova, [143, 147] }
     };
@@ -105,6 +108,20 @@ public sealed class SchematicRegionMapTests
 
         // Assert
         Assert.Equal(19, map.Stops.Count(stop => stop.IsTown));
+    }
+
+    /// <summary>Verifies that Black and White show every town of Unova.</summary>
+    [Fact]
+    public void Original_unova_has_every_town()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var map = provider.GetRegionMap(RegionalPokedex.OriginalUnova)!;
+
+        // Assert
+        Assert.Equal(14, map.Stops.Count(stop => stop.IsTown));
     }
 
     /// <summary>Verifies that HeartGold and SoulSilver show every town of Johto and Kanto, and Indigo Plateau.</summary>

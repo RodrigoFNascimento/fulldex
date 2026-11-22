@@ -21,6 +21,7 @@ internal static class SchematicRegionMaps
     public static RegionMap? Create(RegionalPokedex game) => game switch
     {
         RegionalPokedex.UpdatedJohto => CreateJohtoAndKanto(),
+        RegionalPokedex.OriginalUnova => CreateOriginalUnova(),
         RegionalPokedex.UpdatedUnova => CreateUpdatedUnova(),
         _ => null
     };
@@ -154,6 +155,85 @@ internal static class SchematicRegionMaps
         map.Area([217], 426, 129);                                    // Ice Path
 
         return map.Build(949, 399);
+    }
+
+    private static RegionMap CreateOriginalUnova()
+    {
+        var map = new Builder();
+
+        // Positions and connections follow the layout of the Black and White town map, where the areas stand apart
+        // from the lines. Liberty Garden has no square on it, so it appears only in the Area tab's list.
+
+        // West: Driftveil up to Mistralton and Icirrus.
+        map.Line([65], (185, 229), (282, 229));                       // Driftveil Drawbridge
+        map.Line([18], (282, 229), (333, 230));                       // Route 5
+        map.Area([36], 186, 260);                                     // Cold Storage
+        map.Line([19], (185, 229), (97, 167));                        // Route 6
+        map.Area([37], 104, 201);                                     // Chargestone Cave
+        map.Area([54, 74], 172, 185);                                 // Mistralton Cave and its Guidance Chamber
+        map.Line([20], (97, 167), (185, 104));                        // Route 7
+        map.Area([56], 134, 124);                                     // Celestial Tower
+        map.Area([38], 181, 136);                                     // Twist Mountain
+        map.Area([39], 163, 74);                                      // Dragonspiral Tower
+
+        // North: Icirrus across Opelucid to Lacunosa, and Route 10 up to the Pokémon League.
+        map.Line([21], (185, 104), (239, 104));                       // Route 8
+        map.Area([57], 222, 88);                                      // Moor of Icirrus
+        map.Connector((239, 104), (282, 104));                        // Tubeline Bridge
+        map.Line([22], (282, 104), (333, 104));                       // Route 9
+        map.Line([23], (333, 104), (345, 75), (405, 75), (413, 57));  // Route 10
+        map.Line([40, 59, 73], (413, 57), (430, 35));                 // Victory Road, Challenger's Cave, and Trial Chamber
+        map.Area([40, 59, 73], 413, 57);
+        map.Line([24], (333, 104), (381, 104));                       // Route 11
+        map.Line([67], (381, 104), (424, 104));                       // Village Bridge
+        map.Line([25], (424, 104), (483, 104));                       // Route 12
+        map.Area([61], 500, 74);                                      // Giant Chasm
+
+        // East: Lacunosa and White Forest down to Undella.
+        map.Line([26], (483, 104), (569, 167));                       // Route 13
+        map.Line([27], (483, 228), (569, 167));                       // Route 14
+        map.Area([70], 500, 192);                                     // Abundant Shrine
+        map.Area([71], 629, 170);                                     // Undella Bay
+
+        // Middle: Nimbasa east to White Forest, and south through the desert to Castelia.
+        map.Line([29], (333, 230), (381, 230));                       // Route 16
+        map.Area([72], 370, 211);                                     // Lostlorn Forest
+        map.Line([68], (381, 230), (422, 229));                       // Marvelous Bridge
+        map.Line([28], (422, 229), (483, 228));                       // Route 15
+        map.Line([17], (335, 328), (333, 230));                       // Route 4
+        map.Line([34], (333, 263), (289, 262));                       // Desert Resort
+        map.Area([35], 289, 262);                                     // Relic Castle
+
+        // South-east: Skyarrow Bridge to Nuvema.
+        map.Connector((335, 328), (457, 302));                        // Skyarrow Bridge
+        map.Line([33, 55], (457, 302), (515, 298));                   // Pinwheel Forest and its Rumination Field
+        map.Area([33, 55], 493, 316);
+        map.Line([16], (515, 298), (580, 298));                       // Route 3
+        map.Area([53], 546, 277);                                     // Wellspring Cave
+        map.Area([32], 608, 298);                                     // Dreamyard
+        map.Line([15], (580, 298), (590, 348));                       // Route 2
+        map.Line([14], (590, 348), (590, 401));                       // Route 1
+        map.Line([30], (590, 401), (539, 401));                       // Route 17
+        map.Area([63], 565, 381);                                     // P2 Laboratory
+        map.Line([31], (539, 401), (515, 401));                       // Route 18
+
+        // Towns last, so they draw over the lines.
+        map.Town([10], 185, 229);                                     // Driftveil City
+        map.Town([11], 97, 167);                                      // Mistralton City
+        map.Town([12], 185, 104);                                     // Icirrus City
+        map.Town([13], 333, 104);                                     // Opelucid City
+        map.Town([41], 483, 104);                                     // Lacunosa Town
+        map.Town([44, 45], 430, 35);                                  // Pokémon League, where N's Castle rises
+        map.Town([42], 569, 167);                                     // Undella Town
+        map.Town([51, 50], 483, 228);                                 // White Forest, Black City in Black
+        map.Town([9], 333, 230);                                      // Nimbasa City
+        map.Town([8], 335, 328);                                      // Castelia City
+        map.Town([7], 515, 298);                                      // Nacrene City
+        map.Town([6], 580, 298);                                      // Striaton City
+        map.Town([5], 590, 348);                                      // Accumula Town
+        map.Town([4], 590, 401);                                      // Nuvema Town
+
+        return map.Build(648, 426);
     }
 
     private static RegionMap CreateUpdatedUnova()

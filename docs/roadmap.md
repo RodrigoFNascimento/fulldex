@@ -69,5 +69,5 @@ Each entry adds a schematic, subway-style map of the game's region to the Area t
 - [ ] Diamond and Pearl: Sinnoh.
 - [ ] Platinum: Sinnoh.
 - [x] HeartGold and SoulSilver: Johto and Kanto.
-- [ ] Black and White: Unova.
+- [x] Black and White: Unova.
 - [x] Black 2 and White 2: Unova.
