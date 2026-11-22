@@ -20,9 +20,141 @@ internal static class SchematicRegionMaps
     /// <returns>The map, or <see langword="null"/> when FullDex has no map of the region.</returns>
     public static RegionMap? Create(RegionalPokedex game) => game switch
     {
+        RegionalPokedex.UpdatedJohto => CreateJohtoAndKanto(),
         RegionalPokedex.UpdatedUnova => CreateUpdatedUnova(),
         _ => null
     };
+
+    private static RegionMap CreateJohtoAndKanto()
+    {
+        var map = new Builder();
+
+        // Positions and connections follow the HeartGold and SoulSilver town maps, which show Johto and Kanto apart.
+        // Johto keeps its own coordinates and Kanto sits 430 to the right, so that Tohjo Falls on Route 27 is the same
+        // point on both. The town maps draw towns as large squares, so routes that meet at one square are straightened
+        // to meet at the town's dot. Sinjoh Ruins and Embedded Tower have no square on either map, so they appear only
+        // in the list.
+
+        // Johto, south: Cherrygrove east past New Bark to Kanto, and north to Violet and Blackthorn.
+        map.Line([177], (352, 291), (435, 291));                      // Route 29
+        map.Line([175], (435, 291), (578, 291));                      // Route 27
+        map.Area([223], 475, 291);                                    // Tohjo Falls
+        map.Line([178], (352, 291), (352, 185));                      // Route 30
+        map.Line([179], (352, 185), (290, 185));                      // Route 31
+        map.Line([194], (410, 291), (410, 250));                      // Route 46
+        map.Line([193], (410, 250), (410, 145));                      // Route 45
+        map.Area([220], 352, 185);                                    // Dark Cave, entrance from Route 31
+        map.Area([220], 410, 250);                                    // Dark Cave, entrance from Route 46
+        map.Area([220], 410, 168);                                    // Dark Cave, entrance from Route 45
+
+        // Johto, middle: Violet down to Azalea, and Ecruteak down through Goldenrod to Ilex Forest.
+        map.Line([180], (290, 185), (290, 332));                      // Route 32
+        map.Area([210], 290, 312);                                    // Union Cave
+        map.Line([181], (290, 332), (260, 332));                      // Route 33
+        map.Area([211], 275, 332);                                    // Slowpoke Well
+        map.Line([214], (260, 332), (230, 332));                      // Ilex Forest
+        map.Area([214], 230, 332);
+        map.Line([182], (230, 332), (230, 258));                      // Route 34
+        map.Line([183], (230, 258), (230, 185));                      // Route 35
+        map.Line([185], (230, 185), (230, 145));                      // Route 37
+        map.Line([184], (230, 185), (290, 185));                      // Route 36
+        map.Area([207], 205, 178);                                    // National Park
+        map.Area([209], 262, 220);                                    // Ruins of Alph
+
+        // Johto, west: Ecruteak to Olivine, across the sea to Cianwood, and up to the Safari Zone.
+        map.Line([186], (230, 145), (175, 145));                      // Route 38
+        map.Line([187], (175, 145), (175, 200));                      // Route 39
+        map.Line([188], (175, 200), (175, 262));                      // Route 40
+        map.Line([189], (175, 262), (108, 262));                      // Route 41
+        map.Area([218], 145, 262);                                    // Whirl Islands
+        map.Line([195, 228, 234], (108, 262), (55, 262));             // Route 47, with Cliff Cave and Cliff Edge Gate
+        map.Line([196], (55, 262), (55, 222));                        // Route 48
+        map.Area([202, 227], 55, 222);                                // Safari Zone and its gate
+
+        // Johto, north: Ecruteak east to Mahogany, Lake of Rage, and Blackthorn.
+        map.Line([190], (230, 145), (330, 145));                      // Route 42
+        map.Area([216], 285, 145);                                    // Mt. Mortar
+        map.Line([191], (330, 145), (330, 90));                       // Route 43
+        map.Area([135], 330, 75);                                     // Lake of Rage
+        map.Line([192], (330, 145), (410, 145));                      // Route 44
+
+        // Kanto, west: the Pokémon League junction, Mt. Silver, and Viridian.
+        map.Line([174], (578, 291), (578, 210));                      // Route 26
+        map.Line([176], (578, 210), (518, 210));                      // Route 28
+        map.Area([137, 219], 518, 210);                               // Mt. Silver and its cave
+        map.Connector((578, 210), (578, 160));                        // Route 23
+        map.Area([221], 578, 185);                                    // Victory Road
+        map.Line([170], (578, 210), (660, 210));                      // Route 22
+
+        // Kanto, south-west: Pewter down to Cinnabar, and across the sea to Fuchsia.
+        map.Line([150], (660, 106), (660, 210));                      // Route 2
+        map.Area([197], 660, 130);                                    // Diglett's Cave, entrance from Route 2
+        map.Area([224], 660, 155);                                    // Viridian Forest
+        map.Line([149], (660, 210), (660, 270));                      // Route 1
+        map.Line([169], (660, 270), (660, 352));                      // Route 21
+        map.Line([168], (660, 352), (770, 352));                      // Route 20
+        map.Area([203], 715, 352);                                    // Seafoam Islands
+        map.Line([167], (770, 352), (770, 300));                      // Route 19
+
+        // Kanto, north: Pewter east to Cerulean, and on to Bill's house and Lavender.
+        map.Line([151], (660, 106), (742, 106));                      // Route 3
+        map.Area([198], 742, 106);                                    // Mt. Moon
+        map.Line([152], (742, 106), (833, 106));                      // Route 4
+        map.Area([199], 815, 90);                                     // Cerulean Cave
+        map.Line([172], (833, 106), (833, 65));                       // Route 24
+        map.Line([173], (833, 65), (910, 65));                        // Route 25
+        map.Line([157], (833, 106), (905, 106));                      // Route 9
+        map.Area([200], 905, 106);                                    // Rock Tunnel
+        map.Line([158], (905, 106), (905, 188));                      // Route 10
+
+        // Kanto, middle: the roads around Saffron.
+        map.Line([153], (833, 106), (833, 188));                      // Route 5
+        map.Line([154], (833, 188), (833, 250));                      // Route 6
+        map.Line([155], (770, 188), (833, 188));                      // Route 7
+        map.Line([156], (833, 188), (905, 188));                      // Route 8
+
+        // Kanto, south-east: Vermilion and Lavender down to Fuchsia, and Cycling Road back to Celadon.
+        map.Line([159], (833, 250), (905, 250));                      // Route 11
+        map.Area([197], 860, 250);                                    // Diglett's Cave, entrance from Route 11
+        map.Line([160], (905, 188), (905, 270));                      // Route 12
+        map.Line([161], (905, 270), (860, 270));                      // Route 13
+        map.Line([162], (860, 270), (860, 300));                      // Route 14
+        map.Line([163], (860, 300), (770, 300));                      // Route 15
+        map.Line([164], (770, 188), (720, 188));                      // Route 16
+        map.Line([165], (720, 188), (720, 300));                      // Route 17
+        map.Line([166], (720, 300), (770, 300));                      // Route 18
+
+        // Towns last, so they draw over the lines.
+        map.Town([126], 435, 291);                                    // New Bark Town
+        map.Town([127], 352, 291);                                    // Cherrygrove City
+        map.Town([128], 290, 185);                                    // Violet City
+        map.Town([129], 260, 332);                                    // Azalea Town
+        map.Town([130], 108, 262);                                    // Cianwood City
+        map.Town([131], 230, 258);                                    // Goldenrod City
+        map.Town([132], 175, 200);                                    // Olivine City
+        map.Town([133], 230, 145);                                    // Ecruteak City
+        map.Town([134, 213], 330, 145);                               // Mahogany Town, with Team Rocket HQ
+        map.Town([136, 222], 410, 145);                               // Blackthorn City, with Dragon's Den
+        map.Town([147], 578, 160);                                    // Indigo Plateau
+        map.Town([140], 660, 106);                                    // Pewter City
+        map.Town([139], 660, 210);                                    // Viridian City
+        map.Town([138], 660, 270);                                    // Pallet Town
+        map.Town([146], 660, 352);                                    // Cinnabar Island
+        map.Town([141], 833, 106);                                    // Cerulean City
+        map.Town([148], 833, 188);                                    // Saffron City
+        map.Town([142], 905, 188);                                    // Lavender Town
+        map.Town([143], 833, 250);                                    // Vermilion City
+        map.Town([144], 770, 188);                                    // Celadon City
+        map.Town([145], 770, 300);                                    // Fuchsia City
+
+        // Places inside a town's square on the town map, drawn after the towns so they stay visible.
+        map.Area([206], 216, 129);                                    // Burned Tower
+        map.Area([205], 244, 129);                                    // Bell Tower
+        map.Area([204], 304, 169);                                    // Sprout Tower
+        map.Area([217], 426, 129);                                    // Ice Path
+
+        return map.Build(949, 399);
+    }
 
     private static RegionMap CreateUpdatedUnova()
     {

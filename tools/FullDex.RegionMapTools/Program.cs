@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using FullDex.Application;
@@ -36,6 +37,9 @@ internal static class Program
                                                      highlights nothing. Width defaults to 900.
           compare <game> <screenshot.png> <out.png>  Draw the map over an in-game town map screenshot, scaled to
                                                      the map's coordinate space, to check positions.
+          compare <game> <screenshot.png> <out.png> <x> <y>
+                                                     Draw the map over a screenshot of one part of the region,
+                                                     placed unscaled at x, y of the map's coordinate space.
           labels <screenshot.png> <points.txt> <out.png>
                                                      Number points on a screenshot. Each line of points.txt is
                                                      "<label> <x> <y>" in screenshot pixels.
@@ -59,7 +63,12 @@ internal static class Program
                 ["locations", var game, var text] => Locations(ParseGame(game), text),
                 ["preview", var game, var species, var output] => Preview(ParseGame(game), int.Parse(species, CultureInfo.InvariantCulture), output, 900),
                 ["preview", var game, var species, var output, var width] => Preview(ParseGame(game), int.Parse(species, CultureInfo.InvariantCulture), output, double.Parse(width, CultureInfo.InvariantCulture)),
-                ["compare", var game, var screenshot, var output] => Compare(ParseGame(game), screenshot, output),
+                ["compare", var game, var screenshot, var output] => Compare(ParseGame(game), screenshot, output, null),
+                ["compare", var game, var screenshot, var output, var x, var y] => Compare(
+                    ParseGame(game),
+                    screenshot,
+                    output,
+                    new Point(double.Parse(x, CultureInfo.InvariantCulture), double.Parse(y, CultureInfo.InvariantCulture))),
                 ["labels", var screenshot, var points, var output] => Labels(screenshot, points, output),
                 _ => Fail(Usage)
             };
@@ -132,18 +141,22 @@ internal static class Program
         return 0;
     }
 
-    private static int Compare(RegionalPokedex game, string screenshot, string output)
+    private static int Compare(RegionalPokedex game, string screenshot, string output, Point? offset)
     {
         var map = new PkhexSpeciesGameDataProvider().GetRegionMap(game) ?? throw new ArgumentException($"FullDex has no map of {game}.");
         StartAvalonia();
         using var image = new Bitmap(screenshot);
+        var picture = offset is { } at
+            ? new Image { Source = image, Width = image.Size.Width, Height = image.Size.Height, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(at.X, at.Y, 0, 0) }
+            : new Image { Source = image, Stretch = Stretch.Fill };
         var root = new Panel
         {
             Width = map.Width,
             Height = map.Height,
+            Background = Background,
             Children =
             {
-                new Image { Source = image, Stretch = Stretch.Fill },
+                picture,
                 new RegionMapView { Map = new SpeciesAreaMap(map, new HashSet<int>()), Opacity = 0.8 }
             }
         };

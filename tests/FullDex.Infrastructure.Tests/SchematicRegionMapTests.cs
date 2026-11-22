@@ -8,7 +8,8 @@ namespace FullDex.Infrastructure.Tests;
 /// </summary>
 public sealed class SchematicRegionMapTests
 {
-    private const int FirstSpecialLocation = 30000;
+    // Generation IV numbers its special locations, such as in-game trades, from 2000 and Generation V from 30000.
+    private const int FirstSpecialLocation = 2000;
 
     /// <summary>
     /// Gets each game that has a map, with the location numbers of the places with encounters that the map leaves out
@@ -16,6 +17,9 @@ public sealed class SchematicRegionMapTests
     /// </summary>
     public static TheoryData<RegionalPokedex, int[]> MappedGames => new()
     {
+        // Sinjoh Ruins and Embedded Tower, which neither town map has a square for.
+        { RegionalPokedex.UpdatedJohto, [231, 232] },
+
         // Hidden Grotto and Nature Preserve.
         { RegionalPokedex.UpdatedUnova, [143, 147] }
     };
@@ -101,5 +105,19 @@ public sealed class SchematicRegionMapTests
 
         // Assert
         Assert.Equal(19, map.Stops.Count(stop => stop.IsTown));
+    }
+
+    /// <summary>Verifies that HeartGold and SoulSilver show every town of Johto and Kanto, and Indigo Plateau.</summary>
+    [Fact]
+    public void Johto_and_kanto_have_every_town()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var map = provider.GetRegionMap(RegionalPokedex.UpdatedJohto)!;
+
+        // Assert
+        Assert.Equal(21, map.Stops.Count(stop => stop.IsTown));
     }
 }

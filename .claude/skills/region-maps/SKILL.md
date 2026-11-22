@@ -48,7 +48,7 @@ dotnet run --project tools/FullDex.RegionMapTools -- labels design-references/bw
 - `places <game>` lists every place with encounters, its species count and some species numbers, and whether the map shows it as a town, a place, or is `MISSING` it.
 - `locations <game> [text]` lists the generation's location numbers and names, optionally filtered by name.
 - `preview <game> <species> <out.png> [width]` draws the map with a species' places highlighted. Species `0` highlights nothing.
-- `compare <game> <screenshot.png> <out.png>` draws the map over the screenshot at the map's coordinates.
+- `compare <game> <screenshot.png> <out.png>` draws the map over the screenshot at the map's coordinates. Add `<x> <y>` to place a screenshot of one part of the region unscaled at that point instead, for a map drawn from several town maps, such as Johto and Kanto.
 - `labels <screenshot.png> <points.txt> <out.png>` numbers points on a screenshot. Lines starting with `#` are comments.
 
 `<game>` is a `RegionalPokedex` value. Write output images to the scratchpad, never to the repository.
@@ -58,13 +58,13 @@ dotnet run --project tools/FullDex.RegionMapTools -- labels design-references/bw
 - **Location numbers differ in every generation.** Always look them up with `locations` for the game you're drawing. Don't reuse numbers from another generation.
 - **Names can carry a version suffix** such as "Victory Road (B2/W2)". The map has no names, so it doesn't matter there, but use the number, not the name, to tell places apart.
 - **Some places have a story event but no encounters.** For example, the Lake Guardians' event starts at Cave of Being, but you catch them in Nacrene City, Celestial Tower, and on Route 23, where the game data puts them. Trust `places`, not memory.
-- **Special locations** of 30000 and above, such as in-game trades, aren't places. The tests ignore them.
+- **Special locations**, such as in-game trades, aren't places. They start at 2000 in Generation IV and 30000 in Generation V, and the tests ignore everything from 2000 up.
 - **Which game made the save.** Emerald saves and the Generation V saves of Black, White, Black 2, and White 2 record it, so the Area tab shows only that game's encounters. FireRed and LeafGreen, Ruby and Sapphire, Diamond and Pearl, and HeartGold and SoulSilver saves don't, so both games' encounters light up.
 - **Per-game notes for the maps still to draw:**
   - FireRed and LeafGreen have Kanto and the Sevii Islands, which the game shows as separate town maps. Draw the islands in their own corner or panel of the same map.
   - Emerald adds the Battle Frontier to Hoenn. Ruby and Sapphire don't have it.
   - Platinum changes some Sinnoh places from Diamond and Pearl, such as Distortion World. Check `places` for both regional Pokédexes.
-  - HeartGold and SoulSilver have Johto and Kanto, which the game shows as two maps.
+  - HeartGold and SoulSilver have Johto and Kanto, which the game shows as two maps. FullDex draws them as one, with Kanto 430 to the right so that Tohjo Falls is the same point on both. Generation IV special locations start at 2000.
   - Black and White share Unova's shape with Black 2 and White 2, but many places differ. Start from a new screenshot.
 
 ## Tests
