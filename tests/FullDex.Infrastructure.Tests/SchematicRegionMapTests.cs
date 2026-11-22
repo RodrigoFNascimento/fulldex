@@ -17,6 +17,10 @@ public sealed class SchematicRegionMapTests
     /// </summary>
     public static TheoryData<RegionalPokedex, int[]> MappedGames => new()
     {
+        // Navel Rock and Birth Island, which no town map has a square for, and the in-game trades, which Generation III
+        // gives the location number 254.
+        { RegionalPokedex.Kanto, [174, 187, 254] },
+
         // Every place with encounters in Diamond, Pearl, and Platinum is on the town map.
         { RegionalPokedex.OriginalSinnoh, [] },
         { RegionalPokedex.ExtendedSinnoh, [] },
@@ -112,6 +116,20 @@ public sealed class SchematicRegionMapTests
 
         // Assert
         Assert.Equal(19, map.Stops.Count(stop => stop.IsTown));
+    }
+
+    /// <summary>Verifies that FireRed and LeafGreen show every town of Kanto and the Sevii Islands.</summary>
+    [Fact]
+    public void Kanto_and_the_sevii_islands_have_every_town()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var map = provider.GetRegionMap(RegionalPokedex.Kanto)!;
+
+        // Assert
+        Assert.Equal(18, map.Stops.Count(stop => stop.IsTown));
     }
 
     /// <summary>Verifies that Black and White show every town of Unova.</summary>

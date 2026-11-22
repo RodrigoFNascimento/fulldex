@@ -63,7 +63,7 @@ Each entry adds wiki-style data that the games don't show in their Pokédex, ada
 
 Each entry adds a schematic, subway-style map of the game's region to the Area tab, as described in [UI design](ui-design.md#region-map). Games that share a region and its town map share one entry.
 
-- [ ] FireRed and LeafGreen: Kanto and the Sevii Islands.
+- [x] FireRed and LeafGreen: Kanto and the Sevii Islands.
 - [ ] Ruby and Sapphire: Hoenn.
 - [ ] Emerald: Hoenn, with the Battle Frontier.
 - [x] Diamond and Pearl: Sinnoh.
