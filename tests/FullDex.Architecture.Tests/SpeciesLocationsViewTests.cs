@@ -4,6 +4,7 @@ using FullDex.Desktop;
 using FullDex.Desktop.Resources;
 using FullDex.Domain;
 using NSubstitute;
+using NSubstitute.ExceptionExtensions;
 using Xunit;
 
 namespace FullDex.Architecture.Tests;
@@ -69,10 +70,107 @@ public sealed class SpeciesLocationsViewTests
 
         // Act
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 2);
+        viewModel.SelectedDetailTab = viewModel.DetailTabs.Single(option => option.Tab == SpeciesDetailTab.Area);
 
         // Assert
-        Assert.Contains(viewModel.DetailTabs, option => option.Tab == SpeciesDetailTab.Area);
-        Assert.True(viewModel.SelectedSpeciesLocations!.IsNotFound);
+        Assert.True(viewModel.AreaTab.Locations!.IsNotFound);
+    }
+
+    /// <summary>Verifies that chances show the conditions they need, ranges, and separators between chances.</summary>
+    [Fact]
+    public void Chances_show_conditions_and_ranges()
+    {
+        // Arrange
+        EncounterChance[] chances =
+        [
+            new(10, 10, [EncounterCondition.Morning, EncounterCondition.Day]),
+            new(30, 30, [EncounterCondition.Night]),
+            new(5, 8, [EncounterCondition.PokeRadar])
+        ];
+
+        // Act
+        var text = SpeciesLocationsViewModel.FormatChances(chances, CultureInfo.InvariantCulture);
+
+        // Assert
+        var morningDay = $"{UiText.Get("EncounterConditionMorning")}, {UiText.Get("EncounterConditionDay")}";
+        Assert.Equal(
+            string.Join(
+                " · ",
+                string.Format(CultureInfo.InvariantCulture, UiText.ConditionChanceFormat, morningDay, string.Format(CultureInfo.InvariantCulture, UiText.PercentFormat, 10)),
+                string.Format(CultureInfo.InvariantCulture, UiText.ConditionChanceFormat, UiText.Get("EncounterConditionNight"), string.Format(CultureInfo.InvariantCulture, UiText.PercentFormat, 30)),
+                string.Format(CultureInfo.InvariantCulture, UiText.ConditionChanceFormat, UiText.Get("EncounterConditionPokeRadar"), string.Format(CultureInfo.InvariantCulture, UiText.PercentRangeFormat, 5, 8))),
+            text);
+    }
+
+    /// <summary>Verifies that a row shows the chance of its own area and method, and announces it.</summary>
+    [Fact]
+    public void Row_shows_chance_of_its_area_and_method()
+    {
+        // Arrange
+        SpeciesLocation[] locations =
+        [
+            new("Route 29", EncounterMethod.Walking, 2, 3, [], 177),
+            new("Route 29", EncounterMethod.Headbutt, 2, 3, [], 177)
+        ];
+        var chances = new Dictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>
+        {
+            [(177, EncounterMethod.Walking)] = [new EncounterChance(20, 20, [])]
+        };
+
+        // Act
+        var viewModel = SpeciesLocationsViewModel.FromLocations(locations, CultureInfo.InvariantCulture, chances: chances);
+
+        // Assert
+        var percent = string.Format(CultureInfo.InvariantCulture, UiText.PercentFormat, 20);
+        Assert.Equal(percent, viewModel.Rows[0].Chance);
+        Assert.True(viewModel.Rows[0].HasChance);
+        Assert.Contains(percent, viewModel.Rows[0].AccessibleName, StringComparison.Ordinal);
+        Assert.False(viewModel.Rows[1].HasChance);
+    }
+
+    /// <summary>Verifies that chances load only once the Area tab is selected, for the save's single game.</summary>
+    [Fact]
+    public async Task Chances_load_when_area_tab_is_selected()
+    {
+        // Arrange
+        var chanceProvider = Substitute.For<IEncounterChanceProvider>();
+        IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>> chances =
+            new Dictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>
+            {
+                [(14, EncounterMethod.Walking)] = [new EncounterChance(20, 20, [])]
+            };
+        chanceProvider.GetChancesAsync(2, RegionalPokedex.UpdatedUnova, SaveGame.White2, Arg.Any<CancellationToken>())
+            .Returns(new ValueTask<IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>>(chances));
+        var viewModel = CreateAreaViewModel(chanceProvider);
+        var requestsBeforeSelecting = chanceProvider.ReceivedCalls().Count();
+
+        // Act
+        viewModel.SelectedDetailTab = viewModel.DetailTabs.Single(option => option.Tab == SpeciesDetailTab.Area);
+        await viewModel.AreaChange;
+
+        // Assert
+        Assert.Equal(0, requestsBeforeSelecting);
+        Assert.Equal(string.Format(CultureInfo.InvariantCulture, UiText.PercentFormat, 20), viewModel.AreaTab.Locations!.Rows[0].Chance);
+    }
+
+    /// <summary>Verifies that chances that can't be loaded leave the rows without them and show a status message.</summary>
+    [Fact]
+    public async Task Unavailable_chances_keep_rows_and_show_status()
+    {
+        // Arrange
+        var chanceProvider = Substitute.For<IEncounterChanceProvider>();
+        chanceProvider.GetChancesAsync(Arg.Any<int>(), Arg.Any<RegionalPokedex>(), Arg.Any<SaveGame?>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(new EncounterChanceUnavailableException("offline"));
+        var viewModel = CreateAreaViewModel(chanceProvider);
+
+        // Act
+        viewModel.SelectedDetailTab = viewModel.DetailTabs.Single(option => option.Tab == SpeciesDetailTab.Area);
+        await viewModel.AreaChange;
+
+        // Assert
+        Assert.Equal("Route 1", viewModel.AreaTab.Locations!.Rows[0].AreaName);
+        Assert.False(viewModel.AreaTab.Locations.Rows[0].HasChance);
+        Assert.Equal(UiText.EncounterChancesUnavailable, viewModel.StatusMessage);
     }
 
     /// <summary>Verifies that the Area tab asks for the encounters of the save's single game when the save records it.</summary>
@@ -111,5 +209,23 @@ public sealed class SpeciesLocationsViewTests
         // Assert
         Assert.DoesNotContain(SpeciesDetailTab.Area, tabsWithOptionOff);
         Assert.Contains(viewModel.DetailTabs, option => option.Tab == SpeciesDetailTab.Area);
+    }
+
+    private static MainWindowViewModel CreateAreaViewModel(IEncounterChanceProvider chanceProvider)
+    {
+        var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
+        gameDataProvider.GetLocations(2, RegionalPokedex.UpdatedUnova, Arg.Any<string>(), SaveGame.White2)
+            .Returns([new SpeciesLocation("Route 1", EncounterMethod.Walking, 2, 4, [], 14)]);
+        var viewModel = new MainWindowViewModel(
+            Substitute.For<ISpeciesNameProvider>(),
+            gameDataProvider: gameDataProvider,
+            encounterChanceProvider: chanceProvider)
+        {
+            SpeciesInfoDownloadDelay = TimeSpan.Zero
+        };
+        var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 2 }, new HashSet<int> { 2 });
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.UpdatedUnova, SaveGame.White2));
+        viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 2);
+        return viewModel;
     }
 }

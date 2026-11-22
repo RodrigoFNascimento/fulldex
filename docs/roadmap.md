@@ -58,6 +58,7 @@ Each entry adds wiki-style data that the games don't show in their Pokédex, ada
 - [x] Show the evolution chain with methods, limited to species and methods that exist in the save's game.
 - [x] Show the learnset for the save's game: level-up, TM and HM, egg, and tutor moves, with the level or machine number, move name, type, category, and power. Move type, category, and power match the save's generation.
 - [x] Show game locations as a list of areas and encounter methods for the save's game, without a map.
+- [x] Show encounter rates and their conditions in the Area tab: time of day, season, swarms, the Poké Radar, a GBA cartridge in the DS slot, the Pokégear radio, and Generation V shaking grass, dust clouds, and rippling water. The rates come from PokéAPI at runtime, because the PKHeX.Core tables don't record when their slots apply.
 
 ## Region maps
 

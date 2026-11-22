@@ -69,6 +69,13 @@ internal static class CompositionRoot
         new PokeApiMoveDataProvider(PokeApiClient.Value, PokeApiCacheDirectory);
 
     /// <summary>
+    /// Creates the provider that retrieves encounter chances and conditions from PokéAPI.
+    /// </summary>
+    /// <returns>The configured encounter chance provider.</returns>
+    public static IEncounterChanceProvider CreateEncounterChanceProvider() =>
+        new PokeApiEncounterChanceProvider(PokeApiClient.Value, PokeApiCacheDirectory);
+
+    /// <summary>
     /// Creates the store that remembers display options between launches.
     /// </summary>
     /// <returns>The configured preferences store.</returns>
@@ -88,5 +95,6 @@ internal static class CompositionRoot
             CreateUserPreferencesStore(),
             new PkhexSpeciesGameDataProvider(),
             CreateGameTextProvider(),
-            CreateMoveDataProvider());
+            CreateMoveDataProvider(),
+            CreateEncounterChanceProvider());
 }

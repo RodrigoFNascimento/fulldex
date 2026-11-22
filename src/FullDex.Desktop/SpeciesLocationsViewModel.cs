@@ -11,7 +11,8 @@ namespace FullDex.Desktop;
 /// <param name="Method">The localized encounter method.</param>
 /// <param name="Levels">The level or level range, for example "Lv. 3–5".</param>
 /// <param name="Versions">The games that have the encounter, or an empty string when every game of the save's pair has it.</param>
-internal sealed record SpeciesLocationRow(string AreaName, string Method, string Levels, string Versions)
+/// <param name="Chance">How likely the encounter is and when, for example "Night 85%", or an empty string when it isn't known.</param>
+internal sealed record SpeciesLocationRow(string AreaName, string Method, string Levels, string Versions, string Chance = "")
 {
     /// <summary>
     /// Gets a value indicating whether only some games of the save's pair have the encounter.
@@ -19,9 +20,14 @@ internal sealed record SpeciesLocationRow(string AreaName, string Method, string
     public bool HasVersions => Versions.Length > 0;
 
     /// <summary>
+    /// Gets a value indicating whether the encounter chance is known.
+    /// </summary>
+    public bool HasChance => Chance.Length > 0;
+
+    /// <summary>
     /// Gets the values that assistive technologies announce for the row.
     /// </summary>
-    public string AccessibleName => string.Join(", ", new[] { AreaName, Method, Levels, Versions }.Where(value => value.Length > 0));
+    public string AccessibleName => string.Join(", ", new[] { AreaName, Method, Chance, Levels, Versions }.Where(value => value.Length > 0));
 }
 
 /// <summary>
@@ -29,6 +35,8 @@ internal sealed record SpeciesLocationRow(string AreaName, string Method, string
 /// </summary>
 internal sealed class SpeciesLocationsViewModel
 {
+    private const string ChanceSeparator = " · ";
+
     private SpeciesLocationsViewModel(IReadOnlyList<SpeciesLocationRow> rows, SpeciesAreaMap? map)
     {
         Rows = rows;
@@ -61,11 +69,13 @@ internal sealed class SpeciesLocationsViewModel
     /// <param name="locations">The species' locations in the save's game.</param>
     /// <param name="culture">The culture whose number format applies.</param>
     /// <param name="regionMap">The schematic map of the save's region, or <see langword="null"/> when it has none.</param>
+    /// <param name="chances">The encounter chances of each area and method, or <see langword="null"/> when they aren't known.</param>
     /// <returns>The Area tab content.</returns>
     public static SpeciesLocationsViewModel FromLocations(
         IReadOnlyList<SpeciesLocation> locations,
         CultureInfo culture,
-        RegionMap? regionMap = null)
+        RegionMap? regionMap = null,
+        IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>? chances = null)
     {
         ArgumentNullException.ThrowIfNull(locations);
         ArgumentNullException.ThrowIfNull(culture);
@@ -77,10 +87,34 @@ internal sealed class SpeciesLocationsViewModel
                 location.LevelMin == location.LevelMax
                     ? string.Format(culture, UiText.LevelFormat, location.LevelMin)
                     : string.Format(culture, UiText.LevelRangeFormat, location.LevelMin, location.LevelMax),
-                string.Join(", ", location.VersionNames)))
+                string.Join(", ", location.VersionNames),
+                chances is not null && chances.TryGetValue((location.LocationId, location.Method), out var areaChances)
+                    ? FormatChances(areaChances, culture)
+                    : string.Empty))
             .ToArray(),
             regionMap is null
                 ? null
                 : new SpeciesAreaMap(regionMap, locations.Select(location => location.LocationId).ToHashSet()));
     }
+
+    /// <summary>
+    /// Formats the chances of one area and method, for example "Morning, Day 10% · Night 30%".
+    /// </summary>
+    /// <param name="chances">The chances, in display order.</param>
+    /// <param name="culture">The culture whose number format applies.</param>
+    /// <returns>The formatted chances.</returns>
+    internal static string FormatChances(IReadOnlyList<EncounterChance> chances, CultureInfo culture) =>
+        string.Join(ChanceSeparator, chances.Select(chance =>
+        {
+            var percent = chance.MinPercent == chance.MaxPercent
+                ? string.Format(culture, UiText.PercentFormat, chance.MinPercent)
+                : string.Format(culture, UiText.PercentRangeFormat, chance.MinPercent, chance.MaxPercent);
+            return chance.Conditions.Count == 0
+                ? percent
+                : string.Format(
+                    culture,
+                    UiText.ConditionChanceFormat,
+                    string.Join(", ", chance.Conditions.Select(condition => UiText.Get($"EncounterCondition{condition}"))),
+                    percent);
+        }));
 }

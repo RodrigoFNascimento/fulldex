@@ -107,7 +107,7 @@ The detail panel keeps the sprite band and the info card, and adds a row of tabs
 - **Stats**: base stats as labeled bars with their values and total, then type effectiveness grouped by multiplier (×4, ×2, ×½, ×¼, ×0) using the type badges.
 - **Moves**: one table per learn method (level-up, TM and HM, egg, tutor). Columns are level or machine number, move name, type badge, category, and power. Power shows `—` for status moves. In Generation III games the category comes from the move's type, as in those games.
 - **Evolution**: the chain from first stage to last, with each method in words, for example "Level 16" or "Use Thunder Stone". Selecting a stage selects that species in the list.
-- **Area**: a schematic map of the save's region, where FullDex has one, and the save's game locations as a list of area, encounter method, and level range.
+- **Area**: a schematic map of the save's region, where FullDex has one, and the save's game locations as a list of area, encounter method, encounter rate, and level range.
 
 Each tab keeps its place when the selection changes, so you can compare species. A tab without data for the save's game, or for the current species state, isn't shown. A field the game doesn't have is left out, for example the hidden ability in Generation III and IV games. Keyboard users move between tabs as described in [Keyboard navigation](#keyboard-navigation).
 
@@ -177,6 +177,10 @@ Item and move names come from the PKHeX.Core text in the app's language, with En
 The Area tab lists where the species is found in the save's game, one row per area and encounter method. Each row shows the area name, the method below it, and the level or level range on the right, for example "Lv. 3–5". When the save records its game, only that game's encounters are listed and drawn on the map. Emerald saves and the Generation V saves of Black, White, Black 2, and White 2 do. The other paired games don't, so the tab shows the encounters of both games, and when only one of them has an encounter, the row names it, for example "FireRed". A species that can't be found in the game shows a note saying to evolve, breed, or trade for it.
 
 The methods are walking, surfing, the Old Rod, Good Rod, and Super Rod, Rock Smash, Headbutt, swarms, honey trees, the Bug-Catching Contest, Hidden Grottoes, gifts and special encounters such as legendary Pokémon, and in-game trades. Generation V tables don't separate grass, caves, shaking grass, and dust clouds, so those all show as walking.
+
+Below the method, a row shows how likely the encounter is and when, for example "20%", "Night 85%", or "Morning, Day 10% · Night 30%". Times of day with the same rate share one entry, and a rate that's the same at every time has no condition. Encounters that need a swarm, the Poké Radar, a GBA cartridge in the DS slot, the Hoenn or Sinnoh Sound on the radio, a season, or a Generation V spot (dark grass, shaking grass, dust clouds, bridge shadows, or rippling water) follow as separate entries, for example "Poké Radar 10%". When the games of a pair, or the parts of an area, have different rates, the row shows the range, for example "5–10%". Gifts, special encounters, trades, and Hidden Grottoes have no rate.
+
+The rates load from PokéAPI when the Area tab opens, and `PokeApiEncounterChanceProvider` in `src/FullDex.Infrastructure` matches them to the rows by the location's game index. Until they load, or when PokéAPI can't be reached, the rows show everything else, and the status bar says the rates couldn't be loaded.
 
 Only the species' own encounters in the save's games are listed. Eggs, pre-evolutions, event distributions, the Pokéwalker, the Entree Forest, and other games such as Pokémon Colosseum are left out. Area names come from the PKHeX.Core text in the app's language. `PkhexLocations` in `src/FullDex.Infrastructure` builds the list.
 

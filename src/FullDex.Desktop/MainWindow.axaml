@@ -597,11 +597,11 @@
 							IsVisible="{Binding IsAreaTabSelected}">
 						<ScrollViewer Classes="tabContent">
 							<StackPanel Margin="0,0,8,0">
-								<local:RegionMapView Map="{Binding SelectedSpeciesLocations.Map, FallbackValue={x:Null}}"
-													 IsVisible="{Binding SelectedSpeciesLocations.HasMap, FallbackValue=False}"
+								<local:RegionMapView Map="{Binding AreaTab.Locations.Map, FallbackValue={x:Null}}"
+													 IsVisible="{Binding AreaTab.Locations.HasMap, FallbackValue=False}"
 													 Margin="0,4,0,10"
 													 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesAreaMap}" />
-								<ItemsControl ItemsSource="{Binding SelectedSpeciesLocations.Rows, FallbackValue={x:Null}}"
+								<ItemsControl ItemsSource="{Binding AreaTab.Locations.Rows, FallbackValue={x:Null}}"
 											  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesLocations}">
 									<ItemsControl.ItemTemplate>
 										<DataTemplate x:DataType="local:SpeciesLocationRow">
@@ -614,6 +614,10 @@
 																   TextTrimming="CharacterEllipsis" />
 														<TextBlock Classes="stageCondition"
 																   Text="{Binding Method}" />
+														<TextBlock Classes="stageCondition"
+																   Text="{Binding Chance}"
+																   TextWrapping="Wrap"
+																   IsVisible="{Binding HasChance}" />
 													</StackPanel>
 													<StackPanel Grid.Column="1"
 																HorizontalAlignment="Right">
@@ -630,7 +634,7 @@
 								</ItemsControl>
 								<TextBlock Classes="stageCondition"
 										   Text="{x:Static resources:UiText.NotFoundInGame}"
-										   IsVisible="{Binding SelectedSpeciesLocations.IsNotFound, FallbackValue=False}" />
+										   IsVisible="{Binding AreaTab.Locations.IsNotFound, FallbackValue=False}" />
 							</StackPanel>
 						</ScrollViewer>
 					</Border>

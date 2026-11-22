@@ -206,6 +206,18 @@ public static class UiText
     /// <summary>Gets the level range format of an encounter, with lowest and highest level placeholders.</summary>
     public static string LevelRangeFormat => Get(nameof(LevelRangeFormat));
 
+    /// <summary>Gets the format of an encounter chance, with a percent placeholder.</summary>
+    public static string PercentFormat => Get(nameof(PercentFormat));
+
+    /// <summary>Gets the format of an encounter chance range, with lowest and highest percent placeholders.</summary>
+    public static string PercentRangeFormat => Get(nameof(PercentRangeFormat));
+
+    /// <summary>Gets the format of an encounter chance that has conditions, with condition and chance placeholders.</summary>
+    public static string ConditionChanceFormat => Get(nameof(ConditionChanceFormat));
+
+    /// <summary>Gets the status shown when encounter chances can't be loaded.</summary>
+    public static string EncounterChancesUnavailable => Get(nameof(EncounterChancesUnavailable));
+
     /// <summary>Gets the accessible name of the Area tab content.</summary>
     public static string SpeciesLocations => Get(nameof(SpeciesLocations));
 

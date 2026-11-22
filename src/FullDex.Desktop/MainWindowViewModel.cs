@@ -27,7 +27,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SpeciesStatsViewModel? selectedSpeciesStats;
     private SpeciesTypeEffectivenessViewModel? selectedSpeciesTypeEffectiveness;
     private SpeciesEvolutionViewModel? selectedSpeciesEvolution;
-    private SpeciesLocationsViewModel? selectedSpeciesLocations;
+    private SpeciesAreaSource? selectedSpeciesArea;
     private CancellationTokenSource? spriteLoadCancellation;
     private CancellationTokenSource? pokedexViewCancellation;
     private string statusMessage = UiText.InitialStatus;
@@ -64,6 +64,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <param name="gameDataProvider">The provider of per-game species reference data, or <see langword="null"/> to hide the data it provides.</param>
     /// <param name="gameTextProvider">The provider of localized ability names, or <see langword="null"/> to hide the abilities.</param>
     /// <param name="moveDataProvider">The provider of move power and categories, or <see langword="null"/> to show them as unknown.</param>
+    /// <param name="encounterChanceProvider">The provider of encounter chances, or <see langword="null"/> to show the areas without them.</param>
     public MainWindowViewModel(
         ISpeciesNameProvider speciesNameProvider,
         IRegionalPokedexProvider? regionalPokedexProvider = null,
@@ -72,7 +73,8 @@ internal sealed class MainWindowViewModel : ObservableObject
         IUserPreferencesStore? preferencesStore = null,
         ISpeciesGameDataProvider? gameDataProvider = null,
         IGameTextProvider? gameTextProvider = null,
-        IMoveDataProvider? moveDataProvider = null)
+        IMoveDataProvider? moveDataProvider = null,
+        IEncounterChanceProvider? encounterChanceProvider = null)
     {
         this.speciesNameProvider = speciesNameProvider ?? throw new ArgumentNullException(nameof(speciesNameProvider));
         this.regionalPokedexProvider = regionalPokedexProvider;
@@ -80,6 +82,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         this.gameDataProvider = gameDataProvider;
         InfoTab = new InfoTabViewModel(gameTextProvider);
         MovesTab = new MovesTabViewModel(moveDataProvider);
+        AreaTab = new AreaTabViewModel(encounterChanceProvider);
         SpeciesInfoDownloadDelay = TimeSpan.FromMilliseconds(150);
         this.spriteLoader = spriteLoader ?? new PokespriteImageLoader();
         StateFilters =
@@ -317,13 +320,9 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Gets the areas shown in the Area tab, or <see langword="null"/> when the selected species doesn't show them.
+    /// Gets the Area tab, which loads encounter chances while it's open.
     /// </summary>
-    public SpeciesLocationsViewModel? SelectedSpeciesLocations
-    {
-        get => selectedSpeciesLocations;
-        private set => SetProperty(ref selectedSpeciesLocations, value);
-    }
+    public AreaTabViewModel AreaTab { get; }
 
     /// <summary>
     /// Gets the Moves tab, which loads move power and categories while it's open.
@@ -401,6 +400,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     internal Task MovesChange { get; private set; } = Task.CompletedTask;
 
     /// <summary>
+    /// Gets the task that completes when the encounter chances of the Area tab have been shown.
+    /// </summary>
+    internal Task AreaChange { get; private set; } = Task.CompletedTask;
+
+    /// <summary>
     /// Gets a value indicating whether the Evolution tab is shown in the detail panel.
     /// </summary>
     public bool IsEvolutionTabSelected => SelectedDetailTab?.Tab == SpeciesDetailTab.Evolution;
@@ -421,6 +425,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             speciesInfoDownloadDelay = value;
             InfoTab.DownloadDelay = value;
             MovesTab.DownloadDelay = value;
+            AreaTab.DownloadDelay = value;
         }
     }
 
@@ -703,10 +708,12 @@ internal sealed class MainWindowViewModel : ObservableObject
             && SpeciesMovesViewModel.HasMoves(learnset)
                 ? learnset
                 : null;
-        SelectedSpeciesLocations = source?.Provider.GetLocations(source.Value.SpeciesId, source.Value.Game, language, saveSingleGame) is { } locations
-            ? SpeciesLocationsViewModel.FromLocations(
+        selectedSpeciesArea = source?.Provider.GetLocations(source.Value.SpeciesId, source.Value.Game, language, saveSingleGame) is { } locations
+            ? new SpeciesAreaSource(
+                source.Value.SpeciesId,
+                source.Value.Game,
+                saveSingleGame,
                 locations,
-                culture,
                 source.Value.Provider.GetRegionMap(source.Value.Game))
             : null;
         SelectedSpeciesEvolution = SelectedSpecies is { } selected
@@ -737,7 +744,7 @@ internal sealed class MainWindowViewModel : ObservableObject
                 tabs.Add(SpeciesDetailTabOption.For(SpeciesDetailTab.Evolution));
             }
 
-            if (SelectedSpeciesLocations is not null)
+            if (selectedSpeciesArea is not null)
             {
                 tabs.Add(SpeciesDetailTabOption.For(SpeciesDetailTab.Area));
             }
@@ -763,6 +770,15 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         MovesChange = ShowMovesAsync();
+        AreaChange = ShowAreaAsync();
+    }
+
+    private async Task ShowAreaAsync()
+    {
+        if (!await AreaTab.ShowAsync(IsAreaTabSelected ? selectedSpeciesArea : null))
+        {
+            StatusMessage = UiText.EncounterChancesUnavailable;
+        }
     }
 
     private async Task ShowMovesAsync()

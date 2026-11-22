@@ -189,6 +189,31 @@
   <data name="SpeciesLocations" xml:space="preserve"><value>Areas where the species is found</value></data>
   <data name="SpeciesAreaMap" xml:space="preserve"><value>Map of the areas where the species is found</value></data>
   <data name="NotFoundInGame" xml:space="preserve"><value>Not found in this game. Evolve, breed, or trade for it.</value></data>
+  <data name="PercentFormat" xml:space="preserve"><value>{0}%</value></data>
+  <data name="PercentRangeFormat" xml:space="preserve"><value>{0}–{1}%</value></data>
+  <data name="ConditionChanceFormat" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="EncounterChancesUnavailable" xml:space="preserve"><value>Encounter rates couldn't be loaded.</value></data>
+  <data name="EncounterConditionMorning" xml:space="preserve"><value>Morning</value></data>
+  <data name="EncounterConditionDay" xml:space="preserve"><value>Day</value></data>
+  <data name="EncounterConditionNight" xml:space="preserve"><value>Night</value></data>
+  <data name="EncounterConditionSpring" xml:space="preserve"><value>Spring</value></data>
+  <data name="EncounterConditionSummer" xml:space="preserve"><value>Summer</value></data>
+  <data name="EncounterConditionAutumn" xml:space="preserve"><value>Autumn</value></data>
+  <data name="EncounterConditionWinter" xml:space="preserve"><value>Winter</value></data>
+  <data name="EncounterConditionSwarm" xml:space="preserve"><value>Swarm</value></data>
+  <data name="EncounterConditionPokeRadar" xml:space="preserve"><value>Poké Radar</value></data>
+  <data name="EncounterConditionRubyInserted" xml:space="preserve"><value>Ruby in GBA slot</value></data>
+  <data name="EncounterConditionSapphireInserted" xml:space="preserve"><value>Sapphire in GBA slot</value></data>
+  <data name="EncounterConditionEmeraldInserted" xml:space="preserve"><value>Emerald in GBA slot</value></data>
+  <data name="EncounterConditionFireRedInserted" xml:space="preserve"><value>FireRed in GBA slot</value></data>
+  <data name="EncounterConditionLeafGreenInserted" xml:space="preserve"><value>LeafGreen in GBA slot</value></data>
+  <data name="EncounterConditionHoennSound" xml:space="preserve"><value>Hoenn Sound</value></data>
+  <data name="EncounterConditionSinnohSound" xml:space="preserve"><value>Sinnoh Sound</value></data>
+  <data name="EncounterConditionDarkGrass" xml:space="preserve"><value>Dark grass</value></data>
+  <data name="EncounterConditionShakingGrass" xml:space="preserve"><value>Shaking grass</value></data>
+  <data name="EncounterConditionDustCloud" xml:space="preserve"><value>Dust cloud</value></data>
+  <data name="EncounterConditionBridgeShadow" xml:space="preserve"><value>Bridge shadow</value></data>
+  <data name="EncounterConditionRipplingWater" xml:space="preserve"><value>Rippling water</value></data>
   <data name="LoadingValue" xml:space="preserve"><value>Loading…</value></data>
   <data name="NameUnavailable" xml:space="preserve"><value>Couldn't be loaded</value></data>
   <data name="SpeciesData" xml:space="preserve"><value>Species data</value></data>

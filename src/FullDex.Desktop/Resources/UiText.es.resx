@@ -189,6 +189,31 @@
   <data name="SpeciesLocations" xml:space="preserve"><value>Zonas donde se encuentra la especie</value></data>
   <data name="SpeciesAreaMap" xml:space="preserve"><value>Mapa de las zonas donde se encuentra la especie</value></data>
   <data name="NotFoundInGame" xml:space="preserve"><value>No se encuentra en este juego. Evoluciónalo, críalo o consíguelo por intercambio.</value></data>
+  <data name="PercentFormat" xml:space="preserve"><value>{0} %</value></data>
+  <data name="PercentRangeFormat" xml:space="preserve"><value>{0}–{1} %</value></data>
+  <data name="ConditionChanceFormat" xml:space="preserve"><value>{0} {1}</value></data>
+  <data name="EncounterChancesUnavailable" xml:space="preserve"><value>No se pudieron cargar las probabilidades de encuentro.</value></data>
+  <data name="EncounterConditionMorning" xml:space="preserve"><value>Mañana</value></data>
+  <data name="EncounterConditionDay" xml:space="preserve"><value>Día</value></data>
+  <data name="EncounterConditionNight" xml:space="preserve"><value>Noche</value></data>
+  <data name="EncounterConditionSpring" xml:space="preserve"><value>Primavera</value></data>
+  <data name="EncounterConditionSummer" xml:space="preserve"><value>Verano</value></data>
+  <data name="EncounterConditionAutumn" xml:space="preserve"><value>Otoño</value></data>
+  <data name="EncounterConditionWinter" xml:space="preserve"><value>Invierno</value></data>
+  <data name="EncounterConditionSwarm" xml:space="preserve"><value>Aparición masiva</value></data>
+  <data name="EncounterConditionPokeRadar" xml:space="preserve"><value>Pokéradar</value></data>
+  <data name="EncounterConditionRubyInserted" xml:space="preserve"><value>Rubí en la ranura GBA</value></data>
+  <data name="EncounterConditionSapphireInserted" xml:space="preserve"><value>Zafiro en la ranura GBA</value></data>
+  <data name="EncounterConditionEmeraldInserted" xml:space="preserve"><value>Esmeralda en la ranura GBA</value></data>
+  <data name="EncounterConditionFireRedInserted" xml:space="preserve"><value>Rojo Fuego en la ranura GBA</value></data>
+  <data name="EncounterConditionLeafGreenInserted" xml:space="preserve"><value>Verde Hoja en la ranura GBA</value></data>
+  <data name="EncounterConditionHoennSound" xml:space="preserve"><value>Sonido de Hoenn</value></data>
+  <data name="EncounterConditionSinnohSound" xml:space="preserve"><value>Sonido de Sinnoh</value></data>
+  <data name="EncounterConditionDarkGrass" xml:space="preserve"><value>Hierba oscura</value></data>
+  <data name="EncounterConditionShakingGrass" xml:space="preserve"><value>Hierba que se mueve</value></data>
+  <data name="EncounterConditionDustCloud" xml:space="preserve"><value>Nube de polvo</value></data>
+  <data name="EncounterConditionBridgeShadow" xml:space="preserve"><value>Sombra en el puente</value></data>
+  <data name="EncounterConditionRipplingWater" xml:space="preserve"><value>Agua burbujeante</value></data>
   <data name="LoadingValue" xml:space="preserve"><value>Cargando…</value></data>
   <data name="NameUnavailable" xml:space="preserve"><value>No se pudo cargar</value></data>
   <data name="SpeciesData" xml:space="preserve"><value>Datos de la especie</value></data>
