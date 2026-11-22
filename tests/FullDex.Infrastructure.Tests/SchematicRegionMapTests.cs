@@ -21,6 +21,10 @@ public sealed class SchematicRegionMapTests
         // gives the location number 254.
         { RegionalPokedex.Kanto, [174, 187, 254] },
 
+        // Birth Island, Faraway Island, and Navel Rock, which the town map has no square for; Marine Cave and Terra Cave,
+        // which move between routes; and the in-game trades.
+        { RegionalPokedex.Hoenn, [200, 201, 203, 205, 211, 254] },
+
         // Every place with encounters in Diamond, Pearl, and Platinum is on the town map.
         { RegionalPokedex.OriginalSinnoh, [] },
         { RegionalPokedex.ExtendedSinnoh, [] },

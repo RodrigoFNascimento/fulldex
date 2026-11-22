@@ -21,6 +21,7 @@ internal static class SchematicRegionMaps
     public static RegionMap? Create(RegionalPokedex game) => game switch
     {
         RegionalPokedex.Kanto => CreateKantoAndSeviiIslands(),
+        RegionalPokedex.Hoenn => CreateHoenn(),
         RegionalPokedex.OriginalSinnoh => CreateSinnoh(isPlatinum: false),
         RegionalPokedex.ExtendedSinnoh => CreateSinnoh(isPlatinum: true),
         RegionalPokedex.UpdatedJohto => CreateJohtoAndKanto(),
@@ -266,6 +267,111 @@ internal static class SchematicRegionMaps
         map.Town([148], 76, 100);                                     // Seven Island
 
         return map.Build(340, 248);
+    }
+
+    private static RegionMap CreateHoenn()
+    {
+        var map = new Builder(scale: 4);
+
+        // Positions and connections follow the Ruby and Sapphire town map, a 240 × 160 screenshot with 8-pixel squares,
+        // at its own pixel coordinates moved to leave out the empty sea around the region. Ruby, Sapphire, and Emerald
+        // share this map; Emerald's places, such as the Battle Frontier, light up only where the game has encounters.
+        // Birth Island, Faraway Island, and Navel Rock have no square on the town map, and Marine Cave and Terra Cave
+        // move between routes, so they appear only in the list.
+        map.MoveOrigin(-4, -12);
+
+        // West: Rustboro up Route 115 to Meteor Falls and along Route 114 to Fallarbor, and down Route 104 to Petalburg.
+        map.Line([29], (12, 20), (36, 20));                           // Route 114
+        map.Area([63], 20, 20);                                       // Meteor Falls
+        map.Area([209], 28, 20);                                      // Desert Underpass, from the Fossil Maniac's house
+        map.Line([30], (12, 60), (12, 20));                           // Route 115
+        map.Line([19], (12, 60), (12, 92), (20, 92));                 // Route 104
+        map.Area([59], 12, 76);                                       // Petalburg Woods
+
+        // South-west: Petalburg to Littleroot, and across the sea to Dewford and Slateport.
+        map.Line([17], (20, 92), (44, 92));                           // Route 102
+        map.Line([16], (44, 92), (44, 108));                          // Route 101
+        map.Line([18], (44, 92), (44, 84), (76, 84));                 // Route 103
+        map.Area([210], 52, 84);                                      // Altering Cave
+        map.Line([20], (12, 92), (12, 124));                          // Route 105
+        map.Area([81], 12, 108);                                      // Island Cave
+        map.Line([21], (12, 124), (28, 124), (28, 132));              // Route 106
+        map.Area([55], 20, 132);                                      // Granite Cave
+        map.Line([22], (28, 132), (52, 132));                         // Route 107
+        map.Line([23], (52, 132), (76, 132));                         // Route 108
+        map.Area([61], 68, 132);                                      // Abandoned Ship
+        map.Line([24], (76, 132), (76, 100));                         // Route 109
+
+        // Middle: Rustboro east to Verdanturf and Mauville, and the roads north of Mauville to Fallarbor and Lavaridge.
+        map.Line([31], (12, 60), (36, 60));                           // Route 116
+        map.Passage([60], (36, 60), (44, 60), (44, 68));              // Rusturf Tunnel
+        map.Line([32], (44, 68), (76, 68));                           // Route 117
+        map.Line([25], (76, 100), (76, 68));                          // Route 110
+        map.Area([62], 84, 84);                                       // New Mauville
+        map.Line([26], (76, 68), (76, 20));                           // Route 111
+        map.Area([199], 76, 28);                                      // Mirage Tower
+        map.Area([82], 76, 36);                                       // Desert Ruins
+        map.Line([28], (36, 20), (76, 20));                           // Route 113
+        map.Line([27], (76, 44), (52, 44));                           // Route 112
+        map.Area([74], 68, 36);                                       // Fiery Path
+        map.Area([76], 52, 36);                                       // Jagged Pass
+        map.Area([198], 60, 28);                                      // Magma Hideout
+
+        // North-east: Mauville east to Fortree and Lilycove, and Mt. Pyre between them.
+        map.Line([33], (76, 68), (100, 68));                          // Route 118
+        map.Line([34], (100, 68), (100, 20), (108, 20));              // Route 119
+        map.Line([35], (108, 20), (116, 20), (116, 44));              // Route 120
+        map.Area([83], 116, 36);                                      // Ancient Tomb
+        map.Line([36], (116, 44), (160, 44));                         // Route 121
+        map.Area([57], 132, 36);                                      // Safari Zone
+        map.Line([37], (140, 44), (140, 68));                         // Route 122
+        map.Area([65], 140, 56);                                      // Mt. Pyre
+        map.Line([38], (100, 68), (140, 68));                         // Route 123
+        map.Area([66, 197], 172, 36);                                 // Team Magma's or Team Aqua's hideout
+
+        // East: the sea from Lilycove to Mossdeep, Sootopolis, and Ever Grande.
+        map.Line([39, 50], (160, 44), (180, 44), (180, 60), (204, 60)); // Route 124, with its underwater part
+        map.Line([41, 51], (180, 60), (180, 76));                     // Route 126, with its underwater part
+        map.Line([40], (204, 60), (204, 44));                         // Route 125
+        map.Area([67], 212, 44);                                      // Shoal Cave
+        map.Line([42], (204, 60), (204, 92));                         // Route 127
+        map.Line([43], (204, 92), (228, 92));                         // Route 128
+        map.Area([68], 196, 92);                                      // Seafloor Cavern
+
+        // South: the sea west from Route 128 past Pacifidlog to Slateport.
+        map.Line([44], (204, 92), (204, 100), (196, 100));            // Route 129
+        map.Line([45], (196, 100), (172, 100));                       // Route 130
+        map.Line([46], (172, 100), (148, 100));                       // Route 131
+        map.Area([85], 172, 92);                                      // Sky Pillar
+        map.Area([73], 156, 116);                                     // Southern Island
+        map.Area([58, 202], 188, 116);                                // Battle Tower or Battle Frontier, with Artisan Cave
+        map.Line([47], (148, 100), (124, 100));                       // Route 132
+        map.Line([48], (124, 100), (108, 100));                       // Route 133
+        map.Line([49], (108, 100), (76, 100));                        // Route 134
+
+        // Towns last, so they draw over the lines.
+        map.Town([4], 36, 20);                                        // Fallarbor Town
+        map.Town([11], 108, 20);                                      // Fortree City
+        map.Town([5], 52, 44);                                        // Lavaridge Town
+        map.Town([12], 160, 44);                                      // Lilycove City
+        map.Town([10], 12, 60);                                       // Rustboro City
+        map.Town([3], 44, 68);                                        // Verdanturf Town
+        map.Town([9], 76, 68);                                        // Mauville City
+        map.Town([13], 204, 60);                                      // Mossdeep City
+        map.Town([14], 180, 76);                                      // Sootopolis City
+        map.Town([7], 20, 92);                                        // Petalburg City
+        map.Town([1], 44, 92);                                        // Oldale Town
+        map.Town([15], 228, 92);                                      // Ever Grande City
+        map.Town([8], 76, 100);                                       // Slateport City
+        map.Town([6], 148, 100);                                      // Pacifidlog Town
+        map.Town([0], 44, 108);                                       // Littleroot Town
+        map.Town([2], 28, 132);                                       // Dewford Town
+
+        // Places inside a town's square on the town map, drawn after the towns so they stay visible.
+        map.Area([72], 184, 80);                                      // Cave of Origin
+        map.Area([70], 232, 84);                                      // Victory Road
+
+        return map.Build(232, 128);
     }
 
     private static RegionMap CreateJohtoAndKanto()
