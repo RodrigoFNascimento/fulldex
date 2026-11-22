@@ -69,6 +69,22 @@
 		<Setter Property="Background" Value="{StaticResource PokedexGridBrush}" />
 	</Style>
 
+	<!-- Keyboard focus draws a light gold ring that stands out on the black bars, the red grid, and the panels.
+		 Avalonia shows it only when focus moves with the keyboard, so clicking doesn't draw it. -->
+	<Style Selector=":is(Control)">
+		<Setter Property="FocusAdorner">
+			<FocusAdornerTemplate>
+				<Border BorderThickness="2"
+						BorderBrush="{StaticResource PokedexSelectedTextBrush}"
+						CornerRadius="4"
+						Margin="-2" />
+			</FocusAdornerTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="ScrollViewer.tabContent">
+		<Setter Property="Focusable" Value="True" />
+	</Style>
+
 	<Style Selector="Border.bar">
 		<Setter Property="Background" Value="{StaticResource PokedexInkBrush}" />
 		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
@@ -229,6 +245,8 @@
 		<Setter Property="CaretBrush" Value="White" />
 		<Setter Property="SelectionBrush" Value="{StaticResource PokedexSelectedBrush}" />
 		<Setter Property="SelectionForegroundBrush" Value="{StaticResource PokedexSelectedTextBrush}" />
+		<!-- The focused search box already draws a thicker gold border. -->
+		<Setter Property="FocusAdorner" Value="{x:Null}" />
 	</Style>
 	<Style Selector="TextBox.search /template/ TextBlock#PART_Watermark">
 		<Setter Property="Foreground" Value="{StaticResource PokedexMutedTextBrush}" />

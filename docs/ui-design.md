@@ -41,6 +41,18 @@ Adapt for the desktop:
 | Animations come last. | The structure and palette matter more than motion. |
 | Display options are remembered between launches, and a missing or unreadable preferences file falls back to the defaults without an error. | A preference is a convenience, so failing to read or save it shouldn't interrupt the user. See [Preferences](#preferences). |
 
+## Keyboard navigation
+
+Every part of the window works without a mouse. The keys extend the existing handling in `MainWindow` and don't go through an input-action layer, as [ADR 0002](adr/0002-desktop-only-until-a-port-is-planned.md) decides. On a Steam Deck, Steam Input can map the controls to these keys.
+
+- Tab moves through the top bar, the search box, the state filters, the species list, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
+- In the species list, Up and Down move through the species, and Left and Right switch the detail tab, so one hand can browse and compare.
+- In the detail tab bar, Left and Right switch tabs. Ctrl+Tab and Ctrl+Shift+Tab switch tabs from anywhere, wrapping around at either end.
+- When the content of a tab has focus, Up, Down, Page Up, Page Down, Home, and End scroll it. Tab moves on to the evolution stages, which Enter or Space selects.
+- Enter moves forward: from the search box to the species list, and from the species list to the detail tabs. Escape moves back: in the search box it clears the text, and anywhere else, or in an empty search box, it returns to the species list.
+- Ctrl+F (Cmd+F on macOS) focuses the search box.
+- The control with keyboard focus has a light gold ring, defined once in `PokedexTheme.axaml`. It appears only when focus moves with the keyboard. The search box shows focus with its own thicker border instead.
+
 ## Preferences
 
 The "Show unseen Pokémon" and "Show all species data" options are saved as soon as they change and restored on the next launch. Both start off on first launch.
@@ -96,7 +108,7 @@ The detail panel keeps the sprite band and the info card, and adds a row of tabs
 - **Evolution**: the chain from first stage to last, with each method in words, for example "Level 16" or "Use Thunder Stone". Selecting a stage selects that species in the list.
 - **Area**: a schematic map of the save's region, where FullDex has one, and the save's game locations as a list of area, encounter method, and level range.
 
-Each tab keeps its place when the selection changes, so you can compare species. A tab without data for the save's game, or for the current species state, isn't shown. A field the game doesn't have is left out, for example the hidden ability in Generation III and IV games. Keyboard users move between tabs with Ctrl+Tab and Ctrl+Shift+Tab, which wrap around at either end.
+Each tab keeps its place when the selection changes, so you can compare species. A tab without data for the save's game, or for the current species state, isn't shown. A field the game doesn't have is left out, for example the hidden ability in Generation III and IV games. Keyboard users move between tabs as described in [Keyboard navigation](#keyboard-navigation).
 
 `SpeciesDetailTab` lists the tabs in display order, and `MainWindowViewModel.DetailTabs` holds the tabs shown for the selected species. Info holds the Pokédex description box, followed by reference data rows. Stats holds the base stats and type effectiveness.
 

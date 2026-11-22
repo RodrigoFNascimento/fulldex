@@ -6,7 +6,9 @@ This page describes the automated checks for the Avalonia desktop application. T
 
 `MainWindow.axaml` must provide an `AutomationProperties.Name` value for every interactive control. The check also prevents literal `Text`, `Content`, and `Title` values in the view. Use a binding or a value from `FullDex.Desktop.Resources.UiText` instead.
 
-The check covers the markup contract. Verify keyboard navigation and a screen reader manually on each supported desktop platform before a release.
+Two more checks keep the [keyboard navigation](ui-design.md#keyboard-navigation) contract: the species list comes after the search box and before the detail tabs in the markup, so Tab follows that order, and every detail tab's `ScrollViewer` has the `tabContent` class, which makes it focusable and scrollable with the keyboard.
+
+The checks cover the markup contract. Verify keyboard navigation and a screen reader manually on each supported desktop platform before a release.
 
 ## Localization
 

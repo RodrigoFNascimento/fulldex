@@ -174,6 +174,82 @@
 			<Grid IsVisible="{Binding HasProgress}"
 				  ColumnDefinitions="5*,7*"
 				  Margin="0,20,0,16">
+				<!-- The species list comes before the detail panel so that Tab reaches it right after the search bar. -->
+				<Border Grid.Column="1"
+						Classes="card"
+						IsVisible="{Binding HasNoMatches}"
+						HorizontalAlignment="Center"
+						VerticalAlignment="Center">
+					<TextBlock Text="{x:Static resources:UiText.NoMatchingSpecies}"
+							   TextWrapping="Wrap" />
+				</Border>
+				<ListBox x:Name="SpeciesList"
+						 Grid.Column="1"
+						 Classes="species"
+						 IsVisible="{Binding !HasNoMatches}"
+						 ItemsSource="{Binding VisibleSpecies}"
+						 SelectedItem="{Binding SelectedSpecies}"
+						 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesStates}">
+					<ListBox.ItemTemplate>
+						<DataTemplate x:DataType="local:SpeciesStateViewModel">
+							<Grid ColumnDefinitions="*,16"
+								  Height="48"
+								  automation:AutomationProperties.Name="{Binding AccessibleName}">
+								<Border Grid.Column="0" Classes="rowFill" />
+								<Path Grid.Column="1"
+									  Classes="rowFill"
+									  Data="M0,0 L1,0 L0,1 Z"
+									  Stretch="Fill" />
+								<Grid Grid.Column="0"
+									  ColumnDefinitions="72,28,52,*"
+									  Margin="6,0,0,0">
+									<Border Grid.Column="0"
+											Classes="iconFrame"
+											IsVisible="{Binding ShowsIdentity}">
+										<Image Source="{Binding Sprite}"
+											   Classes.revealedUnseen="{Binding IsRevealedUnseen}"
+											   RenderOptions.BitmapInterpolationMode="None"
+											   Width="68"
+											   Height="56"
+											   Margin="0,-12,0,0"
+											   Stretch="Uniform" />
+									</Border>
+									<Panel Grid.Column="1"
+										   Width="18"
+										   Height="18"
+										   VerticalAlignment="Center">
+										<Ellipse Classes="notSeenMarker"
+												 IsVisible="{Binding IsNotSeen}" />
+										<Ellipse Classes="seenMarker"
+												 IsVisible="{Binding IsSeenOnly}" />
+										<Panel IsVisible="{Binding IsCaught}">
+											<Ellipse Fill="White" />
+											<Path Data="M0,9 A9,9 0 0 1 18,9 Z"
+												  Fill="{StaticResource PokedexBallRedBrush}" />
+											<Rectangle Height="2"
+													   Fill="{StaticResource PokedexInkBrush}" />
+											<Ellipse Width="7"
+													 Height="7"
+													 Fill="White"
+													 Stroke="{StaticResource PokedexInkBrush}"
+													 StrokeThickness="1.5" />
+										</Panel>
+									</Panel>
+									<TextBlock Grid.Column="2"
+											   Classes="rowText"
+											   Classes.notSeen="{Binding IsNotSeen}"
+											   Text="{Binding NumberText}" />
+									<TextBlock Grid.Column="3"
+											   Classes="rowText"
+											   Classes.notSeen="{Binding IsNotSeen}"
+											   Text="{Binding DisplayName}"
+											   TextTrimming="CharacterEllipsis" />
+								</Grid>
+							</Grid>
+						</DataTemplate>
+					</ListBox.ItemTemplate>
+				</ListBox>
+
 				<Grid Grid.Column="0"
 					  Margin="0,0,24,0">
 					<Grid.RowDefinitions>
@@ -275,7 +351,8 @@
 					</Border>
 					<Border Grid.Row="2"
 							Classes="tabBar">
-						<ListBox Classes="detailTabs"
+						<ListBox x:Name="DetailTabList"
+								 Classes="detailTabs"
 								 ItemsSource="{Binding DetailTabs}"
 								 SelectedItem="{Binding SelectedDetailTab}"
 								 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesDetailTabs}">
@@ -294,7 +371,7 @@
 					<Border Grid.Row="3"
 							Classes="descriptionBox"
 							IsVisible="{Binding IsInfoTabSelected}">
-						<ScrollViewer>
+						<ScrollViewer Classes="tabContent">
 							<StackPanel Spacing="10"
 										Margin="0,0,8,0">
 								<TextBlock Text="{Binding SelectedSpeciesInfo.Description}"
@@ -327,7 +404,7 @@
 					<Border Grid.Row="3"
 							Classes="statsBox"
 							IsVisible="{Binding IsStatsTabSelected}">
-						<ScrollViewer>
+						<ScrollViewer Classes="tabContent">
 							<StackPanel Spacing="12"
 										Margin="0,0,8,0">
 								<StackPanel Spacing="4"
@@ -414,7 +491,7 @@
 					<Border Grid.Row="3"
 							Classes="statsBox"
 							IsVisible="{Binding IsMovesTabSelected}">
-						<ScrollViewer>
+						<ScrollViewer Classes="tabContent">
 							<ItemsControl ItemsSource="{Binding SelectedSpeciesMoves.Sections, FallbackValue={x:Null}}"
 										  Margin="0,0,8,0"
 										  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesMoves}">
@@ -477,7 +554,7 @@
 					<Border Grid.Row="3"
 							Classes="statsBox"
 							IsVisible="{Binding IsEvolutionTabSelected}">
-						<ScrollViewer>
+						<ScrollViewer Classes="tabContent">
 							<StackPanel Spacing="4"
 										Margin="0,0,8,0">
 								<ItemsControl ItemsSource="{Binding SelectedSpeciesEvolution.Stages, FallbackValue={x:Null}}"
@@ -518,7 +595,7 @@
 					<Border Grid.Row="3"
 							Classes="statsBox"
 							IsVisible="{Binding IsAreaTabSelected}">
-						<ScrollViewer>
+						<ScrollViewer Classes="tabContent">
 							<StackPanel Margin="0,0,8,0">
 								<local:RegionMapView Map="{Binding SelectedSpeciesLocations.Map, FallbackValue={x:Null}}"
 													 IsVisible="{Binding SelectedSpeciesLocations.HasMap, FallbackValue=False}"
@@ -558,80 +635,6 @@
 						</ScrollViewer>
 					</Border>
 				</Grid>
-
-				<Border Grid.Column="1"
-						Classes="card"
-						IsVisible="{Binding HasNoMatches}"
-						HorizontalAlignment="Center"
-						VerticalAlignment="Center">
-					<TextBlock Text="{x:Static resources:UiText.NoMatchingSpecies}"
-							   TextWrapping="Wrap" />
-				</Border>
-				<ListBox Grid.Column="1"
-						 Classes="species"
-						 IsVisible="{Binding !HasNoMatches}"
-						 ItemsSource="{Binding VisibleSpecies}"
-						 SelectedItem="{Binding SelectedSpecies}"
-						 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesStates}">
-					<ListBox.ItemTemplate>
-						<DataTemplate x:DataType="local:SpeciesStateViewModel">
-							<Grid ColumnDefinitions="*,16"
-								  Height="48"
-								  automation:AutomationProperties.Name="{Binding AccessibleName}">
-								<Border Grid.Column="0" Classes="rowFill" />
-								<Path Grid.Column="1"
-									  Classes="rowFill"
-									  Data="M0,0 L1,0 L0,1 Z"
-									  Stretch="Fill" />
-								<Grid Grid.Column="0"
-									  ColumnDefinitions="72,28,52,*"
-									  Margin="6,0,0,0">
-									<Border Grid.Column="0"
-											Classes="iconFrame"
-											IsVisible="{Binding ShowsIdentity}">
-										<Image Source="{Binding Sprite}"
-											   Classes.revealedUnseen="{Binding IsRevealedUnseen}"
-											   RenderOptions.BitmapInterpolationMode="None"
-											   Width="68"
-											   Height="56"
-											   Margin="0,-12,0,0"
-											   Stretch="Uniform" />
-									</Border>
-									<Panel Grid.Column="1"
-										   Width="18"
-										   Height="18"
-										   VerticalAlignment="Center">
-										<Ellipse Classes="notSeenMarker"
-												 IsVisible="{Binding IsNotSeen}" />
-										<Ellipse Classes="seenMarker"
-												 IsVisible="{Binding IsSeenOnly}" />
-										<Panel IsVisible="{Binding IsCaught}">
-											<Ellipse Fill="White" />
-											<Path Data="M0,9 A9,9 0 0 1 18,9 Z"
-												  Fill="{StaticResource PokedexBallRedBrush}" />
-											<Rectangle Height="2"
-													   Fill="{StaticResource PokedexInkBrush}" />
-											<Ellipse Width="7"
-													 Height="7"
-													 Fill="White"
-													 Stroke="{StaticResource PokedexInkBrush}"
-													 StrokeThickness="1.5" />
-										</Panel>
-									</Panel>
-									<TextBlock Grid.Column="2"
-											   Classes="rowText"
-											   Classes.notSeen="{Binding IsNotSeen}"
-											   Text="{Binding NumberText}" />
-									<TextBlock Grid.Column="3"
-											   Classes="rowText"
-											   Classes.notSeen="{Binding IsNotSeen}"
-											   Text="{Binding DisplayName}"
-											   TextTrimming="CharacterEllipsis" />
-								</Grid>
-							</Grid>
-						</DataTemplate>
-					</ListBox.ItemTemplate>
-				</ListBox>
 			</Grid>
 		</Panel>
 	</DockPanel>

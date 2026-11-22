@@ -1,6 +1,8 @@
+using Avalonia;
 using Avalonia.Input;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using Avalonia.VisualTree;
 using FullDex.Application;
 using FullDex.Desktop.Resources;
 
@@ -71,16 +73,17 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Moves focus to the species search box when the user presses Ctrl+F (Cmd+F on macOS), and switches detail tabs
-    /// when the user presses Ctrl+Tab or Ctrl+Shift+Tab.
+    /// Handles the window's keyboard shortcuts for keys that the focused control leaves unhandled.
     /// </summary>
+    /// <remarks>
+    /// Ctrl+F (Cmd+F on macOS) focuses the search box. Ctrl+Tab and Ctrl+Shift+Tab switch detail tabs anywhere, and
+    /// Left and Right switch them from the species list. Enter in the species list moves to the detail tabs, and
+    /// Escape returns to the species list. Arrow, page, Home, and End keys scroll a focused detail tab.
+    /// </remarks>
     /// <param name="e">The key event data.</param>
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        var isTabShortcut = e.Key == Key.Tab
-            && (e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift));
-        if (isTabShortcut && ViewModel.HasProgress
-            && ViewModel.SelectAdjacentDetailTab(forward: !e.KeyModifiers.HasFlag(KeyModifiers.Shift)))
+        if (ViewModel.HasProgress && HandleProgressKey(e))
         {
             e.Handled = true;
             return;
@@ -99,12 +102,101 @@ public partial class MainWindow : Window
         base.OnKeyDown(e);
     }
 
+    private bool HandleProgressKey(KeyEventArgs e)
+    {
+        var focused = FocusManager?.GetFocusedElement() as Visual;
+        var inSpeciesList = focused is not null && SpeciesList.IsVisualAncestorOf(focused);
+        var inDetailTabs = focused is not null && DetailTabList.IsVisualAncestorOf(focused);
+
+        var isTabShortcut = e.Key == Key.Tab
+            && (e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift));
+        var isListArrow = inSpeciesList && e.KeyModifiers == KeyModifiers.None && e.Key is Key.Left or Key.Right;
+        if (isTabShortcut || isListArrow)
+        {
+            var forward = isTabShortcut ? !e.KeyModifiers.HasFlag(KeyModifiers.Shift) : e.Key == Key.Right;
+            if (!ViewModel.SelectAdjacentDetailTab(forward))
+            {
+                return false;
+            }
+
+            if (inDetailTabs)
+            {
+                FocusSelectedItem(DetailTabList);
+            }
+
+            return true;
+        }
+
+        if (e.KeyModifiers != KeyModifiers.None)
+        {
+            return false;
+        }
+
+        if (e.Key == Key.Enter && inSpeciesList)
+        {
+            return FocusSelectedItem(DetailTabList);
+        }
+
+        if (e.Key == Key.Escape && !inSpeciesList)
+        {
+            return FocusSelectedItem(SpeciesList);
+        }
+
+        return focused is ScrollViewer scrollViewer
+            && scrollViewer.Classes.Contains("tabContent")
+            && Scroll(scrollViewer, e.Key);
+    }
+
+    private static bool Scroll(ScrollViewer scrollViewer, Key key)
+    {
+        switch (key)
+        {
+            case Key.Up:
+                scrollViewer.LineUp();
+                return true;
+            case Key.Down:
+                scrollViewer.LineDown();
+                return true;
+            case Key.PageUp:
+                scrollViewer.PageUp();
+                return true;
+            case Key.PageDown:
+                scrollViewer.PageDown();
+                return true;
+            case Key.Home:
+                scrollViewer.ScrollToHome();
+                return true;
+            case Key.End:
+                scrollViewer.ScrollToEnd();
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private static bool FocusSelectedItem(ListBox listBox)
+    {
+        if (!listBox.IsEffectivelyVisible || listBox.SelectedItem is not { } item)
+        {
+            return false;
+        }
+
+        listBox.ScrollIntoView(item);
+        return listBox.ContainerFromItem(item) is { } container
+            ? container.Focus(NavigationMethod.Tab)
+            : listBox.Focus(NavigationMethod.Tab);
+    }
+
     private void SearchBox_OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape && !string.IsNullOrEmpty(SearchBox.Text))
         {
             SearchBox.Text = string.Empty;
             e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
+        {
+            e.Handled = FocusSelectedItem(SpeciesList);
         }
     }
 

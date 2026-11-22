@@ -58,6 +58,44 @@ public sealed class DesktopQualityChecks
         Assert.Empty(literalValues);
     }
 
+    /// <summary>Verifies Tab moves from the search bar to the species list, then to the detail tabs and their content.</summary>
+    [Fact]
+    public void Tab_order_follows_search_list_and_detail_panel()
+    {
+        // Arrange
+        var document = LoadMainWindowMarkup();
+        var namedElements = document.Descendants()
+            .Select(element => element.Attributes().FirstOrDefault(attribute => attribute.Name.LocalName == "Name")?.Value)
+            .Where(name => name is not null)
+            .ToList();
+
+        // Act
+        var searchIndex = namedElements.IndexOf("SearchBox");
+        var listIndex = namedElements.IndexOf("SpeciesList");
+        var tabsIndex = namedElements.IndexOf("DetailTabList");
+
+        // Assert
+        Assert.True(searchIndex >= 0 && listIndex > searchIndex && tabsIndex > listIndex);
+    }
+
+    /// <summary>Verifies every detail tab's content can take keyboard focus, so it can be scrolled with the keyboard.</summary>
+    [Fact]
+    public void Detail_tab_content_scrolls_with_the_keyboard()
+    {
+        // Arrange
+        var document = LoadMainWindowMarkup();
+
+        // Act
+        var scrollViewers = document.Descendants()
+            .Where(element => element.Name.LocalName == "ScrollViewer")
+            .Select(element => (string?)element.Attribute("Classes"))
+            .ToArray();
+
+        // Assert
+        Assert.Equal(5, scrollViewers.Length);
+        Assert.All(scrollViewers, classes => Assert.Equal("tabContent", classes));
+    }
+
     /// <summary>Verifies the neutral and Spanish resource values are available.</summary>
     [Fact]
     public void Localization_resources_provide_neutral_and_spanish_values()
