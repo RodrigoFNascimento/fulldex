@@ -9,9 +9,10 @@ FullDex draws one schematic, subway-style map per region for the Area tab. The p
 
 ## Rules
 
-These were settled with the project owner while drawing Black 2 and White 2. Don't re-decide them.
+These were settled with the project owner while drawing Black 2 and White 2, and HeartGold and SoulSilver. Don't re-decide them.
 
 - **Follow the in-game town map.** Take positions and connections from a screenshot of the game's own town map, not from fan maps or wikis. Draw them in FullDex's own style: straight lines, plain circles and dots. Never copy, trace, or commit the game's artwork.
+- **Straighten the layout around the towns.** The in-game town map draws towns as large squares, but FullDex draws them as dots on the lines. Routes that meet at a town's square meet at its dot, and routes that pass through a town go straight through it: Routes 41 and 47 are one line with Cianwood City in the middle, and Routes 34 and 35 are one line with Goldenrod City in the middle. Keep lines horizontal or vertical, and put towns that share a row or column on the in-game map on the same line. Keep the in-game map's turns only where its routes really turn. The result should still sit on the in-game squares when you run `compare`.
 - **No names on the map.** The in-game town map has none either. The list below the map names the places.
 - **Towns and places with encounters only.** Draw every town, with or without encounters. Draw any other place only if FullDex lists encounters there. Leave out places without encounters, such as story-only buildings, event places, and item-only places.
 - **Places the town map doesn't show stay in the list only.** For example, Nature Preserve is reached only by plane, and Hidden Grottos share one location number. Add them to the test's left-out list (see Tests).
@@ -26,8 +27,8 @@ These were settled with the project owner while drawing Black 2 and White 2. Don
 Each step is cheap if done in order. Most of the Black 2 and White 2 cost came from confirming placements one screenshot at a time, so batch the questions.
 
 1. **List what must be on the map.** Run `places <game>` (see Tools). It lists every place with encounters, with its location number and species count. Everything on it must end up on the map, in a town, or on the test's left-out list.
-2. **Get one clean screenshot** of the in-game town map from the project owner. Save it under the ignored `design-references/<game>/` folder. Its pixel size becomes the map's coordinate space, for example `map.Build(1275, 835)` for a 1275 × 835 screenshot, so positions can be read straight from it.
-3. **Label the screenshot.** Write each square, circle, and line segment you can see, as `<number> <x> <y>`, to a points file in the scratchpad. Run `labels` to number them on the screenshot, and send the image to the project owner. Ask them to reply with which place each number is, for example "7 = Rock Tunnel". Ask for a cursor screenshot only for the few numbers they can't name. When a number has no encounters, it stays off the map.
+2. **Get one clean screenshot** of the in-game town map from the project owner. Save it under the ignored `design-references/<game>/` folder, and keep it there until the map is done, because `compare` needs it. Its pixel size becomes the map's coordinate space, for example `map.Build(1275, 835)` for a 1275 × 835 screenshot, so positions can be read straight from it.
+3. **Label the screenshot.** Write each square, circle, and line segment you can see, as `<number> <x> <y>`, to a points file in the scratchpad. Run `labels` to number them on the screenshot, and send the image to the project owner. Ask them to reply with which place each number is, for example "7 = Rock Tunnel", or to give you an annotated map of the region that names the places. Use an annotated map, such as a fan-made one, only to name the numbered points; positions still come from the in-game screenshot. Ask for a cursor screenshot only for the few numbers that are still unnamed. When a number has no encounters, it stays off the map.
 4. **Draw the layout** in `SchematicRegionMaps.cs`, with one `Create<Region>` method per region and a comment naming each line and stop. Draw lines first and towns last, so towns draw on top.
 5. **Check it.** Run `compare` to draw the map over the screenshot, and look at the result. Every circle and dot should sit on its in-game square. Run `preview` for two or three species with many places to see the highlight.
 6. **Run the map tests** (see Tests) and fix anything they report.
