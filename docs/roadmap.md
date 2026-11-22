@@ -71,3 +71,31 @@ Each entry adds a schematic, subway-style map of the game's region to the Area t
 - [x] HeartGold and SoulSilver: Johto and Kanto.
 - [x] Black and White: Unova.
 - [x] Black 2 and White 2: Unova.
+
+## Nintendo 3DS games
+
+Support for the mainline Nintendo 3DS games: X and Y, Omega Ruby and Alpha Sapphire, Sun and Moon, and Ultra Sun and Ultra Moon. PKHeX.Core reads their saves and bundles their per-game data, and PokéAPI has their Pokédex entries, move data, and regional Pokédexes. The species keep the PokéSprite pixel-art sprites, which already cover every species of these games, so the look doesn't change. 3D models aren't used, because they have no documented redistribution terms.
+
+### Groundwork
+
+- [ ] Separate the game family from its regional Pokédex, so that one family can have several regional Pokédexes. Kalos has three (Central, Coastal, and Mountain), and Alola has the Alola Pokédex and four island Pokédexes. Today `RegionalPokedex` also identifies the game in the type chart, learnsets, locations, evolutions, personal tables, PokéAPI version groups, view options, and region maps.
+- [ ] Let the Pokédex view selector list more than one regional Pokédex, for example National, Central Kalos, Coastal Kalos, and Mountain Kalos.
+- [ ] Add the Generation VI type chart, with the Fairy type and without Steel resisting Ghost and Dark.
+- [ ] Strip accents from PokéSprite names, so that Flabébé loads `flabebe.png`.
+- [ ] Define the supported Nintendo 3DS save families, sizes, and detection rules in a support contract, add a Nintendo 3DS platform, and document how users get a save from the console or an emulator.
+
+### Save support and species data
+
+Each entry reads the family's saves, maps its seen and caught flags, records which game of the pair created the save, and wires the species reference data of that game: base stats, abilities, training and breeding values, learnsets, evolutions with their methods, and game locations with their encounter methods.
+
+- [ ] X and Y, including hordes, ambush encounters, and the evolution methods new in Generation VI, such as affection, holding the console upside down, rain, and a Dark-type party member. Friend Safari depends on the player, so it's left out.
+- [ ] Omega Ruby and Alpha Sapphire, including DexNav and hidden encounters.
+- [ ] Sun and Moon, including SOS and Island Scan encounters, and the game-specific evolutions of Cosmoem and Rockruff. Decide whether species with an Alolan form show that form's data, since the [UI design](ui-design.md) doesn't show forms.
+- [ ] Ultra Sun and Ultra Moon, including Ultra Wormhole encounters and the expanded move tutors.
+
+### Region maps
+
+- [ ] X and Y: Kalos.
+- [ ] Omega Ruby and Alpha Sapphire: Hoenn, adapted from the Ruby and Sapphire map.
+- [ ] Sun and Moon: Alola, with its four islands.
+- [ ] Ultra Sun and Ultra Moon: Alola.
