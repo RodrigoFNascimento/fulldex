@@ -26,6 +26,9 @@ tests/
   FullDex.Domain.Tests/
   FullDex.Application.Tests/
   FullDex.Infrastructure.Tests/
+  FullDex.Architecture.Tests/  Dependency-rule checks
+tools/
+  FullDex.RegionMapTools/  Developer commands for drawing and checking region maps
 docs/                      Architecture and contributor documentation
 ```
 
