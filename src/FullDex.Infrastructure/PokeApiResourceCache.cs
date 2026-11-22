@@ -19,15 +19,38 @@ internal sealed class PokeApiResourceCache(HttpClient httpClient, string cacheDi
     /// <param name="isInvalid">Tells whether an exception thrown by <paramref name="parse"/> marks an invalid document.</param>
     /// <param name="cancellationToken">The token used to cancel the request.</param>
     /// <returns>The parsed resource.</returns>
-    public async Task<T> GetAsync<T>(
+    public Task<T> GetAsync<T>(
         string resource,
         int id,
         Func<string, string> reduce,
         Func<string, T> parse,
         Func<Exception, bool> isInvalid,
+        CancellationToken cancellationToken) =>
+        GetAsync(
+            $"{resource}-{id}",
+            async token => reduce(await DownloadAsync($"{resource}/{id}/", token).ConfigureAwait(false)),
+            parse,
+            isInvalid,
+            cancellationToken);
+
+    /// <summary>
+    /// Gets a document from the disk cache, or loads, parses, and caches it.
+    /// </summary>
+    /// <typeparam name="T">The parsed document.</typeparam>
+    /// <param name="cacheName">The cache file name without its extension, unique within the cache directory.</param>
+    /// <param name="load">Downloads the document, usually with <see cref="DownloadAsync"/>, and keeps only the fields FullDex uses.</param>
+    /// <param name="parse">Parses and validates a cached document, throwing when it's invalid.</param>
+    /// <param name="isInvalid">Tells whether an exception thrown by <paramref name="parse"/> marks an invalid document.</param>
+    /// <param name="cancellationToken">The token used to cancel the request.</param>
+    /// <returns>The parsed document.</returns>
+    public async Task<T> GetAsync<T>(
+        string cacheName,
+        Func<CancellationToken, Task<string>> load,
+        Func<string, T> parse,
+        Func<Exception, bool> isInvalid,
         CancellationToken cancellationToken)
     {
-        var cachePath = Path.Combine(cacheDirectory, $"{resource}-{id}.json");
+        var cachePath = Path.Combine(cacheDirectory, $"{cacheName}.json");
         try
         {
             return parse(await File.ReadAllTextAsync(cachePath, cancellationToken).ConfigureAwait(false));
@@ -36,13 +59,19 @@ internal sealed class PokeApiResourceCache(HttpClient httpClient, string cacheDi
         {
         }
 
-        var reduced = reduce(await DownloadAsync($"{resource}/{id}/", cancellationToken).ConfigureAwait(false));
-        var result = parse(reduced);
-        await TryWriteAsync(cachePath, reduced, cancellationToken).ConfigureAwait(false);
+        var document = await load(cancellationToken).ConfigureAwait(false);
+        var result = parse(document);
+        await TryWriteAsync(cachePath, document, cancellationToken).ConfigureAwait(false);
         return result;
     }
 
-    private async Task<string> DownloadAsync(string relativePath, CancellationToken cancellationToken)
+    /// <summary>
+    /// Downloads a PokéAPI response body.
+    /// </summary>
+    /// <param name="relativePath">The path relative to <see cref="PokeApiSpeciesDetailsProvider.ApiRoot"/>, for example <c>move/1/</c>.</param>
+    /// <param name="cancellationToken">The token used to cancel the request.</param>
+    /// <returns>The response body.</returns>
+    public async Task<string> DownloadAsync(string relativePath, CancellationToken cancellationToken)
     {
         try
         {

@@ -15,13 +15,7 @@ namespace FullDex.Infrastructure;
 /// </remarks>
 public sealed class PokeApiRegionalPokedexProvider : IRegionalPokedexProvider
 {
-    /// <summary>
-    /// The base address of the PokéAPI Pokédex resource.
-    /// </summary>
-    public static readonly Uri PokedexEndpoint = new("https://pokeapi.co/api/v2/pokedex/");
-
-    private readonly HttpClient httpClient;
-    private readonly string cacheDirectory;
+    private readonly PokeApiResourceCache cache;
     private readonly ConcurrentDictionary<RegionalPokedex, IReadOnlyList<RegionalPokedexEntry>> memoryCache = new();
 
     /// <summary>
@@ -31,9 +25,14 @@ public sealed class PokeApiRegionalPokedexProvider : IRegionalPokedexProvider
     /// <param name="cacheDirectory">The directory that stores cached PokéAPI responses.</param>
     public PokeApiRegionalPokedexProvider(HttpClient httpClient, string cacheDirectory)
     {
-        this.httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        ArgumentNullException.ThrowIfNull(httpClient);
         ArgumentException.ThrowIfNullOrWhiteSpace(cacheDirectory);
-        this.cacheDirectory = cacheDirectory;
+        cache = new PokeApiResourceCache(
+            httpClient,
+            cacheDirectory,
+            (message, inner) => inner is null
+                ? new RegionalPokedexUnavailableException(message)
+                : new RegionalPokedexUnavailableException(message, inner));
     }
 
     /// <inheritdoc />
@@ -47,14 +46,12 @@ public sealed class PokeApiRegionalPokedexProvider : IRegionalPokedexProvider
         }
 
         var slug = GetSlug(pokedex);
-        var cachePath = Path.Combine(cacheDirectory, $"pokedex-{slug}.json");
-        var entries = await TryReadCacheAsync(cachePath, cancellationToken).ConfigureAwait(false);
-        if (entries is null)
-        {
-            var json = await DownloadAsync(slug, cancellationToken).ConfigureAwait(false);
-            entries = Parse(json);
-            await TryWriteCacheAsync(cachePath, json, cancellationToken).ConfigureAwait(false);
-        }
+        var entries = await cache.GetAsync(
+            $"pokedex-{slug}",
+            token => cache.DownloadAsync($"pokedex/{slug}/", token),
+            Parse,
+            exception => exception is RegionalPokedexUnavailableException,
+            cancellationToken).ConfigureAwait(false);
 
         memoryCache[pokedex] = entries;
         return entries;
@@ -143,65 +140,4 @@ public sealed class PokeApiRegionalPokedexProvider : IRegionalPokedexProvider
     }
 
     private static RegionalPokedexUnavailableException Invalid(string message) => new(message);
-
-    private async Task<string> DownloadAsync(string slug, CancellationToken cancellationToken)
-    {
-        try
-        {
-            return await httpClient
-                .GetStringAsync(new Uri(PokedexEndpoint, $"{slug}/"), cancellationToken)
-                .ConfigureAwait(false);
-        }
-        catch (HttpRequestException exception)
-        {
-            throw new RegionalPokedexUnavailableException("PokéAPI could not be reached.", exception);
-        }
-        catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
-        {
-            throw new RegionalPokedexUnavailableException("PokéAPI did not respond in time.", exception);
-        }
-    }
-
-    private static async Task<IReadOnlyList<RegionalPokedexEntry>?> TryReadCacheAsync(
-        string cachePath,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            var json = await File.ReadAllTextAsync(cachePath, cancellationToken).ConfigureAwait(false);
-            return Parse(json);
-        }
-        catch (Exception exception) when (exception is IOException
-            or UnauthorizedAccessException
-            or RegionalPokedexUnavailableException)
-        {
-            return null;
-        }
-    }
-
-    private async Task TryWriteCacheAsync(string cachePath, string json, CancellationToken cancellationToken)
-    {
-        var temporaryPath = $"{cachePath}.{Guid.NewGuid():N}.tmp";
-        try
-        {
-            Directory.CreateDirectory(cacheDirectory);
-            await File.WriteAllTextAsync(temporaryPath, json, cancellationToken).ConfigureAwait(false);
-            File.Move(temporaryPath, cachePath, overwrite: true);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            TryDelete(temporaryPath);
-        }
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            File.Delete(path);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-        }
-    }
 }

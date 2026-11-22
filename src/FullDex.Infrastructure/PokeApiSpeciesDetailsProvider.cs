@@ -26,8 +26,7 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
 
     private static readonly string[] Numerals = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"];
 
-    private readonly HttpClient httpClient;
-    private readonly string cacheDirectory;
+    private readonly PokeApiResourceCache cache;
     private readonly ConcurrentDictionary<int, SpeciesRecord> memoryCache = new();
 
     /// <summary>
@@ -37,9 +36,14 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
     /// <param name="cacheDirectory">The directory that stores cached species entries.</param>
     public PokeApiSpeciesDetailsProvider(HttpClient httpClient, string cacheDirectory)
     {
-        this.httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+        ArgumentNullException.ThrowIfNull(httpClient);
         ArgumentException.ThrowIfNullOrWhiteSpace(cacheDirectory);
-        this.cacheDirectory = cacheDirectory;
+        cache = new PokeApiResourceCache(
+            httpClient,
+            cacheDirectory,
+            (message, inner) => inner is null
+                ? new SpeciesDetailsUnavailableException(message)
+                : new SpeciesDetailsUnavailableException(message, inner));
     }
 
     /// <inheritdoc />
@@ -290,87 +294,22 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
             return cachedRecord;
         }
 
-        var cachePath = Path.Combine(cacheDirectory, $"species-{speciesId}.json");
-        var record = await TryReadCacheAsync(cachePath, speciesId, cancellationToken).ConfigureAwait(false);
-        if (record is null)
-        {
-            var speciesJson = await DownloadAsync($"pokemon-species/{speciesId}/", cancellationToken).ConfigureAwait(false);
-            var pokemonJson = await DownloadAsync($"pokemon/{speciesId}/", cancellationToken).ConfigureAwait(false);
-            var combined = Combine(speciesJson, pokemonJson);
-            record = Parse(combined);
-            if (record.SpeciesId != speciesId)
-            {
-                throw Invalid("The response describes a different species.");
-            }
-
-            await TryWriteCacheAsync(cachePath, combined, cancellationToken).ConfigureAwait(false);
-        }
-
+        var record = await cache.GetAsync(
+            $"species-{speciesId}",
+            async token => Combine(
+                await cache.DownloadAsync($"pokemon-species/{speciesId}/", token).ConfigureAwait(false),
+                await cache.DownloadAsync($"pokemon/{speciesId}/", token).ConfigureAwait(false)),
+            json => Parse(json, speciesId),
+            exception => exception is SpeciesDetailsUnavailableException,
+            cancellationToken).ConfigureAwait(false);
         memoryCache[speciesId] = record;
         return record;
     }
 
-    private async Task<string> DownloadAsync(string relativePath, CancellationToken cancellationToken)
+    private static SpeciesRecord Parse(string json, int speciesId)
     {
-        try
-        {
-            return await httpClient
-                .GetStringAsync(new Uri(ApiRoot, relativePath), cancellationToken)
-                .ConfigureAwait(false);
-        }
-        catch (HttpRequestException exception)
-        {
-            throw new SpeciesDetailsUnavailableException("PokéAPI could not be reached.", exception);
-        }
-        catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
-        {
-            throw new SpeciesDetailsUnavailableException("PokéAPI did not respond in time.", exception);
-        }
-    }
-
-    private static async Task<SpeciesRecord?> TryReadCacheAsync(
-        string cachePath,
-        int speciesId,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            var json = await File.ReadAllTextAsync(cachePath, cancellationToken).ConfigureAwait(false);
-            var record = Parse(json);
-            return record.SpeciesId == speciesId ? record : null;
-        }
-        catch (Exception exception) when (exception is IOException
-            or UnauthorizedAccessException
-            or SpeciesDetailsUnavailableException)
-        {
-            return null;
-        }
-    }
-
-    private async Task TryWriteCacheAsync(string cachePath, string json, CancellationToken cancellationToken)
-    {
-        var temporaryPath = $"{cachePath}.{Guid.NewGuid():N}.tmp";
-        try
-        {
-            Directory.CreateDirectory(cacheDirectory);
-            await File.WriteAllTextAsync(temporaryPath, json, cancellationToken).ConfigureAwait(false);
-            File.Move(temporaryPath, cachePath, overwrite: true);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            TryDelete(temporaryPath);
-        }
-    }
-
-    private static void TryDelete(string path)
-    {
-        try
-        {
-            File.Delete(path);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-        }
+        var record = Parse(json);
+        return record.SpeciesId == speciesId ? record : throw Invalid("The response describes a different species.");
     }
 
     [GeneratedRegex(@"­\s+")]
