@@ -25,6 +25,10 @@ dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
 
 Run the narrowest test project first while developing a component, then run the full solution test suite before opening a pull request.
 
+## Continuous integration
+
+The [CI workflow](../.github/workflows/ci.yml) restores, builds, and tests the solution in the Release configuration on Windows, Linux, and macOS, because the desktop project publishes for all three. It runs on every pull request and on every push to `main`, and you can start it by hand from the Actions tab. A failure on one operating system doesn't cancel the others, so each run shows which platforms are affected.
+
 The `tools/FullDex.RegionMapTools` console project lists a game's places with encounters and draws previews of the region maps. See the region-maps skill in [.claude/skills/region-maps](../.claude/skills/region-maps/SKILL.md) for its commands and the map workflow.
 
 Treat compiler warnings as issues: address every warning introduced by the latest changes before finishing, and verify the result with a build.

@@ -76,7 +76,7 @@ Each entry adds a schematic, subway-style map of the game's region to the Area t
 
 Each item improves the desktop app on its own and also makes a future port easier. Work that only a port needs isn't listed here. See [ADR 0002](adr/0002-desktop-only-until-a-port-is-planned.md) for the decision and [other platforms](platform-ports.md) for the assessment. Keep each item to its simplest version.
 
-- [ ] Add continuous integration that runs `dotnet build` and `dotnet test` on Windows, Linux, and macOS, because the desktop project publishes for all three.
+- [x] Add continuous integration that runs `dotnet build` and `dotnet test` on Windows, Linux, and macOS, because the desktop project publishes for all three.
 - [ ] Move `PokeApiRegionalPokedexProvider` and `PokeApiSpeciesDetailsProvider` onto `PokeApiResourceCache`, so that one file cache replaces their own copies of the read, write, and cleanup logic. Keep the cache file-based.
 - [ ] Add full keyboard navigation: arrow keys through the species list and detail tabs, consistent Enter and Esc behavior, a logical tab order, and visible focus styles. Extend the existing key handling in `MainWindow` without an input-action layer.
 - [ ] Make information that appears only on hover or in a tooltip available without hovering.

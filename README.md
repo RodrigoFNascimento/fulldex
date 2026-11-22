@@ -30,6 +30,7 @@ tests/
 tools/
   FullDex.RegionMapTools/  Developer commands for drawing and checking region maps
 docs/                      Architecture and contributor documentation
+.github/workflows/         Continuous integration on Windows, Linux, and macOS
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) to contribute, [docs/architecture.md](docs/architecture.md) for dependency direction, and [docs/development.md](docs/development.md) for detailed local setup and supported save-format work.
