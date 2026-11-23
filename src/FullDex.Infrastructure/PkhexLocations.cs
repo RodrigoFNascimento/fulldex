@@ -24,6 +24,14 @@ internal static class PkhexLocations
     private const int XYSuperRodSlot = 76;
     private const int XYTableLength = 79;
 
+    // An Omega Ruby and Alpha Sapphire area keeps the game's slot table: 24 walking slots in grass and tall grass, 3 slots
+    // of hidden Pokémon that only the DexNav finds, then 5 surfing and 3 slots for each rod. Rock Smash has its own area.
+    private const int OmegaRubyAlphaSapphireDexNavSlot = 24;
+    private const int OmegaRubyAlphaSapphireSurfSlot = 27;
+    private const int OmegaRubyAlphaSapphireOldRodSlot = 32;
+    private const int OmegaRubyAlphaSapphireGoodRodSlot = 35;
+    private const int OmegaRubyAlphaSapphireSuperRodSlot = 38;
+
     /// <summary>
     /// Lists the areas and encounter methods of a species in the save's game.
     /// </summary>
@@ -93,6 +101,8 @@ internal static class PkhexLocations
         SaveGame.White2 => GameVersion.W2,
         SaveGame.X => GameVersion.X,
         SaveGame.Y => GameVersion.Y,
+        SaveGame.OmegaRuby => GameVersion.OR,
+        SaveGame.AlphaSapphire => GameVersion.AS,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game is not supported.")
     };
 
@@ -106,6 +116,7 @@ internal static class PkhexLocations
         GameFamily.BlackWhite => [GameVersion.B, GameVersion.W],
         GameFamily.Black2White2 => [GameVersion.B2, GameVersion.W2],
         GameFamily.XY => [GameVersion.X, GameVersion.Y],
+        GameFamily.OmegaRubyAlphaSapphire => [GameVersion.OR, GameVersion.AS],
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -168,6 +179,13 @@ internal static class PkhexLocations
             SlotType6.Grass => EncounterMethod.Ambush,
             _ => null
         },
+        EncounterSlot6AO slot => slot.Type switch
+        {
+            SlotType6.Standard => GetOmegaRubyAlphaSapphireStandardMethod(slot),
+            SlotType6.Rock_Smash => EncounterMethod.RockSmash,
+            SlotType6.Horde => EncounterMethod.Horde,
+            _ => null
+        },
         EncounterStatic3 or EncounterStatic4 or EncounterStatic5 or EncounterStatic5N or EncounterStatic6 => EncounterMethod.Special,
         EncounterTrade3 or EncounterTrade4PID or EncounterTrade5BW or EncounterTrade5B2W2 or EncounterTrade6 => EncounterMethod.Trade,
         _ => null
@@ -183,6 +201,20 @@ internal static class PkhexLocations
             < XYOldRodSlot => EncounterMethod.RockSmash,
             < XYGoodRodSlot => EncounterMethod.OldRod,
             < XYSuperRodSlot => EncounterMethod.GoodRod,
+            _ => EncounterMethod.SuperRod
+        };
+    }
+
+    private static EncounterMethod GetOmegaRubyAlphaSapphireStandardMethod(EncounterSlot6AO slot)
+    {
+        var index = Array.FindIndex(slot.Parent.Slots, candidate => ReferenceEquals(candidate, slot));
+        return index switch
+        {
+            < OmegaRubyAlphaSapphireDexNavSlot => EncounterMethod.Walking,
+            < OmegaRubyAlphaSapphireSurfSlot => EncounterMethod.DexNav,
+            < OmegaRubyAlphaSapphireOldRodSlot => EncounterMethod.Surfing,
+            < OmegaRubyAlphaSapphireGoodRodSlot => EncounterMethod.OldRod,
+            < OmegaRubyAlphaSapphireSuperRodSlot => EncounterMethod.GoodRod,
             _ => EncounterMethod.SuperRod
         };
     }

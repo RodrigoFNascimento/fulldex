@@ -10,7 +10,7 @@ FullDex reads saves from the mainline Generation III to VI games and shows their
 | --- | --- |
 | Game Boy Advance | Ruby and Sapphire, Emerald, FireRed and LeafGreen |
 | Nintendo DS | Diamond and Pearl, Platinum, HeartGold and SoulSilver, Black and White, Black 2 and White 2 |
-| Nintendo 3DS | X and Y |
+| Nintendo 3DS | X and Y, Omega Ruby and Alpha Sapphire |
 
 See [GBA save support](docs/gba-save-support.md), [Nintendo DS save support](docs/nds-save-support.md), and [Nintendo 3DS save support](docs/3ds-save-support.md) for the detection and validation rules, and for how to get a save from a Nintendo 3DS. Support for the other Nintendo 3DS games is planned in the [roadmap](docs/roadmap.md#nintendo-3ds-games).
 

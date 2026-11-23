@@ -86,12 +86,15 @@ public sealed class TypeChartTests
         Assert.IsType<ArgumentException>(exception);
     }
 
-    /// <summary>Verifies that X and Y use the Generation VI chart, with the Fairy type.</summary>
-    [Fact]
-    public void X_and_y_use_the_generation_six_chart()
+    /// <summary>Verifies that the Generation VI games use the Generation VI chart, with the Fairy type.</summary>
+    /// <param name="game">The Generation VI game family.</param>
+    [Theory]
+    [InlineData(GameFamily.XY)]
+    [InlineData(GameFamily.OmegaRubyAlphaSapphire)]
+    public void Generation_six_games_use_the_generation_six_chart(GameFamily game)
     {
         // Arrange
-        var chart = TypeChart.ForGame(GameFamily.XY);
+        var chart = TypeChart.ForGame(game);
 
         // Act
         var matchups = chart.GetMatchupsAgainst([PokemonType.Dragon]);

@@ -147,6 +147,46 @@ public sealed class PkhexLocationTests
         Assert.Contains(lapras, location => location.AreaName == "Route 12 (Fourrage Road)" && location.Method == EncounterMethod.Special);
     }
 
+    /// <summary>Verifies that Omega Ruby and Alpha Sapphire slots follow their method, with the DexNav's hidden Pokémon apart.</summary>
+    [Fact]
+    public void Omega_ruby_and_alpha_sapphire_slots_follow_their_method()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var lillipup = provider.GetLocations(506, GameFamily.OmegaRubyAlphaSapphire, "en")!;
+        var zigzagoon = provider.GetLocations(263, GameFamily.OmegaRubyAlphaSapphire, "en")!;
+        var marill = provider.GetLocations(183, GameFamily.OmegaRubyAlphaSapphire, "en")!;
+        var corphish = provider.GetLocations(341, GameFamily.OmegaRubyAlphaSapphire, "en")!;
+
+        // Assert
+        Assert.Contains(lillipup, location => location.AreaName == "Route 102" && location.Method == EncounterMethod.DexNav);
+        Assert.Contains(zigzagoon, location => location.AreaName == "Route 102" && location.Method == EncounterMethod.Walking);
+        Assert.Contains(zigzagoon, location => location.AreaName == "Route 102" && location.Method == EncounterMethod.Horde);
+        Assert.Contains(marill, location => location.AreaName == "Route 102" && location.Method == EncounterMethod.Surfing);
+        Assert.Contains(corphish, location => location.AreaName == "Route 102" && location.Method == EncounterMethod.GoodRod);
+        Assert.Contains(corphish, location => location.AreaName == "Route 102" && location.Method == EncounterMethod.SuperRod);
+    }
+
+    /// <summary>Verifies that Omega Ruby and Alpha Sapphire list Rock Smash and keep each game's legendary encounter apart.</summary>
+    [Fact]
+    public void Omega_ruby_and_alpha_sapphire_list_rock_smash_and_their_own_legendaries()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var geodude = provider.GetLocations(74, GameFamily.OmegaRubyAlphaSapphire, "en")!;
+        var groudonInOmegaRuby = provider.GetLocations(383, GameFamily.OmegaRubyAlphaSapphire, "en", SaveGame.OmegaRuby)!;
+        var groudonInAlphaSapphire = provider.GetLocations(383, GameFamily.OmegaRubyAlphaSapphire, "en", SaveGame.AlphaSapphire)!;
+
+        // Assert
+        Assert.Contains(geodude, location => location.Method == EncounterMethod.RockSmash);
+        Assert.Contains(groudonInOmegaRuby, location => location.Method == EncounterMethod.Special);
+        Assert.DoesNotContain(groudonInAlphaSapphire, location => location.AreaName == "Cave of Origin");
+    }
+
     /// <summary>Verifies that a species that can't be found has no locations, and one outside the game has none at all.</summary>
     [Fact]
     public void Missing_species_have_no_locations()

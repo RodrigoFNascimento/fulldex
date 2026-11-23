@@ -9,6 +9,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
     private const int GameBoyAdvanceSaveLength = 0x20000;
     private const int NintendoDsSaveLength = 0x80000;
     private const int XYSaveLength = 0x65600;
+    private const int OmegaRubyAlphaSapphireSaveLength = 0x76000;
 
     public async ValueTask<SaveFileReadResult> ParseAsync(
         Stream saveFile,
@@ -18,7 +19,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
 
         using var buffer = new MemoryStream();
         await saveFile.CopyToAsync(buffer, cancellationToken);
-        if (buffer.Length is not GameBoyAdvanceSaveLength and not NintendoDsSaveLength and not XYSaveLength)
+        if (buffer.Length is not GameBoyAdvanceSaveLength and not NintendoDsSaveLength and not XYSaveLength and not OmegaRubyAlphaSapphireSaveLength)
         {
             throw new NotSupportedException("The save file size is not supported.");
         }
@@ -56,6 +57,13 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         {
             ValidateSave(xySave);
             return CreateReadResult(SaveFileKind.Nintendo3ds, xySave);
+        }
+
+        // The Special Demo has a save format and size of its own, so it never gets here.
+        if (parsedSave is SAV6AO omegaRubyAlphaSapphireSave && buffer.Length == OmegaRubyAlphaSapphireSaveLength)
+        {
+            ValidateSave(omegaRubyAlphaSapphireSave);
+            return CreateReadResult(SaveFileKind.Nintendo3ds, omegaRubyAlphaSapphireSave);
         }
 
         throw new NotSupportedException("The identified save format is not supported.");
@@ -128,6 +136,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         SAV5BW => GameFamily.BlackWhite,
         SAV5B2W2 => GameFamily.Black2White2,
         SAV6XY => GameFamily.XY,
+        SAV6AO => GameFamily.OmegaRubyAlphaSapphire,
         _ => null
     };
 
@@ -154,6 +163,12 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         {
             GameVersion.X => SaveGame.X,
             GameVersion.Y => SaveGame.Y,
+            _ => null
+        },
+        SAV6AO => save.Version switch
+        {
+            GameVersion.OR => SaveGame.OmegaRuby,
+            GameVersion.AS => SaveGame.AlphaSapphire,
             _ => null
         },
         _ => null

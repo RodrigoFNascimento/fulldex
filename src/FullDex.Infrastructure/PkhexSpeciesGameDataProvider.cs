@@ -58,7 +58,7 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
     {
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 256,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 255,
-        GameFamily.BlackWhite or GameFamily.Black2White2 or GameFamily.XY => 257,
+        GameFamily.BlackWhite or GameFamily.Black2White2 or GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => 257,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -130,6 +130,7 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
         GameFamily.BlackWhite => [PersonalTable.BW],
         GameFamily.Black2White2 => [PersonalTable.B2W2],
         GameFamily.XY => [PersonalTable.XY],
+        GameFamily.OmegaRubyAlphaSapphire => [PersonalTable.AO],
         _ => []
     };
 

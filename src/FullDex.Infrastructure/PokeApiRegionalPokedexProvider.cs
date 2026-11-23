@@ -74,6 +74,7 @@ public sealed class PokeApiRegionalPokedexProvider : IRegionalPokedexProvider
         RegionalPokedex.CentralKalos => "kalos-central",
         RegionalPokedex.CoastalKalos => "kalos-coastal",
         RegionalPokedex.MountainKalos => "kalos-mountain",
+        RegionalPokedex.UpdatedHoenn => "updated-hoenn",
         _ => throw new ArgumentOutOfRangeException(nameof(pokedex), pokedex, "The regional Pokédex is not supported.")
     };
 

@@ -250,6 +250,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
     [InlineData(GameFamily.Platinum, 5100)]
     [InlineData(GameFamily.BlackWhite, 5140)]
     [InlineData(GameFamily.XY, 5140)]
+    [InlineData(GameFamily.OmegaRubyAlphaSapphire, 5140)]
     public void Hatch_steps_follow_the_generation(GameFamily game, int expectedSteps)
     {
         // Arrange

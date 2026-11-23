@@ -75,6 +75,9 @@ public enum EncounterMethod
     /// <summary>A horde of five wild Pokémon at once.</summary>
     Horde,
 
+    /// <summary>A hidden Pokémon that only the DexNav finds.</summary>
+    DexNav,
+
     /// <summary>An ambush by a Pokémon that drops from a tree or cave ceiling, or leaps out of a bush, a rock, or the sky.</summary>
     Ambush,
 

@@ -69,7 +69,7 @@ internal static class PkhexEvolutionChains
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EvolutionTree.Evolves3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EvolutionTree.Evolves4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => EvolutionTree.Evolves5,
-        GameFamily.XY => EvolutionTree.Evolves6,
+        GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => EvolutionTree.Evolves6,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -90,7 +90,8 @@ internal static class PkhexEvolutionChains
         GameFamily.HeartGoldSoulSilver => GameVersion.HG,
         GameFamily.BlackWhite => GameVersion.B,
         GameFamily.Black2White2 => GameVersion.B2,
-        _ => GameVersion.X
+        GameFamily.XY => GameVersion.X,
+        _ => GameVersion.AS
     };
 
     private static EvolutionCondition? ToCondition(

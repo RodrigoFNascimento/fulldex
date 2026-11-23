@@ -192,6 +192,7 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
         GameFamily.BlackWhite => ["black", "white"],
         GameFamily.Black2White2 => ["black-2", "white-2"],
         GameFamily.XY => ["x", "y"],
+        GameFamily.OmegaRubyAlphaSapphire => ["omega-ruby", "alpha-sapphire"],
         _ => throw new ArgumentOutOfRangeException(nameof(family), family, "The game family is not supported.")
     };
 
@@ -205,7 +206,7 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => 5,
-        GameFamily.XY => 6,
+        GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => 6,
         _ => throw new ArgumentOutOfRangeException(nameof(family), family, "The game family is not supported.")
     };
 

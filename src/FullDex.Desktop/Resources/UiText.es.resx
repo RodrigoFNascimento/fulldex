@@ -193,6 +193,7 @@
   <data name="EncounterBugContest" xml:space="preserve"><value>Concurso de Captura de Bichos</value></data>
   <data name="EncounterHiddenGrotto" xml:space="preserve"><value>Claro oculto</value></data>
   <data name="EncounterHorde" xml:space="preserve"><value>Horda</value></data>
+  <data name="EncounterDexNav" xml:space="preserve"><value>DexNav (Pokémon ocultos)</value></data>
   <data name="EncounterAmbush" xml:space="preserve"><value>Emboscada</value></data>
   <data name="EncounterSpecial" xml:space="preserve"><value>Regalo o encuentro especial</value></data>
   <data name="EncounterTrade" xml:space="preserve"><value>Intercambio en el juego</value></data>

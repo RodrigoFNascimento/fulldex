@@ -29,5 +29,11 @@ public enum SaveGame
     X,
 
     /// <summary>Pokémon Y.</summary>
-    Y
+    Y,
+
+    /// <summary>Pokémon Omega Ruby.</summary>
+    OmegaRuby,
+
+    /// <summary>Pokémon Alpha Sapphire.</summary>
+    AlphaSapphire
 }

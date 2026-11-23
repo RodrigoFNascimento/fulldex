@@ -165,6 +165,25 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         Assert.Equal([new EncounterChance(30, 30, [EncounterCondition.Day])], chances[(177, EncounterMethod.Walking)]);
     }
 
+    /// <summary>Verifies that an Alpha Sapphire save gets only the Alpha Sapphire chances.</summary>
+    [Fact]
+    public async Task Alpha_sapphire_save_uses_only_its_game()
+    {
+        // Arrange
+        var json = EncountersJson
+            .Replace("heartgold", "omega-ruby", StringComparison.Ordinal)
+            .Replace("soulsilver", "alpha-sapphire", StringComparison.Ordinal)
+            .Replace("time-night", "radar-off", StringComparison.Ordinal);
+        var location = LocationJson.Replace("generation-iv", "generation-vi", StringComparison.Ordinal);
+        var provider = new PokeApiEncounterChanceProvider(new HttpClient(new RoutingHandler(json, LocationAreaJson, location)), cacheDirectory);
+
+        // Act
+        var chances = await provider.GetChancesAsync(163, GameFamily.OmegaRubyAlphaSapphire, SaveGame.AlphaSapphire, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal([new EncounterChance(20, 20, [])], chances[(177, EncounterMethod.Walking)]);
+    }
+
     /// <summary>Verifies that cached resources are reused by a new provider without a request, keeping only the fields FullDex uses.</summary>
     [Fact]
     public async Task Reuses_disk_cache_without_request()

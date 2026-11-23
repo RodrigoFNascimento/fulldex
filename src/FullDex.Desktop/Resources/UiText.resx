@@ -193,6 +193,7 @@
   <data name="EncounterBugContest" xml:space="preserve"><value>Bug-Catching Contest</value></data>
   <data name="EncounterHiddenGrotto" xml:space="preserve"><value>Hidden Grotto</value></data>
   <data name="EncounterHorde" xml:space="preserve"><value>Horde</value></data>
+  <data name="EncounterDexNav" xml:space="preserve"><value>DexNav (hidden Pokémon)</value></data>
   <data name="EncounterAmbush" xml:space="preserve"><value>Ambush</value></data>
   <data name="EncounterSpecial" xml:space="preserve"><value>Gift or special encounter</value></data>
   <data name="EncounterTrade" xml:space="preserve"><value>In-game trade</value></data>

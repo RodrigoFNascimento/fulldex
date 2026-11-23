@@ -39,7 +39,7 @@ internal sealed record PokedexViewOption(RegionalPokedex? Pokedex, string Label)
     private static string GetLabel(RegionalPokedex pokedex) => pokedex switch
     {
         RegionalPokedex.Kanto => UiText.RegionKanto,
-        RegionalPokedex.Hoenn => UiText.RegionHoenn,
+        RegionalPokedex.Hoenn or RegionalPokedex.UpdatedHoenn => UiText.RegionHoenn,
         RegionalPokedex.OriginalSinnoh or RegionalPokedex.ExtendedSinnoh => UiText.RegionSinnoh,
         RegionalPokedex.UpdatedJohto => UiText.RegionJohto,
         RegionalPokedex.OriginalUnova or RegionalPokedex.UpdatedUnova => UiText.RegionUnova,

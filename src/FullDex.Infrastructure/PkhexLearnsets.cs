@@ -77,6 +77,7 @@ internal static class PkhexLearnsets
         GameFamily.BlackWhite => [GameVersion.BW],
         GameFamily.Black2White2 => [GameVersion.B2W2],
         GameFamily.XY => [GameVersion.XY],
+        GameFamily.OmegaRubyAlphaSapphire => [GameVersion.ORAS],
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -136,7 +137,8 @@ internal static class PkhexLearnsets
             GameVersion.HGSS => LearnSource4HGSS.Instance,
             GameVersion.BW => LearnSource5BW.Instance,
             GameVersion.B2W2 => LearnSource5B2W2.Instance,
-            _ => LearnSource6XY.Instance
+            GameVersion.XY => LearnSource6XY.Instance,
+            _ => LearnSource6AO.Instance
         };
 
         private PKM CreateEntity() => context switch
@@ -203,7 +205,9 @@ internal static class PkhexLearnsets
                     IndexOf(PersonalInfo4.MachineMovesTechnical, move),
                     IndexOf(version == GameVersion.HGSS ? PersonalInfo4.MachineMovesHiddenHGSS : PersonalInfo4.MachineMovesHiddenDPPt, move)),
                 EntityContext.Gen5 => Split(IndexOf(PersonalInfo5BW.MachineMoves, move), GenerationFiveTechnicalMachines),
-                _ => Split(IndexOf(LearnSource6XY.MachineMoves, move), GenerationSixTechnicalMachines)
+                _ => Split(
+                    IndexOf(version == GameVersion.XY ? LearnSource6XY.MachineMoves : LearnSource6AO.MachineMoves, move),
+                    GenerationSixTechnicalMachines)
             };
             return technical >= 0 ? $"TM{technical + 1:00}" : hidden >= 0 ? $"HM{hidden + 1:00}" : null;
         }

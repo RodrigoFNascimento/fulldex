@@ -24,7 +24,8 @@ public sealed class GameFamilyMappingTests
             (new SAV4HGSS(), GameFamily.HeartGoldSoulSilver),
             (new SAV5BW(), GameFamily.BlackWhite),
             (new SAV5B2W2(), GameFamily.Black2White2),
-            (new SAV6XY(), GameFamily.XY)
+            (new SAV6XY(), GameFamily.XY),
+            (new SAV6AO(), GameFamily.OmegaRubyAlphaSapphire)
         };
 
         // Act
@@ -54,7 +55,9 @@ public sealed class GameFamilyMappingTests
             (new SAV5B2W2 { Version = GameVersion.B2 }, SaveGame.Black2),
             (new SAV5B2W2 { Version = GameVersion.W2 }, SaveGame.White2),
             (new SAV6XY { Version = GameVersion.X }, SaveGame.X),
-            (new SAV6XY { Version = GameVersion.Y }, SaveGame.Y)
+            (new SAV6XY { Version = GameVersion.Y }, SaveGame.Y),
+            (new SAV6AO { Version = GameVersion.OR }, SaveGame.OmegaRuby),
+            (new SAV6AO { Version = GameVersion.AS }, SaveGame.AlphaSapphire)
         };
 
         // Act

@@ -32,6 +32,7 @@ public sealed class PkhexLearnsetTests
     [InlineData(GameFamily.DiamondPearl)]
     [InlineData(GameFamily.BlackWhite)]
     [InlineData(GameFamily.XY)]
+    [InlineData(GameFamily.OmegaRubyAlphaSapphire)]
     public void Machines_use_tm_and_hm_numbers(GameFamily game)
     {
         // Arrange
@@ -129,6 +130,23 @@ public sealed class PkhexLearnsetTests
         Assert.Contains(charizard.Tutor!, move => move.Name == "Blast Burn");
         Assert.Contains(clefairy.LevelUp!, move => move.Name == "Moonblast" && move.Type == PokemonType.Fairy);
         Assert.Contains(clefairy.Machines!, move => move.Name == "Dazzling Gleam" && move.Machine == "TM99");
+    }
+
+    /// <summary>Verifies that Omega Ruby and Alpha Sapphire number their seven HMs and list their expanded tutors.</summary>
+    [Fact]
+    public void Omega_ruby_and_alpha_sapphire_have_seven_hms_and_more_tutors()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var learnset = provider.GetLearnset(130, GameFamily.OmegaRubyAlphaSapphire, "en")!;
+        var xy = provider.GetLearnset(130, GameFamily.XY, "en")!;
+
+        // Assert
+        Assert.Contains(learnset.Machines!, move => move.Name == "Dive" && move.Machine == "HM07");
+        Assert.Contains(learnset.Tutor!, move => move.Name == "Iron Tail");
+        Assert.DoesNotContain(xy.Tutor ?? [], move => move.Name == "Iron Tail");
     }
 
     /// <summary>Verifies that a species outside the game has no learnset.</summary>

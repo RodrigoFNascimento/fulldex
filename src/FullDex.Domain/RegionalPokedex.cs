@@ -36,5 +36,8 @@ public enum RegionalPokedex
     CoastalKalos,
 
     /// <summary>The Mountain Kalos Pokédex used by X and Y.</summary>
-    MountainKalos
+    MountainKalos,
+
+    /// <summary>The updated Hoenn Pokédex used by Omega Ruby and Alpha Sapphire.</summary>
+    UpdatedHoenn
 }

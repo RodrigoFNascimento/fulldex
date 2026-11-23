@@ -59,6 +59,66 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal([(int)Species.Pikachu], result.Progress.CaughtSpecies);
     }
 
+    /// <summary>Verifies that an Omega Ruby or Alpha Sapphire save is read as a Nintendo 3DS save of its game.</summary>
+    /// <param name="version">The game written into the synthetic save.</param>
+    /// <param name="expected">The game the parser should report.</param>
+    [Theory]
+    [InlineData(GameVersion.OR, SaveGame.OmegaRuby)]
+    [InlineData(GameVersion.AS, SaveGame.AlphaSapphire)]
+    public async Task Reads_an_omega_ruby_or_alpha_sapphire_save(GameVersion version, SaveGame expected)
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var save = new SAV6AO { Version = version };
+        save.SetSeen((ushort)Species.Groudon, true);
+        save.SetCaught((ushort)Species.Groudon, true);
+        save.SetSeen((ushort)Species.Kyogre, true);
+        await using var saveFile = new MemoryStream(Synthetic3dsSaves.Write(save));
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(SaveFileKind.Nintendo3ds, result.Kind);
+        Assert.Equal(GameFamily.OmegaRubyAlphaSapphire, result.Family);
+        Assert.Equal(expected, result.Game);
+        Assert.Equal(721, result.Progress.TotalSpecies);
+        Assert.Equal([(int)Species.Kyogre, (int)Species.Groudon], result.Progress.SeenSpecies.Order());
+        Assert.Equal([(int)Species.Groudon], result.Progress.CaughtSpecies);
+    }
+
+    /// <summary>Verifies that an Omega Ruby or Alpha Sapphire save whose block checksum doesn't match is rejected as malformed.</summary>
+    [Fact]
+    public async Task Rejects_an_omega_ruby_or_alpha_sapphire_save_with_an_invalid_checksum()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = Synthetic3dsSaves.Write(new SAV6AO { Version = GameVersion.OR });
+        bytes[0x100] ^= 0xFF;
+        await using var saveFile = new MemoryStream(bytes);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<InvalidDataException>(exception);
+    }
+
+    /// <summary>Verifies that the Omega Ruby and Alpha Sapphire Special Demo is rejected as unsupported.</summary>
+    [Fact]
+    public async Task Rejects_the_omega_ruby_and_alpha_sapphire_special_demo()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        await using var saveFile = new MemoryStream(new SAV6AODemo().Write().ToArray());
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<NotSupportedException>(exception);
+    }
+
     /// <summary>Verifies that an X or Y save whose block checksum doesn't match is rejected as malformed.</summary>
     [Fact]
     public async Task Rejects_an_x_or_y_save_with_an_invalid_checksum()
