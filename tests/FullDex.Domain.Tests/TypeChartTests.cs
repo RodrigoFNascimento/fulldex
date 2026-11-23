@@ -85,4 +85,106 @@ public sealed class TypeChartTests
         // Assert
         Assert.IsType<ArgumentException>(exception);
     }
+
+    /// <summary>Verifies that Steel takes regular damage from Ghost and Dark from Generation VI on.</summary>
+    [Fact]
+    public void Steel_takes_regular_damage_from_ghost_and_dark_in_generation_six()
+    {
+        // Arrange
+        var chart = TypeChart.ForGeneration(6);
+
+        // Act
+        var matchups = chart.GetMatchupsAgainst([PokemonType.Steel]);
+
+        // Assert
+        Assert.Equal(1, matchups.Single(matchup => matchup.AttackingType == PokemonType.Ghost).Multiplier);
+        Assert.Equal(1, matchups.Single(matchup => matchup.AttackingType == PokemonType.Dark).Multiplier);
+        Assert.Equal(0.5, matchups.Single(matchup => matchup.AttackingType == PokemonType.Fairy).Multiplier);
+    }
+
+    /// <summary>Verifies the damage the Fairy type takes in the Generation VI chart.</summary>
+    [Fact]
+    public void Fairy_defender_matchups_follow_generation_six()
+    {
+        // Arrange
+        var chart = TypeChart.ForGeneration(6);
+
+        // Act
+        var matchups = chart.GetMatchupsAgainst([PokemonType.Fairy]).ToDictionary(matchup => matchup.AttackingType, matchup => matchup.Multiplier);
+
+        // Assert
+        Assert.Equal(0, matchups[PokemonType.Dragon]);
+        Assert.Equal(2, matchups[PokemonType.Poison]);
+        Assert.Equal(2, matchups[PokemonType.Steel]);
+        Assert.Equal(0.5, matchups[PokemonType.Fighting]);
+        Assert.Equal(0.5, matchups[PokemonType.Bug]);
+        Assert.Equal(0.5, matchups[PokemonType.Dark]);
+        Assert.Equal(1, matchups[PokemonType.Fairy]);
+    }
+
+    /// <summary>Verifies the damage Fairy attacks deal in the Generation VI chart, as against Dragon and Dark.</summary>
+    [Fact]
+    public void Fairy_attacks_follow_generation_six()
+    {
+        // Arrange
+        var chart = TypeChart.ForGeneration(6);
+
+        // Act
+        var againstDragonDark = chart.GetMatchupsAgainst([PokemonType.Dragon, PokemonType.Dark]);
+        var againstFireSteel = chart.GetMatchupsAgainst([PokemonType.Fire, PokemonType.Steel]);
+        var againstPoison = chart.GetMatchupsAgainst([PokemonType.Poison]);
+
+        // Assert
+        Assert.Equal(4, againstDragonDark.Single(matchup => matchup.AttackingType == PokemonType.Fairy).Multiplier);
+        Assert.Equal(0.25, againstFireSteel.Single(matchup => matchup.AttackingType == PokemonType.Fairy).Multiplier);
+        Assert.Equal(0.5, againstPoison.Single(matchup => matchup.AttackingType == PokemonType.Fairy).Multiplier);
+        Assert.Equal(2, chart.GetMatchupsAgainst([PokemonType.Fighting]).Single(matchup => matchup.AttackingType == PokemonType.Fairy).Multiplier);
+    }
+
+    /// <summary>Verifies that the Generation VI chart lists the eighteen types once, with Fairy last.</summary>
+    [Fact]
+    public void Generation_six_chart_lists_eighteen_types_with_fairy_last()
+    {
+        // Arrange
+        var chart = TypeChart.ForGeneration(6);
+
+        // Act
+        var attackingTypes = chart.GetMatchupsAgainst([PokemonType.Normal]).Select(matchup => matchup.AttackingType).ToArray();
+
+        // Assert
+        Assert.Equal(Enum.GetValues<PokemonType>(), attackingTypes);
+        Assert.Equal(PokemonType.Fairy, attackingTypes[^1]);
+    }
+
+    /// <summary>Verifies that Generation VII uses the Generation VI chart and the DS games keep the earlier one.</summary>
+    [Fact]
+    public void Generation_seven_shares_the_generation_six_chart()
+    {
+        // Arrange
+        var generationSix = TypeChart.ForGeneration(6);
+
+        // Act
+        var generationSeven = TypeChart.ForGeneration(7);
+        var generationFive = TypeChart.ForGeneration(5);
+
+        // Assert
+        Assert.Same(generationSix, generationSeven);
+        Assert.Same(TypeChart.ForGame(GameFamily.Black2White2), generationFive);
+    }
+
+    /// <summary>Verifies that a generation without a supported chart is rejected.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(8)]
+    public void Unsupported_generation_is_rejected(int generation)
+    {
+        // Arrange
+        var getChart = () => TypeChart.ForGeneration(generation);
+
+        // Act
+        var exception = Record.Exception(getChart);
+
+        // Assert
+        Assert.IsType<ArgumentOutOfRangeException>(exception);
+    }
 }

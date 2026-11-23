@@ -12,7 +12,7 @@ public sealed record TypeMatchup(PokemonType AttackingType, double Multiplier);
 /// </summary>
 /// <remarks>
 /// Generations II to V share one chart. Generation VI added the Fairy type and made Steel take regular damage from
-/// Ghost and Dark, so those changes aren't part of the chart used by the supported games.
+/// Ghost and Dark, and Generation VII kept that chart.
 /// </remarks>
 public sealed class TypeChart
 {
@@ -20,14 +20,16 @@ public sealed class TypeChart
     private const double NotVeryEffective = 0.5;
     private const double NoEffect = 0;
 
-    private static readonly TypeChart GenerationsTwoToFive = new(
-        [
-            PokemonType.Normal, PokemonType.Fighting, PokemonType.Flying, PokemonType.Poison, PokemonType.Ground,
-            PokemonType.Rock, PokemonType.Bug, PokemonType.Ghost, PokemonType.Steel, PokemonType.Fire,
-            PokemonType.Water, PokemonType.Grass, PokemonType.Electric, PokemonType.Psychic, PokemonType.Ice,
-            PokemonType.Dragon, PokemonType.Dark
-        ],
-        new Dictionary<(PokemonType Attacking, PokemonType Defending), double>
+    private static readonly PokemonType[] GenerationsTwoToFiveTypes =
+    [
+        PokemonType.Normal, PokemonType.Fighting, PokemonType.Flying, PokemonType.Poison, PokemonType.Ground,
+        PokemonType.Rock, PokemonType.Bug, PokemonType.Ghost, PokemonType.Steel, PokemonType.Fire,
+        PokemonType.Water, PokemonType.Grass, PokemonType.Electric, PokemonType.Psychic, PokemonType.Ice,
+        PokemonType.Dragon, PokemonType.Dark
+    ];
+
+    private static readonly Dictionary<(PokemonType Attacking, PokemonType Defending), double> GenerationsTwoToFiveMultipliers =
+        new()
         {
             [(PokemonType.Normal, PokemonType.Rock)] = NotVeryEffective,
             [(PokemonType.Normal, PokemonType.Ghost)] = NoEffect,
@@ -155,7 +157,13 @@ public sealed class TypeChart
             [(PokemonType.Dark, PokemonType.Steel)] = NotVeryEffective,
             [(PokemonType.Dark, PokemonType.Psychic)] = SuperEffective,
             [(PokemonType.Dark, PokemonType.Dark)] = NotVeryEffective
-        });
+        };
+
+    private static readonly TypeChart GenerationsTwoToFive = new(GenerationsTwoToFiveTypes, GenerationsTwoToFiveMultipliers);
+
+    private static readonly TypeChart GenerationsSixAndSeven = new(
+        [.. GenerationsTwoToFiveTypes, PokemonType.Fairy],
+        CreateGenerationSixMultipliers());
 
     private readonly IReadOnlyList<PokemonType> types;
     private readonly IReadOnlyDictionary<(PokemonType Attacking, PokemonType Defending), double> multipliers;
@@ -167,6 +175,19 @@ public sealed class TypeChart
         this.types = types;
         this.multipliers = multipliers;
     }
+
+    /// <summary>
+    /// Gets the type chart of a generation.
+    /// </summary>
+    /// <param name="generation">The generation number, from 2 to 7.</param>
+    /// <returns>The type chart of the generation.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the generation has no supported chart.</exception>
+    public static TypeChart ForGeneration(int generation) => generation switch
+    {
+        >= 2 and <= 5 => GenerationsTwoToFive,
+        6 or 7 => GenerationsSixAndSeven,
+        _ => throw new ArgumentOutOfRangeException(nameof(generation), generation, "The generation has no supported type chart.")
+    };
 
     /// <summary>
     /// Gets the type chart of the games of a family.
@@ -205,6 +226,29 @@ public sealed class TypeChart
                 attacking,
                 defendingTypes.Distinct().Aggregate(1.0, (product, defending) => product * GetMultiplier(attacking, defending))))
             .ToArray();
+    }
+
+    private static Dictionary<(PokemonType Attacking, PokemonType Defending), double> CreateGenerationSixMultipliers()
+    {
+        var multipliers = new Dictionary<(PokemonType Attacking, PokemonType Defending), double>(GenerationsTwoToFiveMultipliers);
+        multipliers.Remove((PokemonType.Ghost, PokemonType.Steel));
+        multipliers.Remove((PokemonType.Dark, PokemonType.Steel));
+
+        multipliers[(PokemonType.Fairy, PokemonType.Fighting)] = SuperEffective;
+        multipliers[(PokemonType.Fairy, PokemonType.Poison)] = NotVeryEffective;
+        multipliers[(PokemonType.Fairy, PokemonType.Steel)] = NotVeryEffective;
+        multipliers[(PokemonType.Fairy, PokemonType.Fire)] = NotVeryEffective;
+        multipliers[(PokemonType.Fairy, PokemonType.Dragon)] = SuperEffective;
+        multipliers[(PokemonType.Fairy, PokemonType.Dark)] = SuperEffective;
+
+        multipliers[(PokemonType.Fighting, PokemonType.Fairy)] = NotVeryEffective;
+        multipliers[(PokemonType.Poison, PokemonType.Fairy)] = SuperEffective;
+        multipliers[(PokemonType.Bug, PokemonType.Fairy)] = NotVeryEffective;
+        multipliers[(PokemonType.Steel, PokemonType.Fairy)] = SuperEffective;
+        multipliers[(PokemonType.Fire, PokemonType.Fairy)] = NotVeryEffective;
+        multipliers[(PokemonType.Dragon, PokemonType.Fairy)] = NoEffect;
+        multipliers[(PokemonType.Dark, PokemonType.Fairy)] = NotVeryEffective;
+        return multipliers;
     }
 
     private double GetMultiplier(PokemonType attacking, PokemonType defending) =>

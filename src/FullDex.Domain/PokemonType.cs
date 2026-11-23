@@ -56,6 +56,6 @@ public enum PokemonType
     /// <summary>The Dark type.</summary>
     Dark,
 
-    /// <summary>The Fairy type, introduced after the supported games.</summary>
+    /// <summary>The Fairy type, introduced in Generation VI.</summary>
     Fairy
 }

@@ -201,7 +201,7 @@ Above the list, the Area tab shows a subway-style map of the save's region, for 
 
 Below the base stats, the Stats tab shows the damage the species takes from each attacking type, grouped by multiplier: ×4, ×2, ×½, ×¼, and ×0. Each group lists its types as type badges, and types that deal regular damage aren't listed. A screen reader announces each group as the multiplier in words followed by the types, for example "Quarter damage: Grass".
 
-The species' types and the type chart come from the save's generation. All supported games use the Generation II to V chart, so there's no Fairy type, and Steel resists Ghost and Dark. The chart covers types only, not abilities such as Levitate. `TypeChart` in `src/FullDex.Domain` holds the chart.
+The species' types and the type chart come from the save's generation. All supported games use the Generation II to V chart, so there's no Fairy type, and Steel resists Ghost and Dark. `TypeChart` also holds the Generation VI chart for the Nintendo 3DS games, which adds the Fairy type and drops Steel's resistance to Ghost and Dark; Generation VII keeps it. The chart covers types only, not abilities such as Levitate. `TypeChart` in `src/FullDex.Domain` holds the chart.
 
 ## Where things live
 
