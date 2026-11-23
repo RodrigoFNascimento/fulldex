@@ -62,7 +62,7 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
     /// <inheritdoc />
     public async ValueTask<IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>> GetChancesAsync(
         int speciesId,
-        RegionalPokedex game,
+        GameFamily game,
         SaveGame? saveGame,
         CancellationToken cancellationToken = default)
     {
@@ -529,7 +529,7 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
         return new Slot(method.Value, time, special, partition, detail.Chance);
     }
 
-    private static string[] GetVersionNames(RegionalPokedex game, SaveGame? saveGame)
+    private static string[] GetVersionNames(GameFamily game, SaveGame? saveGame)
     {
         if (saveGame is { } single)
         {
@@ -551,22 +551,22 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
         return GetVersionNames(game);
     }
 
-    private static string[] GetVersionNames(RegionalPokedex game) => game switch
+    private static string[] GetVersionNames(GameFamily game) => game switch
     {
-        RegionalPokedex.Kanto => ["firered", "leafgreen"],
-        RegionalPokedex.Hoenn => ["ruby", "sapphire", "emerald"],
-        RegionalPokedex.OriginalSinnoh => ["diamond", "pearl"],
-        RegionalPokedex.ExtendedSinnoh => ["platinum"],
-        RegionalPokedex.UpdatedJohto => ["heartgold", "soulsilver"],
-        RegionalPokedex.OriginalUnova => ["black", "white"],
-        RegionalPokedex.UpdatedUnova => ["black-2", "white-2"],
-        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The regional Pokédex is not supported.")
+        GameFamily.FireRedLeafGreen => ["firered", "leafgreen"],
+        GameFamily.RubySapphireEmerald => ["ruby", "sapphire", "emerald"],
+        GameFamily.DiamondPearl => ["diamond", "pearl"],
+        GameFamily.Platinum => ["platinum"],
+        GameFamily.HeartGoldSoulSilver => ["heartgold", "soulsilver"],
+        GameFamily.BlackWhite => ["black", "white"],
+        GameFamily.Black2White2 => ["black-2", "white-2"],
+        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
-    private static string GetGenerationName(RegionalPokedex game) => game switch
+    private static string GetGenerationName(GameFamily game) => game switch
     {
-        RegionalPokedex.Kanto or RegionalPokedex.Hoenn => "generation-iii",
-        RegionalPokedex.OriginalSinnoh or RegionalPokedex.ExtendedSinnoh or RegionalPokedex.UpdatedJohto => "generation-iv",
+        GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => "generation-iii",
+        GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => "generation-iv",
         _ => "generation-v"
     };
 

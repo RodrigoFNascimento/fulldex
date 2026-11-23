@@ -39,10 +39,10 @@ Each step is cheap if done in order. Most of the Black 2 and White 2 cost came f
 `tools/FullDex.RegionMapTools` is a console project in the solution. Run it from the repository root:
 
 ```powershell
-dotnet run --project tools/FullDex.RegionMapTools -- places UpdatedUnova
-dotnet run --project tools/FullDex.RegionMapTools -- locations UpdatedUnova cave
-dotnet run --project tools/FullDex.RegionMapTools -- preview UpdatedUnova 550 <scratchpad>/basculin.png
-dotnet run --project tools/FullDex.RegionMapTools -- compare UpdatedUnova design-references/bw2/unova-region-map-a.png <scratchpad>/compare.png
+dotnet run --project tools/FullDex.RegionMapTools -- places Black2White2
+dotnet run --project tools/FullDex.RegionMapTools -- locations Black2White2 cave
+dotnet run --project tools/FullDex.RegionMapTools -- preview Black2White2 550 <scratchpad>/basculin.png
+dotnet run --project tools/FullDex.RegionMapTools -- compare Black2White2 design-references/bw2/unova-region-map-a.png <scratchpad>/compare.png
 dotnet run --project tools/FullDex.RegionMapTools -- labels design-references/bw2/unova-region-map-a.png <scratchpad>/points.txt <scratchpad>/labels.png
 ```
 
@@ -52,7 +52,7 @@ dotnet run --project tools/FullDex.RegionMapTools -- labels design-references/bw
 - `compare <game> <screenshot.png> <out.png>` draws the map over the screenshot at the map's coordinates. Add `<x> <y>` to place a screenshot of one part of the region unscaled at that point instead, for a map drawn from several town maps, such as Johto and Kanto.
 - `labels <screenshot.png> <points.txt> <out.png>` numbers points on a screenshot. Lines starting with `#` are comments.
 
-`<game>` is a `RegionalPokedex` value. Write output images to the scratchpad, never to the repository.
+`<game>` is a `GameFamily` value. Write output images to the scratchpad, never to the repository.
 
 ## Game data
 
@@ -62,9 +62,9 @@ dotnet run --project tools/FullDex.RegionMapTools -- labels design-references/bw
 - **Special locations**, such as in-game trades, aren't places. They start at 2000 in Generation IV and 30000 in Generation V, and the tests ignore everything from 2000 up.
 - **Which game made the save.** Emerald saves and the Generation V saves of Black, White, Black 2, and White 2 record it, so the Area tab shows only that game's encounters. FireRed and LeafGreen, Ruby and Sapphire, Diamond and Pearl, and HeartGold and SoulSilver saves don't, so both games' encounters light up.
 - **Per-game notes for the maps still to draw:**
-  - FireRed and LeafGreen have Kanto and the Sevii Islands, which the game shows as four town maps. `CreateKantoAndSeviiIslands` draws each as a panel of one map, at the screenshot's own coordinates moved by `MoveOrigin`. GBA town maps are 240 × 160 with 8-pixel squares, so read positions from a copy enlarged with an 8-pixel grid, and use `new Builder(scale: 4)` so the dots and lines have room. To check a panel, enlarge its screenshot four times with nearest-neighbor scaling and run `compare` with the panel's origin times four, for example `compare Kanto <kanto4.png> <out.png> -144 -112`. Ruby, Sapphire, and Emerald can use the same approach. Generation III numbers its in-game trades 254, so the test leaves that number out.
-  - Ruby, Sapphire, and Emerald share `CreateHoenn`, drawn from a Ruby and Sapphire town map in `design-references/rse/`. Like Kanto, it uses `new Builder(scale: 4)` at the 240 × 160 screenshot's coordinates, moved by `MoveOrigin(-4, -12)` to leave out the empty sea. To check it, enlarge the screenshot to 960 × 640 and run `compare Hoenn <hoenn4.png> <out.png> -16 -48`. Emerald adds the Battle Frontier, which the Ruby and Sapphire town map doesn't show, so it's a dot south of Route 130 that lights up only for Emerald encounters.
-  - Diamond, Pearl, and Platinum share `CreateSinnoh`, which adds Platinum's own places, such as Distortion World, only for Platinum, because the tests fail on a place a game has no encounters at. Its coordinates are the screenshot's minus its empty 96-pixel left margin, so compare it with `compare ExtendedSinnoh <screenshot.png> <out.png> -96 0`.
+  - FireRed and LeafGreen have Kanto and the Sevii Islands, which the game shows as four town maps. `CreateKantoAndSeviiIslands` draws each as a panel of one map, at the screenshot's own coordinates moved by `MoveOrigin`. GBA town maps are 240 × 160 with 8-pixel squares, so read positions from a copy enlarged with an 8-pixel grid, and use `new Builder(scale: 4)` so the dots and lines have room. To check a panel, enlarge its screenshot four times with nearest-neighbor scaling and run `compare` with the panel's origin times four, for example `compare FireRedLeafGreen <kanto4.png> <out.png> -144 -112`. Ruby, Sapphire, and Emerald can use the same approach. Generation III numbers its in-game trades 254, so the test leaves that number out.
+  - Ruby, Sapphire, and Emerald share `CreateHoenn`, drawn from a Ruby and Sapphire town map in `design-references/rse/`. Like Kanto, it uses `new Builder(scale: 4)` at the 240 × 160 screenshot's coordinates, moved by `MoveOrigin(-4, -12)` to leave out the empty sea. To check it, enlarge the screenshot to 960 × 640 and run `compare RubySapphireEmerald <hoenn4.png> <out.png> -16 -48`. Emerald adds the Battle Frontier, which the Ruby and Sapphire town map doesn't show, so it's a dot south of Route 130 that lights up only for Emerald encounters.
+  - Diamond, Pearl, and Platinum share `CreateSinnoh`, which adds Platinum's own places, such as Distortion World, only for Platinum, because the tests fail on a place a game has no encounters at. Its coordinates are the screenshot's minus its empty 96-pixel left margin, so compare it with `compare Platinum <screenshot.png> <out.png> -96 0`.
   - HeartGold and SoulSilver have Johto and Kanto, which the game shows as two maps. FullDex draws them as one, with Kanto 430 to the right so that Tohjo Falls is the same point on both. Generation IV special locations start at 2000.
   - Black and White share Unova's shape with Black 2 and White 2, but many places differ. Start from a new screenshot.
 

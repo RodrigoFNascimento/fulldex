@@ -18,12 +18,12 @@ internal static class PkhexLocations
     /// Lists the areas and encounter methods of a species in the save's game.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game.</param>
-    /// <param name="saveGame">The single game that created the save, or <see langword="null"/> for every game of the regional Pokédex.</param>
+    /// <param name="game">The family of the save's game.</param>
+    /// <param name="saveGame">The single game that created the save, or <see langword="null"/> for every game of the family.</param>
     /// <param name="maxSpeciesId">The highest species identifier the game has.</param>
     /// <param name="languageCode">The two-letter code of the language of area and game names. English is used for languages PKHeX.Core doesn't have.</param>
     /// <returns>The locations in table order, or <see langword="null"/> when the game doesn't have the species.</returns>
-    public static IReadOnlyList<SpeciesLocation>? Create(int speciesId, RegionalPokedex game, SaveGame? saveGame, int maxSpeciesId, string languageCode)
+    public static IReadOnlyList<SpeciesLocation>? Create(int speciesId, GameFamily game, SaveGame? saveGame, int maxSpeciesId, string languageCode)
     {
         if (speciesId <= 0 || speciesId > maxSpeciesId)
         {
@@ -68,7 +68,7 @@ internal static class PkhexLocations
             .ToArray();
     }
 
-    private static GameVersion[] GetVersions(RegionalPokedex game, SaveGame? saveGame)
+    private static GameVersion[] GetVersions(GameFamily game, SaveGame? saveGame)
     {
         var versions = GetVersions(game);
         return saveGame is { } single && versions.Contains(ToVersion(single)) ? [ToVersion(single)] : versions;
@@ -84,22 +84,22 @@ internal static class PkhexLocations
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game is not supported.")
     };
 
-    private static GameVersion[] GetVersions(RegionalPokedex game) => game switch
+    private static GameVersion[] GetVersions(GameFamily game) => game switch
     {
-        RegionalPokedex.Kanto => [GameVersion.FR, GameVersion.LG],
-        RegionalPokedex.Hoenn => [GameVersion.R, GameVersion.S, GameVersion.E],
-        RegionalPokedex.OriginalSinnoh => [GameVersion.D, GameVersion.P],
-        RegionalPokedex.ExtendedSinnoh => [GameVersion.Pt],
-        RegionalPokedex.UpdatedJohto => [GameVersion.HG, GameVersion.SS],
-        RegionalPokedex.OriginalUnova => [GameVersion.B, GameVersion.W],
-        RegionalPokedex.UpdatedUnova => [GameVersion.B2, GameVersion.W2],
-        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The regional Pokédex is not supported.")
+        GameFamily.FireRedLeafGreen => [GameVersion.FR, GameVersion.LG],
+        GameFamily.RubySapphireEmerald => [GameVersion.R, GameVersion.S, GameVersion.E],
+        GameFamily.DiamondPearl => [GameVersion.D, GameVersion.P],
+        GameFamily.Platinum => [GameVersion.Pt],
+        GameFamily.HeartGoldSoulSilver => [GameVersion.HG, GameVersion.SS],
+        GameFamily.BlackWhite => [GameVersion.B, GameVersion.W],
+        GameFamily.Black2White2 => [GameVersion.B2, GameVersion.W2],
+        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
-    private static byte GetGeneration(RegionalPokedex game) => game switch
+    private static byte GetGeneration(GameFamily game) => game switch
     {
-        RegionalPokedex.Kanto or RegionalPokedex.Hoenn => 3,
-        RegionalPokedex.OriginalSinnoh or RegionalPokedex.ExtendedSinnoh or RegionalPokedex.UpdatedJohto => 4,
+        GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 3,
+        GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 4,
         _ => 5
     };
 

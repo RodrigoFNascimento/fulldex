@@ -16,17 +16,17 @@ internal static class SchematicRegionMaps
     /// <summary>
     /// Creates the map of a region.
     /// </summary>
-    /// <param name="game">The regional Pokédex of the save's game.</param>
+    /// <param name="game">The family of the save's game.</param>
     /// <returns>The map, or <see langword="null"/> when FullDex has no map of the region.</returns>
-    public static RegionMap? Create(RegionalPokedex game) => game switch
+    public static RegionMap? Create(GameFamily game) => game switch
     {
-        RegionalPokedex.Kanto => CreateKantoAndSeviiIslands(),
-        RegionalPokedex.Hoenn => CreateHoenn(),
-        RegionalPokedex.OriginalSinnoh => CreateSinnoh(isPlatinum: false),
-        RegionalPokedex.ExtendedSinnoh => CreateSinnoh(isPlatinum: true),
-        RegionalPokedex.UpdatedJohto => CreateJohtoAndKanto(),
-        RegionalPokedex.OriginalUnova => CreateOriginalUnova(),
-        RegionalPokedex.UpdatedUnova => CreateUpdatedUnova(),
+        GameFamily.FireRedLeafGreen => CreateKantoAndSeviiIslands(),
+        GameFamily.RubySapphireEmerald => CreateHoenn(),
+        GameFamily.DiamondPearl => CreateSinnoh(isPlatinum: false),
+        GameFamily.Platinum => CreateSinnoh(isPlatinum: true),
+        GameFamily.HeartGoldSoulSilver => CreateJohtoAndKanto(),
+        GameFamily.BlackWhite => CreateOriginalUnova(),
+        GameFamily.Black2White2 => CreateUpdatedUnova(),
         _ => null
     };
 

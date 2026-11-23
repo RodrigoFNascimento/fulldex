@@ -63,10 +63,10 @@ public sealed class SpeciesLocationsViewTests
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
-        gameDataProvider.GetLocations(2, RegionalPokedex.OriginalUnova, Arg.Any<string>()).Returns([]);
+        gameDataProvider.GetLocations(2, GameFamily.BlackWhite, Arg.Any<string>()).Returns([]);
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 2 }, new HashSet<int> { 2 });
-        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
 
         // Act
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 2);
@@ -139,7 +139,7 @@ public sealed class SpeciesLocationsViewTests
             {
                 [(14, EncounterMethod.Walking)] = [new EncounterChance(20, 20, [])]
             };
-        chanceProvider.GetChancesAsync(2, RegionalPokedex.UpdatedUnova, SaveGame.White2, Arg.Any<CancellationToken>())
+        chanceProvider.GetChancesAsync(2, GameFamily.Black2White2, SaveGame.White2, Arg.Any<CancellationToken>())
             .Returns(new ValueTask<IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>>(chances));
         var viewModel = CreateAreaViewModel(chanceProvider);
         var requestsBeforeSelecting = chanceProvider.ReceivedCalls().Count();
@@ -159,7 +159,7 @@ public sealed class SpeciesLocationsViewTests
     {
         // Arrange
         var chanceProvider = Substitute.For<IEncounterChanceProvider>();
-        chanceProvider.GetChancesAsync(Arg.Any<int>(), Arg.Any<RegionalPokedex>(), Arg.Any<SaveGame?>(), Arg.Any<CancellationToken>())
+        chanceProvider.GetChancesAsync(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<SaveGame?>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new EncounterChanceUnavailableException("offline"));
         var viewModel = CreateAreaViewModel(chanceProvider);
 
@@ -179,16 +179,16 @@ public sealed class SpeciesLocationsViewTests
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
-        gameDataProvider.GetLocations(Arg.Any<int>(), Arg.Any<RegionalPokedex>(), Arg.Any<string>(), Arg.Any<SaveGame?>()).Returns([]);
+        gameDataProvider.GetLocations(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<string>(), Arg.Any<SaveGame?>()).Returns([]);
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 2 }, new HashSet<int> { 2 });
-        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.UpdatedUnova, SaveGame.White2));
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.Black2White2, SaveGame.White2));
 
         // Act
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 2);
 
         // Assert
-        gameDataProvider.Received().GetLocations(2, RegionalPokedex.UpdatedUnova, Arg.Any<string>(), SaveGame.White2);
+        gameDataProvider.Received().GetLocations(2, GameFamily.Black2White2, Arg.Any<string>(), SaveGame.White2);
     }
 
     /// <summary>Verifies that a seen species hides the Area tab until "Show all species data" is on.</summary>
@@ -197,10 +197,10 @@ public sealed class SpeciesLocationsViewTests
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
-        gameDataProvider.GetLocations(Arg.Any<int>(), Arg.Any<RegionalPokedex>(), Arg.Any<string>()).Returns([]);
+        gameDataProvider.GetLocations(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<string>()).Returns([]);
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
         var progress = new PokedexProgress(1, 0, 3, new HashSet<int> { 1 }, new HashSet<int>());
-        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
         var tabsWithOptionOff = viewModel.DetailTabs.Select(option => option.Tab).ToArray();
 
         // Act
@@ -214,7 +214,7 @@ public sealed class SpeciesLocationsViewTests
     private static MainWindowViewModel CreateAreaViewModel(IEncounterChanceProvider chanceProvider)
     {
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
-        gameDataProvider.GetLocations(2, RegionalPokedex.UpdatedUnova, Arg.Any<string>(), SaveGame.White2)
+        gameDataProvider.GetLocations(2, GameFamily.Black2White2, Arg.Any<string>(), SaveGame.White2)
             .Returns([new SpeciesLocation("Route 1", EncounterMethod.Walking, 2, 4, [], 14)]);
         var viewModel = new MainWindowViewModel(
             Substitute.For<ISpeciesNameProvider>(),
@@ -224,7 +224,7 @@ public sealed class SpeciesLocationsViewTests
             SpeciesInfoDownloadDelay = TimeSpan.Zero
         };
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 2 }, new HashSet<int> { 2 });
-        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.UpdatedUnova, SaveGame.White2));
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.Black2White2, SaveGame.White2));
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 2);
         return viewModel;
     }

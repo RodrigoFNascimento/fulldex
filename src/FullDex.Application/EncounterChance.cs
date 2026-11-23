@@ -102,10 +102,10 @@ public interface IEncounterChanceProvider
     /// Gets the encounter chances of a species in the save's game.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects that game's encounters.</param>
+    /// <param name="game">The family of the save's game, which selects that game's encounters.</param>
     /// <param name="saveGame">
     /// The single game that created the save, which limits the chances to that game, or <see langword="null"/> for every
-    /// game of the regional Pokédex.
+    /// game of the family.
     /// </param>
     /// <param name="cancellationToken">The token used to cancel the request.</param>
     /// <returns>
@@ -115,7 +115,7 @@ public interface IEncounterChanceProvider
     /// <exception cref="EncounterChanceUnavailableException">Thrown when the data cannot be retrieved or is invalid.</exception>
     ValueTask<IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>> GetChancesAsync(
         int speciesId,
-        RegionalPokedex game,
+        GameFamily game,
         SaveGame? saveGame,
         CancellationToken cancellationToken = default);
 }

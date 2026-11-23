@@ -25,8 +25,8 @@ internal static class Program
     private const string Usage = """
         Usage: dotnet run --project tools/FullDex.RegionMapTools -- <command> <game> [arguments]
 
-        <game> is a RegionalPokedex value: Kanto, Hoenn, OriginalSinnoh, ExtendedSinnoh, UpdatedJohto,
-        OriginalUnova, or UpdatedUnova.
+        <game> is a GameFamily value: FireRedLeafGreen, RubySapphireEmerald, DiamondPearl, Platinum,
+        HeartGoldSoulSilver, BlackWhite, or Black2White2.
 
         Commands:
           places <game>                              List every place with encounters, its species count, and
@@ -79,7 +79,7 @@ internal static class Program
         }
     }
 
-    private static int Places(RegionalPokedex game)
+    private static int Places(GameFamily game)
     {
         var provider = new PkhexSpeciesGameDataProvider();
         var map = provider.GetRegionMap(game);
@@ -107,7 +107,7 @@ internal static class Program
         return 0;
     }
 
-    private static int Locations(RegionalPokedex game, string? text)
+    private static int Locations(GameFamily game, string? text)
     {
         var (generation, version) = GetGeneration(game);
         var strings = GameInfo.GetStrings("en");
@@ -124,7 +124,7 @@ internal static class Program
         return 0;
     }
 
-    private static int Preview(RegionalPokedex game, int speciesId, string output, double width)
+    private static int Preview(GameFamily game, int speciesId, string output, double width)
     {
         var provider = new PkhexSpeciesGameDataProvider();
         var map = provider.GetRegionMap(game) ?? throw new ArgumentException($"FullDex has no map of {game}.");
@@ -141,7 +141,7 @@ internal static class Program
         return 0;
     }
 
-    private static int Compare(RegionalPokedex game, string screenshot, string output, Point? offset)
+    private static int Compare(GameFamily game, string screenshot, string output, Point? offset)
     {
         var map = new PkhexSpeciesGameDataProvider().GetRegionMap(game) ?? throw new ArgumentException($"FullDex has no map of {game}.");
         StartAvalonia();
@@ -221,20 +221,20 @@ internal static class Program
         Console.WriteLine($"Saved {output}");
     }
 
-    private static (byte Generation, GameVersion Version) GetGeneration(RegionalPokedex game) => game switch
+    private static (byte Generation, GameVersion Version) GetGeneration(GameFamily game) => game switch
     {
-        RegionalPokedex.Kanto => (3, GameVersion.FR),
-        RegionalPokedex.Hoenn => (3, GameVersion.E),
-        RegionalPokedex.OriginalSinnoh => (4, GameVersion.D),
-        RegionalPokedex.ExtendedSinnoh => (4, GameVersion.Pt),
-        RegionalPokedex.UpdatedJohto => (4, GameVersion.HG),
-        RegionalPokedex.OriginalUnova => (5, GameVersion.W),
-        RegionalPokedex.UpdatedUnova => (5, GameVersion.W2),
+        GameFamily.FireRedLeafGreen => (3, GameVersion.FR),
+        GameFamily.RubySapphireEmerald => (3, GameVersion.E),
+        GameFamily.DiamondPearl => (4, GameVersion.D),
+        GameFamily.Platinum => (4, GameVersion.Pt),
+        GameFamily.HeartGoldSoulSilver => (4, GameVersion.HG),
+        GameFamily.BlackWhite => (5, GameVersion.W),
+        GameFamily.Black2White2 => (5, GameVersion.W2),
         _ => throw new ArgumentException($"{game} is not supported.")
     };
 
-    private static RegionalPokedex ParseGame(string value) =>
-        Enum.TryParse<RegionalPokedex>(value, ignoreCase: true, out var game)
+    private static GameFamily ParseGame(string value) =>
+        Enum.TryParse<GameFamily>(value, ignoreCase: true, out var game)
             ? game
             : throw new ArgumentException($"Unknown game \"{value}\".{Environment.NewLine}{Usage}");
 

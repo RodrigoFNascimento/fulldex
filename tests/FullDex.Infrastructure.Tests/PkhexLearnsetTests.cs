@@ -17,8 +17,8 @@ public sealed class PkhexLearnsetTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var heartGold = provider.GetLearnset(25, RegionalPokedex.UpdatedJohto, "en");
-        var black2 = provider.GetLearnset(25, RegionalPokedex.UpdatedUnova, "en");
+        var heartGold = provider.GetLearnset(25, GameFamily.HeartGoldSoulSilver, "en");
+        var black2 = provider.GetLearnset(25, GameFamily.Black2White2, "en");
 
         // Assert
         Assert.Equal(new LearnableMove(84, "Thunder Shock", PokemonType.Electric, Level: 1), heartGold!.LevelUp![0]);
@@ -28,10 +28,10 @@ public sealed class PkhexLearnsetTests
 
     /// <summary>Verifies that machine moves are labeled with the generation's TM and HM numbers, TMs first.</summary>
     [Theory]
-    [InlineData(RegionalPokedex.Hoenn)]
-    [InlineData(RegionalPokedex.OriginalSinnoh)]
-    [InlineData(RegionalPokedex.OriginalUnova)]
-    public void Machines_use_tm_and_hm_numbers(RegionalPokedex game)
+    [InlineData(GameFamily.RubySapphireEmerald)]
+    [InlineData(GameFamily.DiamondPearl)]
+    [InlineData(GameFamily.BlackWhite)]
+    public void Machines_use_tm_and_hm_numbers(GameFamily game)
     {
         // Arrange
         var provider = new PkhexSpeciesGameDataProvider();
@@ -54,7 +54,7 @@ public sealed class PkhexLearnsetTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var tutors = provider.GetLearnset(6, RegionalPokedex.Kanto, "en")!.Tutor!.Select(move => move.Name).ToArray();
+        var tutors = provider.GetLearnset(6, GameFamily.FireRedLeafGreen, "en")!.Tutor!.Select(move => move.Name).ToArray();
 
         // Assert
         Assert.Contains("Blast Burn", tutors);
@@ -62,7 +62,7 @@ public sealed class PkhexLearnsetTests
         Assert.DoesNotContain("Fire Punch", tutors);
     }
 
-    /// <summary>Verifies that tutor moves are left out where the games sharing the regional Pokédex disagree, as Ruby and Sapphire have no tutors.</summary>
+    /// <summary>Verifies that tutor moves are left out where the games of the family disagree, as Ruby and Sapphire have no tutors.</summary>
     [Fact]
     public void Tutors_are_left_out_when_games_disagree()
     {
@@ -70,7 +70,7 @@ public sealed class PkhexLearnsetTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var learnset = provider.GetLearnset(6, RegionalPokedex.Hoenn, "en");
+        var learnset = provider.GetLearnset(6, GameFamily.RubySapphireEmerald, "en");
 
         // Assert
         Assert.Null(learnset!.Tutor);
@@ -85,7 +85,7 @@ public sealed class PkhexLearnsetTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var egg = provider.GetLearnset(4, RegionalPokedex.ExtendedSinnoh, "es")!.Egg!;
+        var egg = provider.GetLearnset(4, GameFamily.Platinum, "es")!.Egg!;
 
         // Assert
         Assert.Contains(egg, move => move.MoveId == 200 && move.Name == "Enfado");
@@ -97,11 +97,11 @@ public sealed class PkhexLearnsetTests
     {
         // Arrange
         var provider = new PkhexSpeciesGameDataProvider();
-        var games = Enum.GetValues<RegionalPokedex>();
+        var games = Enum.GetValues<GameFamily>();
 
         // Act
         var missing = games
-            .SelectMany(game => Enumerable.Range(1, game is RegionalPokedex.Kanto or RegionalPokedex.Hoenn ? 386 : game is RegionalPokedex.OriginalUnova or RegionalPokedex.UpdatedUnova ? 649 : 493)
+            .SelectMany(game => Enumerable.Range(1, game is GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald ? 386 : game is GameFamily.BlackWhite or GameFamily.Black2White2 ? 649 : 493)
                 .Where(species => provider.GetLearnset(species, game, "en") is null
                     || provider.GetEvolutionChain(species, game, "en") is null
                     || provider.GetLocations(species, game, "en") is null)
@@ -120,7 +120,7 @@ public sealed class PkhexLearnsetTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var learnset = provider.GetLearnset(494, RegionalPokedex.ExtendedSinnoh, "en");
+        var learnset = provider.GetLearnset(494, GameFamily.Platinum, "en");
 
         // Assert
         Assert.Null(learnset);

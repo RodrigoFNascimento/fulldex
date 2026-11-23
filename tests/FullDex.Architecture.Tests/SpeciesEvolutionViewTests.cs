@@ -119,12 +119,12 @@ public sealed class SpeciesEvolutionViewTests
         names.GetName(2).Returns("Ivysaur");
         names.GetName(3).Returns("Venusaur");
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
-        gameDataProvider.GetEvolutionChain(Arg.Any<int>(), RegionalPokedex.OriginalUnova, Arg.Any<string>()).Returns(BulbasaurFamily);
+        gameDataProvider.GetEvolutionChain(Arg.Any<int>(), GameFamily.BlackWhite, Arg.Any<string>()).Returns(BulbasaurFamily);
         return new MainWindowViewModel(names, gameDataProvider: gameDataProvider);
     }
 
     private static SaveFileReadResult CreateResult(int[] caught, int[] seen) => new(
         SaveFileKind.NintendoDs,
         new PokedexProgress(seen.Length, caught.Length, 3, seen.ToHashSet(), caught.ToHashSet()),
-        RegionalPokedex.OriginalUnova);
+        GameFamily.BlackWhite);
 }

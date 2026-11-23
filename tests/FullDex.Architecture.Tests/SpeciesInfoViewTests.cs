@@ -24,7 +24,7 @@ public sealed class SpeciesInfoViewTests
     {
         // Arrange
         var provider = Substitute.For<ISpeciesDetailsProvider>();
-        provider.GetDetailsAsync(CaughtSpeciesId, RegionalPokedex.UpdatedUnova, Arg.Any<string>(), Arg.Any<CancellationToken>())
+        provider.GetDetailsAsync(CaughtSpeciesId, GameFamily.Black2White2, Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult());
@@ -67,7 +67,7 @@ public sealed class SpeciesInfoViewTests
     {
         // Arrange
         var provider = Substitute.For<ISpeciesDetailsProvider>();
-        provider.GetDetailsAsync(Arg.Any<int>(), Arg.Any<RegionalPokedex?>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        provider.GetDetailsAsync(Arg.Any<int>(), Arg.Any<GameFamily?>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new SpeciesDetailsUnavailableException("offline"));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult());
@@ -87,7 +87,7 @@ public sealed class SpeciesInfoViewTests
     {
         // Arrange
         var provider = Substitute.For<ISpeciesDetailsProvider>();
-        provider.GetDetailsAsync(Arg.Any<int>(), Arg.Any<RegionalPokedex?>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        provider.GetDetailsAsync(Arg.Any<int>(), Arg.Any<GameFamily?>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult());
@@ -105,7 +105,7 @@ public sealed class SpeciesInfoViewTests
         Assert.Equal("Cruel Pokémon", viewModel.SelectedSpeciesInfo.Category);
         await provider.Received(1).GetDetailsAsync(
             CaughtSpeciesId,
-            Arg.Any<RegionalPokedex?>(),
+            Arg.Any<GameFamily?>(),
             Arg.Any<string>(),
             Arg.Any<CancellationToken>());
     }
@@ -116,7 +116,7 @@ public sealed class SpeciesInfoViewTests
     {
         // Arrange
         var provider = Substitute.For<ISpeciesDetailsProvider>();
-        provider.GetDetailsAsync(SeenSpeciesId, RegionalPokedex.UpdatedUnova, Arg.Any<string>(), Arg.Any<CancellationToken>())
+        provider.GetDetailsAsync(SeenSpeciesId, GameFamily.Black2White2, Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowAllSpeciesData = true;
@@ -136,7 +136,7 @@ public sealed class SpeciesInfoViewTests
     {
         // Arrange
         var provider = Substitute.For<ISpeciesDetailsProvider>();
-        provider.GetDetailsAsync(SeenSpeciesId, RegionalPokedex.UpdatedUnova, Arg.Any<string>(), Arg.Any<CancellationToken>())
+        provider.GetDetailsAsync(SeenSpeciesId, GameFamily.Black2White2, Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult());
@@ -169,7 +169,7 @@ public sealed class SpeciesInfoViewTests
         Assert.Equal(UiText.UnknownSpeciesCategory, viewModel.SelectedSpeciesInfo.Category);
         await provider.DidNotReceive().GetDetailsAsync(
             NotSeenSpeciesId,
-            Arg.Any<RegionalPokedex?>(),
+            Arg.Any<GameFamily?>(),
             Arg.Any<string>(),
             Arg.Any<CancellationToken>());
     }
@@ -180,7 +180,7 @@ public sealed class SpeciesInfoViewTests
     {
         // Arrange
         var provider = Substitute.For<ISpeciesDetailsProvider>();
-        provider.GetDetailsAsync(NotSeenSpeciesId, RegionalPokedex.UpdatedUnova, Arg.Any<string>(), Arg.Any<CancellationToken>())
+        provider.GetDetailsAsync(NotSeenSpeciesId, GameFamily.Black2White2, Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowAllSpeciesData = true;
@@ -265,6 +265,6 @@ public sealed class SpeciesInfoViewTests
         var seen = new HashSet<int> { 1, SeenSpeciesId, CaughtSpeciesId };
         var caught = new HashSet<int> { CaughtSpeciesId };
         var progress = new PokedexProgress(seen.Count, caught.Count, 4, seen, caught);
-        return new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.UpdatedUnova);
+        return new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.Black2White2);
     }
 }

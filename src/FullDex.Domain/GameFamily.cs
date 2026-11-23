@@ -1,0 +1,57 @@
+namespace FullDex.Domain;
+
+/// <summary>
+/// Identifies a family of games that share a save layout and their per-game data, such as learnsets, locations, and the
+/// region map.
+/// </summary>
+/// <remarks>
+/// A family can have more than one regional Pokédex. <see cref="SaveGame"/> tells apart the games of a family when
+/// the save records which game created it.
+/// </remarks>
+public enum GameFamily
+{
+    /// <summary>Pokémon FireRed and LeafGreen.</summary>
+    FireRedLeafGreen,
+
+    /// <summary>Pokémon Ruby, Sapphire, and Emerald.</summary>
+    RubySapphireEmerald,
+
+    /// <summary>Pokémon Diamond and Pearl.</summary>
+    DiamondPearl,
+
+    /// <summary>Pokémon Platinum.</summary>
+    Platinum,
+
+    /// <summary>Pokémon HeartGold and SoulSilver.</summary>
+    HeartGoldSoulSilver,
+
+    /// <summary>Pokémon Black and White.</summary>
+    BlackWhite,
+
+    /// <summary>Pokémon Black 2 and White 2.</summary>
+    Black2White2
+}
+
+/// <summary>
+/// Provides the regional Pokédexes of each game family.
+/// </summary>
+public static class GameFamilyPokedexes
+{
+    /// <summary>
+    /// Gets the regional Pokédex of a game family.
+    /// </summary>
+    /// <param name="family">The game family.</param>
+    /// <returns>The regional Pokédex of the family.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the game family isn't supported.</exception>
+    public static RegionalPokedex GetRegionalPokedex(this GameFamily family) => family switch
+    {
+        GameFamily.FireRedLeafGreen => RegionalPokedex.Kanto,
+        GameFamily.RubySapphireEmerald => RegionalPokedex.Hoenn,
+        GameFamily.DiamondPearl => RegionalPokedex.OriginalSinnoh,
+        GameFamily.Platinum => RegionalPokedex.ExtendedSinnoh,
+        GameFamily.HeartGoldSoulSilver => RegionalPokedex.UpdatedJohto,
+        GameFamily.BlackWhite => RegionalPokedex.OriginalUnova,
+        GameFamily.Black2White2 => RegionalPokedex.UpdatedUnova,
+        _ => throw new ArgumentOutOfRangeException(nameof(family), family, "The game family is not supported.")
+    };
+}

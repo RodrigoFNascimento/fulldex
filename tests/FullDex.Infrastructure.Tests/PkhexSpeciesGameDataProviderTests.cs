@@ -17,7 +17,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var stats = provider.GetBaseStats(25, RegionalPokedex.UpdatedUnova);
+        var stats = provider.GetBaseStats(25, GameFamily.Black2White2);
 
         // Assert
         Assert.Equal(new SpeciesBaseStats(35, 55, 30, 50, 40, 90), stats);
@@ -32,13 +32,13 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var stats = provider.GetBaseStats(494, RegionalPokedex.Hoenn);
+        var stats = provider.GetBaseStats(494, GameFamily.RubySapphireEmerald);
 
         // Assert
         Assert.Null(stats);
     }
 
-    /// <summary>Verifies that stats are left out when the games sharing a regional Pokédex disagree, as for Deoxys in FireRed and LeafGreen.</summary>
+    /// <summary>Verifies that stats are left out when the games of a family disagree, as for Deoxys in FireRed and LeafGreen.</summary>
     [Fact]
     public void Returns_null_when_games_sharing_the_pokedex_disagree()
     {
@@ -46,13 +46,13 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var stats = provider.GetBaseStats(386, RegionalPokedex.Kanto);
+        var stats = provider.GetBaseStats(386, GameFamily.FireRedLeafGreen);
 
         // Assert
         Assert.Null(stats);
     }
 
-    /// <summary>Verifies that stats are returned when the games sharing a regional Pokédex agree.</summary>
+    /// <summary>Verifies that stats are returned when the games of a family agree.</summary>
     [Fact]
     public void Returns_stats_when_games_sharing_the_pokedex_agree()
     {
@@ -60,7 +60,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var stats = provider.GetBaseStats(1, RegionalPokedex.Kanto);
+        var stats = provider.GetBaseStats(1, GameFamily.FireRedLeafGreen);
 
         // Assert
         Assert.Equal(new SpeciesBaseStats(45, 49, 49, 65, 65, 45), stats);
@@ -74,7 +74,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var types = provider.GetTypes(1, RegionalPokedex.Kanto);
+        var types = provider.GetTypes(1, GameFamily.FireRedLeafGreen);
 
         // Assert
         Assert.Equal(new SpeciesTypes(PokemonType.Grass, PokemonType.Poison), types);
@@ -88,7 +88,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var types = provider.GetTypes(25, RegionalPokedex.OriginalUnova);
+        var types = provider.GetTypes(25, GameFamily.BlackWhite);
 
         // Assert
         Assert.Equal(new SpeciesTypes(PokemonType.Electric), types);
@@ -102,13 +102,13 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var types = provider.GetTypes(35, RegionalPokedex.UpdatedUnova);
+        var types = provider.GetTypes(35, GameFamily.Black2White2);
 
         // Assert
         Assert.Equal(new SpeciesTypes(PokemonType.Normal), types);
     }
 
-    /// <summary>Verifies that types are returned for Deoxys when the games sharing a regional Pokédex agree on them.</summary>
+    /// <summary>Verifies that types are returned for Deoxys when the games of a family agree on them.</summary>
     [Fact]
     public void Returns_types_when_only_stats_disagree()
     {
@@ -116,7 +116,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var types = provider.GetTypes(386, RegionalPokedex.Kanto);
+        var types = provider.GetTypes(386, GameFamily.FireRedLeafGreen);
 
         // Assert
         Assert.Equal(new SpeciesTypes(PokemonType.Psychic), types);
@@ -130,7 +130,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var abilities = provider.GetAbilities(1, RegionalPokedex.OriginalUnova);
+        var abilities = provider.GetAbilities(1, GameFamily.BlackWhite);
 
         // Assert
         Assert.Equal(new SpeciesAbilities([65], 34), abilities);
@@ -144,8 +144,8 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var abilities = provider.GetAbilities(25, RegionalPokedex.ExtendedSinnoh);
-        var singleAbility = provider.GetAbilities(1, RegionalPokedex.ExtendedSinnoh);
+        var abilities = provider.GetAbilities(25, GameFamily.Platinum);
+        var singleAbility = provider.GetAbilities(1, GameFamily.Platinum);
 
         // Assert
         Assert.Equal(new SpeciesAbilities([9], null), abilities);
@@ -160,7 +160,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var data = provider.GetTrainingData(1, RegionalPokedex.OriginalSinnoh);
+        var data = provider.GetTrainingData(1, GameFamily.DiamondPearl);
 
         // Assert
         Assert.Equal(
@@ -176,7 +176,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var data = provider.GetTrainingData(386, RegionalPokedex.Kanto);
+        var data = provider.GetTrainingData(386, GameFamily.FireRedLeafGreen);
 
         // Assert
         Assert.Equal(
@@ -192,7 +192,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var data = provider.GetTrainingData(494, RegionalPokedex.Hoenn);
+        var data = provider.GetTrainingData(494, GameFamily.RubySapphireEmerald);
 
         // Assert
         Assert.Null(data);
@@ -206,8 +206,8 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var starter = provider.GetGenderRatio(1, RegionalPokedex.UpdatedJohto);
-        var genderless = provider.GetGenderRatio(81, RegionalPokedex.UpdatedJohto);
+        var starter = provider.GetGenderRatio(1, GameFamily.HeartGoldSoulSilver);
+        var genderless = provider.GetGenderRatio(81, GameFamily.HeartGoldSoulSilver);
 
         // Assert
         Assert.Equal(new GenderRatio(0.125m), starter);
@@ -216,10 +216,10 @@ public sealed class PkhexSpeciesGameDataProviderTests
 
     /// <summary>Verifies that the hatch time uses the step count of the save's generation.</summary>
     [Theory]
-    [InlineData(RegionalPokedex.Hoenn, 5120)]
-    [InlineData(RegionalPokedex.ExtendedSinnoh, 5100)]
-    [InlineData(RegionalPokedex.OriginalUnova, 5140)]
-    public void Hatch_steps_follow_the_generation(RegionalPokedex game, int expectedSteps)
+    [InlineData(GameFamily.RubySapphireEmerald, 5120)]
+    [InlineData(GameFamily.Platinum, 5100)]
+    [InlineData(GameFamily.BlackWhite, 5140)]
+    public void Hatch_steps_follow_the_generation(GameFamily game, int expectedSteps)
     {
         // Arrange
         var provider = new PkhexSpeciesGameDataProvider();
@@ -239,7 +239,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var data = provider.GetBreedingData(150, RegionalPokedex.Kanto);
+        var data = provider.GetBreedingData(150, GameFamily.FireRedLeafGreen);
 
         // Assert
         Assert.Equal(new SpeciesEggGroups(EggGroup.Undiscovered), data?.EggGroups);
@@ -253,7 +253,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var stats = provider.GetBaseStats(0, RegionalPokedex.OriginalSinnoh);
+        var stats = provider.GetBaseStats(0, GameFamily.DiamondPearl);
 
         // Assert
         Assert.Null(stats);

@@ -80,39 +80,38 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV3 save)
     {
-        return CreateReadResult(kind, GetRegionalPokedex(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
+        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
     }
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV4 save)
     {
-        return CreateReadResult(kind, GetRegionalPokedex(save), GetGame(save), save.MaxSpeciesID, save.Dex.GetSeen, save.Dex.GetCaught);
+        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.Dex.GetSeen, save.Dex.GetCaught);
     }
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV5 save)
     {
-        return CreateReadResult(kind, GetRegionalPokedex(save), GetGame(save), save.MaxSpeciesID, save.Zukan.GetSeen, save.Zukan.GetCaught);
+        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.Zukan.GetSeen, save.Zukan.GetCaught);
     }
 
     /// <summary>
-    /// Gets the regional Pokédex used by the game that created a save.
+    /// Gets the family of the game that created a save.
     /// </summary>
     /// <param name="save">The parsed save file.</param>
-    /// <returns>The regional Pokédex, or <see langword="null"/> when the game has none that FullDex supports.</returns>
-    internal static RegionalPokedex? GetRegionalPokedex(SaveFile save) => save switch
+    /// <returns>The game family, or <see langword="null"/> when FullDex doesn't support the game.</returns>
+    internal static GameFamily? GetFamily(SaveFile save) => save switch
     {
-        SAV3FRLG => RegionalPokedex.Kanto,
-        SAV3RS or SAV3E => RegionalPokedex.Hoenn,
-        SAV4DP => RegionalPokedex.OriginalSinnoh,
-        SAV4Pt => RegionalPokedex.ExtendedSinnoh,
-        SAV4HGSS => RegionalPokedex.UpdatedJohto,
-        SAV5BW => RegionalPokedex.OriginalUnova,
-        SAV5B2W2 => RegionalPokedex.UpdatedUnova,
+        SAV3FRLG => GameFamily.FireRedLeafGreen,
+        SAV3RS or SAV3E => GameFamily.RubySapphireEmerald,
+        SAV4DP => GameFamily.DiamondPearl,
+        SAV4Pt => GameFamily.Platinum,
+        SAV4HGSS => GameFamily.HeartGoldSoulSilver,
+        SAV5BW => GameFamily.BlackWhite,
+        SAV5B2W2 => GameFamily.Black2White2,
         _ => null
     };
 
     /// <summary>
-    /// Gets the single game that created a save, for the saves that tell it apart from the other games of its regional
-    /// Pokédex.
+    /// Gets the single game that created a save, for the saves that tell it apart from the other games of its family.
     /// </summary>
     /// <param name="save">The parsed save file.</param>
     /// <returns>
@@ -135,7 +134,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
 
     private static SaveFileReadResult CreateReadResult(
         SaveFileKind kind,
-        RegionalPokedex? regionalPokedex,
+        GameFamily? family,
         SaveGame? game,
         ushort maxSpeciesId,
         Func<ushort, bool> getSeen,
@@ -153,7 +152,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         return new SaveFileReadResult(
             kind,
             PokedexProgressMapper.Map(seenFlags, caughtFlags),
-            regionalPokedex,
+            family,
             game);
     }
 }

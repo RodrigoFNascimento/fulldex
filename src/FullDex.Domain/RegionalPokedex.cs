@@ -1,8 +1,11 @@
 namespace FullDex.Domain;
 
 /// <summary>
-/// Identifies the regional Pokédex used by a game, which numbers species in the order of that region.
+/// Identifies a regional Pokédex, which numbers species in the order of its region.
 /// </summary>
+/// <remarks>
+/// A regional Pokédex only numbers species. <see cref="GameFamily"/> identifies the games that use it.
+/// </remarks>
 public enum RegionalPokedex
 {
     /// <summary>The Kanto Pokédex used by FireRed and LeafGreen.</summary>

@@ -28,14 +28,14 @@ public interface ISpeciesDetailsProvider
     /// Gets the Pokédex entry of a species as the save's game shows it.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects that generation's types and the game's description, or <see langword="null"/> for the latest data.</param>
+    /// <param name="game">The family of the save's game, which selects that generation's types and the game's description, or <see langword="null"/> for the latest data.</param>
     /// <param name="languageCode">The two-letter code of the preferred language, for example <c>en</c> or <c>es</c>. English is used when the language has no text.</param>
     /// <param name="cancellationToken">The token used to cancel the request.</param>
     /// <returns>The Pokédex entry of the species.</returns>
     /// <exception cref="SpeciesDetailsUnavailableException">Thrown when the entry cannot be retrieved or is invalid.</exception>
     ValueTask<SpeciesDetails> GetDetailsAsync(
         int speciesId,
-        RegionalPokedex? game,
+        GameFamily? game,
         string languageCode,
         CancellationToken cancellationToken = default);
 }

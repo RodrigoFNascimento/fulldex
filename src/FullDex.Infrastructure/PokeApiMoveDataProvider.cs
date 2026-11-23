@@ -35,7 +35,7 @@ public sealed class PokeApiMoveDataProvider : IMoveDataProvider
     }
 
     /// <inheritdoc />
-    public async ValueTask<MoveBattleData> GetMoveAsync(int moveId, RegionalPokedex game, CancellationToken cancellationToken = default)
+    public async ValueTask<MoveBattleData> GetMoveAsync(int moveId, GameFamily game, CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(moveId);
 
@@ -137,14 +137,14 @@ public sealed class PokeApiMoveDataProvider : IMoveDataProvider
     /// Selects the power a move has in the save's game.
     /// </summary>
     /// <param name="record">The move's current values and earlier powers.</param>
-    /// <param name="game">The regional Pokédex of the save's game.</param>
+    /// <param name="game">The family of the save's game.</param>
     /// <returns>The move's power and category in that game.</returns>
     /// <remarks>
     /// PokéAPI lists each earlier power with the version group that changed it, so the power a game used is the first
-    /// change after that game's version group. When the games that share a regional Pokédex used different powers, the
+    /// change after that game's version group. When the games of a family used different powers, the
     /// power is left out.
     /// </remarks>
-    internal static MoveBattleData Select(MoveRecord record, RegionalPokedex game)
+    internal static MoveBattleData Select(MoveRecord record, GameFamily game)
     {
         var powers = GetVersionGroupIds(game)
             .Select(versionGroup => record.PastPowers.FirstOrDefault(past => past.VersionGroupId > versionGroup)?.Power ?? record.Power)
@@ -154,16 +154,16 @@ public sealed class PokeApiMoveDataProvider : IMoveDataProvider
     }
 
     // PokéAPI version group identifiers, which follow release order for the supported games.
-    private static int[] GetVersionGroupIds(RegionalPokedex game) => game switch
+    private static int[] GetVersionGroupIds(GameFamily game) => game switch
     {
-        RegionalPokedex.Kanto => [7],
-        RegionalPokedex.Hoenn => [5, 6],
-        RegionalPokedex.OriginalSinnoh => [8],
-        RegionalPokedex.ExtendedSinnoh => [9],
-        RegionalPokedex.UpdatedJohto => [10],
-        RegionalPokedex.OriginalUnova => [11],
-        RegionalPokedex.UpdatedUnova => [14],
-        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The regional Pokédex is not supported.")
+        GameFamily.FireRedLeafGreen => [7],
+        GameFamily.RubySapphireEmerald => [5, 6],
+        GameFamily.DiamondPearl => [8],
+        GameFamily.Platinum => [9],
+        GameFamily.HeartGoldSoulSilver => [10],
+        GameFamily.BlackWhite => [11],
+        GameFamily.Black2White2 => [14],
+        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
     private static int? GetPower(JsonElement power) =>

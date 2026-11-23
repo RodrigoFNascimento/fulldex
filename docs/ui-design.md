@@ -64,7 +64,7 @@ The "Show unseen Pokémon" and "Show all species data" options are saved as soon
 
 When the save's game is known, the top bar shows a National and region selector, for example National and Unova. National is selected after each load.
 
-- The parser maps each save family to its regional Pokédex: FireRed and LeafGreen to Kanto, Ruby, Sapphire, and Emerald to Hoenn, Diamond and Pearl to original Sinnoh, Platinum to extended Sinnoh, HeartGold and SoulSilver to updated Johto, Black and White to original Unova, and Black 2 and White 2 to updated Unova.
+- The parser identifies the save's game family, and each family has its regional Pokédex: FireRed and LeafGreen to Kanto, Ruby, Sapphire, and Emerald to Hoenn, Diamond and Pearl to original Sinnoh, Platinum to extended Sinnoh, HeartGold and SoulSilver to updated Johto, Black and White to original Unova, and Black 2 and White 2 to updated Unova.
 - The regional view lists only that region's species, in regional order, with regional numbers. Unova numbering starts at 000 (Victini), as in the games.
 - The seen and caught counts and completion in the top bar follow the selected view.
 - Searching by number matches the number shown in the current view.
@@ -121,7 +121,7 @@ The per-game reference data comes from `PkhexSpeciesGameDataProvider` in `src/Fu
 
 The Stats tab shows HP, Attack, Defense, Sp. Atk, Sp. Def, and Speed as labeled bars on the black description-box background, each with its value, and the total below them. A full bar is 255, the highest base stat. The values come from the save's game, so a Black and White save shows Generation V stats, before later games changed them.
 
-FireRed and LeafGreen share a regional Pokédex, and so do Ruby, Sapphire, and Emerald, but their Deoxys stats differ. The save doesn't say which of those games created it, so the base stats are hidden for Deoxys in those saves rather than showing the wrong stats.
+FireRed and LeafGreen share a game family, and so do Ruby, Sapphire, and Emerald, but their Deoxys stats differ. The save doesn't say which of those games created it, so the base stats are hidden for Deoxys in those saves rather than showing the wrong stats.
 
 ### Abilities
 
@@ -139,7 +139,7 @@ After the abilities, the Info tab shows the gender ratio with the male share fir
 
 After the gender ratio, the Info tab shows the catch rate, the EV yield, the base experience yield, the leveling rate, and the base friendship. The EV yield lists only the stats the species gives, for example "2 Sp. Atk, 1 Sp. Def", with the same stat names as the Stats tab. The leveling rate uses the games' names: Erratic, Fast, Medium Fast, Medium Slow, Slow, and Fluctuating.
 
-The values come from the save's game. When the games that share the save's regional Pokédex disagree on one of them, only that row is left out.
+The values come from the save's game. When the games of the save's family disagree on one of them, only that row is left out.
 
 ### Breeding
 
@@ -153,7 +153,7 @@ The moves match the save's game:
 
 - The learnsets, machine numbers, and move types come from that game, so Pikachu learns Electro Ball only in Generation V saves, and TM24 is Thunderbolt in every supported generation.
 - FireRed and LeafGreen show their own 15 tutor moves and the ultimate moves, not Emerald's longer tutor list.
-- Ruby and Sapphire have no move tutors, but Emerald does, and the save doesn't say which of those games created it. A learn method that the games sharing the regional Pokédex disagree on is left out, so Hoenn saves have no Tutor table.
+- Ruby and Sapphire have no move tutors, but Emerald does, and the save doesn't say which of those games created it. A learn method that the games of the save's family disagree on is left out, so Hoenn saves have no Tutor table.
 - Generation III games set a damaging move's category by its type, so Fire moves are special and Fighting moves are physical. Later games use each move's own category.
 
 Move names and types come from PKHeX.Core, so the table appears at once. Power and category come from PokéAPI, using the power the save's game used: Tackle has 35 power in Generation III and IV saves and 50 in Generation V saves. They load only while the Moves tab is open, a few moves at a time, and each move is downloaded at most once per machine. While they load, those columns show `…`. Moves that can't be loaded show `?`, and the status bar says why.

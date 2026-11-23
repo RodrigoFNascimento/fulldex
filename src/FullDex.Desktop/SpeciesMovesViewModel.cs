@@ -75,14 +75,14 @@ internal sealed class SpeciesMovesViewModel
     /// Creates the Moves tab content.
     /// </summary>
     /// <param name="learnset">The species' learnset in the save's game.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects the category rules.</param>
+    /// <param name="game">The family of the save's game, which selects the category rules.</param>
     /// <param name="moveData">The power and category of each move that has loaded.</param>
     /// <param name="isLoading"><see langword="true"/> while the remaining moves load; <see langword="false"/> when they can't be loaded.</param>
     /// <param name="culture">The culture whose number format applies.</param>
     /// <returns>The Moves tab content.</returns>
     public static SpeciesMovesViewModel Create(
         SpeciesLearnset learnset,
-        RegionalPokedex game,
+        GameFamily game,
         IReadOnlyDictionary<int, MoveBattleData> moveData,
         bool isLoading,
         CultureInfo culture)

@@ -17,7 +17,7 @@ public sealed class PkhexLocationTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var locations = provider.GetLocations(25, RegionalPokedex.Kanto, "en")!;
+        var locations = provider.GetLocations(25, GameFamily.FireRedLeafGreen, "en")!;
 
         // Assert
         Assert.Contains(new SpeciesLocation("Viridian Forest", EncounterMethod.Walking, 3, 5, [], 126), locations);
@@ -33,8 +33,8 @@ public sealed class PkhexLocationTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var pikachu = provider.GetLocations(25, RegionalPokedex.UpdatedJohto, "en")!;
-        var magikarp = provider.GetLocations(129, RegionalPokedex.UpdatedUnova, "en")!;
+        var pikachu = provider.GetLocations(25, GameFamily.HeartGoldSoulSilver, "en")!;
+        var magikarp = provider.GetLocations(129, GameFamily.Black2White2, "en")!;
 
         // Assert
         Assert.DoesNotContain(pikachu, location => location.AreaName is "Pokéwalker" or "Route 34");
@@ -50,7 +50,7 @@ public sealed class PkhexLocationTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var ekans = provider.GetLocations(23, RegionalPokedex.Kanto, "en")!;
+        var ekans = provider.GetLocations(23, GameFamily.FireRedLeafGreen, "en")!;
 
         // Assert
         Assert.NotEmpty(ekans);
@@ -65,8 +65,8 @@ public sealed class PkhexLocationTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var gothitaInWhite2 = provider.GetLocations(574, RegionalPokedex.UpdatedUnova, "en", SaveGame.White2)!;
-        var solosisInWhite2 = provider.GetLocations(577, RegionalPokedex.UpdatedUnova, "en", SaveGame.White2)!;
+        var gothitaInWhite2 = provider.GetLocations(574, GameFamily.Black2White2, "en", SaveGame.White2)!;
+        var solosisInWhite2 = provider.GetLocations(577, GameFamily.Black2White2, "en", SaveGame.White2)!;
 
         // Assert
         Assert.Empty(gothitaInWhite2);
@@ -82,7 +82,7 @@ public sealed class PkhexLocationTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var magikarp = provider.GetLocations(129, RegionalPokedex.UpdatedJohto, "es")!;
+        var magikarp = provider.GetLocations(129, GameFamily.HeartGoldSoulSilver, "es")!;
 
         // Assert
         Assert.Contains(magikarp, location => location.Method == EncounterMethod.OldRod && location.AreaName == "Pueblo Primavera");
@@ -96,8 +96,8 @@ public sealed class PkhexLocationTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var ivysaur = provider.GetLocations(2, RegionalPokedex.OriginalUnova, "en");
-        var outside = provider.GetLocations(494, RegionalPokedex.Hoenn, "en");
+        var ivysaur = provider.GetLocations(2, GameFamily.BlackWhite, "en");
+        var outside = provider.GetLocations(494, GameFamily.RubySapphireEmerald, "en");
 
         // Assert
         Assert.NotNull(ivysaur);

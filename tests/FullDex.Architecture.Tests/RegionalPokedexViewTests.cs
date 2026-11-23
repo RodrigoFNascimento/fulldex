@@ -21,7 +21,7 @@ public sealed class RegionalPokedexViewTests
         var viewModel = new MainWindowViewModel(CreateNameProvider(), Substitute.For<IRegionalPokedexProvider>());
 
         // Act
-        viewModel.ShowProgress(CreateResult(RegionalPokedex.UpdatedUnova));
+        viewModel.ShowProgress(CreateResult(GameFamily.Black2White2));
 
         // Assert
         Assert.True(viewModel.HasRegionalPokedex);
@@ -37,7 +37,7 @@ public sealed class RegionalPokedexViewTests
         var viewModel = new MainWindowViewModel(CreateNameProvider(), Substitute.For<IRegionalPokedexProvider>());
 
         // Act
-        viewModel.ShowProgress(CreateResult(regionalPokedex: null));
+        viewModel.ShowProgress(CreateResult(family: null));
 
         // Assert
         Assert.False(viewModel.HasRegionalPokedex);
@@ -58,7 +58,7 @@ public sealed class RegionalPokedexViewTests
                 new RegionalPokedexEntry(2, 999)
             ]));
         var viewModel = new MainWindowViewModel(CreateNameProvider(), provider);
-        viewModel.ShowProgress(CreateResult(RegionalPokedex.UpdatedUnova));
+        viewModel.ShowProgress(CreateResult(GameFamily.Black2White2));
 
         // Act
         viewModel.SelectedPokedexView = viewModel.PokedexViews[1];
@@ -84,7 +84,7 @@ public sealed class RegionalPokedexViewTests
                 new RegionalPokedexEntry(2, 1)
             ]));
         var viewModel = new MainWindowViewModel(CreateNameProvider(), provider);
-        viewModel.ShowProgress(CreateResult(RegionalPokedex.Hoenn));
+        viewModel.ShowProgress(CreateResult(GameFamily.RubySapphireEmerald));
         viewModel.SelectedPokedexView = viewModel.PokedexViews[1];
         await viewModel.PokedexViewChange;
 
@@ -104,7 +104,7 @@ public sealed class RegionalPokedexViewTests
         provider.GetEntriesAsync(RegionalPokedex.Hoenn, Arg.Any<CancellationToken>())
             .Returns(new ValueTask<IReadOnlyList<RegionalPokedexEntry>>([new RegionalPokedexEntry(1, 3)]));
         var viewModel = new MainWindowViewModel(CreateNameProvider(), provider);
-        viewModel.ShowProgress(CreateResult(RegionalPokedex.Hoenn));
+        viewModel.ShowProgress(CreateResult(GameFamily.RubySapphireEmerald));
         viewModel.SelectedPokedexView = viewModel.PokedexViews[1];
         await viewModel.PokedexViewChange;
 
@@ -126,7 +126,7 @@ public sealed class RegionalPokedexViewTests
         provider.GetEntriesAsync(Arg.Any<RegionalPokedex>(), Arg.Any<CancellationToken>())
             .Throws(new RegionalPokedexUnavailableException("offline"));
         var viewModel = new MainWindowViewModel(CreateNameProvider(), provider);
-        viewModel.ShowProgress(CreateResult(RegionalPokedex.Kanto));
+        viewModel.ShowProgress(CreateResult(GameFamily.FireRedLeafGreen));
 
         // Act
         viewModel.SelectedPokedexView = viewModel.PokedexViews[1];
@@ -145,11 +145,11 @@ public sealed class RegionalPokedexViewTests
         return nameProvider;
     }
 
-    private static SaveFileReadResult CreateResult(RegionalPokedex? regionalPokedex)
+    private static SaveFileReadResult CreateResult(GameFamily? family)
     {
         var seen = new HashSet<int> { 1, 2, 4 };
         var caught = new HashSet<int> { 4 };
         var progress = new PokedexProgress(seen.Count, caught.Count, 4, seen, caught);
-        return new SaveFileReadResult(SaveFileKind.NintendoDs, progress, regionalPokedex);
+        return new SaveFileReadResult(SaveFileKind.NintendoDs, progress, family);
     }
 }

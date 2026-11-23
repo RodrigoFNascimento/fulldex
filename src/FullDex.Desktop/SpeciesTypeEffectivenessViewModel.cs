@@ -49,9 +49,9 @@ internal sealed class SpeciesTypeEffectivenessViewModel
     /// Creates the type effectiveness content for a species' types in the save's game.
     /// </summary>
     /// <param name="types">The species' types in the save's game.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects the type chart.</param>
+    /// <param name="game">The family of the save's game, which selects the type chart.</param>
     /// <returns>The type effectiveness content.</returns>
-    public static SpeciesTypeEffectivenessViewModel FromTypes(SpeciesTypes types, RegionalPokedex game)
+    public static SpeciesTypeEffectivenessViewModel FromTypes(SpeciesTypes types, GameFamily game)
     {
         ArgumentNullException.ThrowIfNull(types);
 

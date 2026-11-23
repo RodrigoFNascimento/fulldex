@@ -17,7 +17,7 @@ public sealed class PkhexEvolutionChainTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var chain = provider.GetEvolutionChain(3, RegionalPokedex.Kanto, "en");
+        var chain = provider.GetEvolutionChain(3, GameFamily.FireRedLeafGreen, "en");
 
         // Assert
         Assert.NotNull(chain);
@@ -28,9 +28,9 @@ public sealed class PkhexEvolutionChainTests
 
     /// <summary>Verifies that item names use the requested language and the generation's item numbering.</summary>
     [Theory]
-    [InlineData(RegionalPokedex.Hoenn, "en", "Thunder Stone")]
-    [InlineData(RegionalPokedex.UpdatedUnova, "es", "Piedra Trueno")]
-    public void Item_names_follow_language_and_generation(RegionalPokedex game, string language, string expected)
+    [InlineData(GameFamily.RubySapphireEmerald, "en", "Thunder Stone")]
+    [InlineData(GameFamily.Black2White2, "es", "Piedra Trueno")]
+    public void Item_names_follow_language_and_generation(GameFamily game, string language, string expected)
     {
         // Arrange
         var provider = new PkhexSpeciesGameDataProvider();
@@ -51,8 +51,8 @@ public sealed class PkhexEvolutionChainTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var generationThree = provider.GetEvolutionChain(133, RegionalPokedex.Hoenn, "en");
-        var platinum = provider.GetEvolutionChain(133, RegionalPokedex.ExtendedSinnoh, "en");
+        var generationThree = provider.GetEvolutionChain(133, GameFamily.RubySapphireEmerald, "en");
+        var platinum = provider.GetEvolutionChain(133, GameFamily.Platinum, "en");
 
         // Assert
         Assert.Equal([133, 134, 135, 136, 196, 197], generationThree!.Stages.Select(stage => stage.SpeciesId));
@@ -67,9 +67,9 @@ public sealed class PkhexEvolutionChainTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var heartGoldEevee = provider.GetEvolutionChain(133, RegionalPokedex.UpdatedJohto, "en");
-        var heartGoldMagnemite = provider.GetEvolutionChain(81, RegionalPokedex.UpdatedJohto, "en");
-        var fireRedFeebas = provider.GetEvolutionChain(349, RegionalPokedex.Kanto, "en");
+        var heartGoldEevee = provider.GetEvolutionChain(133, GameFamily.HeartGoldSoulSilver, "en");
+        var heartGoldMagnemite = provider.GetEvolutionChain(81, GameFamily.HeartGoldSoulSilver, "en");
+        var fireRedFeebas = provider.GetEvolutionChain(349, GameFamily.FireRedLeafGreen, "en");
 
         // Assert
         Assert.DoesNotContain(heartGoldEevee!.Stages, stage => stage.SpeciesId is 470 or 471);
@@ -85,7 +85,7 @@ public sealed class PkhexEvolutionChainTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var chain = provider.GetEvolutionChain(349, RegionalPokedex.OriginalUnova, "en");
+        var chain = provider.GetEvolutionChain(349, GameFamily.BlackWhite, "en");
 
         // Assert
         var milotic = Assert.Single(chain!.Stages, stage => stage.SpeciesId == 350);
@@ -102,8 +102,8 @@ public sealed class PkhexEvolutionChainTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var karrablast = provider.GetEvolutionChain(588, RegionalPokedex.OriginalUnova, "en");
-        var mantyke = provider.GetEvolutionChain(458, RegionalPokedex.OriginalUnova, "en");
+        var karrablast = provider.GetEvolutionChain(588, GameFamily.BlackWhite, "en");
+        var mantyke = provider.GetEvolutionChain(458, GameFamily.BlackWhite, "en");
 
         // Assert
         Assert.Equal(new EvolutionCondition(EvolutionTrigger.TradeForSpecies, OtherSpeciesId: 616), karrablast!.Stages[1].Conditions.Single());
@@ -118,8 +118,8 @@ public sealed class PkhexEvolutionChainTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var tauros = provider.GetEvolutionChain(128, RegionalPokedex.Kanto, "en");
-        var outside = provider.GetEvolutionChain(494, RegionalPokedex.Hoenn, "en");
+        var tauros = provider.GetEvolutionChain(128, GameFamily.FireRedLeafGreen, "en");
+        var outside = provider.GetEvolutionChain(494, GameFamily.RubySapphireEmerald, "en");
 
         // Assert
         Assert.Equal([128], tauros!.Stages.Select(stage => stage.SpeciesId));

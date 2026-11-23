@@ -5,7 +5,7 @@ namespace FullDex.Application;
 /// <summary>
 /// Contains the moves a species learns in one game, by learn method.
 /// </summary>
-/// <param name="LevelUp">The level-up moves in learn order, or <see langword="null"/> when the games that share the save's regional Pokédex disagree on them.</param>
+/// <param name="LevelUp">The level-up moves in learn order, or <see langword="null"/> when the games of the save's family disagree on them.</param>
 /// <param name="Machines">The TM and HM moves in machine order, TMs first, or <see langword="null"/> when the games disagree on them.</param>
 /// <param name="Egg">The egg moves, or <see langword="null"/> when the games disagree on them.</param>
 /// <param name="Tutor">The move tutor moves, or <see langword="null"/> when the games disagree on them.</param>
@@ -41,11 +41,11 @@ public interface IMoveDataProvider
     /// Gets the power and category of a move in the save's game.
     /// </summary>
     /// <param name="moveId">The move identifier in the games' internal numbering.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects that game's power.</param>
+    /// <param name="game">The family of the save's game, which selects that game's power.</param>
     /// <param name="cancellationToken">The token used to cancel the request.</param>
     /// <returns>The move's power and category.</returns>
     /// <exception cref="MoveDataUnavailableException">Thrown when the data cannot be retrieved or is invalid.</exception>
-    ValueTask<MoveBattleData> GetMoveAsync(int moveId, RegionalPokedex game, CancellationToken cancellationToken = default);
+    ValueTask<MoveBattleData> GetMoveAsync(int moveId, GameFamily game, CancellationToken cancellationToken = default);
 }
 
 /// <summary>

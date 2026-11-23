@@ -96,7 +96,7 @@ public sealed class SpeciesAbilitiesViewTests
     private static MainWindowViewModel CreateViewModel(SpeciesAbilities abilities, IGameTextProvider textProvider)
     {
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
-        gameDataProvider.GetAbilities(SpeciesId, RegionalPokedex.OriginalUnova).Returns(abilities);
+        gameDataProvider.GetAbilities(SpeciesId, GameFamily.BlackWhite).Returns(abilities);
         return new MainWindowViewModel(
             Substitute.For<ISpeciesNameProvider>(),
             gameDataProvider: gameDataProvider,
@@ -109,5 +109,5 @@ public sealed class SpeciesAbilitiesViewTests
     private static SaveFileReadResult CreateResult(bool caught) => new(
         SaveFileKind.NintendoDs,
         new PokedexProgress(1, caught ? 1 : 0, 3, new HashSet<int> { SpeciesId }, caught ? new HashSet<int> { SpeciesId } : new HashSet<int>()),
-        RegionalPokedex.OriginalUnova);
+        GameFamily.BlackWhite);
 }

@@ -15,32 +15,32 @@ public sealed class SchematicRegionMapTests
     /// Gets each game that has a map, with the location numbers of the places with encounters that the map leaves out
     /// on purpose because the in-game town map doesn't show them.
     /// </summary>
-    public static TheoryData<RegionalPokedex, int[]> MappedGames => new()
+    public static TheoryData<GameFamily, int[]> MappedGames => new()
     {
         // Navel Rock and Birth Island, which no town map has a square for, and the in-game trades, which Generation III
         // gives the location number 254.
-        { RegionalPokedex.Kanto, [174, 187, 254] },
+        { GameFamily.FireRedLeafGreen, [174, 187, 254] },
 
         // Birth Island, Faraway Island, and Navel Rock, which the town map has no square for; Marine Cave and Terra Cave,
         // which move between routes; and the in-game trades.
-        { RegionalPokedex.Hoenn, [200, 201, 203, 205, 211, 254] },
+        { GameFamily.RubySapphireEmerald, [200, 201, 203, 205, 211, 254] },
 
         // Every place with encounters in Diamond, Pearl, and Platinum is on the town map.
-        { RegionalPokedex.OriginalSinnoh, [] },
-        { RegionalPokedex.ExtendedSinnoh, [] },
+        { GameFamily.DiamondPearl, [] },
+        { GameFamily.Platinum, [] },
 
         // Sinjoh Ruins and Embedded Tower, which neither town map has a square for.
-        { RegionalPokedex.UpdatedJohto, [231, 232] },
+        { GameFamily.HeartGoldSoulSilver, [231, 232] },
 
         // Liberty Garden, which the town map has no square for.
-        { RegionalPokedex.OriginalUnova, [62] },
+        { GameFamily.BlackWhite, [62] },
 
         // Hidden Grotto and Nature Preserve.
-        { RegionalPokedex.UpdatedUnova, [143, 147] }
+        { GameFamily.Black2White2, [143, 147] }
     };
 
     /// <summary>Gets each game that has a map.</summary>
-    public static TheoryData<RegionalPokedex> GamesWithMap => new(MappedGames.Select(row => row.Data.Item1));
+    public static TheoryData<GameFamily> GamesWithMap => new(MappedGames.Select(row => row.Data.Item1));
 
     /// <summary>Verifies that every game that has a map is listed in <see cref="MappedGames"/>, so its map is checked.</summary>
     [Fact]
@@ -51,7 +51,7 @@ public sealed class SchematicRegionMapTests
         var listed = GamesWithMap.Select(row => row.Data).ToHashSet();
 
         // Act
-        var withMap = Enum.GetValues<RegionalPokedex>().Where(game => provider.GetRegionMap(game) is not null).ToHashSet();
+        var withMap = Enum.GetValues<GameFamily>().Where(game => provider.GetRegionMap(game) is not null).ToHashSet();
 
         // Assert
         Assert.Equal(listed.Order(), withMap.Order());
@@ -61,7 +61,7 @@ public sealed class SchematicRegionMapTests
     /// <param name="game">The game whose map is checked.</param>
     [Theory]
     [MemberData(nameof(GamesWithMap))]
-    public void Map_points_are_inside_the_map(RegionalPokedex game)
+    public void Map_points_are_inside_the_map(GameFamily game)
     {
         // Arrange
         var map = new PkhexSpeciesGameDataProvider().GetRegionMap(game)!;
@@ -84,7 +84,7 @@ public sealed class SchematicRegionMapTests
     /// <param name="leftOut">The places with encounters that the map leaves out on purpose.</param>
     [Theory]
     [MemberData(nameof(MappedGames))]
-    public void Map_shows_exactly_the_places_with_encounters(RegionalPokedex game, int[] leftOut)
+    public void Map_shows_exactly_the_places_with_encounters(GameFamily game, int[] leftOut)
     {
         // Arrange
         var provider = new PkhexSpeciesGameDataProvider();
@@ -116,7 +116,7 @@ public sealed class SchematicRegionMapTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var map = provider.GetRegionMap(RegionalPokedex.UpdatedUnova)!;
+        var map = provider.GetRegionMap(GameFamily.Black2White2)!;
 
         // Assert
         Assert.Equal(19, map.Stops.Count(stop => stop.IsTown));
@@ -130,7 +130,7 @@ public sealed class SchematicRegionMapTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var map = provider.GetRegionMap(RegionalPokedex.Kanto)!;
+        var map = provider.GetRegionMap(GameFamily.FireRedLeafGreen)!;
 
         // Assert
         Assert.Equal(18, map.Stops.Count(stop => stop.IsTown));
@@ -144,7 +144,7 @@ public sealed class SchematicRegionMapTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var map = provider.GetRegionMap(RegionalPokedex.OriginalUnova)!;
+        var map = provider.GetRegionMap(GameFamily.BlackWhite)!;
 
         // Assert
         Assert.Equal(14, map.Stops.Count(stop => stop.IsTown));
@@ -156,9 +156,9 @@ public sealed class SchematicRegionMapTests
     /// </summary>
     /// <param name="game">The game whose map is checked.</param>
     [Theory]
-    [InlineData(RegionalPokedex.OriginalSinnoh)]
-    [InlineData(RegionalPokedex.ExtendedSinnoh)]
-    public void Sinnoh_has_every_town(RegionalPokedex game)
+    [InlineData(GameFamily.DiamondPearl)]
+    [InlineData(GameFamily.Platinum)]
+    public void Sinnoh_has_every_town(GameFamily game)
     {
         // Arrange
         var provider = new PkhexSpeciesGameDataProvider();
@@ -178,7 +178,7 @@ public sealed class SchematicRegionMapTests
         var provider = new PkhexSpeciesGameDataProvider();
 
         // Act
-        var map = provider.GetRegionMap(RegionalPokedex.UpdatedJohto)!;
+        var map = provider.GetRegionMap(GameFamily.HeartGoldSoulSilver)!;
 
         // Assert
         Assert.Equal(21, map.Stops.Count(stop => stop.IsTown));

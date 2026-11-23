@@ -32,8 +32,8 @@ public sealed class SpeciesMovesViewTests
         };
 
         // Act
-        var hoenn = SpeciesMovesViewModel.Create(Learnset, RegionalPokedex.Hoenn, data, isLoading: false, CultureInfo.InvariantCulture);
-        var unova = SpeciesMovesViewModel.Create(Learnset, RegionalPokedex.OriginalUnova, data, isLoading: false, CultureInfo.InvariantCulture);
+        var hoenn = SpeciesMovesViewModel.Create(Learnset, GameFamily.RubySapphireEmerald, data, isLoading: false, CultureInfo.InvariantCulture);
+        var unova = SpeciesMovesViewModel.Create(Learnset, GameFamily.BlackWhite, data, isLoading: false, CultureInfo.InvariantCulture);
 
         // Assert
         Assert.Equal(UiText.Get("MoveCategoryPhysical"), hoenn.Sections[1].Rows[0].Category);
@@ -48,7 +48,7 @@ public sealed class SpeciesMovesViewTests
         var data = new Dictionary<int, MoveBattleData>();
 
         // Act
-        var viewModel = SpeciesMovesViewModel.Create(Learnset, RegionalPokedex.OriginalUnova, data, isLoading: true, CultureInfo.InvariantCulture);
+        var viewModel = SpeciesMovesViewModel.Create(Learnset, GameFamily.BlackWhite, data, isLoading: true, CultureInfo.InvariantCulture);
 
         // Assert
         Assert.Equal([UiText.LevelUpMoves, UiText.MachineMoves], viewModel.Sections.Select(section => section.Title));
@@ -63,7 +63,7 @@ public sealed class SpeciesMovesViewTests
     {
         // Arrange
         var moveData = Substitute.For<IMoveDataProvider>();
-        moveData.GetMoveAsync(Arg.Any<int>(), RegionalPokedex.OriginalUnova, Arg.Any<CancellationToken>())
+        moveData.GetMoveAsync(Arg.Any<int>(), GameFamily.BlackWhite, Arg.Any<CancellationToken>())
             .Returns(new ValueTask<MoveBattleData>(new MoveBattleData(40, MoveCategory.Special)));
         var viewModel = CreateViewModel(moveData);
         viewModel.ShowProgress(CreateResult());
@@ -86,7 +86,7 @@ public sealed class SpeciesMovesViewTests
     {
         // Arrange
         var moveData = Substitute.For<IMoveDataProvider>();
-        moveData.GetMoveAsync(Arg.Any<int>(), Arg.Any<RegionalPokedex>(), Arg.Any<CancellationToken>())
+        moveData.GetMoveAsync(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new MoveDataUnavailableException("offline"));
         var viewModel = CreateViewModel(moveData);
         viewModel.ShowProgress(CreateResult());
@@ -103,7 +103,7 @@ public sealed class SpeciesMovesViewTests
     private static MainWindowViewModel CreateViewModel(IMoveDataProvider moveData)
     {
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
-        gameDataProvider.GetLearnset(1, RegionalPokedex.OriginalUnova, Arg.Any<string>()).Returns(Learnset);
+        gameDataProvider.GetLearnset(1, GameFamily.BlackWhite, Arg.Any<string>()).Returns(Learnset);
         return new MainWindowViewModel(
             Substitute.For<ISpeciesNameProvider>(),
             gameDataProvider: gameDataProvider,
@@ -116,5 +116,5 @@ public sealed class SpeciesMovesViewTests
     private static SaveFileReadResult CreateResult() => new(
         SaveFileKind.NintendoDs,
         new PokedexProgress(1, 1, 3, new HashSet<int> { 1 }, new HashSet<int> { 1 }),
-        RegionalPokedex.OriginalUnova);
+        GameFamily.BlackWhite);
 }

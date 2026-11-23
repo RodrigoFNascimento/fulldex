@@ -9,13 +9,13 @@ namespace FullDex.Desktop;
 /// Describes the areas of the selected species that the Area tab shows.
 /// </summary>
 /// <param name="SpeciesId">The stable national species identifier.</param>
-/// <param name="Game">The regional Pokédex of the save's game.</param>
+/// <param name="Game">The family of the save's game.</param>
 /// <param name="SaveGame">The single game that created the save, or <see langword="null"/> when the save doesn't record it.</param>
 /// <param name="Locations">The species' locations in the save's game.</param>
 /// <param name="RegionMap">The schematic map of the save's region, or <see langword="null"/> when it has none.</param>
 internal sealed record SpeciesAreaSource(
     int SpeciesId,
-    RegionalPokedex Game,
+    GameFamily Game,
     SaveGame? SaveGame,
     IReadOnlyList<SpeciesLocation> Locations,
     RegionMap? RegionMap);
@@ -26,7 +26,7 @@ internal sealed record SpeciesAreaSource(
 internal sealed class AreaTabViewModel : ObservableObject
 {
     private readonly IEncounterChanceProvider? encounterChanceProvider;
-    private readonly Dictionary<(int SpeciesId, RegionalPokedex Game, SaveGame? SaveGame), IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>> loadedChances = [];
+    private readonly Dictionary<(int SpeciesId, GameFamily Game, SaveGame? SaveGame), IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>> loadedChances = [];
     private CancellationTokenSource? chanceCancellation;
     private SpeciesLocationsViewModel? locations;
 

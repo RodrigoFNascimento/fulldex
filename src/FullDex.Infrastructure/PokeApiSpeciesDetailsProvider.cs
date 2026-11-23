@@ -49,7 +49,7 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
     /// <inheritdoc />
     public async ValueTask<SpeciesDetails> GetDetailsAsync(
         int speciesId,
-        RegionalPokedex? game,
+        GameFamily? game,
         string languageCode,
         CancellationToken cancellationToken = default)
     {
@@ -146,11 +146,11 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
     /// Selects the types, category, and description a game shows, in the preferred language.
     /// </summary>
     /// <param name="record">The species data.</param>
-    /// <param name="game">The regional Pokédex of the save's game, or <see langword="null"/> for the latest data.</param>
+    /// <param name="game">The family of the save's game, or <see langword="null"/> for the latest data.</param>
     /// <param name="languageCode">The two-letter code of the preferred language.</param>
     /// <returns>The species entry.</returns>
     /// <exception cref="SpeciesDetailsUnavailableException">Thrown when the species has no category in the preferred language or English.</exception>
-    internal static SpeciesDetails Select(SpeciesRecord record, RegionalPokedex? game, string languageCode)
+    internal static SpeciesDetails Select(SpeciesRecord record, GameFamily? game, string languageCode)
     {
         string[] languages = [languageCode.ToLowerInvariant(), FallbackLanguage];
         var category = languages
@@ -159,9 +159,9 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
             ?? throw Invalid("The species has no category.");
 
         var types = record.Types;
-        if (game is { } pokedex)
+        if (game is { } family)
         {
-            var generation = GetGeneration(pokedex);
+            var generation = GetGeneration(family);
             types = record.PastTypes
                 .Where(past => past.Generation >= generation)
                 .OrderBy(past => past.Generation)
@@ -178,33 +178,33 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
     }
 
     /// <summary>
-    /// Gets the PokéAPI version names of the games that use a regional Pokédex, in order of preference.
+    /// Gets the PokéAPI version names of the games of a family, in order of preference.
     /// </summary>
-    /// <param name="pokedex">The regional Pokédex.</param>
+    /// <param name="family">The game family.</param>
     /// <returns>The version names.</returns>
-    internal static IReadOnlyList<string> GetVersions(RegionalPokedex pokedex) => pokedex switch
+    internal static IReadOnlyList<string> GetVersions(GameFamily family) => family switch
     {
-        RegionalPokedex.Kanto => ["firered", "leafgreen"],
-        RegionalPokedex.Hoenn => ["ruby", "sapphire", "emerald"],
-        RegionalPokedex.OriginalSinnoh => ["diamond", "pearl"],
-        RegionalPokedex.ExtendedSinnoh => ["platinum"],
-        RegionalPokedex.UpdatedJohto => ["heartgold", "soulsilver"],
-        RegionalPokedex.OriginalUnova => ["black", "white"],
-        RegionalPokedex.UpdatedUnova => ["black-2", "white-2"],
-        _ => throw new ArgumentOutOfRangeException(nameof(pokedex), pokedex, "The regional Pokédex is not supported.")
+        GameFamily.FireRedLeafGreen => ["firered", "leafgreen"],
+        GameFamily.RubySapphireEmerald => ["ruby", "sapphire", "emerald"],
+        GameFamily.DiamondPearl => ["diamond", "pearl"],
+        GameFamily.Platinum => ["platinum"],
+        GameFamily.HeartGoldSoulSilver => ["heartgold", "soulsilver"],
+        GameFamily.BlackWhite => ["black", "white"],
+        GameFamily.Black2White2 => ["black-2", "white-2"],
+        _ => throw new ArgumentOutOfRangeException(nameof(family), family, "The game family is not supported.")
     };
 
     /// <summary>
-    /// Gets the generation of the games that use a regional Pokédex.
+    /// Gets the generation of the games of a family.
     /// </summary>
-    /// <param name="pokedex">The regional Pokédex.</param>
+    /// <param name="family">The game family.</param>
     /// <returns>The generation number.</returns>
-    internal static int GetGeneration(RegionalPokedex pokedex) => pokedex switch
+    internal static int GetGeneration(GameFamily family) => family switch
     {
-        RegionalPokedex.Kanto or RegionalPokedex.Hoenn => 3,
-        RegionalPokedex.OriginalSinnoh or RegionalPokedex.ExtendedSinnoh or RegionalPokedex.UpdatedJohto => 4,
-        RegionalPokedex.OriginalUnova or RegionalPokedex.UpdatedUnova => 5,
-        _ => throw new ArgumentOutOfRangeException(nameof(pokedex), pokedex, "The regional Pokédex is not supported.")
+        GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 3,
+        GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 4,
+        GameFamily.BlackWhite or GameFamily.Black2White2 => 5,
+        _ => throw new ArgumentOutOfRangeException(nameof(family), family, "The game family is not supported.")
     };
 
     /// <summary>
@@ -220,14 +220,14 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
 
     private static string? SelectDescription(
         IReadOnlyList<VersionText> descriptions,
-        RegionalPokedex? game,
+        GameFamily? game,
         IReadOnlyList<string> languages)
     {
         foreach (var language in languages)
         {
             var inLanguage = descriptions.Where(text => text.Language == language).ToArray();
-            var match = game is { } pokedex
-                ? GetVersions(pokedex)
+            var match = game is { } family
+                ? GetVersions(family)
                     .Select(version => inLanguage.FirstOrDefault(text => text.Version == version))
                     .FirstOrDefault(text => text is not null)
                 : inLanguage.LastOrDefault();

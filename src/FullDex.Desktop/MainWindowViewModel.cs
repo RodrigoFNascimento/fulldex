@@ -18,10 +18,10 @@ internal sealed class MainWindowViewModel : ObservableObject
     private readonly ISpeciesGameDataProvider? gameDataProvider;
     private readonly IUserPreferencesStore? preferencesStore;
     private readonly PokespriteImageLoader spriteLoader;
-    private readonly Dictionary<(int SpeciesId, RegionalPokedex? Game, string Language), SpeciesDetails> loadedDetails = [];
+    private readonly Dictionary<(int SpeciesId, GameFamily? Game, string Language), SpeciesDetails> loadedDetails = [];
     private SpeciesLearnset? selectedSpeciesLearnset;
     private CancellationTokenSource? speciesInfoCancellation;
-    private RegionalPokedex? saveGame;
+    private GameFamily? saveFamily;
     private SaveGame? saveSingleGame;
     private SpeciesInfoViewModel selectedSpeciesInfo = SpeciesInfoViewModel.Unknown(CultureInfo.CurrentCulture);
     private SpeciesStatsViewModel? selectedSpeciesStats;
@@ -508,7 +508,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(result);
 
         var progress = result.Progress;
-        saveGame = result.RegionalPokedex;
+        saveFamily = result.Family;
         saveSingleGame = result.Game;
         SetDiagnosticSummary(string.Empty);
         HasProgress = true;
@@ -516,8 +516,8 @@ internal sealed class MainWindowViewModel : ObservableObject
         var rows = CreateSpeciesRows(progress, speciesNameProvider);
         Species = rows;
         CancelPokedexViewLoad();
-        PokedexViews = result.RegionalPokedex is { } regionalPokedex && regionalPokedexProvider is not null
-            ? [PokedexViewOption.National, PokedexViewOption.ForRegion(regionalPokedex)]
+        PokedexViews = result.Family is { } family && regionalPokedexProvider is not null
+            ? [PokedexViewOption.National, PokedexViewOption.ForRegion(family.GetRegionalPokedex())]
             : [PokedexViewOption.National];
         selectedPokedexView = PokedexViews[0];
         OnPropertyChanged(nameof(SelectedPokedexView));
@@ -642,8 +642,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             return;
         }
 
-        (int SpeciesId, RegionalPokedex? Game, string Language) key =
-            (row.SpeciesId, saveGame, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+        (int SpeciesId, GameFamily? Game, string Language) key =
+            (row.SpeciesId, saveFamily, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
         if (loadedDetails.TryGetValue(key, out var loaded))
         {
             SelectedSpeciesInfo = SpeciesInfoViewModel.FromDetails(loaded, culture);
@@ -784,7 +784,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private async Task ShowMovesAsync()
     {
         var learnset = IsMovesTabSelected ? selectedSpeciesLearnset : null;
-        if (!await MovesTab.ShowAsync(learnset, saveGame))
+        if (!await MovesTab.ShowAsync(learnset, saveFamily))
         {
             StatusMessage = UiText.MoveDataUnavailable;
         }
@@ -796,7 +796,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             ?? UiText.UnknownSpeciesName;
 
     private SpeciesGameDataSource? GetSelectedGameDataSource() =>
-        SelectedSpecies is { } row && ShowsSpeciesData(row) && saveGame is { } game && gameDataProvider is not null
+        SelectedSpecies is { } row && ShowsSpeciesData(row) && saveFamily is { } game && gameDataProvider is not null
             ? new SpeciesGameDataSource(gameDataProvider, row.SpeciesId, game)
             : null;
 

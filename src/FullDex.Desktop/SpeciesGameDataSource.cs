@@ -9,4 +9,4 @@ namespace FullDex.Desktop;
 /// <param name="Provider">The provider of per-game species reference data.</param>
 /// <param name="SpeciesId">The selected species.</param>
 /// <param name="Game">The save's game.</param>
-internal readonly record struct SpeciesGameDataSource(ISpeciesGameDataProvider Provider, int SpeciesId, RegionalPokedex Game);
+internal readonly record struct SpeciesGameDataSource(ISpeciesGameDataProvider Provider, int SpeciesId, GameFamily Game);

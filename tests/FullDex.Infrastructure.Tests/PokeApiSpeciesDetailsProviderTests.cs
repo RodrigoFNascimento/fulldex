@@ -62,7 +62,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         var provider = CreateProvider(handler);
 
         // Act
-        var details = await provider.GetDetailsAsync(35, RegionalPokedex.UpdatedUnova, "en", TestContext.Current.CancellationToken);
+        var details = await provider.GetDetailsAsync(35, GameFamily.Black2White2, "en", TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal("Fairy Pokémon", details.Category);
@@ -83,7 +83,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         var provider = CreateProvider(new StubHandler());
 
         // Act
-        var details = await provider.GetDetailsAsync(35, RegionalPokedex.UpdatedUnova, "es", TestContext.Current.CancellationToken);
+        var details = await provider.GetDetailsAsync(35, GameFamily.Black2White2, "es", TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal("Pokémon Hada", details.Category);
@@ -98,7 +98,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         var provider = CreateProvider(new StubHandler());
 
         // Act
-        var details = await provider.GetDetailsAsync(35, RegionalPokedex.Hoenn, "fr", TestContext.Current.CancellationToken);
+        var details = await provider.GetDetailsAsync(35, GameFamily.RubySapphireEmerald, "fr", TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal("Fairy Pokémon", details.Category);
@@ -128,7 +128,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         var provider = CreateProvider(new StubHandler());
 
         // Act
-        var details = await provider.GetDetailsAsync(35, RegionalPokedex.Kanto, "en", TestContext.Current.CancellationToken);
+        var details = await provider.GetDetailsAsync(35, GameFamily.FireRedLeafGreen, "en", TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Null(details.Description);
@@ -139,11 +139,11 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
     public async Task Reuses_trimmed_disk_cache_without_downloading_again()
     {
         // Arrange
-        await CreateProvider(new StubHandler()).GetDetailsAsync(35, RegionalPokedex.UpdatedUnova, "en", TestContext.Current.CancellationToken);
+        await CreateProvider(new StubHandler()).GetDetailsAsync(35, GameFamily.Black2White2, "en", TestContext.Current.CancellationToken);
         var secondHandler = new StubHandler(HttpStatusCode.InternalServerError);
 
         // Act
-        var details = await CreateProvider(secondHandler).GetDetailsAsync(35, RegionalPokedex.UpdatedUnova, "en", TestContext.Current.CancellationToken);
+        var details = await CreateProvider(secondHandler).GetDetailsAsync(35, GameFamily.Black2White2, "en", TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal("Fairy Pokémon", details.Category);
@@ -162,7 +162,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
 
         // Act
         var exception = await Record.ExceptionAsync(() =>
-            provider.GetDetailsAsync(35, RegionalPokedex.UpdatedUnova, "en", TestContext.Current.CancellationToken).AsTask());
+            provider.GetDetailsAsync(35, GameFamily.Black2White2, "en", TestContext.Current.CancellationToken).AsTask());
 
         // Assert
         Assert.IsType<SpeciesDetailsUnavailableException>(exception);
@@ -203,16 +203,16 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         Assert.Equal("It runs silently in the night. It is ferocious.", cleaned);
     }
 
-    /// <summary>Verifies that every regional Pokédex selects at least one game version and a supported generation.</summary>
+    /// <summary>Verifies that every game family selects at least one game version and a supported generation.</summary>
     [Fact]
-    public void Every_regional_pokedex_has_versions_and_a_generation()
+    public void Every_game_family_has_versions_and_a_generation()
     {
         // Arrange
-        var pokedexes = Enum.GetValues<RegionalPokedex>();
+        var families = Enum.GetValues<GameFamily>();
 
         // Act
-        var versions = pokedexes.Select(PokeApiSpeciesDetailsProvider.GetVersions).ToArray();
-        var generations = pokedexes.Select(PokeApiSpeciesDetailsProvider.GetGeneration).ToArray();
+        var versions = families.Select(PokeApiSpeciesDetailsProvider.GetVersions).ToArray();
+        var generations = families.Select(PokeApiSpeciesDetailsProvider.GetGeneration).ToArray();
 
         // Assert
         Assert.All(versions, Assert.NotEmpty);

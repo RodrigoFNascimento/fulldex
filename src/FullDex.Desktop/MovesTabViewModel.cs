@@ -14,7 +14,7 @@ internal sealed class MovesTabViewModel : ObservableObject
     private const int MoveDataRequestLimit = 4;
 
     private readonly IMoveDataProvider? moveDataProvider;
-    private readonly Dictionary<(int MoveId, RegionalPokedex Game), MoveBattleData> loadedMoveData = [];
+    private readonly Dictionary<(int MoveId, GameFamily Game), MoveBattleData> loadedMoveData = [];
     private CancellationTokenSource? moveDataCancellation;
     private SpeciesMovesViewModel? moves;
 
@@ -50,7 +50,7 @@ internal sealed class MovesTabViewModel : ObservableObject
     /// A task whose result is <see langword="false"/> when some moves couldn't be loaded, and <see langword="true"/>
     /// otherwise, including when the load is replaced by a newer one.
     /// </returns>
-    public async Task<bool> ShowAsync(SpeciesLearnset? learnset, RegionalPokedex? game)
+    public async Task<bool> ShowAsync(SpeciesLearnset? learnset, GameFamily? game)
     {
         moveDataCancellation?.Cancel();
         moveDataCancellation?.Dispose();

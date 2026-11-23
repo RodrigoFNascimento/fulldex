@@ -8,7 +8,7 @@ namespace FullDex.Infrastructure;
 /// Builds per-game learnsets from the learn sources bundled with PKHeX.Core.
 /// </summary>
 /// <remarks>
-/// A regional Pokédex can be shared by games whose learnsets differ, such as Ruby and Sapphire, which have no move
+/// A game family can include games whose learnsets differ, such as Ruby and Sapphire, which have no move
 /// tutors, and Emerald. The save doesn't say which of those games created it, so a learn method is left out when the
 /// games disagree on it. Move names come from the PKHeX.Core text of the requested language.
 /// </remarks>
@@ -29,11 +29,11 @@ internal static class PkhexLearnsets
     /// Creates the learnset of a species as the save's game defines it.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game.</param>
+    /// <param name="game">The family of the save's game.</param>
     /// <param name="maxSpeciesId">The highest species identifier the game has.</param>
     /// <param name="languageCode">The two-letter code of the language of move names. English is used for languages PKHeX.Core doesn't have.</param>
     /// <returns>The learnset, or <see langword="null"/> when the game doesn't have the species.</returns>
-    public static SpeciesLearnset? Create(int speciesId, RegionalPokedex game, int maxSpeciesId, string languageCode)
+    public static SpeciesLearnset? Create(int speciesId, GameFamily game, int maxSpeciesId, string languageCode)
     {
         if (speciesId <= 0 || speciesId > maxSpeciesId)
         {
@@ -58,23 +58,23 @@ internal static class PkhexLearnsets
         return all.All(list => list.SequenceEqual(all[0])) ? all[0] : null;
     }
 
-    private static EntityContext GetContext(RegionalPokedex game) => game switch
+    private static EntityContext GetContext(GameFamily game) => game switch
     {
-        RegionalPokedex.Kanto or RegionalPokedex.Hoenn => EntityContext.Gen3,
-        RegionalPokedex.OriginalSinnoh or RegionalPokedex.ExtendedSinnoh or RegionalPokedex.UpdatedJohto => EntityContext.Gen4,
+        GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EntityContext.Gen3,
+        GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EntityContext.Gen4,
         _ => EntityContext.Gen5
     };
 
-    private static GameVersion[] GetGames(RegionalPokedex game) => game switch
+    private static GameVersion[] GetGames(GameFamily game) => game switch
     {
-        RegionalPokedex.Kanto => [GameVersion.FR, GameVersion.LG],
-        RegionalPokedex.Hoenn => [GameVersion.RS, GameVersion.E],
-        RegionalPokedex.OriginalSinnoh => [GameVersion.DP],
-        RegionalPokedex.ExtendedSinnoh => [GameVersion.Pt],
-        RegionalPokedex.UpdatedJohto => [GameVersion.HGSS],
-        RegionalPokedex.OriginalUnova => [GameVersion.BW],
-        RegionalPokedex.UpdatedUnova => [GameVersion.B2W2],
-        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The regional Pokédex is not supported.")
+        GameFamily.FireRedLeafGreen => [GameVersion.FR, GameVersion.LG],
+        GameFamily.RubySapphireEmerald => [GameVersion.RS, GameVersion.E],
+        GameFamily.DiamondPearl => [GameVersion.DP],
+        GameFamily.Platinum => [GameVersion.Pt],
+        GameFamily.HeartGoldSoulSilver => [GameVersion.HGSS],
+        GameFamily.BlackWhite => [GameVersion.BW],
+        GameFamily.Black2White2 => [GameVersion.B2W2],
+        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
     /// <summary>

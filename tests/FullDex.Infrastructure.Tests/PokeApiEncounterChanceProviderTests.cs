@@ -80,7 +80,7 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         var provider = new PokeApiEncounterChanceProvider(new HttpClient(handler), cacheDirectory);
 
         // Act
-        var chances = await provider.GetChancesAsync(163, RegionalPokedex.UpdatedJohto, null, TestContext.Current.CancellationToken);
+        var chances = await provider.GetChancesAsync(163, GameFamily.HeartGoldSoulSilver, null, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal([new EncounterChance(20, 30, [EncounterCondition.Night])], chances[(177, EncounterMethod.Walking)]);
@@ -105,7 +105,7 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         await File.WriteAllTextAsync(Path.Combine(Directory.CreateDirectory(cacheDirectory).FullName, "location-3.json"), json, TestContext.Current.CancellationToken);
 
         // Act
-        var chances = await provider.GetChancesAsync(163, RegionalPokedex.ExtendedSinnoh, null, TestContext.Current.CancellationToken);
+        var chances = await provider.GetChancesAsync(163, GameFamily.Platinum, null, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Empty(chances);
@@ -140,7 +140,7 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         var provider = new PokeApiEncounterChanceProvider(new HttpClient(new RoutingHandler(json, LocationAreaJson, location)), cacheDirectory);
 
         // Act
-        var chances = await provider.GetChancesAsync(163, RegionalPokedex.OriginalUnova, SaveGame.White, TestContext.Current.CancellationToken);
+        var chances = await provider.GetChancesAsync(163, GameFamily.BlackWhite, SaveGame.White, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal([new EncounterChance(20, 20, [])], chances[(177, EncounterMethod.Walking)]);
@@ -152,12 +152,12 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
     {
         // Arrange
         var first = new PokeApiEncounterChanceProvider(new HttpClient(new RoutingHandler(EncountersJson, LocationAreaJson, LocationJson)), cacheDirectory);
-        await first.GetChancesAsync(163, RegionalPokedex.UpdatedJohto, null, TestContext.Current.CancellationToken);
+        await first.GetChancesAsync(163, GameFamily.HeartGoldSoulSilver, null, TestContext.Current.CancellationToken);
         var handler = new RoutingHandler(EncountersJson, LocationAreaJson, LocationJson);
         var second = new PokeApiEncounterChanceProvider(new HttpClient(handler), cacheDirectory);
 
         // Act
-        var chances = await second.GetChancesAsync(163, RegionalPokedex.UpdatedJohto, null, TestContext.Current.CancellationToken);
+        var chances = await second.GetChancesAsync(163, GameFamily.HeartGoldSoulSilver, null, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Single(chances);
@@ -180,7 +180,7 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         var provider = new PokeApiEncounterChanceProvider(new HttpClient(new RoutingHandler(EncountersJson, LocationAreaJson, LocationJson, HttpStatusCode.ServiceUnavailable)), cacheDirectory);
 
         // Act
-        var exception = await Record.ExceptionAsync(() => provider.GetChancesAsync(163, RegionalPokedex.UpdatedJohto, null, TestContext.Current.CancellationToken).AsTask());
+        var exception = await Record.ExceptionAsync(() => provider.GetChancesAsync(163, GameFamily.HeartGoldSoulSilver, null, TestContext.Current.CancellationToken).AsTask());
 
         // Assert
         Assert.IsType<EncounterChanceUnavailableException>(exception);

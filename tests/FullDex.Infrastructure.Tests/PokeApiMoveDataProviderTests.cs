@@ -38,11 +38,11 @@ public sealed class PokeApiMoveDataProviderTests : IDisposable
 
     /// <summary>Verifies that each game gets the power it used, from the first change after its version group.</summary>
     [Theory]
-    [InlineData(RegionalPokedex.Kanto, 35)]
-    [InlineData(RegionalPokedex.UpdatedJohto, 35)]
-    [InlineData(RegionalPokedex.OriginalUnova, 50)]
-    [InlineData(RegionalPokedex.UpdatedUnova, 50)]
-    public async Task Returns_the_power_of_the_game(RegionalPokedex game, int expectedPower)
+    [InlineData(GameFamily.FireRedLeafGreen, 35)]
+    [InlineData(GameFamily.HeartGoldSoulSilver, 35)]
+    [InlineData(GameFamily.BlackWhite, 50)]
+    [InlineData(GameFamily.Black2White2, 50)]
+    public async Task Returns_the_power_of_the_game(GameFamily game, int expectedPower)
     {
         // Arrange
         var handler = new StubHandler(TackleJson);
@@ -64,7 +64,7 @@ public sealed class PokeApiMoveDataProviderTests : IDisposable
         var json = PokeApiMoveDataProvider.Reduce("""{ "id": 45, "power": null, "damage_class": { "name": "status" }, "past_values": [] }""");
 
         // Act
-        var data = PokeApiMoveDataProvider.Select(PokeApiMoveDataProvider.Parse(json, 45), RegionalPokedex.Hoenn);
+        var data = PokeApiMoveDataProvider.Select(PokeApiMoveDataProvider.Parse(json, 45), GameFamily.RubySapphireEmerald);
 
         // Assert
         Assert.Equal(new MoveBattleData(null, MoveCategory.Status), data);
@@ -76,12 +76,12 @@ public sealed class PokeApiMoveDataProviderTests : IDisposable
     {
         // Arrange
         var first = new PokeApiMoveDataProvider(new HttpClient(new StubHandler(TackleJson)), cacheDirectory);
-        await first.GetMoveAsync(33, RegionalPokedex.Kanto, TestContext.Current.CancellationToken);
+        await first.GetMoveAsync(33, GameFamily.FireRedLeafGreen, TestContext.Current.CancellationToken);
         var handler = new StubHandler(TackleJson);
         var second = new PokeApiMoveDataProvider(new HttpClient(handler), cacheDirectory);
 
         // Act
-        var data = await second.GetMoveAsync(33, RegionalPokedex.UpdatedUnova, TestContext.Current.CancellationToken);
+        var data = await second.GetMoveAsync(33, GameFamily.Black2White2, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(50, data.Power);
@@ -100,7 +100,7 @@ public sealed class PokeApiMoveDataProviderTests : IDisposable
         var provider = new PokeApiMoveDataProvider(new HttpClient(new StubHandler(TackleJson, HttpStatusCode.ServiceUnavailable)), cacheDirectory);
 
         // Act
-        var exception = await Record.ExceptionAsync(() => provider.GetMoveAsync(33, RegionalPokedex.Kanto, TestContext.Current.CancellationToken).AsTask());
+        var exception = await Record.ExceptionAsync(() => provider.GetMoveAsync(33, GameFamily.FireRedLeafGreen, TestContext.Current.CancellationToken).AsTask());
 
         // Assert
         Assert.IsType<MoveDataUnavailableException>(exception);

@@ -7,10 +7,10 @@ namespace FullDex.Application;
 /// </summary>
 /// <param name="Kind">The platform associated with the save file.</param>
 /// <param name="Progress">The Pokédex progress parsed from the save file.</param>
-/// <param name="RegionalPokedex">The regional Pokédex of the save's game, or <see langword="null"/> when it is not known.</param>
-/// <param name="Game">The single game that created the save, or <see langword="null"/> when the save doesn't tell it apart from the other games of its regional Pokédex.</param>
+/// <param name="Family">The family of the save's game, or <see langword="null"/> when it is not known.</param>
+/// <param name="Game">The single game that created the save, or <see langword="null"/> when the save doesn't tell it apart from the other games of its family.</param>
 public sealed record SaveFileReadResult(
     SaveFileKind Kind,
     PokedexProgress Progress,
-    RegionalPokedex? RegionalPokedex = null,
+    GameFamily? Family = null,
     SaveGame? Game = null);

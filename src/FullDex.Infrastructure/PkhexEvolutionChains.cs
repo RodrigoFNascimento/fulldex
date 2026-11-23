@@ -25,11 +25,11 @@ internal static class PkhexEvolutionChains
     /// Creates the evolution family of a species as the save's game defines it.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game.</param>
+    /// <param name="game">The family of the save's game.</param>
     /// <param name="maxSpeciesId">The highest species identifier the game has.</param>
     /// <param name="languageCode">The two-letter code of the language of item and move names. English is used for languages PKHeX.Core doesn't have.</param>
     /// <returns>The family, or <see langword="null"/> when the game doesn't have the species.</returns>
-    public static EvolutionChain? Create(int speciesId, RegionalPokedex game, int maxSpeciesId, string languageCode)
+    public static EvolutionChain? Create(int speciesId, GameFamily game, int maxSpeciesId, string languageCode)
     {
         if (speciesId <= 0 || speciesId > maxSpeciesId)
         {
@@ -63,36 +63,36 @@ internal static class PkhexEvolutionChains
         }
     }
 
-    private static EvolutionTree GetTree(RegionalPokedex game) => game switch
+    private static EvolutionTree GetTree(GameFamily game) => game switch
     {
-        RegionalPokedex.Kanto or RegionalPokedex.Hoenn => EvolutionTree.Evolves3,
-        RegionalPokedex.OriginalSinnoh or RegionalPokedex.ExtendedSinnoh or RegionalPokedex.UpdatedJohto => EvolutionTree.Evolves4,
-        RegionalPokedex.OriginalUnova or RegionalPokedex.UpdatedUnova => EvolutionTree.Evolves5,
-        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The regional Pokédex is not supported.")
+        GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EvolutionTree.Evolves3,
+        GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EvolutionTree.Evolves4,
+        GameFamily.BlackWhite or GameFamily.Black2White2 => EvolutionTree.Evolves5,
+        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
-    private static EntityContext GetContext(RegionalPokedex game) => game switch
+    private static EntityContext GetContext(GameFamily game) => game switch
     {
-        RegionalPokedex.Kanto or RegionalPokedex.Hoenn => EntityContext.Gen3,
-        RegionalPokedex.OriginalSinnoh or RegionalPokedex.ExtendedSinnoh or RegionalPokedex.UpdatedJohto => EntityContext.Gen4,
+        GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EntityContext.Gen3,
+        GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EntityContext.Gen4,
         _ => EntityContext.Gen5
     };
 
-    private static GameVersion GetVersion(RegionalPokedex game) => game switch
+    private static GameVersion GetVersion(GameFamily game) => game switch
     {
-        RegionalPokedex.Kanto => GameVersion.FR,
-        RegionalPokedex.Hoenn => GameVersion.E,
-        RegionalPokedex.OriginalSinnoh => GameVersion.D,
-        RegionalPokedex.ExtendedSinnoh => GameVersion.Pt,
-        RegionalPokedex.UpdatedJohto => GameVersion.HG,
-        RegionalPokedex.OriginalUnova => GameVersion.B,
+        GameFamily.FireRedLeafGreen => GameVersion.FR,
+        GameFamily.RubySapphireEmerald => GameVersion.E,
+        GameFamily.DiamondPearl => GameVersion.D,
+        GameFamily.Platinum => GameVersion.Pt,
+        GameFamily.HeartGoldSoulSilver => GameVersion.HG,
+        GameFamily.BlackWhite => GameVersion.B,
         _ => GameVersion.B2
     };
 
     private static EvolutionCondition? ToCondition(
         EvolutionMethod method,
         ushort species,
-        RegionalPokedex game,
+        GameFamily game,
         IReadOnlyList<string> itemNames,
         IReadOnlyList<string> moveNames)
     {
@@ -120,16 +120,16 @@ internal static class PkhexEvolutionChains
             EvolutionType.LevelUpECl5 or EvolutionType.LevelUpECgeq5 => new(EvolutionTrigger.LevelByPersonality, Level()),
             EvolutionType.LevelUpNinjask => new(EvolutionTrigger.Level, Level()),
             EvolutionType.LevelUpShedinja => new(EvolutionTrigger.LevelWithEmptySlot, Level()),
-            EvolutionType.LevelUpBeauty when game != RegionalPokedex.Kanto => new(EvolutionTrigger.Beauty),
+            EvolutionType.LevelUpBeauty when game != GameFamily.FireRedLeafGreen => new(EvolutionTrigger.Beauty),
             EvolutionType.LevelUpHeldItemDay => new(EvolutionTrigger.LevelHoldingItemDay, ItemName: Item()),
             EvolutionType.LevelUpHeldItemNight => new(EvolutionTrigger.LevelHoldingItemNight, ItemName: Item()),
             EvolutionType.LevelUpKnowMove => new(EvolutionTrigger.LevelKnowingMove, MoveName: Move()),
             EvolutionType.LevelUpWithTeammate => new(EvolutionTrigger.LevelWithPartySpecies, OtherSpeciesId: method.Argument),
             EvolutionType.LevelUpMale => new(EvolutionTrigger.LevelMale, Level()),
             EvolutionType.LevelUpFemale => new(EvolutionTrigger.LevelFemale, Level()),
-            EvolutionType.LevelUpElectric when game != RegionalPokedex.UpdatedJohto => new(EvolutionTrigger.LevelInMagneticField),
-            EvolutionType.LevelUpForest when game != RegionalPokedex.UpdatedJohto => new(EvolutionTrigger.LevelNearMossRock),
-            EvolutionType.LevelUpCold when game != RegionalPokedex.UpdatedJohto => new(EvolutionTrigger.LevelNearIceRock),
+            EvolutionType.LevelUpElectric when game != GameFamily.HeartGoldSoulSilver => new(EvolutionTrigger.LevelInMagneticField),
+            EvolutionType.LevelUpForest when game != GameFamily.HeartGoldSoulSilver => new(EvolutionTrigger.LevelNearMossRock),
+            EvolutionType.LevelUpCold when game != GameFamily.HeartGoldSoulSilver => new(EvolutionTrigger.LevelNearIceRock),
             _ => null
         };
     }

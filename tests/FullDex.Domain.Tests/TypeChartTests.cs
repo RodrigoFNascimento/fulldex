@@ -12,7 +12,7 @@ public sealed class TypeChartTests
     public void Dual_type_multipliers_multiply()
     {
         // Arrange
-        var chart = TypeChart.ForGame(RegionalPokedex.Kanto);
+        var chart = TypeChart.ForGame(GameFamily.FireRedLeafGreen);
 
         // Act
         var matchups = chart.GetMatchupsAgainst([PokemonType.Grass, PokemonType.Poison]).ToDictionary(matchup => matchup.AttackingType, matchup => matchup.Multiplier);
@@ -30,7 +30,7 @@ public sealed class TypeChartTests
     public void Shared_weakness_quadruples_damage()
     {
         // Arrange
-        var chart = TypeChart.ForGame(RegionalPokedex.OriginalSinnoh);
+        var chart = TypeChart.ForGame(GameFamily.DiamondPearl);
 
         // Act
         var matchups = chart.GetMatchupsAgainst([PokemonType.Dragon, PokemonType.Ground]);
@@ -45,7 +45,7 @@ public sealed class TypeChartTests
     public void Steel_resists_ghost_and_dark_before_generation_six()
     {
         // Arrange
-        var chart = TypeChart.ForGame(RegionalPokedex.UpdatedUnova);
+        var chart = TypeChart.ForGame(GameFamily.Black2White2);
 
         // Act
         var matchups = chart.GetMatchupsAgainst([PokemonType.Steel]);
@@ -61,7 +61,7 @@ public sealed class TypeChartTests
     public void Chart_lists_the_seventeen_types_without_fairy()
     {
         // Arrange
-        var chart = TypeChart.ForGame(RegionalPokedex.Hoenn);
+        var chart = TypeChart.ForGame(GameFamily.RubySapphireEmerald);
 
         // Act
         var attackingTypes = chart.GetMatchupsAgainst([PokemonType.Normal]).Select(matchup => matchup.AttackingType).ToArray();
@@ -77,7 +77,7 @@ public sealed class TypeChartTests
     public void Fairy_defender_is_rejected()
     {
         // Arrange
-        var chart = TypeChart.ForGame(RegionalPokedex.UpdatedUnova);
+        var chart = TypeChart.ForGame(GameFamily.Black2White2);
 
         // Act
         var exception = Record.Exception(() => chart.GetMatchupsAgainst([PokemonType.Fairy]));

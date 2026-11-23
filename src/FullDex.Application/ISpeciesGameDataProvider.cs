@@ -6,7 +6,7 @@ namespace FullDex.Application;
 /// Provides species reference data as the save's game defines it, rather than as later games changed it.
 /// </summary>
 /// <remarks>
-/// A regional Pokédex can be shared by games that disagree on a value, such as Deoxys in FireRed and LeafGreen. The save
+/// A game family can include games that disagree on a value, such as Deoxys in FireRed and LeafGreen. The save
 /// doesn't say which of those games created it, so each method returns <see langword="null"/> when they disagree.
 /// </remarks>
 public interface ISpeciesGameDataProvider
@@ -15,111 +15,111 @@ public interface ISpeciesGameDataProvider
     /// Gets the base stats of a species in the save's game.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects that game's stats.</param>
+    /// <param name="game">The family of the save's game, which selects that game's stats.</param>
     /// <returns>
-    /// The base stats, or <see langword="null"/> when the game doesn't have the species or the games that share the
-    /// regional Pokédex disagree on its stats.
+    /// The base stats, or <see langword="null"/> when the game doesn't have the species or the games of the
+    /// family disagree on its stats.
     /// </returns>
-    SpeciesBaseStats? GetBaseStats(int speciesId, RegionalPokedex game);
+    SpeciesBaseStats? GetBaseStats(int speciesId, GameFamily game);
 
     /// <summary>
     /// Gets the types of a species in the save's game.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects that generation's types.</param>
+    /// <param name="game">The family of the save's game, which selects that generation's types.</param>
     /// <returns>
-    /// The types, or <see langword="null"/> when the game doesn't have the species or the games that share the
-    /// regional Pokédex disagree on its types.
+    /// The types, or <see langword="null"/> when the game doesn't have the species or the games of the
+    /// family disagree on its types.
     /// </returns>
-    SpeciesTypes? GetTypes(int speciesId, RegionalPokedex game);
+    SpeciesTypes? GetTypes(int speciesId, GameFamily game);
 
     /// <summary>
     /// Gets the abilities of a species in the save's game.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects that game's abilities.</param>
+    /// <param name="game">The family of the save's game, which selects that game's abilities.</param>
     /// <returns>
-    /// The abilities, or <see langword="null"/> when the game doesn't have the species or the games that share the
-    /// regional Pokédex disagree on its abilities.
+    /// The abilities, or <see langword="null"/> when the game doesn't have the species or the games of the
+    /// family disagree on its abilities.
     /// </returns>
-    SpeciesAbilities? GetAbilities(int speciesId, RegionalPokedex game);
+    SpeciesAbilities? GetAbilities(int speciesId, GameFamily game);
 
     /// <summary>
     /// Gets the catching and training values of a species in the save's game.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects that game's values.</param>
+    /// <param name="game">The family of the save's game, which selects that game's values.</param>
     /// <returns>
-    /// The values, or <see langword="null"/> when the game doesn't have the species. A value the games that share the
-    /// regional Pokédex disagree on is <see langword="null"/>.
+    /// The values, or <see langword="null"/> when the game doesn't have the species. A value the games of the
+    /// family disagree on is <see langword="null"/>.
     /// </returns>
-    SpeciesTrainingData? GetTrainingData(int speciesId, RegionalPokedex game);
+    SpeciesTrainingData? GetTrainingData(int speciesId, GameFamily game);
 
     /// <summary>
     /// Gets the gender ratio of a species in the save's game.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects that game's ratio.</param>
+    /// <param name="game">The family of the save's game, which selects that game's ratio.</param>
     /// <returns>
-    /// The gender ratio, or <see langword="null"/> when the game doesn't have the species or the games that share the
-    /// regional Pokédex disagree on its ratio.
+    /// The gender ratio, or <see langword="null"/> when the game doesn't have the species or the games of the
+    /// family disagree on its ratio.
     /// </returns>
-    GenderRatio? GetGenderRatio(int speciesId, RegionalPokedex game);
+    GenderRatio? GetGenderRatio(int speciesId, GameFamily game);
 
     /// <summary>
     /// Gets the breeding data of a species in the save's game.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects that game's egg groups and step count.</param>
+    /// <param name="game">The family of the save's game, which selects that game's egg groups and step count.</param>
     /// <returns>
-    /// The breeding data, or <see langword="null"/> when the game doesn't have the species. A value the games that
-    /// share the regional Pokédex disagree on is <see langword="null"/>.
+    /// The breeding data, or <see langword="null"/> when the game doesn't have the species. A value the games of the
+    /// family disagree on is <see langword="null"/>.
     /// </returns>
-    SpeciesBreedingData? GetBreedingData(int speciesId, RegionalPokedex game);
+    SpeciesBreedingData? GetBreedingData(int speciesId, GameFamily game);
 
     /// <summary>
     /// Gets the evolution family of a species in the save's game, limited to the species and methods that game has.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects that generation's evolutions.</param>
+    /// <param name="game">The family of the save's game, which selects that generation's evolutions.</param>
     /// <param name="languageCode">The two-letter code of the preferred language of item and move names. English is used when the language has no text.</param>
     /// <returns>The family, which has one stage for a species that doesn't evolve, or <see langword="null"/> when the game doesn't have the species.</returns>
-    EvolutionChain? GetEvolutionChain(int speciesId, RegionalPokedex game, string languageCode);
+    EvolutionChain? GetEvolutionChain(int speciesId, GameFamily game, string languageCode);
 
     /// <summary>
     /// Gets the moves a species learns in the save's game.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects that game's learnset and move types.</param>
+    /// <param name="game">The family of the save's game, which selects that game's learnset and move types.</param>
     /// <param name="languageCode">The two-letter code of the preferred language of move names. English is used when the language has no text.</param>
     /// <returns>
-    /// The learnset, or <see langword="null"/> when the game doesn't have the species. A learn method the games that
-    /// share the regional Pokédex disagree on is <see langword="null"/>.
+    /// The learnset, or <see langword="null"/> when the game doesn't have the species. A learn method the games of the
+    /// family disagree on is <see langword="null"/>.
     /// </returns>
-    SpeciesLearnset? GetLearnset(int speciesId, RegionalPokedex game, string languageCode);
+    SpeciesLearnset? GetLearnset(int speciesId, GameFamily game, string languageCode);
 
     /// <summary>
     /// Gets the areas and encounter methods where a species is found in the save's game.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
-    /// <param name="game">The regional Pokédex of the save's game, which selects that game's encounters.</param>
+    /// <param name="game">The family of the save's game, which selects that game's encounters.</param>
     /// <param name="languageCode">The two-letter code of the preferred language of area and game names. English is used when the language has no text.</param>
     /// <param name="saveGame">
     /// The single game that created the save, which limits the locations to that game's encounters, or
-    /// <see langword="null"/> for the encounters of every game of the regional Pokédex.
+    /// <see langword="null"/> for the encounters of every game of the family.
     /// </param>
     /// <returns>
     /// The locations, which are empty when the species can't be found in the game, or <see langword="null"/> when the
     /// game doesn't have the species.
     /// </returns>
-    IReadOnlyList<SpeciesLocation>? GetLocations(int speciesId, RegionalPokedex game, string languageCode, SaveGame? saveGame = null);
+    IReadOnlyList<SpeciesLocation>? GetLocations(int speciesId, GameFamily game, string languageCode, SaveGame? saveGame = null);
 
     /// <summary>
     /// Gets the schematic map of the save's region.
     /// </summary>
-    /// <param name="game">The regional Pokédex of the save's game.</param>
+    /// <param name="game">The family of the save's game.</param>
     /// <returns>The map, or <see langword="null"/> when FullDex has no map of the region.</returns>
-    RegionMap? GetRegionMap(RegionalPokedex game);
+    RegionMap? GetRegionMap(GameFamily game);
 }
 
 /// <summary>

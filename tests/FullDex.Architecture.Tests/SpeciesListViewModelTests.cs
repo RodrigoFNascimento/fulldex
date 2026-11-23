@@ -162,13 +162,13 @@ public sealed class SpeciesListViewModelTests
     {
         // Arrange
         var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
-        statsProvider.GetLocations(Arg.Any<int>(), Arg.Any<RegionalPokedex>(), Arg.Any<string>()).Returns((IReadOnlyList<SpeciesLocation>?)null);
-        statsProvider.GetBaseStats(1, RegionalPokedex.OriginalUnova).Returns(new SpeciesBaseStats(45, 49, 49, 65, 65, 45));
+        statsProvider.GetLocations(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<string>()).Returns((IReadOnlyList<SpeciesLocation>?)null);
+        statsProvider.GetBaseStats(1, GameFamily.BlackWhite).Returns(new SpeciesBaseStats(45, 49, 49, 65, 65, 45));
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: statsProvider);
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 1 }, new HashSet<int> { 1 });
 
         // Act
-        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
 
         // Assert
         Assert.Equal([SpeciesDetailTab.Info, SpeciesDetailTab.Stats], viewModel.DetailTabs.Select(option => option.Tab));
@@ -182,11 +182,11 @@ public sealed class SpeciesListViewModelTests
     {
         // Arrange
         var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
-        statsProvider.GetLocations(Arg.Any<int>(), Arg.Any<RegionalPokedex>(), Arg.Any<string>()).Returns((IReadOnlyList<SpeciesLocation>?)null);
-        statsProvider.GetBaseStats(1, RegionalPokedex.OriginalUnova).Returns(new SpeciesBaseStats(45, 49, 49, 65, 65, 45));
+        statsProvider.GetLocations(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<string>()).Returns((IReadOnlyList<SpeciesLocation>?)null);
+        statsProvider.GetBaseStats(1, GameFamily.BlackWhite).Returns(new SpeciesBaseStats(45, 49, 49, 65, 65, 45));
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: statsProvider);
         var progress = new PokedexProgress(1, 0, 3, new HashSet<int> { 1 }, new HashSet<int>());
-        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
         var tabsWithOptionOff = viewModel.DetailTabs.Select(option => option.Tab).ToArray();
 
         // Act
@@ -204,10 +204,10 @@ public sealed class SpeciesListViewModelTests
     {
         // Arrange
         var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
-        statsProvider.GetBaseStats(Arg.Any<int>(), RegionalPokedex.OriginalUnova).Returns(new SpeciesBaseStats(1, 1, 1, 1, 1, 1));
+        statsProvider.GetBaseStats(Arg.Any<int>(), GameFamily.BlackWhite).Returns(new SpeciesBaseStats(1, 1, 1, 1, 1, 1));
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: statsProvider);
         var progress = new PokedexProgress(2, 2, 3, new HashSet<int> { 1, 2 }, new HashSet<int> { 1, 2 });
-        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
         viewModel.SelectedDetailTab = viewModel.DetailTabs.Single(option => option.Tab == SpeciesDetailTab.Stats);
 
         // Act
@@ -224,13 +224,13 @@ public sealed class SpeciesListViewModelTests
     {
         // Arrange
         var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
-        statsProvider.GetLocations(Arg.Any<int>(), Arg.Any<RegionalPokedex>(), Arg.Any<string>()).Returns((IReadOnlyList<SpeciesLocation>?)null);
-        statsProvider.GetBaseStats(Arg.Any<int>(), Arg.Any<RegionalPokedex>()).Returns((SpeciesBaseStats?)null);
+        statsProvider.GetLocations(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<string>()).Returns((IReadOnlyList<SpeciesLocation>?)null);
+        statsProvider.GetBaseStats(Arg.Any<int>(), Arg.Any<GameFamily>()).Returns((SpeciesBaseStats?)null);
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: statsProvider);
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 1 }, new HashSet<int> { 1 });
 
         // Act
-        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.GameBoyAdvance, progress, RegionalPokedex.Kanto));
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.GameBoyAdvance, progress, GameFamily.FireRedLeafGreen));
 
         // Assert
         Assert.Equal([SpeciesDetailTab.Info], viewModel.DetailTabs.Select(option => option.Tab));
@@ -263,7 +263,7 @@ public sealed class SpeciesListViewModelTests
         var types = new SpeciesTypes(PokemonType.Grass, PokemonType.Poison);
 
         // Act
-        var viewModel = SpeciesTypeEffectivenessViewModel.FromTypes(types, RegionalPokedex.Kanto);
+        var viewModel = SpeciesTypeEffectivenessViewModel.FromTypes(types, GameFamily.FireRedLeafGreen);
 
         // Assert
         Assert.Equal(["×2", "×½", "×¼"], viewModel.Groups.Select(group => group.MultiplierText));
@@ -280,13 +280,13 @@ public sealed class SpeciesListViewModelTests
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
-        gameDataProvider.GetBaseStats(Arg.Any<int>(), Arg.Any<RegionalPokedex>()).Returns((SpeciesBaseStats?)null);
-        gameDataProvider.GetTypes(386, RegionalPokedex.Kanto).Returns(new SpeciesTypes(PokemonType.Psychic));
+        gameDataProvider.GetBaseStats(Arg.Any<int>(), Arg.Any<GameFamily>()).Returns((SpeciesBaseStats?)null);
+        gameDataProvider.GetTypes(386, GameFamily.FireRedLeafGreen).Returns(new SpeciesTypes(PokemonType.Psychic));
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
         var progress = new PokedexProgress(1, 1, 386, new HashSet<int> { 386 }, new HashSet<int> { 386 });
 
         // Act
-        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.GameBoyAdvance, progress, RegionalPokedex.Kanto));
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.GameBoyAdvance, progress, GameFamily.FireRedLeafGreen));
         viewModel.SelectedSpecies = viewModel.VisibleSpecies.Single(row => row.SpeciesId == 386);
 
         // Assert
@@ -301,10 +301,10 @@ public sealed class SpeciesListViewModelTests
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
-        gameDataProvider.GetTypes(1, RegionalPokedex.OriginalUnova).Returns(new SpeciesTypes(PokemonType.Grass, PokemonType.Poison));
+        gameDataProvider.GetTypes(1, GameFamily.BlackWhite).Returns(new SpeciesTypes(PokemonType.Grass, PokemonType.Poison));
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
         var progress = new PokedexProgress(1, 0, 3, new HashSet<int> { 1 }, new HashSet<int>());
-        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
         var effectivenessWithOptionOff = viewModel.SelectedSpeciesTypeEffectiveness;
 
         // Act
@@ -377,13 +377,13 @@ public sealed class SpeciesListViewModelTests
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
-        gameDataProvider.GetTrainingData(1, RegionalPokedex.OriginalUnova)
+        gameDataProvider.GetTrainingData(1, GameFamily.BlackWhite)
             .Returns(new SpeciesTrainingData(45, new EffortValueYield(0, 0, 0, 1, 0, 0), 64, LevelingRate.MediumSlow, 70));
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 1 }, new HashSet<int> { 1 });
 
         // Act
-        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
 
         // Assert
         Assert.Equal(5, viewModel.InfoTab.DataRows.Count);

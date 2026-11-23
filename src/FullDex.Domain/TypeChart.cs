@@ -169,21 +169,21 @@ public sealed class TypeChart
     }
 
     /// <summary>
-    /// Gets the type chart of the games that use a regional Pokédex.
+    /// Gets the type chart of the games of a family.
     /// </summary>
-    /// <param name="game">The regional Pokédex of the save's game.</param>
+    /// <param name="game">The family of the save's game.</param>
     /// <returns>The type chart of the game's generation.</returns>
-    /// <exception cref="ArgumentOutOfRangeException">Thrown when the regional Pokédex isn't supported.</exception>
-    public static TypeChart ForGame(RegionalPokedex game) => game switch
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the game family isn't supported.</exception>
+    public static TypeChart ForGame(GameFamily game) => game switch
     {
-        RegionalPokedex.Kanto
-            or RegionalPokedex.Hoenn
-            or RegionalPokedex.OriginalSinnoh
-            or RegionalPokedex.ExtendedSinnoh
-            or RegionalPokedex.UpdatedJohto
-            or RegionalPokedex.OriginalUnova
-            or RegionalPokedex.UpdatedUnova => GenerationsTwoToFive,
-        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The regional Pokédex is not supported.")
+        GameFamily.FireRedLeafGreen
+            or GameFamily.RubySapphireEmerald
+            or GameFamily.DiamondPearl
+            or GameFamily.Platinum
+            or GameFamily.HeartGoldSoulSilver
+            or GameFamily.BlackWhite
+            or GameFamily.Black2White2 => GenerationsTwoToFive,
+        _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
     /// <summary>

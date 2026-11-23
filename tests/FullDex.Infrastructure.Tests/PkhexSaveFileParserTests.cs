@@ -27,7 +27,7 @@ public sealed class PkhexSaveFileParserTests
         var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Equal(RegionalPokedex.UpdatedUnova, result.RegionalPokedex);
+        Assert.Equal(GameFamily.Black2White2, result.Family);
         Assert.Equal(expected, result.Game);
     }
 

@@ -48,14 +48,14 @@ public sealed class SpeciesGenderRowTests
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
-        gameDataProvider.GetGenderRatio(1, RegionalPokedex.OriginalUnova).Returns(GenderRatio.FromGameValue(127));
-        gameDataProvider.GetTrainingData(1, RegionalPokedex.OriginalUnova)
+        gameDataProvider.GetGenderRatio(1, GameFamily.BlackWhite).Returns(GenderRatio.FromGameValue(127));
+        gameDataProvider.GetTrainingData(1, GameFamily.BlackWhite)
             .Returns(new SpeciesTrainingData(45, null, null, null, null));
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 1 }, new HashSet<int> { 1 });
 
         // Act
-        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, RegionalPokedex.OriginalUnova));
+        viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
 
         // Assert
         Assert.Equal([UiText.GenderRatioLabel, UiText.CatchRateLabel], viewModel.InfoTab.DataRows.Select(row => row.Label));
