@@ -167,6 +167,65 @@ public sealed class PkhexEvolutionChainTests
             meowstic.Conditions);
     }
 
+    /// <summary>Verifies that Cosmoem and Rockruff evolve as the save's game of the pair defines.</summary>
+    /// <param name="saveGame">The game that created the save.</param>
+    /// <param name="legendaryId">The species Cosmoem evolves into in that game.</param>
+    /// <param name="rockruffTrigger">The time Rockruff evolves at in that game.</param>
+    [Theory]
+    [InlineData(SaveGame.Sun, 791, EvolutionTrigger.LevelDay)]
+    [InlineData(SaveGame.Moon, 792, EvolutionTrigger.LevelNight)]
+    public void Sun_and_moon_evolutions_follow_the_save_game(SaveGame saveGame, int legendaryId, EvolutionTrigger rockruffTrigger)
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var cosmog = provider.GetEvolutionChain(789, GameFamily.SunMoon, "en", saveGame);
+        var rockruff = provider.GetEvolutionChain(744, GameFamily.SunMoon, "en", saveGame);
+
+        // Assert
+        Assert.Equal([789, 790, legendaryId], cosmog!.Stages.Select(stage => stage.SpeciesId));
+        Assert.Equal([new EvolutionCondition(EvolutionTrigger.Level, 53)], cosmog.Stages[2].Conditions);
+        Assert.Equal([new EvolutionCondition(rockruffTrigger, 25)], rockruff!.Stages[1].Conditions);
+    }
+
+    /// <summary>Verifies that Alolan forms evolve as Sun and Moon define them, without Ultra Space's regular forms.</summary>
+    [Fact]
+    public void Alolan_forms_evolve_as_sun_and_moon_define()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var meowth = provider.GetEvolutionChain(52, GameFamily.SunMoon, "en", SaveGame.Sun);
+        var cubone = provider.GetEvolutionChain(104, GameFamily.SunMoon, "en", SaveGame.Sun);
+        var pikachu = provider.GetEvolutionChain(25, GameFamily.SunMoon, "en", SaveGame.Sun);
+        var vulpix = provider.GetEvolutionChain(38, GameFamily.SunMoon, "en", SaveGame.Sun);
+
+        // Assert
+        Assert.Equal([new EvolutionCondition(EvolutionTrigger.Friendship)], meowth!.Stages[1].Conditions);
+        Assert.Equal([new EvolutionCondition(EvolutionTrigger.LevelNight, 28)], cubone!.Stages[1].Conditions);
+        var raichu = Assert.Single(pikachu!.Stages, stage => stage.SpeciesId == 26);
+        Assert.Equal([new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Thunder Stone")], raichu.Conditions);
+        Assert.Equal([new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Ice Stone")], vulpix!.Stages[1].Conditions);
+    }
+
+    /// <summary>Verifies the methods Sun and Moon add or change: Mount Lanakila, and rain without the Generation VI fix.</summary>
+    [Fact]
+    public void Sun_and_moon_methods_have_their_conditions()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var crabrawler = provider.GetEvolutionChain(739, GameFamily.SunMoon, "en", SaveGame.Moon);
+        var goomy = provider.GetEvolutionChain(704, GameFamily.SunMoon, "en", SaveGame.Moon);
+
+        // Assert
+        Assert.Equal([new EvolutionCondition(EvolutionTrigger.LevelAtMountLanakila)], crabrawler!.Stages[1].Conditions);
+        Assert.Equal([new EvolutionCondition(EvolutionTrigger.LevelInRain, 50)], goomy!.Stages[2].Conditions);
+    }
+
     /// <summary>Verifies that a species that doesn't evolve has one stage, and a species outside the game has none.</summary>
     [Fact]
     public void Single_stage_and_missing_species()

@@ -165,6 +165,7 @@ public sealed class PokeApiMoveDataProvider : IMoveDataProvider
         GameFamily.Black2White2 => [14],
         GameFamily.XY => [15],
         GameFamily.OmegaRubyAlphaSapphire => [16],
+        GameFamily.SunMoon => [17],
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 

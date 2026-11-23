@@ -22,7 +22,15 @@ public sealed class GameFamilyPokedexesTests
             [GameFamily.BlackWhite] = [RegionalPokedex.OriginalUnova],
             [GameFamily.Black2White2] = [RegionalPokedex.UpdatedUnova],
             [GameFamily.XY] = [RegionalPokedex.CentralKalos, RegionalPokedex.CoastalKalos, RegionalPokedex.MountainKalos],
-            [GameFamily.OmegaRubyAlphaSapphire] = [RegionalPokedex.UpdatedHoenn]
+            [GameFamily.OmegaRubyAlphaSapphire] = [RegionalPokedex.UpdatedHoenn],
+            [GameFamily.SunMoon] =
+            [
+                RegionalPokedex.OriginalAlola,
+                RegionalPokedex.OriginalMelemele,
+                RegionalPokedex.OriginalAkala,
+                RegionalPokedex.OriginalUlaula,
+                RegionalPokedex.OriginalPoni
+            ]
         };
 
         // Act

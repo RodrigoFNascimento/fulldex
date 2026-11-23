@@ -81,6 +81,18 @@ public enum EncounterMethod
     /// <summary>An ambush by a Pokémon that drops from a tree or cave ceiling, or leaps out of a bush, a rock, or the sky.</summary>
     Ambush,
 
+    /// <summary>
+    /// A Generation VII wild encounter while walking, surfing, or fishing. The tables PKHeX.Core bundles for these games
+    /// don't tell those apart.
+    /// </summary>
+    Wild,
+
+    /// <summary>An ally that a wild Pokémon calls for help in an SOS battle.</summary>
+    Sos,
+
+    /// <summary>A Pokémon the Island Scan reveals on one day of the week.</summary>
+    IslandScan,
+
     /// <summary>A gift or a one-time encounter, such as a legendary Pokémon.</summary>
     Special,
 

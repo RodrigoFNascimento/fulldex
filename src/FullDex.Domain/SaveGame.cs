@@ -35,5 +35,11 @@ public enum SaveGame
     OmegaRuby,
 
     /// <summary>Pokémon Alpha Sapphire.</summary>
-    AlphaSapphire
+    AlphaSapphire,
+
+    /// <summary>Pokémon Sun.</summary>
+    Sun,
+
+    /// <summary>Pokémon Moon.</summary>
+    Moon
 }

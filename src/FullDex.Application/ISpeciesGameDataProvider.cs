@@ -8,6 +8,7 @@ namespace FullDex.Application;
 /// <remarks>
 /// A game family can include games that disagree on a value, such as Deoxys in FireRed and LeafGreen. The save
 /// doesn't say which of those games created it, so each method returns <see langword="null"/> when they disagree.
+/// For a species whose regional form the game uses, such as Alolan Vulpix in Sun and Moon, the data is that form's.
 /// </remarks>
 public interface ISpeciesGameDataProvider
 {
@@ -83,8 +84,12 @@ public interface ISpeciesGameDataProvider
     /// <param name="speciesId">The stable national species identifier.</param>
     /// <param name="game">The family of the save's game, which selects that generation's evolutions.</param>
     /// <param name="languageCode">The two-letter code of the preferred language of item and move names. English is used when the language has no text.</param>
+    /// <param name="saveGame">
+    /// The single game that created the save, which limits the evolutions to that game's, such as Cosmoem's, or
+    /// <see langword="null"/> for the evolutions of every game of the family.
+    /// </param>
     /// <returns>The family, which has one stage for a species that doesn't evolve, or <see langword="null"/> when the game doesn't have the species.</returns>
-    EvolutionChain? GetEvolutionChain(int speciesId, GameFamily game, string languageCode);
+    EvolutionChain? GetEvolutionChain(int speciesId, GameFamily game, string languageCode, SaveGame? saveGame = null);
 
     /// <summary>
     /// Gets the moves a species learns in the save's game.
@@ -113,6 +118,17 @@ public interface ISpeciesGameDataProvider
     /// game doesn't have the species.
     /// </returns>
     IReadOnlyList<SpeciesLocation>? GetLocations(int speciesId, GameFamily game, string languageCode, SaveGame? saveGame = null);
+
+    /// <summary>
+    /// Gets the regional form the save's game uses for a species, whose data every other method returns.
+    /// </summary>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="game">The family of the save's game.</param>
+    /// <returns>
+    /// The regional form, such as Alolan Rattata in Sun and Moon, or <see langword="null"/> when the game uses the
+    /// regular form.
+    /// </returns>
+    RegionalForm? GetRegionalForm(int speciesId, GameFamily game);
 
     /// <summary>
     /// Gets the schematic map of the save's region.

@@ -102,7 +102,19 @@ public enum EncounterCondition
     RedFlowers,
 
     /// <summary>In rough terrain.</summary>
-    RoughTerrain
+    RoughTerrain,
+
+    /// <summary>Walking in grass, caves, sand, or other wild areas, as one of the Generation VII wild tables.</summary>
+    Walking,
+
+    /// <summary>Surfing, as one of the Generation VII wild tables.</summary>
+    Surfing,
+
+    /// <summary>Fishing, as one of the Generation VII wild tables.</summary>
+    Fishing,
+
+    /// <summary>Fishing at a bubbling spot, as one of the Generation VII wild tables.</summary>
+    BubblingSpot
 }
 
 /// <summary>
@@ -119,6 +131,7 @@ public interface IEncounterChanceProvider
     /// The single game that created the save, which limits the chances to that game, or <see langword="null"/> for every
     /// game of the family.
     /// </param>
+    /// <param name="form">The regional form the save's game uses for the species, whose encounters are wanted, or <see langword="null"/> for the regular form.</param>
     /// <param name="cancellationToken">The token used to cancel the request.</param>
     /// <returns>
     /// The chances of each area and encounter method, keyed like <see cref="SpeciesLocation.LocationId"/> and
@@ -129,6 +142,7 @@ public interface IEncounterChanceProvider
         int speciesId,
         GameFamily game,
         SaveGame? saveGame,
+        RegionalForm? form = null,
         CancellationToken cancellationToken = default);
 }
 

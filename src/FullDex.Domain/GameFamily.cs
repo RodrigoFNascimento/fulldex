@@ -35,7 +35,10 @@ public enum GameFamily
     XY,
 
     /// <summary>Pokémon Omega Ruby and Alpha Sapphire.</summary>
-    OmegaRubyAlphaSapphire
+    OmegaRubyAlphaSapphire,
+
+    /// <summary>Pokémon Sun and Moon.</summary>
+    SunMoon
 }
 
 /// <summary>
@@ -60,6 +63,14 @@ public static class GameFamilyPokedexes
         GameFamily.Black2White2 => [RegionalPokedex.UpdatedUnova],
         GameFamily.XY => [RegionalPokedex.CentralKalos, RegionalPokedex.CoastalKalos, RegionalPokedex.MountainKalos],
         GameFamily.OmegaRubyAlphaSapphire => [RegionalPokedex.UpdatedHoenn],
+        GameFamily.SunMoon =>
+        [
+            RegionalPokedex.OriginalAlola,
+            RegionalPokedex.OriginalMelemele,
+            RegionalPokedex.OriginalAkala,
+            RegionalPokedex.OriginalUlaula,
+            RegionalPokedex.OriginalPoni
+        ],
         _ => throw new ArgumentOutOfRangeException(nameof(family), family, "The game family is not supported.")
     };
 }

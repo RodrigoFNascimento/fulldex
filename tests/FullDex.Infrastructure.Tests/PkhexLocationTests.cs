@@ -187,6 +187,41 @@ public sealed class PkhexLocationTests
         Assert.DoesNotContain(groudonInAlphaSapphire, location => location.AreaName == "Cave of Origin");
     }
 
+    /// <summary>Verifies that Sun and Moon list wild and SOS encounters of the Alolan form.</summary>
+    [Fact]
+    public void Sun_and_moon_list_wild_and_sos_encounters()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var rattata = provider.GetLocations(19, GameFamily.SunMoon, "en", SaveGame.Sun)!;
+
+        // Assert
+        Assert.Contains(rattata, location => location.AreaName == "Route 1 (Hau’oli Outskirts)" && location.Method == EncounterMethod.Wild);
+        Assert.Contains(rattata, location => location.AreaName == "Route 1 (Hau’oli Outskirts)" && location.Method == EncounterMethod.Sos);
+    }
+
+    /// <summary>Verifies that Island Scan Pokémon are told apart from gifts and legendary encounters.</summary>
+    [Fact]
+    public void Sun_and_moon_list_island_scan_encounters()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var cyndaquil = provider.GetLocations(155, GameFamily.SunMoon, "en")!;
+        var solgaleoInSun = provider.GetLocations(791, GameFamily.SunMoon, "en", SaveGame.Sun)!;
+        var islandScan = Enumerable.Range(1, 802)
+            .Where(species => provider.GetLocations(species, GameFamily.SunMoon, "en")!.Any(location => location.Method == EncounterMethod.IslandScan))
+            .ToArray();
+
+        // Assert
+        Assert.Contains(new SpeciesLocation("Route 3", EncounterMethod.IslandScan, 12, 12, [], 10), cyndaquil);
+        Assert.Contains(solgaleoInSun, location => location.Method == EncounterMethod.Special);
+        Assert.Equal(28, islandScan.Length);
+    }
+
     /// <summary>Verifies that a species that can't be found has no locations, and one outside the game has none at all.</summary>
     [Fact]
     public void Missing_species_have_no_locations()

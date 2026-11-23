@@ -10,8 +10,9 @@ namespace FullDex.Infrastructure;
 /// <remarks>
 /// Only the species' own wild encounters, one-time encounters and gifts, and in-game trades of the save's games are
 /// listed. Eggs, pre-evolutions, event distributions, and other games such as Pokémon Colosseum, the Pokéwalker, and the
-/// Entree Forest are left out, and so is the Friend Safari, whose Pokémon depend on the player's friends. Area and game
-/// names come from the PKHeX.Core text of the requested language.
+/// Entree Forest are left out, and so is the Friend Safari, whose Pokémon depend on the player's friends. The Sun and
+/// Moon tables don't tell walking, surfing, and fishing apart, so those slots are wild encounters. Area and game names
+/// come from the PKHeX.Core text of the requested language.
 /// </remarks>
 internal static class PkhexLocations
 {
@@ -36,12 +37,19 @@ internal static class PkhexLocations
     /// Lists the areas and encounter methods of a species in the save's game.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="form">The form whose encounters are wanted, 0 for the regular form.</param>
     /// <param name="game">The family of the save's game.</param>
     /// <param name="saveGame">The single game that created the save, or <see langword="null"/> for every game of the family.</param>
     /// <param name="maxSpeciesId">The highest species identifier the game has.</param>
     /// <param name="languageCode">The two-letter code of the language of area and game names. English is used for languages PKHeX.Core doesn't have.</param>
     /// <returns>The locations in table order, or <see langword="null"/> when the game doesn't have the species.</returns>
-    public static IReadOnlyList<SpeciesLocation>? Create(int speciesId, GameFamily game, SaveGame? saveGame, int maxSpeciesId, string languageCode)
+    public static IReadOnlyList<SpeciesLocation>? Create(
+        int speciesId,
+        byte form,
+        GameFamily game,
+        SaveGame? saveGame,
+        int maxSpeciesId,
+        string languageCode)
     {
         if (speciesId <= 0 || speciesId > maxSpeciesId)
         {
@@ -54,7 +62,7 @@ internal static class PkhexLocations
         var found = new List<(ushort Location, EncounterMethod Method, int LevelMin, int LevelMax, GameVersion Version)>();
         foreach (var version in versions)
         {
-            var entity = CreateEntity(generation, (ushort)speciesId);
+            var entity = CreateEntity(generation, (ushort)speciesId, form);
             foreach (var encounter in EncounterMovesetGenerator.GenerateEncounters(entity, ReadOnlyMemory<ushort>.Empty, version))
             {
                 if (encounter.Species == speciesId
@@ -103,6 +111,8 @@ internal static class PkhexLocations
         SaveGame.Y => GameVersion.Y,
         SaveGame.OmegaRuby => GameVersion.OR,
         SaveGame.AlphaSapphire => GameVersion.AS,
+        SaveGame.Sun => GameVersion.SN,
+        SaveGame.Moon => GameVersion.MN,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game is not supported.")
     };
 
@@ -117,6 +127,7 @@ internal static class PkhexLocations
         GameFamily.Black2White2 => [GameVersion.B2, GameVersion.W2],
         GameFamily.XY => [GameVersion.X, GameVersion.Y],
         GameFamily.OmegaRubyAlphaSapphire => [GameVersion.OR, GameVersion.AS],
+        GameFamily.SunMoon => [GameVersion.SN, GameVersion.MN],
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -125,15 +136,17 @@ internal static class PkhexLocations
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => 5,
-        _ => 6
+        GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => 6,
+        _ => 7
     };
 
-    private static PKM CreateEntity(byte generation, ushort species) => generation switch
+    private static PKM CreateEntity(byte generation, ushort species, byte form) => generation switch
     {
         3 => new PK3 { Species = species },
         4 => new PK4 { Species = species },
         5 => new PK5 { Species = species },
-        _ => new PK6 { Species = species }
+        6 => new PK6 { Species = species },
+        _ => new PK7 { Species = species, Form = form }
     };
 
     private static EncounterMethod? GetMethod(IEncounterable encounter) => encounter switch
@@ -186,10 +199,19 @@ internal static class PkhexLocations
             SlotType6.Horde => EncounterMethod.Horde,
             _ => null
         },
-        EncounterStatic3 or EncounterStatic4 or EncounterStatic5 or EncounterStatic5N or EncounterStatic6 => EncounterMethod.Special,
-        EncounterTrade3 or EncounterTrade4PID or EncounterTrade5BW or EncounterTrade5B2W2 or EncounterTrade6 => EncounterMethod.Trade,
+        EncounterSlot7 slot => slot.Type == SlotType7.SOS ? EncounterMethod.Sos : EncounterMethod.Wild,
+        EncounterStatic7 islandScan when IsIslandScan(islandScan) => EncounterMethod.IslandScan,
+        EncounterStatic3 or EncounterStatic4 or EncounterStatic5 or EncounterStatic5N or EncounterStatic6 or EncounterStatic7 =>
+            EncounterMethod.Special,
+        EncounterTrade3 or EncounterTrade4PID or EncounterTrade5BW or EncounterTrade5B2W2 or EncounterTrade6 or EncounterTrade7 =>
+            EncounterMethod.Trade,
         _ => null
     };
+
+    // PKHeX.Core doesn't mark Island Scan Pokémon. They're the only one-time encounters that know a set of moves, have no
+    // fixed Poké Ball, and have no guaranteed perfect IVs.
+    private static bool IsIslandScan(EncounterStatic7 encounter) =>
+        encounter.Relearn.HasMoves && encounter.FixedBall == Ball.None && encounter.FlawlessIVCount == 0 && !encounter.IsTotem;
 
     private static EncounterMethod GetXYStandardMethod(EncounterSlot6XY slot)
     {

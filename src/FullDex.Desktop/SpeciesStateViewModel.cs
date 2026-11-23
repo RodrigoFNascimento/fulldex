@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using FullDex.Desktop.Resources;
+using FullDex.Domain;
 
 namespace FullDex.Desktop;
 
@@ -20,13 +21,14 @@ internal sealed class SpeciesStateViewModel : ObservableObject
     /// <param name="speciesId">The stable species identifier.</param>
     /// <param name="name">The display name for the species.</param>
     /// <param name="progressState">The progress state for the species.</param>
-    public SpeciesStateViewModel(int speciesId, string name, SpeciesProgressState progressState)
+    /// <param name="form">The regional form the save's game uses for the species, whose sprite is shown, or <see langword="null"/> for the regular form.</param>
+    public SpeciesStateViewModel(int speciesId, string name, SpeciesProgressState progressState, RegionalForm? form = null)
     {
         SpeciesId = speciesId;
         displayNumber = speciesId;
         Name = name;
         ProgressState = progressState;
-        SpriteUrl = PokespriteAssetCatalog.GetRegularSpriteUrl(name);
+        SpriteUrl = PokespriteAssetCatalog.GetRegularSpriteUrl(name, form);
     }
 
     /// <summary>

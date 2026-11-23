@@ -39,5 +39,20 @@ public enum RegionalPokedex
     MountainKalos,
 
     /// <summary>The updated Hoenn Pokédex used by Omega Ruby and Alpha Sapphire.</summary>
-    UpdatedHoenn
+    UpdatedHoenn,
+
+    /// <summary>The Alola Pokédex used by Sun and Moon.</summary>
+    OriginalAlola,
+
+    /// <summary>The Melemele Pokédex used by Sun and Moon.</summary>
+    OriginalMelemele,
+
+    /// <summary>The Akala Pokédex used by Sun and Moon.</summary>
+    OriginalAkala,
+
+    /// <summary>The Ula'ula Pokédex used by Sun and Moon.</summary>
+    OriginalUlaula,
+
+    /// <summary>The Poni Pokédex used by Sun and Moon.</summary>
+    OriginalPoni
 }

@@ -23,6 +23,22 @@ public sealed class PokespriteAssetCatalogTests
             url);
     }
 
+    /// <summary>Verifies an Alolan form maps to its PokéSprite sprite.</summary>
+    [Fact]
+    public void Maps_alolan_form_to_its_sprite_url()
+    {
+        // Arrange
+        const string name = "Vulpix";
+
+        // Act
+        var url = FullDex.Desktop.PokespriteAssetCatalog.GetRegularSpriteUrl(name, FullDex.Domain.RegionalForm.Alolan);
+
+        // Assert
+        Assert.Equal(
+            "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/vulpix-alola.png",
+            url);
+    }
+
     /// <summary>Verifies punctuation and gender markers map to PokéSprite slugs.</summary>
     [Fact]
     public void Maps_punctuation_and_gender_markers_to_sprite_slug()

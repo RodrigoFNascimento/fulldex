@@ -37,7 +37,7 @@ public sealed record EvolutionCondition(
     PokemonType? MoveType = null);
 
 /// <summary>
-/// Identifies what makes a species evolve in Generation III to VI games.
+/// Identifies what makes a species evolve in Generation III to VII games.
 /// </summary>
 public enum EvolutionTrigger
 {
@@ -132,5 +132,8 @@ public enum EvolutionTrigger
     LevelUpsideDown,
 
     /// <summary>Reaching a level while it rains in the overworld.</summary>
-    LevelInRain
+    LevelInRain,
+
+    /// <summary>Leveling up at Mount Lanakila.</summary>
+    LevelAtMountLanakila
 }

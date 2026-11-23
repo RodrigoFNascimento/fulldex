@@ -10,6 +10,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
     private const int NintendoDsSaveLength = 0x80000;
     private const int XYSaveLength = 0x65600;
     private const int OmegaRubyAlphaSapphireSaveLength = 0x76000;
+    private const int SunMoonSaveLength = 0x6BE00;
 
     public async ValueTask<SaveFileReadResult> ParseAsync(
         Stream saveFile,
@@ -19,7 +20,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
 
         using var buffer = new MemoryStream();
         await saveFile.CopyToAsync(buffer, cancellationToken);
-        if (buffer.Length is not GameBoyAdvanceSaveLength and not NintendoDsSaveLength and not XYSaveLength and not OmegaRubyAlphaSapphireSaveLength)
+        if (buffer.Length is not GameBoyAdvanceSaveLength and not NintendoDsSaveLength and not XYSaveLength and not OmegaRubyAlphaSapphireSaveLength and not SunMoonSaveLength)
         {
             throw new NotSupportedException("The save file size is not supported.");
         }
@@ -66,6 +67,12 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
             return CreateReadResult(SaveFileKind.Nintendo3ds, omegaRubyAlphaSapphireSave);
         }
 
+        if (parsedSave is SAV7SM sunMoonSave && buffer.Length == SunMoonSaveLength)
+        {
+            ValidateSave(sunMoonSave);
+            return CreateReadResult(SaveFileKind.Nintendo3ds, sunMoonSave);
+        }
+
         throw new NotSupportedException("The identified save format is not supported.");
     }
 
@@ -101,6 +108,14 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         }
     }
 
+    private static void ValidateSave(SAV7 save)
+    {
+        if (!save.IsVersionValid() || !save.ChecksumsValid)
+        {
+            throw new InvalidDataException("The identified save file failed structural validation.");
+        }
+    }
+
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV3 save)
     {
         return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
@@ -121,6 +136,11 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
     }
 
+    private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV7 save)
+    {
+        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
+    }
+
     /// <summary>
     /// Gets the family of the game that created a save.
     /// </summary>
@@ -137,6 +157,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         SAV5B2W2 => GameFamily.Black2White2,
         SAV6XY => GameFamily.XY,
         SAV6AO => GameFamily.OmegaRubyAlphaSapphire,
+        SAV7SM => GameFamily.SunMoon,
         _ => null
     };
 
@@ -169,6 +190,12 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         {
             GameVersion.OR => SaveGame.OmegaRuby,
             GameVersion.AS => SaveGame.AlphaSapphire,
+            _ => null
+        },
+        SAV7SM => save.Version switch
+        {
+            GameVersion.SN => SaveGame.Sun,
+            GameVersion.MN => SaveGame.Moon,
             _ => null
         },
         _ => null

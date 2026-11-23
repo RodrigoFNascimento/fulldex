@@ -60,6 +60,11 @@ internal static class SyntheticSaveFixtures
     public const int OmegaRubyAlphaSapphireContainerLength = 0x76000;
 
     /// <summary>
+    /// Gets the Sun and Moon save length defined by the Nintendo 3DS support contract.
+    /// </summary>
+    public const int SunMoonContainerLength = 0x6BE00;
+
+    /// <summary>
     /// Gets one synthetic shape fixture for each documented supported family.
     /// </summary>
     public static IReadOnlyList<SyntheticSaveFixture> SupportedFamilies { get; } =
@@ -73,7 +78,8 @@ internal static class SyntheticSaveFixtures
         CreateFixture("nds-black-white-shape", NintendoDsContainerLength, 0x51),
         CreateFixture("nds-black-2-white-2-shape", NintendoDsContainerLength, 0x52),
         CreateFixture("3ds-x-y-shape", XYContainerLength, 0x61),
-        CreateFixture("3ds-omega-ruby-alpha-sapphire-shape", OmegaRubyAlphaSapphireContainerLength, 0x62)
+        CreateFixture("3ds-omega-ruby-alpha-sapphire-shape", OmegaRubyAlphaSapphireContainerLength, 0x62),
+        CreateFixture("3ds-sun-moon-shape", SunMoonContainerLength, 0x71)
     ];
 
     /// <summary>
@@ -88,7 +94,9 @@ internal static class SyntheticSaveFixtures
         CreateFixture("3ds-x-y-truncated", XYContainerLength - 1, XYContainerLength, 0x81),
         CreateFixture("3ds-x-y-oversized", XYContainerLength + 1, XYContainerLength, 0x82),
         CreateFixture("3ds-omega-ruby-alpha-sapphire-truncated", OmegaRubyAlphaSapphireContainerLength - 1, OmegaRubyAlphaSapphireContainerLength, 0x83),
-        CreateFixture("3ds-omega-ruby-alpha-sapphire-oversized", OmegaRubyAlphaSapphireContainerLength + 1, OmegaRubyAlphaSapphireContainerLength, 0x84)
+        CreateFixture("3ds-omega-ruby-alpha-sapphire-oversized", OmegaRubyAlphaSapphireContainerLength + 1, OmegaRubyAlphaSapphireContainerLength, 0x84),
+        CreateFixture("3ds-sun-moon-truncated", SunMoonContainerLength - 1, SunMoonContainerLength, 0x85),
+        CreateFixture("3ds-sun-moon-oversized", SunMoonContainerLength + 1, SunMoonContainerLength, 0x86)
     ];
 
     private static SyntheticSaveFixture CreateFixture(string name, int length, byte marker) =>

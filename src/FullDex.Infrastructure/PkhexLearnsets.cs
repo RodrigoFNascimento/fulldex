@@ -30,11 +30,12 @@ internal static class PkhexLearnsets
     /// Creates the learnset of a species as the save's game defines it.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="form">The form whose moves are wanted, 0 for the regular form.</param>
     /// <param name="game">The family of the save's game.</param>
     /// <param name="maxSpeciesId">The highest species identifier the game has.</param>
     /// <param name="languageCode">The two-letter code of the language of move names. English is used for languages PKHeX.Core doesn't have.</param>
     /// <returns>The learnset, or <see langword="null"/> when the game doesn't have the species.</returns>
-    public static SpeciesLearnset? Create(int speciesId, GameFamily game, int maxSpeciesId, string languageCode)
+    public static SpeciesLearnset? Create(int speciesId, byte form, GameFamily game, int maxSpeciesId, string languageCode)
     {
         if (speciesId <= 0 || speciesId > maxSpeciesId)
         {
@@ -44,7 +45,7 @@ internal static class PkhexLearnsets
         var species = (ushort)speciesId;
         var moveNames = GameInfo.GetStrings(languageCode).movelist;
         var context = GetContext(game);
-        var games = GetGames(game).Select(version => new GameLearnset(version, species, context, moveNames)).ToArray();
+        var games = GetGames(game).Select(version => new GameLearnset(version, species, form, context, moveNames)).ToArray();
 
         return new SpeciesLearnset(
             Agree(games.Select(learnset => learnset.LevelUp)),
@@ -64,7 +65,8 @@ internal static class PkhexLearnsets
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EntityContext.Gen3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EntityContext.Gen4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => EntityContext.Gen5,
-        _ => EntityContext.Gen6
+        GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => EntityContext.Gen6,
+        _ => EntityContext.Gen7
     };
 
     private static GameVersion[] GetGames(GameFamily game) => game switch
@@ -78,6 +80,7 @@ internal static class PkhexLearnsets
         GameFamily.Black2White2 => [GameVersion.B2W2],
         GameFamily.XY => [GameVersion.XY],
         GameFamily.OmegaRubyAlphaSapphire => [GameVersion.ORAS],
+        GameFamily.SunMoon => [GameVersion.SM],
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -88,18 +91,20 @@ internal static class PkhexLearnsets
     {
         private readonly GameVersion version;
         private readonly ushort species;
+        private readonly byte form;
         private readonly EntityContext context;
         private readonly IReadOnlyList<string> moveNames;
 
-        public GameLearnset(GameVersion version, ushort species, EntityContext context, IReadOnlyList<string> moveNames)
+        public GameLearnset(GameVersion version, ushort species, byte form, EntityContext context, IReadOnlyList<string> moveNames)
         {
             this.version = version;
             this.species = species;
+            this.form = form;
             this.context = context;
             this.moveNames = moveNames;
 
             var source = GetSource();
-            var learnset = source.GetLearnset(species, 0);
+            var learnset = source.GetLearnset(species, form);
             LevelUp = learnset.GetAllMoves().ToArray()
                 .Zip(learnset.GetAllLevels().ToArray(), (move, level) => CreateMove(move, level: level))
                 .ToArray();
@@ -110,7 +115,7 @@ internal static class PkhexLearnsets
                 .ThenBy(move => move.Machine, StringComparer.Ordinal)
                 .ToArray();
             Egg = source is IEggSource eggSource
-                ? SortByName(eggSource.GetEggMoves(species, 0).ToArray().Select(move => CreateMove(move)))
+                ? SortByName(eggSource.GetEggMoves(species, form).ToArray().Select(move => CreateMove(move)))
                 : [];
             Tutor = SortByName(GetTutorMoves(source).Select(move => CreateMove(move)));
         }
@@ -138,7 +143,8 @@ internal static class PkhexLearnsets
             GameVersion.BW => LearnSource5BW.Instance,
             GameVersion.B2W2 => LearnSource5B2W2.Instance,
             GameVersion.XY => LearnSource6XY.Instance,
-            _ => LearnSource6AO.Instance
+            GameVersion.ORAS => LearnSource6AO.Instance,
+            _ => LearnSource7SM.Instance
         };
 
         private PKM CreateEntity() => context switch
@@ -146,13 +152,14 @@ internal static class PkhexLearnsets
             EntityContext.Gen3 => new PK3 { Species = species },
             EntityContext.Gen4 => new PK4 { Species = species },
             EntityContext.Gen5 => new PK5 { Species = species },
-            _ => new PK6 { Species = species }
+            EntityContext.Gen6 => new PK6 { Species = species, Form = form },
+            _ => new PK7 { Species = species, Form = form }
         };
 
         private IEnumerable<ushort> GetMoves(ILearnSource source, MoveSourceType types)
         {
             var learnable = new bool[moveNames.Count];
-            var criteria = new EvoCriteria { Species = species, LevelMin = 1, LevelMax = 100 };
+            var criteria = new EvoCriteria { Species = species, Form = form, LevelMin = 1, LevelMax = 100 };
             source.GetAllMoves(learnable, CreateEntity(), criteria, types);
             return Enumerable.Range(1, learnable.Length - 1).Where(move => learnable[move]).Select(move => (ushort)move);
         }
@@ -205,9 +212,11 @@ internal static class PkhexLearnsets
                     IndexOf(PersonalInfo4.MachineMovesTechnical, move),
                     IndexOf(version == GameVersion.HGSS ? PersonalInfo4.MachineMovesHiddenHGSS : PersonalInfo4.MachineMovesHiddenDPPt, move)),
                 EntityContext.Gen5 => Split(IndexOf(PersonalInfo5BW.MachineMoves, move), GenerationFiveTechnicalMachines),
-                _ => Split(
+                EntityContext.Gen6 => Split(
                     IndexOf(version == GameVersion.XY ? LearnSource6XY.MachineMoves : LearnSource6AO.MachineMoves, move),
-                    GenerationSixTechnicalMachines)
+                    GenerationSixTechnicalMachines),
+                // Generation VII has no HMs.
+                _ => (IndexOf(PersonalInfo7.MachineMoves, move), -1)
             };
             return technical >= 0 ? $"TM{technical + 1:00}" : hidden >= 0 ? $"HM{hidden + 1:00}" : null;
         }

@@ -62,6 +62,22 @@ public sealed class RegionalPokedexViewTests
             options.Select(option => option.Label));
     }
 
+    /// <summary>Verifies that a Sun or Moon save offers National, the Alola Pokédex, and the four island Pokédexes.</summary>
+    [Fact]
+    public void Sun_and_moon_offer_the_alola_and_island_pokedexes()
+    {
+        // Arrange
+        var regionalPokedexes = GameFamily.SunMoon.GetRegionalPokedexes();
+
+        // Act
+        var options = PokedexViewOption.Create(regionalPokedexes);
+
+        // Assert
+        Assert.Equal(
+            [UiText.PokedexNational, UiText.RegionAlola, UiText.RegionMelemele, UiText.RegionAkala, UiText.RegionUlaula, UiText.RegionPoni],
+            options.Select(option => option.Label));
+    }
+
     /// <summary>Verifies that only the national Pokédex is offered when the regional Pokédex is unknown.</summary>
     [Fact]
     public void Save_without_regional_pokedex_offers_only_national()

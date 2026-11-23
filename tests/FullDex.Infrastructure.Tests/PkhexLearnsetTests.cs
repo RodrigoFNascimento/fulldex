@@ -149,6 +149,24 @@ public sealed class PkhexLearnsetTests
         Assert.DoesNotContain(xy.Tutor ?? [], move => move.Name == "Iron Tail");
     }
 
+    /// <summary>Verifies that Sun and Moon number their TMs without HMs, and that an Alolan form learns its own moves.</summary>
+    [Fact]
+    public void Sun_and_moon_have_no_hms_and_alolan_moves()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var pikachu = provider.GetLearnset(25, GameFamily.SunMoon, "en")!;
+        var vulpix = provider.GetLearnset(37, GameFamily.SunMoon, "en")!;
+
+        // Assert
+        Assert.Contains(pikachu.Machines!, move => move.Name == "Thunderbolt" && move.Machine == "TM24");
+        Assert.All(pikachu.Machines!, move => Assert.StartsWith("TM", move.Machine, StringComparison.Ordinal));
+        Assert.Contains(vulpix.LevelUp!, move => move.Name == "Powder Snow" && move.Type == PokemonType.Ice);
+        Assert.DoesNotContain(vulpix.LevelUp!, move => move.Name == "Ember");
+    }
+
     /// <summary>Verifies that a species outside the game has no learnset.</summary>
     [Fact]
     public void Species_outside_the_game_has_no_learnset()
@@ -168,6 +186,7 @@ public sealed class PkhexLearnsetTests
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 386,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 493,
         GameFamily.BlackWhite or GameFamily.Black2White2 => 649,
-        _ => 721
+        GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => 721,
+        _ => 802
     };
 }

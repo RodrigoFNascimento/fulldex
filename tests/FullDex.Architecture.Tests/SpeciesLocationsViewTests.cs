@@ -139,7 +139,7 @@ public sealed class SpeciesLocationsViewTests
             {
                 [(14, EncounterMethod.Walking)] = [new EncounterChance(20, 20, [])]
             };
-        chanceProvider.GetChancesAsync(2, GameFamily.Black2White2, SaveGame.White2, Arg.Any<CancellationToken>())
+        chanceProvider.GetChancesAsync(2, GameFamily.Black2White2, SaveGame.White2, Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
             .Returns(new ValueTask<IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>>(chances));
         var viewModel = CreateAreaViewModel(chanceProvider);
         var requestsBeforeSelecting = chanceProvider.ReceivedCalls().Count();
@@ -159,7 +159,7 @@ public sealed class SpeciesLocationsViewTests
     {
         // Arrange
         var chanceProvider = Substitute.For<IEncounterChanceProvider>();
-        chanceProvider.GetChancesAsync(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<SaveGame?>(), Arg.Any<CancellationToken>())
+        chanceProvider.GetChancesAsync(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<SaveGame?>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new EncounterChanceUnavailableException("offline"));
         var viewModel = CreateAreaViewModel(chanceProvider);
 

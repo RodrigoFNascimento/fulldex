@@ -24,7 +24,7 @@ public sealed class SpeciesInfoViewTests
     {
         // Arrange
         var provider = Substitute.For<ISpeciesDetailsProvider>();
-        provider.GetDetailsAsync(CaughtSpeciesId, GameFamily.Black2White2, Arg.Any<string>(), Arg.Any<CancellationToken>())
+        provider.GetDetailsAsync(CaughtSpeciesId, GameFamily.Black2White2, Arg.Any<string>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
             .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult());
@@ -39,6 +39,34 @@ public sealed class SpeciesInfoViewTests
         Assert.Equal([PokemonType.Dark], info.Types.Select(badge => badge.Type));
         Assert.Equal("Their beautiful form comes from the muscles they have developed.", info.Description);
         Assert.False(info.IsLoading);
+    }
+
+    /// <summary>Verifies that a species whose regional form the save's game uses gets that form's entry and sprite.</summary>
+    [Fact]
+    public async Task Regional_form_gets_its_entry_and_sprite()
+    {
+        // Arrange
+        var provider = Substitute.For<ISpeciesDetailsProvider>();
+        provider.GetDetailsAsync(CaughtSpeciesId, GameFamily.SunMoon, Arg.Any<string>(), RegionalForm.Alolan, Arg.Any<CancellationToken>())
+            .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
+        var gameData = Substitute.For<ISpeciesGameDataProvider>();
+        gameData.GetRegionalForm(CaughtSpeciesId, GameFamily.SunMoon).Returns(RegionalForm.Alolan);
+        var nameProvider = Substitute.For<ISpeciesNameProvider>();
+        nameProvider.GetName(Arg.Any<int>()).Returns(callInfo => $"Species {callInfo.Arg<int>()}");
+        var viewModel = new MainWindowViewModel(nameProvider, speciesDetailsProvider: provider, gameDataProvider: gameData)
+        {
+            SpeciesInfoDownloadDelay = TimeSpan.Zero
+        };
+        viewModel.ShowProgress(CreateResult() with { Kind = SaveFileKind.Nintendo3ds, Family = GameFamily.SunMoon });
+
+        // Act
+        viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == CaughtSpeciesId);
+        await viewModel.SpeciesInfoChange;
+
+        // Assert
+        Assert.Equal("Cruel Pokémon", viewModel.SelectedSpeciesInfo.Category);
+        Assert.EndsWith("-alola.png", viewModel.SelectedSpecies.SpriteUrl, StringComparison.Ordinal);
+        Assert.DoesNotContain("-alola", viewModel.Species.Single(row => row.SpeciesId == 1).SpriteUrl, StringComparison.Ordinal);
     }
 
     /// <summary>Verifies that a species that is seen but not caught shows placeholders without a request.</summary>
@@ -67,7 +95,7 @@ public sealed class SpeciesInfoViewTests
     {
         // Arrange
         var provider = Substitute.For<ISpeciesDetailsProvider>();
-        provider.GetDetailsAsync(Arg.Any<int>(), Arg.Any<GameFamily?>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        provider.GetDetailsAsync(Arg.Any<int>(), Arg.Any<GameFamily?>(), Arg.Any<string>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new SpeciesDetailsUnavailableException("offline"));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult());
@@ -87,7 +115,7 @@ public sealed class SpeciesInfoViewTests
     {
         // Arrange
         var provider = Substitute.For<ISpeciesDetailsProvider>();
-        provider.GetDetailsAsync(Arg.Any<int>(), Arg.Any<GameFamily?>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+        provider.GetDetailsAsync(Arg.Any<int>(), Arg.Any<GameFamily?>(), Arg.Any<string>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
             .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult());
@@ -107,6 +135,7 @@ public sealed class SpeciesInfoViewTests
             CaughtSpeciesId,
             Arg.Any<GameFamily?>(),
             Arg.Any<string>(),
+            Arg.Any<RegionalForm?>(),
             Arg.Any<CancellationToken>());
     }
 
@@ -116,7 +145,7 @@ public sealed class SpeciesInfoViewTests
     {
         // Arrange
         var provider = Substitute.For<ISpeciesDetailsProvider>();
-        provider.GetDetailsAsync(SeenSpeciesId, GameFamily.Black2White2, Arg.Any<string>(), Arg.Any<CancellationToken>())
+        provider.GetDetailsAsync(SeenSpeciesId, GameFamily.Black2White2, Arg.Any<string>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
             .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowAllSpeciesData = true;
@@ -136,7 +165,7 @@ public sealed class SpeciesInfoViewTests
     {
         // Arrange
         var provider = Substitute.For<ISpeciesDetailsProvider>();
-        provider.GetDetailsAsync(SeenSpeciesId, GameFamily.Black2White2, Arg.Any<string>(), Arg.Any<CancellationToken>())
+        provider.GetDetailsAsync(SeenSpeciesId, GameFamily.Black2White2, Arg.Any<string>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
             .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult());
@@ -171,6 +200,7 @@ public sealed class SpeciesInfoViewTests
             NotSeenSpeciesId,
             Arg.Any<GameFamily?>(),
             Arg.Any<string>(),
+            Arg.Any<RegionalForm?>(),
             Arg.Any<CancellationToken>());
     }
 
@@ -180,7 +210,7 @@ public sealed class SpeciesInfoViewTests
     {
         // Arrange
         var provider = Substitute.For<ISpeciesDetailsProvider>();
-        provider.GetDetailsAsync(NotSeenSpeciesId, GameFamily.Black2White2, Arg.Any<string>(), Arg.Any<CancellationToken>())
+        provider.GetDetailsAsync(NotSeenSpeciesId, GameFamily.Black2White2, Arg.Any<string>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
             .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowAllSpeciesData = true;

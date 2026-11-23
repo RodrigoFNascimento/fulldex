@@ -156,7 +156,8 @@ public sealed class PokeApiRegionalPokedexProviderTests : IDisposable
         Assert.Equal(
             [
                 "kanto", "hoenn", "original-sinnoh", "extended-sinnoh", "updated-johto", "original-unova", "updated-unova",
-                "kalos-central", "kalos-coastal", "kalos-mountain", "updated-hoenn"
+                "kalos-central", "kalos-coastal", "kalos-mountain", "updated-hoenn", "original-alola", "original-melemele",
+                "original-akala", "original-ulaula", "original-poni"
             ],
             slugs);
     }

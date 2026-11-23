@@ -10,10 +10,15 @@ namespace FullDex.Infrastructure;
 /// </summary>
 /// <remarks>
 /// A game family can include games whose tables differ, such as Deoxys in FireRed and LeafGreen. The save
-/// doesn't say which of those games created it, so a value is left out when the tables disagree on it.
+/// doesn't say which of those games created it, so a value is left out when the tables disagree on it. A species
+/// with a regional form that the game marks as the local variant, such as Alolan Rattata in Sun and Moon, reads that
+/// form's entry.
 /// </remarks>
 public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
 {
+    // Generation VII games number every Alolan form 1.
+    private const byte AlolanForm = 1;
+
     /// <inheritdoc />
     public SpeciesBaseStats? GetBaseStats(int speciesId, GameFamily game) =>
         GetAgreedValue(speciesId, game, info => new SpeciesBaseStats(info.HP, info.ATK, info.DEF, info.SPA, info.SPD, info.SPE));
@@ -58,17 +63,27 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
     {
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 256,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 255,
-        GameFamily.BlackWhite or GameFamily.Black2White2 or GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => 257,
+        GameFamily.BlackWhite
+            or GameFamily.Black2White2
+            or GameFamily.XY
+            or GameFamily.OmegaRubyAlphaSapphire
+            or GameFamily.SunMoon => 257,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
     /// <inheritdoc />
-    public EvolutionChain? GetEvolutionChain(int speciesId, GameFamily game, string languageCode)
+    public EvolutionChain? GetEvolutionChain(int speciesId, GameFamily game, string languageCode, SaveGame? saveGame = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(languageCode);
         var tables = GetTables(game);
         return tables.Length > 0
-            ? PkhexEvolutionChains.Create(speciesId, game, tables.Min(table => table.MaxSpeciesID), languageCode.ToLowerInvariant())
+            ? PkhexEvolutionChains.Create(
+                speciesId,
+                game,
+                saveGame,
+                tables.Min(table => table.MaxSpeciesID),
+                languageCode.ToLowerInvariant(),
+                species => GetForm(species, game))
             : null;
     }
 
@@ -78,7 +93,7 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
         ArgumentException.ThrowIfNullOrWhiteSpace(languageCode);
         var tables = GetTables(game);
         return tables.Length > 0
-            ? PkhexLearnsets.Create(speciesId, game, tables.Min(table => table.MaxSpeciesID), languageCode.ToLowerInvariant())
+            ? PkhexLearnsets.Create(speciesId, GetForm(speciesId, game), game, tables.Min(table => table.MaxSpeciesID), languageCode.ToLowerInvariant())
             : null;
     }
 
@@ -88,12 +103,30 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
         ArgumentException.ThrowIfNullOrWhiteSpace(languageCode);
         var tables = GetTables(game);
         return tables.Length > 0
-            ? PkhexLocations.Create(speciesId, game, saveGame, tables.Min(table => table.MaxSpeciesID), languageCode.ToLowerInvariant())
+            ? PkhexLocations.Create(speciesId, GetForm(speciesId, game), game, saveGame, tables.Min(table => table.MaxSpeciesID), languageCode.ToLowerInvariant())
             : null;
     }
 
     /// <inheritdoc />
+    public RegionalForm? GetRegionalForm(int speciesId, GameFamily game) =>
+        GetForm(speciesId, game) == AlolanForm ? RegionalForm.Alolan : null;
+
+    /// <inheritdoc />
     public RegionMap? GetRegionMap(GameFamily game) => SchematicRegionMaps.Create(game);
+
+    /// <summary>
+    /// Gets the form whose data the save's game shows for a species: its regional form when the game marks one as the
+    /// local variant, and its regular form otherwise.
+    /// </summary>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="game">The family of the save's game.</param>
+    /// <returns>The form number, 0 for the regular form.</returns>
+    internal static byte GetForm(int speciesId, GameFamily game) =>
+        HasSpecies(speciesId, game)
+        && GetTables(game).All(table => table[(ushort)speciesId].FormCount > AlolanForm
+            && table.GetFormEntry((ushort)speciesId, AlolanForm) is PersonalInfo7 { LocalVariant: true })
+            ? AlolanForm
+            : (byte)0;
 
     private static bool HasSpecies(int speciesId, GameFamily game)
     {
@@ -117,7 +150,7 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
 
     private static List<T> ReadAll<T>(int speciesId, GameFamily game, Func<IPersonalInfo, T> read) =>
         HasSpecies(speciesId, game)
-            ? GetTables(game).Select(table => read(table[(ushort)speciesId])).ToList()
+            ? GetTables(game).Select(table => read(table.GetFormEntry((ushort)speciesId, GetForm(speciesId, game)))).ToList()
             : [];
 
     private static IPersonalTable[] GetTables(GameFamily game) => game switch
@@ -131,6 +164,7 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
         GameFamily.Black2White2 => [PersonalTable.B2W2],
         GameFamily.XY => [PersonalTable.XY],
         GameFamily.OmegaRubyAlphaSapphire => [PersonalTable.AO],
+        GameFamily.SunMoon => [PersonalTable.SM],
         _ => []
     };
 

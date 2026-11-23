@@ -30,6 +30,7 @@ public interface ISpeciesDetailsProvider
     /// <param name="speciesId">The stable national species identifier.</param>
     /// <param name="game">The family of the save's game, which selects that generation's types and the game's description, or <see langword="null"/> for the latest data.</param>
     /// <param name="languageCode">The two-letter code of the preferred language, for example <c>en</c> or <c>es</c>. English is used when the language has no text.</param>
+    /// <param name="form">The regional form the save's game uses for the species, whose types, height, and weight the entry shows, or <see langword="null"/> for the regular form.</param>
     /// <param name="cancellationToken">The token used to cancel the request.</param>
     /// <returns>The Pokédex entry of the species.</returns>
     /// <exception cref="SpeciesDetailsUnavailableException">Thrown when the entry cannot be retrieved or is invalid.</exception>
@@ -37,6 +38,7 @@ public interface ISpeciesDetailsProvider
         int speciesId,
         GameFamily? game,
         string languageCode,
+        RegionalForm? form = null,
         CancellationToken cancellationToken = default);
 }
 

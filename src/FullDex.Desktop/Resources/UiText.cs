@@ -311,6 +311,21 @@ public static class UiText
     /// <summary>Gets the name of the Mountain Kalos Pokédex.</summary>
     public static string RegionMountainKalos => Get(nameof(RegionMountainKalos));
 
+    /// <summary>Gets the name of the Alola Pokédex.</summary>
+    public static string RegionAlola => Get(nameof(RegionAlola));
+
+    /// <summary>Gets the name of the Melemele Pokédex.</summary>
+    public static string RegionMelemele => Get(nameof(RegionMelemele));
+
+    /// <summary>Gets the name of the Akala Pokédex.</summary>
+    public static string RegionAkala => Get(nameof(RegionAkala));
+
+    /// <summary>Gets the name of the Ula'ula Pokédex.</summary>
+    public static string RegionUlaula => Get(nameof(RegionUlaula));
+
+    /// <summary>Gets the name of the Poni Pokédex.</summary>
+    public static string RegionPoni => Get(nameof(RegionPoni));
+
     /// <summary>Gets the status shown while a regional Pokédex loads, with a region name placeholder.</summary>
     public static string LoadingRegionalPokedexFormat => Get(nameof(LoadingRegionalPokedexFormat));
 

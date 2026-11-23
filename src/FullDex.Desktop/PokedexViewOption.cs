@@ -46,6 +46,11 @@ internal sealed record PokedexViewOption(RegionalPokedex? Pokedex, string Label)
         RegionalPokedex.CentralKalos => UiText.RegionCentralKalos,
         RegionalPokedex.CoastalKalos => UiText.RegionCoastalKalos,
         RegionalPokedex.MountainKalos => UiText.RegionMountainKalos,
+        RegionalPokedex.OriginalAlola => UiText.RegionAlola,
+        RegionalPokedex.OriginalMelemele => UiText.RegionMelemele,
+        RegionalPokedex.OriginalAkala => UiText.RegionAkala,
+        RegionalPokedex.OriginalUlaula => UiText.RegionUlaula,
+        RegionalPokedex.OriginalPoni => UiText.RegionPoni,
         _ => throw new ArgumentOutOfRangeException(nameof(pokedex), pokedex, "The regional Pokédex is not supported.")
     };
 }

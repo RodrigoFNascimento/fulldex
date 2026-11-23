@@ -48,6 +48,11 @@
   <data name="RegionCentralKalos" xml:space="preserve"><value>Kalos Centro</value></data>
   <data name="RegionCoastalKalos" xml:space="preserve"><value>Kalos Costa</value></data>
   <data name="RegionMountainKalos" xml:space="preserve"><value>Kalos Montaña</value></data>
+  <data name="RegionAlola" xml:space="preserve"><value>Alola</value></data>
+  <data name="RegionMelemele" xml:space="preserve"><value>Melemele</value></data>
+  <data name="RegionAkala" xml:space="preserve"><value>Akala</value></data>
+  <data name="RegionUlaula" xml:space="preserve"><value>Ula-Ula</value></data>
+  <data name="RegionPoni" xml:space="preserve"><value>Poni</value></data>
   <data name="LoadingRegionalPokedexFormat" xml:space="preserve"><value>Cargando la Pokédex de {0}...</value></data>
   <data name="RegionalPokedexUnavailable" xml:space="preserve"><value>No se pudo cargar la Pokédex regional. Comprueba tu conexión a internet e inténtalo de nuevo.</value></data>
   <data name="UnknownSpeciesCategory" xml:space="preserve"><value>Pokémon ?????</value></data>
@@ -161,6 +166,7 @@
   <data name="EvolutionLevelWithDarkTypeInParty" xml:space="preserve"><value>Nivel {0} con un Pokémon de tipo Siniestro en el equipo</value></data>
   <data name="EvolutionLevelUpsideDown" xml:space="preserve"><value>Nivel {0} con la consola boca abajo</value></data>
   <data name="EvolutionLevelInRain" xml:space="preserve"><value>Nivel {0} mientras llueve</value></data>
+  <data name="EvolutionLevelAtMountLanakila" xml:space="preserve"><value>Subir de nivel en el Monte Lanakila</value></data>
   <data name="EvolutionConditionSeparator" xml:space="preserve"><value> o </value></data>
   <data name="EvolutionChain" xml:space="preserve"><value>Cadena evolutiva</value></data>
   <data name="DoesNotEvolve" xml:space="preserve"><value>Este Pokémon no evoluciona.</value></data>
@@ -195,6 +201,9 @@
   <data name="EncounterHorde" xml:space="preserve"><value>Horda</value></data>
   <data name="EncounterDexNav" xml:space="preserve"><value>DexNav (Pokémon ocultos)</value></data>
   <data name="EncounterAmbush" xml:space="preserve"><value>Emboscada</value></data>
+  <data name="EncounterWild" xml:space="preserve"><value>Encuentro salvaje</value></data>
+  <data name="EncounterSos" xml:space="preserve"><value>Combate SOS</value></data>
+  <data name="EncounterIslandScan" xml:space="preserve"><value>Escáner de islas</value></data>
   <data name="EncounterSpecial" xml:space="preserve"><value>Regalo o encuentro especial</value></data>
   <data name="EncounterTrade" xml:space="preserve"><value>Intercambio en el juego</value></data>
   <data name="LevelFormat" xml:space="preserve"><value>Nv. {0}</value></data>
@@ -231,6 +240,10 @@
   <data name="EncounterConditionPurpleFlowers" xml:space="preserve"><value>Flores moradas</value></data>
   <data name="EncounterConditionRedFlowers" xml:space="preserve"><value>Flores rojas</value></data>
   <data name="EncounterConditionRoughTerrain" xml:space="preserve"><value>Terreno escarpado</value></data>
+  <data name="EncounterConditionWalking" xml:space="preserve"><value>Caminando</value></data>
+  <data name="EncounterConditionSurfing" xml:space="preserve"><value>Surfeando</value></data>
+  <data name="EncounterConditionFishing" xml:space="preserve"><value>Pescando</value></data>
+  <data name="EncounterConditionBubblingSpot" xml:space="preserve"><value>Burbujas en el agua</value></data>
   <data name="LoadingValue" xml:space="preserve"><value>Cargando…</value></data>
   <data name="NameUnavailable" xml:space="preserve"><value>No se pudo cargar</value></data>
   <data name="SpeciesData" xml:space="preserve"><value>Datos de la especie</value></data>

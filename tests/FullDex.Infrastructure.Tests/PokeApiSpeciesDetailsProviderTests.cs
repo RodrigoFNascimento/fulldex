@@ -62,7 +62,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         var provider = CreateProvider(handler);
 
         // Act
-        var details = await provider.GetDetailsAsync(35, GameFamily.Black2White2, "en", TestContext.Current.CancellationToken);
+        var details = await provider.GetDetailsAsync(35, GameFamily.Black2White2, "en", null, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal("Fairy Pokémon", details.Category);
@@ -83,11 +83,28 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         var provider = CreateProvider(new StubHandler());
 
         // Act
-        var details = await provider.GetDetailsAsync(35, GameFamily.Black2White2, "es", TestContext.Current.CancellationToken);
+        var details = await provider.GetDetailsAsync(35, GameFamily.Black2White2, "es", null, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal("Pokémon Hada", details.Category);
         Assert.Equal("Texto de Negro 2.", details.Description);
+    }
+
+    /// <summary>Verifies that a regional form reads that form's Pokémon resource and caches it apart from the regular form.</summary>
+    [Fact]
+    public async Task Regional_form_reads_its_own_pokemon_resource()
+    {
+        // Arrange
+        var handler = new StubHandler();
+        var provider = CreateProvider(handler);
+
+        // Act
+        await provider.GetDetailsAsync(35, GameFamily.SunMoon, "en", RegionalForm.Alolan, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Contains(handler.RequestedUris, uri => uri.AbsolutePath.EndsWith("/pokemon/clefairy-alola/", StringComparison.Ordinal));
+        Assert.True(File.Exists(Path.Combine(cacheDirectory, "species-35-alola.json")));
+        Assert.False(File.Exists(Path.Combine(cacheDirectory, "species-35.json")));
     }
 
     /// <summary>Verifies that English is used when the preferred language has no text.</summary>
@@ -98,7 +115,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         var provider = CreateProvider(new StubHandler());
 
         // Act
-        var details = await provider.GetDetailsAsync(35, GameFamily.RubySapphireEmerald, "fr", TestContext.Current.CancellationToken);
+        var details = await provider.GetDetailsAsync(35, GameFamily.RubySapphireEmerald, "fr", null, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal("Fairy Pokémon", details.Category);
@@ -113,7 +130,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         var provider = CreateProvider(new StubHandler());
 
         // Act
-        var details = await provider.GetDetailsAsync(35, game: null, "en", TestContext.Current.CancellationToken);
+        var details = await provider.GetDetailsAsync(35, game: null, "en", null, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal([PokemonType.Fairy], details.Types);
@@ -128,7 +145,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         var provider = CreateProvider(new StubHandler());
 
         // Act
-        var details = await provider.GetDetailsAsync(35, GameFamily.FireRedLeafGreen, "en", TestContext.Current.CancellationToken);
+        var details = await provider.GetDetailsAsync(35, GameFamily.FireRedLeafGreen, "en", null, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Null(details.Description);
@@ -139,11 +156,11 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
     public async Task Reuses_trimmed_disk_cache_without_downloading_again()
     {
         // Arrange
-        await CreateProvider(new StubHandler()).GetDetailsAsync(35, GameFamily.Black2White2, "en", TestContext.Current.CancellationToken);
+        await CreateProvider(new StubHandler()).GetDetailsAsync(35, GameFamily.Black2White2, "en", null, TestContext.Current.CancellationToken);
         var secondHandler = new StubHandler(HttpStatusCode.InternalServerError);
 
         // Act
-        var details = await CreateProvider(secondHandler).GetDetailsAsync(35, GameFamily.Black2White2, "en", TestContext.Current.CancellationToken);
+        var details = await CreateProvider(secondHandler).GetDetailsAsync(35, GameFamily.Black2White2, "en", null, TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal("Fairy Pokémon", details.Category);
@@ -162,7 +179,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
 
         // Act
         var exception = await Record.ExceptionAsync(() =>
-            provider.GetDetailsAsync(35, GameFamily.Black2White2, "en", TestContext.Current.CancellationToken).AsTask());
+            provider.GetDetailsAsync(35, GameFamily.Black2White2, "en", null, TestContext.Current.CancellationToken).AsTask());
 
         // Assert
         Assert.IsType<SpeciesDetailsUnavailableException>(exception);
@@ -216,7 +233,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
 
         // Assert
         Assert.All(versions, Assert.NotEmpty);
-        Assert.All(generations, generation => Assert.InRange(generation, 3, 6));
+        Assert.All(generations, generation => Assert.InRange(generation, 3, 7));
     }
 
     private PokeApiSpeciesDetailsProvider CreateProvider(StubHandler handler) =>

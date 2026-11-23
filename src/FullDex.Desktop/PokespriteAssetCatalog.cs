@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using FullDex.Domain;
 
 namespace FullDex.Desktop;
 
@@ -14,13 +15,20 @@ internal static class PokespriteAssetCatalog
     /// Gets the regular PokéSprite URL for a display name.
     /// </summary>
     /// <param name="name">The species display name.</param>
+    /// <param name="form">The regional form whose sprite is wanted, or <see langword="null"/> for the regular form.</param>
     /// <returns>The external sprite URL, or <see langword="null"/> when the name is empty.</returns>
-    public static string? GetRegularSpriteUrl(string name)
+    public static string? GetRegularSpriteUrl(string name, RegionalForm? form = null)
     {
         ArgumentNullException.ThrowIfNull(name);
 
         var slug = CreateSlug(name);
-        return slug.Length == 0 ? null : $"{BaseUrl}{slug}.png";
+        var suffix = form switch
+        {
+            null => string.Empty,
+            RegionalForm.Alolan => "-alola",
+            _ => throw new ArgumentOutOfRangeException(nameof(form), form, "The regional form is not supported.")
+        };
+        return slug.Length == 0 ? null : $"{BaseUrl}{slug}{suffix}.png";
     }
 
     private static string CreateSlug(string name)

@@ -514,7 +514,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         SetDiagnosticSummary(string.Empty);
         HasProgress = true;
         PlatformText = string.Format(UiText.PlatformPokedexFormat, PlatformDisplayNames.Get(result.Kind));
-        var rows = CreateSpeciesRows(progress, speciesNameProvider);
+        var rows = CreateSpeciesRows(progress, speciesNameProvider, speciesId => GetRegionalForm(speciesId, result.Family));
         Species = rows;
         CancelPokedexViewLoad();
         PokedexViews = result.Family is { } family && regionalPokedexProvider is not null
@@ -552,7 +552,8 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private static List<SpeciesStateViewModel> CreateSpeciesRows(
         PokedexProgress progress,
-        ISpeciesNameProvider speciesNameProvider)
+        ISpeciesNameProvider speciesNameProvider,
+        Func<int, RegionalForm?> getForm)
     {
         var rows = new List<SpeciesStateViewModel>(progress.TotalSpecies);
         for (var speciesId = 1; speciesId <= progress.TotalSpecies; speciesId++)
@@ -567,7 +568,8 @@ internal sealed class MainWindowViewModel : ObservableObject
                 speciesId,
                 speciesNameProvider.GetName(speciesId)
                     ?? string.Format(UiText.SpeciesNameFormat, speciesId),
-                state));
+                state,
+                getForm(speciesId)));
         }
 
         return rows;
@@ -665,6 +667,7 @@ internal sealed class MainWindowViewModel : ObservableObject
                 key.SpeciesId,
                 key.Game,
                 key.Language,
+                GetRegionalForm(key.SpeciesId, key.Game),
                 cancellation.Token);
             if (!cancellation.IsCancellationRequested)
             {
@@ -683,6 +686,9 @@ internal sealed class MainWindowViewModel : ObservableObject
             }
         }
     }
+
+    private RegionalForm? GetRegionalForm(int speciesId, GameFamily? game) =>
+        game is { } family ? gameDataProvider?.GetRegionalForm(speciesId, family) : null;
 
     private bool ShowsSpeciesData(SpeciesStateViewModel row) =>
         row.IsCaught || (ShowAllSpeciesData && row.ShowsIdentity);
@@ -715,10 +721,11 @@ internal sealed class MainWindowViewModel : ObservableObject
                 source.Value.Game,
                 saveSingleGame,
                 locations,
-                source.Value.Provider.GetRegionMap(source.Value.Game))
+                source.Value.Provider.GetRegionMap(source.Value.Game),
+                source.Value.Provider.GetRegionalForm(source.Value.SpeciesId, source.Value.Game))
             : null;
         SelectedSpeciesEvolution = SelectedSpecies is { } selected
-            && source?.Provider.GetEvolutionChain(source.Value.SpeciesId, source.Value.Game, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName) is { } chain
+            && source?.Provider.GetEvolutionChain(source.Value.SpeciesId, source.Value.Game, language, saveSingleGame) is { } chain
                 ? SpeciesEvolutionViewModel.FromChain(
                     chain,
                     selected.SpeciesId,

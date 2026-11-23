@@ -12,7 +12,10 @@ namespace FullDex.Infrastructure;
 /// Each generation has its own table. A method that the save's game can't perform is left out, along with the
 /// species only that method reaches: Beauty in FireRed and LeafGreen, and the Mt. Coronet, Moss Rock, and Ice Rock
 /// methods in HeartGold and SoulSilver. The Generation VI table lists Sliggoo's evolution as a plain level, so FullDex
-/// adds the rain it needs. Item and move names come from the PKHeX.Core text of the requested language.
+/// adds the rain it needs. Each species follows the form the game shows, so Alolan Meowth evolves with friendship in Sun
+/// and Moon, and an evolution into a form the game doesn't show, such as Ultra Space's regular Marowak, is left out. When
+/// the save records its game, an evolution of the other game of the pair, such as Cosmoem into Lunala in a Sun save, is
+/// left out too. Item and move names come from the PKHeX.Core text of the requested language.
 /// </remarks>
 internal static class PkhexEvolutionChains
 {
@@ -27,10 +30,18 @@ internal static class PkhexEvolutionChains
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>
     /// <param name="game">The family of the save's game.</param>
+    /// <param name="saveGame">The single game that created the save, or <see langword="null"/> for every game of the family.</param>
     /// <param name="maxSpeciesId">The highest species identifier the game has.</param>
     /// <param name="languageCode">The two-letter code of the language of item and move names. English is used for languages PKHeX.Core doesn't have.</param>
+    /// <param name="getForm">Gets the form the game shows for a species, 0 for the regular form.</param>
     /// <returns>The family, or <see langword="null"/> when the game doesn't have the species.</returns>
-    public static EvolutionChain? Create(int speciesId, GameFamily game, int maxSpeciesId, string languageCode)
+    public static EvolutionChain? Create(
+        int speciesId,
+        GameFamily game,
+        SaveGame? saveGame,
+        int maxSpeciesId,
+        string languageCode,
+        Func<ushort, byte> getForm)
     {
         if (speciesId <= 0 || speciesId > maxSpeciesId)
         {
@@ -38,9 +49,9 @@ internal static class PkhexEvolutionChains
         }
 
         var tree = GetTree(game);
-        var root = tree.Reverse.GetPreEvolutions((ushort)speciesId, 0)
+        var root = tree.Reverse.GetPreEvolutions((ushort)speciesId, getForm((ushort)speciesId))
             .Select(ancestor => ancestor.Species)
-            .FirstOrDefault(ancestor => !tree.Reverse.GetPreEvolutions(ancestor, 0).Any(), (ushort)speciesId);
+            .FirstOrDefault(ancestor => !tree.Reverse.GetPreEvolutions(ancestor, getForm(ancestor)).Any(), (ushort)speciesId);
 
         var strings = GameInfo.GetStrings(languageCode);
         var itemNames = strings.GetItemStrings(GetContext(game), GetVersion(game));
@@ -51,8 +62,10 @@ internal static class PkhexEvolutionChains
         void AddStage(ushort species, int depth, IReadOnlyList<EvolutionCondition> conditions)
         {
             stages.Add(new EvolutionStage(species, depth, conditions));
-            var evolutions = tree.Forward.GetForward(species, 0).ToArray()
+            var form = getForm(species);
+            var evolutions = tree.Forward.GetForward(species, form).ToArray()
                 .Where(method => method.Species <= maxSpeciesId && stages.All(stage => stage.SpeciesId != method.Species))
+                .Where(method => IsShownForm(method, form, getForm) && IsInSaveGame(method, saveGame))
                 .Select(method => (method.Species, Condition: ToCondition(method, species, game, itemNames, strings.movelist)))
                 .Where(evolution => evolution.Condition is not null)
                 .GroupBy(evolution => evolution.Species)
@@ -70,6 +83,7 @@ internal static class PkhexEvolutionChains
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EvolutionTree.Evolves4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => EvolutionTree.Evolves5,
         GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => EvolutionTree.Evolves6,
+        GameFamily.SunMoon => EvolutionTree.Evolves7,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -78,7 +92,8 @@ internal static class PkhexEvolutionChains
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EntityContext.Gen3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EntityContext.Gen4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => EntityContext.Gen5,
-        _ => EntityContext.Gen6
+        GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => EntityContext.Gen6,
+        _ => EntityContext.Gen7
     };
 
     private static GameVersion GetVersion(GameFamily game) => game switch
@@ -91,8 +106,19 @@ internal static class PkhexEvolutionChains
         GameFamily.BlackWhite => GameVersion.B,
         GameFamily.Black2White2 => GameVersion.B2,
         GameFamily.XY => GameVersion.X,
-        _ => GameVersion.AS
+        GameFamily.OmegaRubyAlphaSapphire => GameVersion.AS,
+        _ => GameVersion.SN
     };
+
+    // An evolution can lead to a form the game doesn't show, such as the regular Raichu that Ultra Space gives.
+    private static bool IsShownForm(EvolutionMethod method, byte form, Func<ushort, byte> getForm) =>
+        method.GetDestinationForm(form) == getForm(method.Species) || getForm(method.Species) == 0;
+
+    // PKHeX.Core gives a game-specific evolution an even argument in Sun and Ultra Sun, and an odd one in Moon and Ultra Moon.
+    private static bool IsInSaveGame(EvolutionMethod method, SaveGame? saveGame) =>
+        method.Method is not (EvolutionType.LevelUpVersion or EvolutionType.LevelUpVersionDay or EvolutionType.LevelUpVersionNight)
+        || saveGame is not (SaveGame.Sun or SaveGame.Moon)
+        || method.Argument % 2 == (saveGame == SaveGame.Sun ? 0 : 1);
 
     private static EvolutionCondition? ToCondition(
         EvolutionMethod method,
@@ -144,6 +170,11 @@ internal static class PkhexEvolutionChains
             // PKHeX.Core names Pancham's method after a move type, but the game checks for a Dark-type party member.
             EvolutionType.LevelUpMoveType => new(EvolutionTrigger.LevelWithDarkTypeInParty, Level()),
             EvolutionType.LevelUpInverted => new(EvolutionTrigger.LevelUpsideDown, Level()),
+            EvolutionType.LevelUpWeather => new(EvolutionTrigger.LevelInRain, Level()),
+            EvolutionType.LevelUpVersion => new(EvolutionTrigger.Level, Level()),
+            EvolutionType.LevelUpVersionDay => new(EvolutionTrigger.LevelDay, Level()),
+            EvolutionType.LevelUpVersionNight => new(EvolutionTrigger.LevelNight, Level()),
+            EvolutionType.LevelUpSummit => new(EvolutionTrigger.LevelAtMountLanakila),
             _ => null
         };
     }

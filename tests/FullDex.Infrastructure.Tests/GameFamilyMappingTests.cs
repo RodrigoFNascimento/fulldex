@@ -25,7 +25,8 @@ public sealed class GameFamilyMappingTests
             (new SAV5BW(), GameFamily.BlackWhite),
             (new SAV5B2W2(), GameFamily.Black2White2),
             (new SAV6XY(), GameFamily.XY),
-            (new SAV6AO(), GameFamily.OmegaRubyAlphaSapphire)
+            (new SAV6AO(), GameFamily.OmegaRubyAlphaSapphire),
+            (new SAV7SM(), GameFamily.SunMoon)
         };
 
         // Act
@@ -36,7 +37,7 @@ public sealed class GameFamilyMappingTests
     }
 
     /// <summary>
-    /// Verifies that Emerald and the Generation V and VI games are told apart from the other games of their family,
+    /// Verifies that Emerald and the Generation V to VII games are told apart from the other games of their family,
     /// and that the other paired games aren't.
     /// </summary>
     [Fact]
@@ -57,7 +58,9 @@ public sealed class GameFamilyMappingTests
             (new SAV6XY { Version = GameVersion.X }, SaveGame.X),
             (new SAV6XY { Version = GameVersion.Y }, SaveGame.Y),
             (new SAV6AO { Version = GameVersion.OR }, SaveGame.OmegaRuby),
-            (new SAV6AO { Version = GameVersion.AS }, SaveGame.AlphaSapphire)
+            (new SAV6AO { Version = GameVersion.AS }, SaveGame.AlphaSapphire),
+            (new SAV7SM { Version = GameVersion.SN }, SaveGame.Sun),
+            (new SAV7SM { Version = GameVersion.MN }, SaveGame.Moon)
         };
 
         // Act

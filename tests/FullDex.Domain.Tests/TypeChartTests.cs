@@ -86,12 +86,13 @@ public sealed class TypeChartTests
         Assert.IsType<ArgumentException>(exception);
     }
 
-    /// <summary>Verifies that the Generation VI games use the Generation VI chart, with the Fairy type.</summary>
-    /// <param name="game">The Generation VI game family.</param>
+    /// <summary>Verifies that the Nintendo 3DS games use the Generation VI chart, with the Fairy type.</summary>
+    /// <param name="game">The Nintendo 3DS game family.</param>
     [Theory]
     [InlineData(GameFamily.XY)]
     [InlineData(GameFamily.OmegaRubyAlphaSapphire)]
-    public void Generation_six_games_use_the_generation_six_chart(GameFamily game)
+    [InlineData(GameFamily.SunMoon)]
+    public void Nintendo_3ds_games_use_the_generation_six_chart(GameFamily game)
     {
         // Arrange
         var chart = TypeChart.ForGame(game);

@@ -13,6 +13,7 @@ namespace FullDex.Infrastructure;
 /// <remarks>
 /// Each species needs the PokéAPI <c>pokemon-species</c> and <c>pokemon</c> resources. Only the fields FullDex uses
 /// are kept, combined into one cache file per species and reused without expiry, as the PokéAPI fair use policy asks.
+/// A regional form, such as Alolan Rattata, uses the <c>pokemon</c> resource of that form and a cache file of its own.
 /// Delete the cache directory to refresh it.
 /// </remarks>
 public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvider
@@ -27,7 +28,7 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
     private static readonly string[] Numerals = ["i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x"];
 
     private readonly PokeApiResourceCache cache;
-    private readonly ConcurrentDictionary<int, SpeciesRecord> memoryCache = new();
+    private readonly ConcurrentDictionary<(int SpeciesId, RegionalForm? Form), SpeciesRecord> memoryCache = new();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PokeApiSpeciesDetailsProvider"/> class.
@@ -51,12 +52,13 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
         int speciesId,
         GameFamily? game,
         string languageCode,
+        RegionalForm? form = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(speciesId);
         ArgumentException.ThrowIfNullOrWhiteSpace(languageCode);
 
-        var record = await GetRecordAsync(speciesId, cancellationToken).ConfigureAwait(false);
+        var record = await GetRecordAsync(speciesId, form, cancellationToken).ConfigureAwait(false);
         return Select(record, game, languageCode);
     }
 
@@ -64,7 +66,7 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
     /// Combines PokéAPI <c>pokemon-species</c> and <c>pokemon</c> responses into the cached form, which keeps only the fields FullDex uses.
     /// </summary>
     /// <param name="speciesJson">The <c>pokemon-species</c> response body.</param>
-    /// <param name="pokemonJson">The <c>pokemon</c> response body of the species' default form.</param>
+    /// <param name="pokemonJson">The <c>pokemon</c> response body of the species' form.</param>
     /// <returns>The combined JSON document.</returns>
     /// <exception cref="SpeciesDetailsUnavailableException">Thrown when a response is not valid JSON.</exception>
     internal static string Combine(string speciesJson, string pokemonJson)
@@ -193,6 +195,7 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
         GameFamily.Black2White2 => ["black-2", "white-2"],
         GameFamily.XY => ["x", "y"],
         GameFamily.OmegaRubyAlphaSapphire => ["omega-ruby", "alpha-sapphire"],
+        GameFamily.SunMoon => ["sun", "moon"],
         _ => throw new ArgumentOutOfRangeException(nameof(family), family, "The game family is not supported.")
     };
 
@@ -207,6 +210,7 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => 5,
         GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => 6,
+        GameFamily.SunMoon => 7,
         _ => throw new ArgumentOutOfRangeException(nameof(family), family, "The game family is not supported.")
     };
 
@@ -290,22 +294,22 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
 
     private static SpeciesDetailsUnavailableException Invalid(string message) => new(message);
 
-    private async Task<SpeciesRecord> GetRecordAsync(int speciesId, CancellationToken cancellationToken)
+    private async Task<SpeciesRecord> GetRecordAsync(int speciesId, RegionalForm? form, CancellationToken cancellationToken)
     {
-        if (memoryCache.TryGetValue(speciesId, out var cachedRecord))
+        if (memoryCache.TryGetValue((speciesId, form), out var cachedRecord))
         {
             return cachedRecord;
         }
 
         var record = await cache.GetAsync(
-            $"species-{speciesId}",
+            $"species-{speciesId}{PokeApiPokemonNames.GetCacheSuffix(form)}",
             async token => Combine(
                 await cache.DownloadAsync($"pokemon-species/{speciesId}/", token).ConfigureAwait(false),
-                await cache.DownloadAsync($"pokemon/{speciesId}/", token).ConfigureAwait(false)),
+                await cache.DownloadAsync($"pokemon/{PokeApiPokemonNames.GetResourceName(speciesId, form)}/", token).ConfigureAwait(false)),
             json => Parse(json, speciesId),
             exception => exception is SpeciesDetailsUnavailableException,
             cancellationToken).ConfigureAwait(false);
-        memoryCache[speciesId] = record;
+        memoryCache[(speciesId, form)] = record;
         return record;
     }
 

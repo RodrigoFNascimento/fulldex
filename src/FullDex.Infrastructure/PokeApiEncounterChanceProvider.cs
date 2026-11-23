@@ -42,8 +42,10 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
 
     private static readonly EncounterCondition[] Times = [EncounterCondition.Morning, EncounterCondition.Day, EncounterCondition.Night];
 
+    private static readonly HashSet<string> GenerationSevenVersions = new(StringComparer.Ordinal) { "sun", "moon", "ultra-sun", "ultra-moon" };
+
     private readonly PokeApiResourceCache cache;
-    private readonly ConcurrentDictionary<int, IReadOnlyList<EncounterRecord>> encounterCache = new();
+    private readonly ConcurrentDictionary<(int SpeciesId, RegionalForm? Form), IReadOnlyList<EncounterRecord>> encounterCache = new();
     private readonly ConcurrentDictionary<int, int> areaLocationCache = new();
     private readonly ConcurrentDictionary<int, IReadOnlyDictionary<string, IReadOnlyList<int>>> locationIndexCache = new();
 
@@ -69,13 +71,14 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
         int speciesId,
         GameFamily game,
         SaveGame? saveGame,
+        RegionalForm? form = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(speciesId);
 
         var versions = GetVersionNames(game, saveGame);
         var generation = GetGenerationName(game);
-        var records = (await GetEncountersAsync(speciesId, cancellationToken).ConfigureAwait(false))
+        var records = (await GetEncountersAsync(speciesId, form, cancellationToken).ConfigureAwait(false))
             .Where(record => versions.Contains(record.Version))
             .ToArray();
 
@@ -117,7 +120,9 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
     /// Each game, PokéAPI area, and separate table (a tree group, the story progress, or the weekday) adds up its slots
     /// on its own. The chance at a time of day is the slots without a time plus the slots of that time, and times with
     /// the same chance share one entry. Slots that need a swarm, the Poké Radar, a GBA cartridge, the radio, a season,
-    /// a Generation V spot, or X and Y flowers or rough terrain are separate chances. The chances of the games, areas, and tables are then merged into
+    /// a Generation V spot, or X and Y flowers or rough terrain are separate chances. Generation VII walking, surfing,
+    /// fishing, and bubbling spots are separate chances of one wild encounter, because the PKHeX.Core tables don't
+    /// tell them apart. The chances of the games, areas, and tables are then merged into
     /// ranges, leaving out the ones without the encounter. Details with conditions FullDex doesn't know are left out.
     /// </remarks>
     internal static IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>> Combine(
@@ -365,17 +370,18 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
                     StringComparer.Ordinal)
             : throw Invalid("The response describes a different location."));
 
-    private async Task<IReadOnlyList<EncounterRecord>> GetEncountersAsync(int speciesId, CancellationToken cancellationToken)
+    private async Task<IReadOnlyList<EncounterRecord>> GetEncountersAsync(int speciesId, RegionalForm? form, CancellationToken cancellationToken)
     {
-        if (!encounterCache.TryGetValue(speciesId, out var records))
+        if (!encounterCache.TryGetValue((speciesId, form), out var records))
         {
+            var resource = PokeApiPokemonNames.GetResourceName(speciesId, form);
             records = await cache.GetAsync(
-                $"{EncountersCacheName}-{speciesId}",
-                async token => ReduceEncounters(await cache.DownloadAsync($"pokemon/{speciesId}/encounters", token).ConfigureAwait(false)),
+                $"{EncountersCacheName}-{speciesId}{PokeApiPokemonNames.GetCacheSuffix(form)}",
+                async token => ReduceEncounters(await cache.DownloadAsync($"pokemon/{resource}/encounters", token).ConfigureAwait(false)),
                 ParseEncounters,
                 IsInvalid,
                 cancellationToken).ConfigureAwait(false);
-            encounterCache[speciesId] = records;
+            encounterCache[(speciesId, form)] = records;
         }
 
         return records;
@@ -419,70 +425,81 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
     {
         EncounterMethod? method;
         EncounterCondition? special = null;
-        switch (detail.Method)
+        if (GenerationSevenVersions.Contains(detail.Version))
         {
-            case "walk":
-                method = EncounterMethod.Walking;
-                break;
-            case "surf":
-                method = EncounterMethod.Surfing;
-                break;
-            case "old-rod":
-                method = EncounterMethod.OldRod;
-                break;
-            case "good-rod":
-                method = EncounterMethod.GoodRod;
-                break;
-            case "super-rod":
-                method = EncounterMethod.SuperRod;
-                break;
-            case "rock-smash":
-                method = EncounterMethod.RockSmash;
-                break;
-            case "headbutt":
-                method = EncounterMethod.Headbutt;
-                break;
-            case "honey-tree":
-                method = EncounterMethod.HoneyTree;
-                break;
-            case "dark-grass":
-                (method, special) = (EncounterMethod.Walking, EncounterCondition.DarkGrass);
-                break;
-            case "grass-spots":
-                (method, special) = (EncounterMethod.Walking, EncounterCondition.ShakingGrass);
-                break;
-            case "cave-spots":
-                (method, special) = (EncounterMethod.Walking, EncounterCondition.DustCloud);
-                break;
-            case "bridge-spots":
-                (method, special) = (EncounterMethod.Walking, EncounterCondition.BridgeShadow);
-                break;
-            case "surf-spots":
-                (method, special) = (EncounterMethod.Surfing, EncounterCondition.RipplingWater);
-                break;
-            case "super-rod-spots":
-                (method, special) = (EncounterMethod.SuperRod, EncounterCondition.RipplingWater);
-                break;
-            case "yellow-flowers":
-                (method, special) = (EncounterMethod.Walking, EncounterCondition.YellowFlowers);
-                break;
-            case "purple-flowers":
-                (method, special) = (EncounterMethod.Walking, EncounterCondition.PurpleFlowers);
-                break;
-            case "red-flowers":
-                (method, special) = (EncounterMethod.Walking, EncounterCondition.RedFlowers);
-                break;
-            case "rough-terrain":
-                (method, special) = (EncounterMethod.Walking, EncounterCondition.RoughTerrain);
-                break;
-            case "horde":
-                method = EncounterMethod.Horde;
-                break;
-            case "trash-can-ambush" or "rustling-bush-ambush" or "ceiling-ambush" or "ground-ambush" or "sky-ambush":
-                method = EncounterMethod.Ambush;
-                break;
-            default:
+            (method, special) = ClassifyGenerationSeven(detail.Method);
+            if (method is null)
+            {
                 return null;
+            }
+        }
+        else
+        {
+            switch (detail.Method)
+            {
+                case "walk":
+                    method = EncounterMethod.Walking;
+                    break;
+                case "surf":
+                    method = EncounterMethod.Surfing;
+                    break;
+                case "old-rod":
+                    method = EncounterMethod.OldRod;
+                    break;
+                case "good-rod":
+                    method = EncounterMethod.GoodRod;
+                    break;
+                case "super-rod":
+                    method = EncounterMethod.SuperRod;
+                    break;
+                case "rock-smash":
+                    method = EncounterMethod.RockSmash;
+                    break;
+                case "headbutt":
+                    method = EncounterMethod.Headbutt;
+                    break;
+                case "honey-tree":
+                    method = EncounterMethod.HoneyTree;
+                    break;
+                case "dark-grass":
+                    (method, special) = (EncounterMethod.Walking, EncounterCondition.DarkGrass);
+                    break;
+                case "grass-spots":
+                    (method, special) = (EncounterMethod.Walking, EncounterCondition.ShakingGrass);
+                    break;
+                case "cave-spots":
+                    (method, special) = (EncounterMethod.Walking, EncounterCondition.DustCloud);
+                    break;
+                case "bridge-spots":
+                    (method, special) = (EncounterMethod.Walking, EncounterCondition.BridgeShadow);
+                    break;
+                case "surf-spots":
+                    (method, special) = (EncounterMethod.Surfing, EncounterCondition.RipplingWater);
+                    break;
+                case "super-rod-spots":
+                    (method, special) = (EncounterMethod.SuperRod, EncounterCondition.RipplingWater);
+                    break;
+                case "yellow-flowers":
+                    (method, special) = (EncounterMethod.Walking, EncounterCondition.YellowFlowers);
+                    break;
+                case "purple-flowers":
+                    (method, special) = (EncounterMethod.Walking, EncounterCondition.PurpleFlowers);
+                    break;
+                case "red-flowers":
+                    (method, special) = (EncounterMethod.Walking, EncounterCondition.RedFlowers);
+                    break;
+                case "rough-terrain":
+                    (method, special) = (EncounterMethod.Walking, EncounterCondition.RoughTerrain);
+                    break;
+                case "horde":
+                    method = EncounterMethod.Horde;
+                    break;
+                case "trash-can-ambush" or "rustling-bush-ambush" or "ceiling-ambush" or "ground-ambush" or "sky-ambush":
+                    method = EncounterMethod.Ambush;
+                    break;
+                default:
+                    return null;
+            }
         }
 
         EncounterCondition? time = null;
@@ -552,6 +569,18 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
         return new Slot(method.Value, time, special, partition, detail.Chance);
     }
 
+    private static (EncounterMethod? Method, EncounterCondition? Special) ClassifyGenerationSeven(string method) => method switch
+    {
+        "walk" => (EncounterMethod.Wild, EncounterCondition.Walking),
+        "surf" => (EncounterMethod.Wild, EncounterCondition.Surfing),
+        "old-rod" or "good-rod" or "super-rod" => (EncounterMethod.Wild, EncounterCondition.Fishing),
+        "bubbling-spots" => (EncounterMethod.Wild, EncounterCondition.BubblingSpot),
+        "sos" => (EncounterMethod.Sos, null),
+        "sos-from-bubbling-spot" => (EncounterMethod.Sos, EncounterCondition.BubblingSpot),
+        "island-scan" => (EncounterMethod.IslandScan, null),
+        _ => (null, null)
+    };
+
     private static string[] GetVersionNames(GameFamily game, SaveGame? saveGame)
     {
         if (saveGame is { } single)
@@ -567,6 +596,8 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
                 SaveGame.Y => "y",
                 SaveGame.OmegaRuby => "omega-ruby",
                 SaveGame.AlphaSapphire => "alpha-sapphire",
+                SaveGame.Sun => "sun",
+                SaveGame.Moon => "moon",
                 _ => throw new ArgumentOutOfRangeException(nameof(saveGame), saveGame, "The game is not supported.")
             };
             if (GetVersionNames(game).Contains(name, StringComparer.Ordinal))
@@ -589,6 +620,7 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
         GameFamily.Black2White2 => ["black-2", "white-2"],
         GameFamily.XY => ["x", "y"],
         GameFamily.OmegaRubyAlphaSapphire => ["omega-ruby", "alpha-sapphire"],
+        GameFamily.SunMoon => ["sun", "moon"],
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -597,7 +629,8 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => "generation-iii",
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => "generation-iv",
         GameFamily.BlackWhite or GameFamily.Black2White2 => "generation-v",
-        _ => "generation-vi"
+        GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => "generation-vi",
+        _ => "generation-vii"
     };
 
     private static int GetIdFromUrl(string url)

@@ -103,7 +103,7 @@ Each entry reads the family's saves, maps its seen and caught flags, records whi
 
 - [x] X and Y, including hordes, ambush encounters, and the evolution methods new in Generation VI, such as affection, holding the console upside down, rain, and a Dark-type party member. Friend Safari depends on the player, so it's left out.
 - [x] Omega Ruby and Alpha Sapphire, including DexNav and hidden encounters.
-- [ ] Sun and Moon, including SOS and Island Scan encounters, and the game-specific evolutions of Cosmoem and Rockruff. Decide whether species with an Alolan form show that form's data, since the [UI design](ui-design.md) doesn't show forms.
+- [x] Sun and Moon, including SOS and Island Scan encounters, and the game-specific evolutions of Cosmoem and Rockruff. Species with an Alolan form show that form's data and sprite, as decided in the [UI design](ui-design.md#decisions).
 - [ ] Ultra Sun and Ultra Moon, including Ultra Wormhole encounters and the expanded move tutors.
 
 ### Region maps

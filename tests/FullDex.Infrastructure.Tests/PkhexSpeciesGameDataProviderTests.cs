@@ -138,6 +138,41 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesAbilities([65], 171), abilities);
     }
 
+    /// <summary>Verifies that Sun and Moon use the Alolan form of the species native to Alola, and only those games do.</summary>
+    [Fact]
+    public void Sun_and_moon_use_alolan_forms()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var alolan = Enumerable.Range(1, 802).Where(species => provider.GetRegionalForm(species, GameFamily.SunMoon) is not null).ToArray();
+        var xyRattata = provider.GetRegionalForm(19, GameFamily.XY);
+
+        // Assert
+        Assert.Equal([19, 20, 26, 27, 28, 37, 38, 50, 51, 52, 53, 74, 75, 76, 88, 89, 103, 105], alolan);
+        Assert.All(alolan, species => Assert.Equal(RegionalForm.Alolan, provider.GetRegionalForm(species, GameFamily.SunMoon)));
+        Assert.Null(xyRattata);
+    }
+
+    /// <summary>Verifies that the Sun and Moon data of an Alolan species is the Alolan form's.</summary>
+    [Fact]
+    public void Sun_and_moon_data_is_the_alolan_forms()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var rattata = provider.GetTypes(19, GameFamily.SunMoon);
+        var vulpix = provider.GetAbilities(37, GameFamily.SunMoon);
+        var xyVulpix = provider.GetTypes(37, GameFamily.XY);
+
+        // Assert
+        Assert.Equal(new SpeciesTypes(PokemonType.Dark, PokemonType.Normal), rattata);
+        Assert.Equal(new SpeciesAbilities([81], 117), vulpix);
+        Assert.Equal(new SpeciesTypes(PokemonType.Fire), xyVulpix);
+    }
+
     /// <summary>Verifies that types are returned for Deoxys when the games of a family agree on them.</summary>
     [Fact]
     public void Returns_types_when_only_stats_disagree()
@@ -251,6 +286,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
     [InlineData(GameFamily.BlackWhite, 5140)]
     [InlineData(GameFamily.XY, 5140)]
     [InlineData(GameFamily.OmegaRubyAlphaSapphire, 5140)]
+    [InlineData(GameFamily.SunMoon, 5140)]
     public void Hatch_steps_follow_the_generation(GameFamily game, int expectedSteps)
     {
         // Arrange

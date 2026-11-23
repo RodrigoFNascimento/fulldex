@@ -13,12 +13,14 @@ namespace FullDex.Desktop;
 /// <param name="SaveGame">The single game that created the save, or <see langword="null"/> when the save doesn't record it.</param>
 /// <param name="Locations">The species' locations in the save's game.</param>
 /// <param name="RegionMap">The schematic map of the save's region, or <see langword="null"/> when it has none.</param>
+/// <param name="Form">The regional form the save's game uses for the species, or <see langword="null"/> for the regular form.</param>
 internal sealed record SpeciesAreaSource(
     int SpeciesId,
     GameFamily Game,
     SaveGame? SaveGame,
     IReadOnlyList<SpeciesLocation> Locations,
-    RegionMap? RegionMap);
+    RegionMap? RegionMap,
+    RegionalForm? Form = null);
 
 /// <summary>
 /// Exposes the areas of the Area tab, and loads their encounter chances while the tab is open.
@@ -91,7 +93,12 @@ internal sealed class AreaTabViewModel : ObservableObject
                 await Task.Delay(DownloadDelay, cancellation.Token);
             }
 
-            var chances = await encounterChanceProvider.GetChancesAsync(source.SpeciesId, source.Game, source.SaveGame, cancellation.Token);
+            var chances = await encounterChanceProvider.GetChancesAsync(
+                source.SpeciesId,
+                source.Game,
+                source.SaveGame,
+                source.Form,
+                cancellation.Token);
             if (cancellation.IsCancellationRequested)
             {
                 return true;
