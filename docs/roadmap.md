@@ -95,7 +95,7 @@ Support for the mainline Nintendo 3DS games: X and Y, Omega Ruby and Alpha Sapph
 - [x] Let the Pokédex view selector list more than one regional Pokédex, for example National, Central Kalos, Coastal Kalos, and Mountain Kalos.
 - [x] Add the Generation VI type chart, with the Fairy type and without Steel resisting Ghost and Dark.
 - [x] Strip accents from PokéSprite names, so that Flabébé loads `flabebe.png`.
-- [ ] Define the supported Nintendo 3DS save families, sizes, and detection rules in a support contract, add a Nintendo 3DS platform, and document how users get a save from the console or an emulator.
+- [x] Define the supported Nintendo 3DS save families, sizes, and detection rules in a support contract, add a Nintendo 3DS platform, and document how users get a save from the console or an emulator. See [Nintendo 3DS save support](3ds-save-support.md).
 
 ### Save support and species data
 

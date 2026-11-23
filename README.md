@@ -11,7 +11,7 @@ FullDex reads saves from the mainline Generation III to V games and shows their 
 | Game Boy Advance | Ruby and Sapphire, Emerald, FireRed and LeafGreen |
 | Nintendo DS | Diamond and Pearl, Platinum, HeartGold and SoulSilver, Black and White, Black 2 and White 2 |
 
-See [GBA save support](docs/gba-save-support.md) and [Nintendo DS save support](docs/nds-save-support.md) for the detection and validation rules. Support for the Nintendo 3DS games is planned in the [roadmap](docs/roadmap.md#nintendo-3ds-games).
+See [GBA save support](docs/gba-save-support.md) and [Nintendo DS save support](docs/nds-save-support.md) for the detection and validation rules. Support for the Nintendo 3DS games is planned in the [roadmap](docs/roadmap.md#nintendo-3ds-games), and [Nintendo 3DS save support](docs/3ds-save-support.md) defines the save formats it will accept.
 
 ## Features
 
@@ -94,6 +94,7 @@ FullDex builds include [PKHeX.Core](https://github.com/kwsch/PKHeX), which is li
 - [Development guide](docs/development.md)
 - [GBA save support](docs/gba-save-support.md)
 - [Legal and data policy](docs/legal-and-data.md)
+- [Nintendo 3DS save support](docs/3ds-save-support.md)
 - [Nintendo DS save support](docs/nds-save-support.md)
 - [Other platforms](docs/platform-ports.md)
 - [Reference data](docs/reference-data.md)

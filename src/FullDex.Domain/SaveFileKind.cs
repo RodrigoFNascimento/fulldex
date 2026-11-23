@@ -12,5 +12,8 @@ public enum SaveFileKind
     GameBoyAdvance,
 
     /// <summary>Indicates a Nintendo DS save file.</summary>
-    NintendoDs
+    NintendoDs,
+
+    /// <summary>Indicates a Nintendo 3DS save file.</summary>
+    Nintendo3ds
 }

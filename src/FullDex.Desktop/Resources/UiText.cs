@@ -272,6 +272,9 @@ public static class UiText
     /// <summary>Gets the Nintendo DS platform name.</summary>
     public static string PlatformNintendoDs => Get(nameof(PlatformNintendoDs));
 
+    /// <summary>Gets the Nintendo 3DS platform name.</summary>
+    public static string PlatformNintendo3ds => Get(nameof(PlatformNintendo3ds));
+
     /// <summary>Gets the name shown when the save-file platform is unknown.</summary>
     public static string PlatformUnknown => Get(nameof(PlatformUnknown));
 

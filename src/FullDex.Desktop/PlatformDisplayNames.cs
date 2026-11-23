@@ -17,6 +17,7 @@ internal static class PlatformDisplayNames
     {
         SaveFileKind.GameBoyAdvance => UiText.PlatformGameBoyAdvance,
         SaveFileKind.NintendoDs => UiText.PlatformNintendoDs,
+        SaveFileKind.Nintendo3ds => UiText.PlatformNintendo3ds,
         _ => UiText.PlatformUnknown
     };
 }
