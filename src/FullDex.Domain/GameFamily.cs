@@ -38,20 +38,20 @@ public enum GameFamily
 public static class GameFamilyPokedexes
 {
     /// <summary>
-    /// Gets the regional Pokédex of a game family.
+    /// Gets the regional Pokédexes of a game family, in the order the games list them.
     /// </summary>
     /// <param name="family">The game family.</param>
-    /// <returns>The regional Pokédex of the family.</returns>
+    /// <returns>The regional Pokédexes of the family. Each supported family has at least one.</returns>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the game family isn't supported.</exception>
-    public static RegionalPokedex GetRegionalPokedex(this GameFamily family) => family switch
+    public static IReadOnlyList<RegionalPokedex> GetRegionalPokedexes(this GameFamily family) => family switch
     {
-        GameFamily.FireRedLeafGreen => RegionalPokedex.Kanto,
-        GameFamily.RubySapphireEmerald => RegionalPokedex.Hoenn,
-        GameFamily.DiamondPearl => RegionalPokedex.OriginalSinnoh,
-        GameFamily.Platinum => RegionalPokedex.ExtendedSinnoh,
-        GameFamily.HeartGoldSoulSilver => RegionalPokedex.UpdatedJohto,
-        GameFamily.BlackWhite => RegionalPokedex.OriginalUnova,
-        GameFamily.Black2White2 => RegionalPokedex.UpdatedUnova,
+        GameFamily.FireRedLeafGreen => [RegionalPokedex.Kanto],
+        GameFamily.RubySapphireEmerald => [RegionalPokedex.Hoenn],
+        GameFamily.DiamondPearl => [RegionalPokedex.OriginalSinnoh],
+        GameFamily.Platinum => [RegionalPokedex.ExtendedSinnoh],
+        GameFamily.HeartGoldSoulSilver => [RegionalPokedex.UpdatedJohto],
+        GameFamily.BlackWhite => [RegionalPokedex.OriginalUnova],
+        GameFamily.Black2White2 => [RegionalPokedex.UpdatedUnova],
         _ => throw new ArgumentOutOfRangeException(nameof(family), family, "The game family is not supported.")
     };
 }

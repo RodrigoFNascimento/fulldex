@@ -16,11 +16,19 @@ internal sealed record PokedexViewOption(RegionalPokedex? Pokedex, string Label)
     public static PokedexViewOption National => new(null, UiText.PokedexNational);
 
     /// <summary>
-    /// Creates the option for a regional Pokédex, labeled with its region name.
+    /// Creates the option for a regional Pokédex, labeled with its name.
     /// </summary>
     /// <param name="pokedex">The regional Pokédex.</param>
     /// <returns>The regional option.</returns>
-    public static PokedexViewOption ForRegion(RegionalPokedex pokedex) => new(pokedex, GetRegionName(pokedex));
+    public static PokedexViewOption ForPokedex(RegionalPokedex pokedex) => new(pokedex, GetLabel(pokedex));
+
+    /// <summary>
+    /// Creates the options the species list offers: the national Pokédex first, then each regional Pokédex in order.
+    /// </summary>
+    /// <param name="regionalPokedexes">The regional Pokédexes of the save's game family.</param>
+    /// <returns>The national option followed by one option per regional Pokédex.</returns>
+    public static IReadOnlyList<PokedexViewOption> Create(IEnumerable<RegionalPokedex> regionalPokedexes) =>
+        [National, .. regionalPokedexes.Select(ForPokedex)];
 
     /// <summary>
     /// Returns the label, which assistive technologies announce for the option.
@@ -28,7 +36,7 @@ internal sealed record PokedexViewOption(RegionalPokedex? Pokedex, string Label)
     /// <returns>The localized label.</returns>
     public override string ToString() => Label;
 
-    private static string GetRegionName(RegionalPokedex pokedex) => pokedex switch
+    private static string GetLabel(RegionalPokedex pokedex) => pokedex switch
     {
         RegionalPokedex.Kanto => UiText.RegionKanto,
         RegionalPokedex.Hoenn => UiText.RegionHoenn,

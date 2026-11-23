@@ -183,7 +183,8 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Gets the Pokédexes the species list can show: the national Pokédex and, when known, the save's regional Pokédex.
+    /// Gets the Pokédexes the species list can show: the national Pokédex and, when the save's game is known, each of its
+    /// regional Pokédexes.
     /// </summary>
     public IReadOnlyList<PokedexViewOption> PokedexViews
     {
@@ -198,7 +199,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Gets a value indicating whether the loaded save has a regional Pokédex to switch to.
+    /// Gets a value indicating whether the loaded save has at least one regional Pokédex to switch to.
     /// </summary>
     public bool HasRegionalPokedex => PokedexViews.Count > 1;
 
@@ -517,8 +518,8 @@ internal sealed class MainWindowViewModel : ObservableObject
         Species = rows;
         CancelPokedexViewLoad();
         PokedexViews = result.Family is { } family && regionalPokedexProvider is not null
-            ? [PokedexViewOption.National, PokedexViewOption.ForRegion(family.GetRegionalPokedex())]
-            : [PokedexViewOption.National];
+            ? PokedexViewOption.Create(family.GetRegionalPokedexes())
+            : PokedexViewOption.Create([]);
         selectedPokedexView = PokedexViews[0];
         OnPropertyChanged(nameof(SelectedPokedexView));
         PokedexViewChange = Task.CompletedTask;

@@ -29,6 +29,23 @@ public sealed class RegionalPokedexViewTests
         Assert.Null(viewModel.SelectedPokedexView?.Pokedex);
     }
 
+    /// <summary>Verifies that every regional Pokédex of a family gets its own option, in order, after National.</summary>
+    [Fact]
+    public void Several_regional_pokedexes_each_get_an_option_after_national()
+    {
+        // Arrange
+        RegionalPokedex[] regionalPokedexes = [RegionalPokedex.Kanto, RegionalPokedex.UpdatedJohto, RegionalPokedex.Hoenn];
+
+        // Act
+        var options = PokedexViewOption.Create(regionalPokedexes);
+
+        // Assert
+        Assert.Equal([null, .. regionalPokedexes.Cast<RegionalPokedex?>()], options.Select(option => option.Pokedex));
+        Assert.Equal(
+            [UiText.PokedexNational, UiText.RegionKanto, UiText.RegionJohto, UiText.RegionHoenn],
+            options.Select(option => option.Label));
+    }
+
     /// <summary>Verifies that only the national Pokédex is offered when the regional Pokédex is unknown.</summary>
     [Fact]
     public void Save_without_regional_pokedex_offers_only_national()

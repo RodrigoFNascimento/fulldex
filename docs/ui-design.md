@@ -62,9 +62,9 @@ The "Show unseen Pokémon" and "Show all species data" options are saved as soon
 
 ## Regional Pokédex
 
-When the save's game is known, the top bar shows a National and region selector, for example National and Unova. National is selected after each load.
+When the save's game is known, the top bar shows a selector with National followed by each regional Pokédex of the game, for example National and Unova. A game with several regional Pokédexes, such as Kalos with Central, Coastal, and Mountain, gets one option for each. National is selected after each load.
 
-- The parser identifies the save's game family, and each family has its regional Pokédex: FireRed and LeafGreen to Kanto, Ruby, Sapphire, and Emerald to Hoenn, Diamond and Pearl to original Sinnoh, Platinum to extended Sinnoh, HeartGold and SoulSilver to updated Johto, Black and White to original Unova, and Black 2 and White 2 to updated Unova.
+- The parser identifies the save's game family, and each family has its regional Pokédexes: FireRed and LeafGreen to Kanto, Ruby, Sapphire, and Emerald to Hoenn, Diamond and Pearl to original Sinnoh, Platinum to extended Sinnoh, HeartGold and SoulSilver to updated Johto, Black and White to original Unova, and Black 2 and White 2 to updated Unova.
 - The regional view lists only that region's species, in regional order, with regional numbers. Unova numbering starts at 000 (Victini), as in the games.
 - The seen and caught counts and completion in the top bar follow the selected view.
 - Searching by number matches the number shown in the current view.

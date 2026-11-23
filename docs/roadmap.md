@@ -92,7 +92,7 @@ Support for the mainline Nintendo 3DS games: X and Y, Omega Ruby and Alpha Sapph
 ### Groundwork
 
 - [x] Separate the game family from its regional Pokédex, so that one family can have several regional Pokédexes. Kalos has three (Central, Coastal, and Mountain), and Alola has the Alola Pokédex and four island Pokédexes. Today `RegionalPokedex` also identifies the game in the type chart, learnsets, locations, evolutions, personal tables, PokéAPI version groups, view options, and region maps.
-- [ ] Let the Pokédex view selector list more than one regional Pokédex, for example National, Central Kalos, Coastal Kalos, and Mountain Kalos.
+- [x] Let the Pokédex view selector list more than one regional Pokédex, for example National, Central Kalos, Coastal Kalos, and Mountain Kalos.
 - [ ] Add the Generation VI type chart, with the Fairy type and without Steel resisting Ghost and Dark.
 - [ ] Strip accents from PokéSprite names, so that Flabébé loads `flabebe.png`.
 - [ ] Define the supported Nintendo 3DS save families, sizes, and detection rules in a support contract, add a Nintendo 3DS platform, and document how users get a save from the console or an emulator.
