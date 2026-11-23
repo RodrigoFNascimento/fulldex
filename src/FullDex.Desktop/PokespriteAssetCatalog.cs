@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+
 namespace FullDex.Desktop;
 
 /// <summary>
@@ -22,10 +25,10 @@ internal static class PokespriteAssetCatalog
 
     private static string CreateSlug(string name)
     {
-        var slug = name.Trim().ToLowerInvariant()
+        var slug = RemoveAccents(name.Trim().ToLowerInvariant())
             .Replace("♀", "-f", StringComparison.Ordinal)
             .Replace("♂", "-m", StringComparison.Ordinal);
-        var result = new System.Text.StringBuilder(slug.Length);
+        var result = new StringBuilder(slug.Length);
         var pendingHyphen = false;
 
         foreach (var character in slug)
@@ -47,5 +50,20 @@ internal static class PokespriteAssetCatalog
         }
 
         return result.ToString().Trim('-');
+    }
+
+    private static string RemoveAccents(string name)
+    {
+        var decomposed = name.Normalize(NormalizationForm.FormD);
+        var result = new StringBuilder(decomposed.Length);
+        foreach (var character in decomposed)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(character) != UnicodeCategory.NonSpacingMark)
+            {
+                result.Append(character);
+            }
+        }
+
+        return result.ToString().Normalize(NormalizationForm.FormC);
     }
 }

@@ -37,6 +37,23 @@ public sealed class PokespriteAssetCatalogTests
         Assert.EndsWith("/nidoran-f.png", url, StringComparison.Ordinal);
     }
 
+    /// <summary>Verifies that accented letters lose their accents, as PokéSprite names its files.</summary>
+    [Theory]
+    [InlineData("Flabébé", "/flabebe.png")]
+    [InlineData("Flabébé", "/flabebe.png")]
+    [InlineData("Type: Null", "/type-null.png")]
+    public void Strips_accents_from_sprite_slug(string name, string expectedEnding)
+    {
+        // Arrange
+        var displayName = name;
+
+        // Act
+        var url = FullDex.Desktop.PokespriteAssetCatalog.GetRegularSpriteUrl(displayName);
+
+        // Assert
+        Assert.EndsWith(expectedEnding, url, StringComparison.Ordinal);
+    }
+
     /// <summary>Verifies that an empty display name does not produce a broken URL.</summary>
     [Fact]
     public void Returns_null_for_empty_display_name()
