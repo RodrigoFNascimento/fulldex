@@ -53,12 +53,12 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
     /// Gets the number of steps in one egg cycle in the games of a family.
     /// </summary>
     /// <param name="game">The family of the save's game.</param>
-    /// <returns>256 in Generation III, 255 in Generation IV, and 257 in Generation V.</returns>
+    /// <returns>256 in Generation III, 255 in Generation IV, and 257 from Generation V on.</returns>
     internal static int GetStepsPerEggCycle(GameFamily game) => game switch
     {
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 256,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 255,
-        GameFamily.BlackWhite or GameFamily.Black2White2 => 257,
+        GameFamily.BlackWhite or GameFamily.Black2White2 or GameFamily.XY => 257,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -129,12 +129,13 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
         GameFamily.HeartGoldSoulSilver => [PersonalTable.HGSS],
         GameFamily.BlackWhite => [PersonalTable.BW],
         GameFamily.Black2White2 => [PersonalTable.B2W2],
+        GameFamily.XY => [PersonalTable.XY],
         _ => []
     };
 
     private static SpeciesAbilities ToAbilities(IPersonalInfo info)
     {
-        // A species with one regular ability repeats it in both slots. Only Generation V tables have a hidden ability.
+        // A species with one regular ability repeats it in both slots. Only Generation V and later tables have a hidden ability.
         var regular = new[] { info.GetAbilityAtIndex(0), info.GetAbilityAtIndex(1) }
             .Where(ability => ability > 0)
             .Distinct()

@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Resources;
 using System.Xml.Linq;
+using FullDex.Application;
 using FullDex.Desktop.Resources;
 using Xunit;
 
@@ -131,6 +133,28 @@ public sealed class DesktopQualityChecks
         Assert.NotEqual(neutralHeading, spanishHeading);
         Assert.Contains("FullDex", neutralHeading, StringComparison.Ordinal);
         Assert.Contains("FullDex", spanishHeading, StringComparison.Ordinal);
+    }
+
+    /// <summary>Verifies every evolution trigger, encounter method, and encounter condition has neutral and Spanish text.</summary>
+    [Fact]
+    public void Reference_data_values_have_neutral_and_spanish_text()
+    {
+        // Arrange
+        var keys = Enum.GetNames<EvolutionTrigger>().Select(name => $"Evolution{name}")
+            .Concat(Enum.GetNames<EncounterMethod>().Select(name => $"Encounter{name}"))
+            .Concat(Enum.GetNames<EncounterCondition>().Select(name => $"EncounterCondition{name}"))
+            .ToArray();
+        var resources = new ResourceManager("FullDex.Desktop.Resources.UiText", typeof(UiText).Assembly);
+        var neutral = resources.GetResourceSet(CultureInfo.InvariantCulture, createIfNotExists: true, tryParents: false)!;
+        var spanish = resources.GetResourceSet(CultureInfo.GetCultureInfo("es"), createIfNotExists: true, tryParents: false)!;
+
+        // Act
+        var missing = keys
+            .Where(key => string.IsNullOrEmpty(neutral.GetString(key)) || string.IsNullOrEmpty(spanish.GetString(key)))
+            .ToArray();
+
+        // Assert
+        Assert.Empty(missing);
     }
 
     /// <summary>Verifies desktop publishing declares supported runtime identifiers.</summary>

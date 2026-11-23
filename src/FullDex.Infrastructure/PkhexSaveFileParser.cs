@@ -8,6 +8,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
 {
     private const int GameBoyAdvanceSaveLength = 0x20000;
     private const int NintendoDsSaveLength = 0x80000;
+    private const int XYSaveLength = 0x65600;
 
     public async ValueTask<SaveFileReadResult> ParseAsync(
         Stream saveFile,
@@ -17,7 +18,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
 
         using var buffer = new MemoryStream();
         await saveFile.CopyToAsync(buffer, cancellationToken);
-        if (buffer.Length is not GameBoyAdvanceSaveLength and not NintendoDsSaveLength)
+        if (buffer.Length is not GameBoyAdvanceSaveLength and not NintendoDsSaveLength and not XYSaveLength)
         {
             throw new NotSupportedException("The save file size is not supported.");
         }
@@ -51,6 +52,12 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
             return CreateReadResult(SaveFileKind.NintendoDs, generationFiveSave);
         }
 
+        if (parsedSave is SAV6XY xySave && buffer.Length == XYSaveLength)
+        {
+            ValidateSave(xySave);
+            return CreateReadResult(SaveFileKind.Nintendo3ds, xySave);
+        }
+
         throw new NotSupportedException("The identified save format is not supported.");
     }
 
@@ -78,6 +85,14 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         }
     }
 
+    private static void ValidateSave(SAV6 save)
+    {
+        if (!save.IsVersionValid() || !save.ChecksumsValid)
+        {
+            throw new InvalidDataException("The identified save file failed structural validation.");
+        }
+    }
+
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV3 save)
     {
         return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
@@ -91,6 +106,11 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV5 save)
     {
         return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.Zukan.GetSeen, save.Zukan.GetCaught);
+    }
+
+    private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV6 save)
+    {
+        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
     }
 
     /// <summary>
@@ -107,6 +127,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         SAV4HGSS => GameFamily.HeartGoldSoulSilver,
         SAV5BW => GameFamily.BlackWhite,
         SAV5B2W2 => GameFamily.Black2White2,
+        SAV6XY => GameFamily.XY,
         _ => null
     };
 
@@ -116,7 +137,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
     /// <param name="save">The parsed save file.</param>
     /// <returns>
     /// The game, or <see langword="null"/> when the save doesn't record it. Emerald has a save layout of its own, and
-    /// Generation V saves record their game in the trainer data. Saves of the other paired games record neither.
+    /// Generation V and later saves record their game in the trainer data. Saves of the other paired games record neither.
     /// </returns>
     internal static SaveGame? GetGame(SaveFile save) => save switch
     {
@@ -127,6 +148,12 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
             GameVersion.W => SaveGame.White,
             GameVersion.B2 => SaveGame.Black2,
             GameVersion.W2 => SaveGame.White2,
+            _ => null
+        },
+        SAV6XY => save.Version switch
+        {
+            GameVersion.X => SaveGame.X,
+            GameVersion.Y => SaveGame.Y,
             _ => null
         },
         _ => null

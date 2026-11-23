@@ -1,3 +1,5 @@
+using FullDex.Domain;
+
 namespace FullDex.Application;
 
 /// <summary>
@@ -25,15 +27,17 @@ public sealed record EvolutionStage(int SpeciesId, int Depth, IReadOnlyList<Evol
 /// <param name="ItemName">The localized name of the item used or held, or <see langword="null"/>.</param>
 /// <param name="MoveName">The localized name of the move the species must know, or <see langword="null"/>.</param>
 /// <param name="OtherSpeciesId">The species that must be in the party or traded for, or <see langword="null"/>.</param>
+/// <param name="MoveType">The type of the move the species must know, or <see langword="null"/>.</param>
 public sealed record EvolutionCondition(
     EvolutionTrigger Trigger,
     int? Level = null,
     string? ItemName = null,
     string? MoveName = null,
-    int? OtherSpeciesId = null);
+    int? OtherSpeciesId = null,
+    PokemonType? MoveType = null);
 
 /// <summary>
-/// Identifies what makes a species evolve in Generation III to V games.
+/// Identifies what makes a species evolve in Generation III to VI games.
 /// </summary>
 public enum EvolutionTrigger
 {
@@ -110,5 +114,23 @@ public enum EvolutionTrigger
     LevelNearMossRock,
 
     /// <summary>Leveling up near an Ice Rock.</summary>
-    LevelNearIceRock
+    LevelNearIceRock,
+
+    /// <summary>Reaching a level during the day.</summary>
+    LevelDay,
+
+    /// <summary>Reaching a level at night.</summary>
+    LevelNight,
+
+    /// <summary>Leveling up with high affection while knowing a move of a type.</summary>
+    AffectionKnowingMoveType,
+
+    /// <summary>Reaching a level with a Dark-type Pokémon in the party.</summary>
+    LevelWithDarkTypeInParty,
+
+    /// <summary>Reaching a level while holding the console upside down.</summary>
+    LevelUpsideDown,
+
+    /// <summary>Reaching a level while it rains in the overworld.</summary>
+    LevelInRain
 }

@@ -50,6 +50,11 @@ internal static class SyntheticSaveFixtures
     public const int NintendoDsContainerLength = 0x80000;
 
     /// <summary>
+    /// Gets the X and Y save length defined by the Nintendo 3DS support contract.
+    /// </summary>
+    public const int XYContainerLength = 0x65600;
+
+    /// <summary>
     /// Gets one synthetic shape fixture for each documented supported family.
     /// </summary>
     public static IReadOnlyList<SyntheticSaveFixture> SupportedFamilies { get; } =
@@ -61,7 +66,8 @@ internal static class SyntheticSaveFixtures
         CreateFixture("nds-platinum-shape", NintendoDsContainerLength, 0x42),
         CreateFixture("nds-heart-gold-soul-silver-shape", NintendoDsContainerLength, 0x43),
         CreateFixture("nds-black-white-shape", NintendoDsContainerLength, 0x51),
-        CreateFixture("nds-black-2-white-2-shape", NintendoDsContainerLength, 0x52)
+        CreateFixture("nds-black-2-white-2-shape", NintendoDsContainerLength, 0x52),
+        CreateFixture("3ds-x-y-shape", XYContainerLength, 0x61)
     ];
 
     /// <summary>
@@ -72,7 +78,9 @@ internal static class SyntheticSaveFixtures
         CreateFixture("gba-truncated", GbaContainerLength - 1, GbaContainerLength, 0x61),
         CreateFixture("gba-oversized", GbaContainerLength + 1, GbaContainerLength, 0x62),
         CreateFixture("nds-truncated", NintendoDsContainerLength - 1, NintendoDsContainerLength, 0x71),
-        CreateFixture("nds-oversized", NintendoDsContainerLength + 1, NintendoDsContainerLength, 0x72)
+        CreateFixture("nds-oversized", NintendoDsContainerLength + 1, NintendoDsContainerLength, 0x72),
+        CreateFixture("3ds-x-y-truncated", XYContainerLength - 1, XYContainerLength, 0x81),
+        CreateFixture("3ds-x-y-oversized", XYContainerLength + 1, XYContainerLength, 0x82)
     ];
 
     private static SyntheticSaveFixture CreateFixture(string name, int length, byte marker) =>

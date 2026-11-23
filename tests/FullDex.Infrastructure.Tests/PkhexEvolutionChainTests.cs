@@ -110,6 +110,63 @@ public sealed class PkhexEvolutionChainTests
         Assert.Equal(new EvolutionCondition(EvolutionTrigger.LevelWithPartySpecies, OtherSpeciesId: 223), mantyke!.Stages[1].Conditions.Single());
     }
 
+    /// <summary>Verifies the evolution methods Generation VI added, as X and Y define them.</summary>
+    /// <param name="speciesId">The species that evolves.</param>
+    /// <param name="evolutionId">The species it evolves into.</param>
+    /// <param name="trigger">The expected trigger.</param>
+    /// <param name="level">The expected minimum level, or 0 for none.</param>
+    [Theory]
+    [InlineData(674, 675, EvolutionTrigger.LevelWithDarkTypeInParty, 32)]
+    [InlineData(686, 687, EvolutionTrigger.LevelUpsideDown, 30)]
+    [InlineData(705, 706, EvolutionTrigger.LevelInRain, 50)]
+    [InlineData(696, 697, EvolutionTrigger.LevelDay, 39)]
+    [InlineData(698, 699, EvolutionTrigger.LevelNight, 39)]
+    public void Generation_six_methods_follow_x_and_y(int speciesId, int evolutionId, EvolutionTrigger trigger, int level)
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var chain = provider.GetEvolutionChain(speciesId, GameFamily.XY, "en");
+
+        // Assert
+        var evolution = Assert.Single(chain!.Stages, stage => stage.SpeciesId == evolutionId);
+        Assert.Equal([new EvolutionCondition(trigger, level)], evolution.Conditions);
+    }
+
+    /// <summary>Verifies that Sylveon needs affection and a Fairy-type move, and that Eevee has every X and Y branch.</summary>
+    [Fact]
+    public void Sylveon_needs_affection_and_a_fairy_move()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var chain = provider.GetEvolutionChain(133, GameFamily.XY, "en");
+
+        // Assert
+        Assert.Equal([133, 134, 135, 136, 196, 197, 470, 471, 700], chain!.Stages.Select(stage => stage.SpeciesId));
+        var sylveon = chain.Stages.Single(stage => stage.SpeciesId == 700);
+        Assert.Equal([new EvolutionCondition(EvolutionTrigger.AffectionKnowingMoveType, MoveType: PokemonType.Fairy)], sylveon.Conditions);
+    }
+
+    /// <summary>Verifies that both of Espurr's evolution methods are listed, by gender.</summary>
+    [Fact]
+    public void Espurr_evolves_by_gender()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var chain = provider.GetEvolutionChain(677, GameFamily.XY, "en");
+
+        // Assert
+        var meowstic = Assert.Single(chain!.Stages, stage => stage.SpeciesId == 678);
+        Assert.Equal(
+            [new EvolutionCondition(EvolutionTrigger.LevelMale, 25), new EvolutionCondition(EvolutionTrigger.LevelFemale, 25)],
+            meowstic.Conditions);
+    }
+
     /// <summary>Verifies that a species that doesn't evolve has one stage, and a species outside the game has none.</summary>
     [Fact]
     public void Single_stage_and_missing_species()

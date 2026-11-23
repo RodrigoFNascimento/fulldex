@@ -104,7 +104,8 @@ internal sealed class SpeciesEvolutionViewModel
         object? argument = condition.Level?.ToString(culture)
             ?? condition.ItemName
             ?? condition.MoveName
-            ?? (condition.OtherSpeciesId is { } other ? getName(other) : null);
+            ?? (condition.OtherSpeciesId is { } other ? getName(other) : null)
+            ?? (condition.MoveType is { } type ? UiText.Get($"Type{type}") : null);
         return string.Format(culture, UiText.Get(key), argument);
     }
 }

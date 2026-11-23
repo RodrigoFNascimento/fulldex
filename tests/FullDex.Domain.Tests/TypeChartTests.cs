@@ -86,6 +86,21 @@ public sealed class TypeChartTests
         Assert.IsType<ArgumentException>(exception);
     }
 
+    /// <summary>Verifies that X and Y use the Generation VI chart, with the Fairy type.</summary>
+    [Fact]
+    public void X_and_y_use_the_generation_six_chart()
+    {
+        // Arrange
+        var chart = TypeChart.ForGame(GameFamily.XY);
+
+        // Act
+        var matchups = chart.GetMatchupsAgainst([PokemonType.Dragon]);
+
+        // Assert
+        Assert.Same(TypeChart.ForGeneration(6), chart);
+        Assert.Equal(2, matchups.Single(matchup => matchup.AttackingType == PokemonType.Fairy).Multiplier);
+    }
+
     /// <summary>Verifies that Steel takes regular damage from Ghost and Dark from Generation VI on.</summary>
     [Fact]
     public void Steel_takes_regular_damage_from_ghost_and_dark_in_generation_six()

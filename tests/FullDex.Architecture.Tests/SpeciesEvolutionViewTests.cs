@@ -91,7 +91,7 @@ public sealed class SpeciesEvolutionViewTests
         Assert.Null(viewModel.SelectedSpeciesEvolution);
     }
 
-    /// <summary>Verifies that conditions with an item, a move, or another species name it.</summary>
+    /// <summary>Verifies that conditions with an item, a move, a move type, or another species name it.</summary>
     [Fact]
     public void Conditions_name_items_moves_and_species()
     {
@@ -104,12 +104,15 @@ public sealed class SpeciesEvolutionViewTests
         var move = SpeciesEvolutionViewModel.FormatCondition(new EvolutionCondition(EvolutionTrigger.LevelKnowingMove, MoveName: "Mimic"), GetName, culture);
         var party = SpeciesEvolutionViewModel.FormatCondition(new EvolutionCondition(EvolutionTrigger.LevelWithPartySpecies, OtherSpeciesId: 223), GetName, culture);
         var levelUp = SpeciesEvolutionViewModel.FormatCondition(new EvolutionCondition(EvolutionTrigger.Level), GetName, culture);
+        var moveType = SpeciesEvolutionViewModel.FormatCondition(
+            new EvolutionCondition(EvolutionTrigger.AffectionKnowingMoveType, MoveType: PokemonType.Fairy), GetName, culture);
 
         // Assert
         Assert.Equal(string.Format(culture, UiText.Get("EvolutionUseItem"), "Thunder Stone"), item);
         Assert.Equal(string.Format(culture, UiText.Get("EvolutionLevelKnowingMove"), "Mimic"), move);
         Assert.Equal(string.Format(culture, UiText.Get("EvolutionLevelWithPartySpecies"), "Remoraid"), party);
         Assert.Equal(UiText.Get("EvolutionLevelUp"), levelUp);
+        Assert.Equal(string.Format(culture, UiText.Get("EvolutionAffectionKnowingMoveType"), UiText.Get("TypeFairy")), moveType);
     }
 
     private static MainWindowViewModel CreateViewModel()

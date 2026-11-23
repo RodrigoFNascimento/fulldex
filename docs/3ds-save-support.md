@@ -2,7 +2,7 @@
 
 This document defines the Nintendo 3DS save formats that FullDex is to accept, and how users get a save file to open. It's a support contract for detection and validation; it doesn't define Pokédex offsets, bitfields, or progress mapping.
 
-The rules below aren't implemented yet. Until the save support items in the [roadmap](roadmap.md#nintendo-3ds-games) are done, FullDex rejects Nintendo 3DS saves as unsupported.
+FullDex implements these rules for X and Y. Until the other save support items in the [roadmap](roadmap.md#nintendo-3ds-games) are done, FullDex rejects Omega Ruby and Alpha Sapphire, Sun and Moon, and Ultra Sun and Ultra Moon saves as unsupported.
 
 ## Supported revisions
 
@@ -89,6 +89,6 @@ FullDex opens the file read-only and never writes to it. Close the emulator or t
 
 ## Implementation boundary
 
-When implemented, the adapter accepts Generation VI and Generation VII saves through PKHeX.Core, while repository tests use synthetic shape fixtures and boundary cases. Real save files aren't committed; any legally distributable fixture requires provenance and redistribution-rights documentation under the [legal and data policy](legal-and-data.md).
+The adapter accepts Nintendo 3DS saves through PKHeX.Core, while repository tests use synthetic shape fixtures and boundary cases. A synthetic save that PKHeX.Core creates from scratch has no `BEEF` magic number or block lengths and identifiers in its block table, so the test fixtures add them before detection. Real save files aren't committed; any legally distributable fixture requires provenance and redistribution-rights documentation under the [legal and data policy](legal-and-data.md).
 
-This definition completes the groundwork item for the Nintendo 3DS save families, sizes, and detection rules. The `SaveFileKind.Nintendo3ds` platform is defined, and the top bar names it "Nintendo 3DS". The save support items in the roadmap implement detection, validation, and progress mapping for each family.
+This definition completes the groundwork item for the Nintendo 3DS save families, sizes, and detection rules. The `SaveFileKind.Nintendo3ds` platform is defined, and the top bar names it "Nintendo 3DS". The save support items in the roadmap implement detection, validation, and progress mapping for each family. X and Y are implemented: the adapter maps their seen and caught Pokédex flags and records the game, X or Y.

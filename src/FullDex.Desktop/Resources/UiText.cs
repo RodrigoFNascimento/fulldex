@@ -302,6 +302,15 @@ public static class UiText
     /// <summary>Gets the Unova region name.</summary>
     public static string RegionUnova => Get(nameof(RegionUnova));
 
+    /// <summary>Gets the name of the Central Kalos Pokédex.</summary>
+    public static string RegionCentralKalos => Get(nameof(RegionCentralKalos));
+
+    /// <summary>Gets the name of the Coastal Kalos Pokédex.</summary>
+    public static string RegionCoastalKalos => Get(nameof(RegionCoastalKalos));
+
+    /// <summary>Gets the name of the Mountain Kalos Pokédex.</summary>
+    public static string RegionMountainKalos => Get(nameof(RegionMountainKalos));
+
     /// <summary>Gets the status shown while a regional Pokédex loads, with a region name placeholder.</summary>
     public static string LoadingRegionalPokedexFormat => Get(nameof(LoadingRegionalPokedexFormat));
 

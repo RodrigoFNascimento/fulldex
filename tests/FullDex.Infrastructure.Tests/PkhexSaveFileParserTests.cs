@@ -31,6 +31,86 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal(expected, result.Game);
     }
 
+    /// <summary>Verifies that an X or Y save is read as a Nintendo 3DS save of its game, with its Pokédex progress.</summary>
+    /// <param name="version">The game written into the synthetic save.</param>
+    /// <param name="expected">The game the parser should report.</param>
+    [Theory]
+    [InlineData(GameVersion.X, SaveGame.X)]
+    [InlineData(GameVersion.Y, SaveGame.Y)]
+    public async Task Reads_an_x_or_y_save(GameVersion version, SaveGame expected)
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var save = new SAV6XY { Version = version };
+        save.SetSeen((ushort)Species.Pikachu, true);
+        save.SetCaught((ushort)Species.Pikachu, true);
+        save.SetSeen((ushort)Species.Xerneas, true);
+        await using var saveFile = new MemoryStream(Synthetic3dsSaves.Write(save));
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(SaveFileKind.Nintendo3ds, result.Kind);
+        Assert.Equal(GameFamily.XY, result.Family);
+        Assert.Equal(expected, result.Game);
+        Assert.Equal(721, result.Progress.TotalSpecies);
+        Assert.Equal([(int)Species.Pikachu, (int)Species.Xerneas], result.Progress.SeenSpecies.Order());
+        Assert.Equal([(int)Species.Pikachu], result.Progress.CaughtSpecies);
+    }
+
+    /// <summary>Verifies that an X or Y save whose block checksum doesn't match is rejected as malformed.</summary>
+    [Fact]
+    public async Task Rejects_an_x_or_y_save_with_an_invalid_checksum()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = Synthetic3dsSaves.Write(new SAV6XY { Version = GameVersion.X });
+        bytes[0x100] ^= 0xFF;
+        await using var saveFile = new MemoryStream(bytes);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<InvalidDataException>(exception);
+    }
+
+    /// <summary>Verifies that a payload of the X and Y size without a block table is rejected as unsupported.</summary>
+    [Fact]
+    public async Task Rejects_an_unidentified_x_or_y_sized_payload()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        await using var saveFile = new MemoryStream(new byte[SyntheticSaveFixtures.XYContainerLength]);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<NotSupportedException>(exception);
+    }
+
+    /// <summary>Verifies that an X or Y save with a byte added or removed is rejected before detection.</summary>
+    /// <param name="lengthChange">The number of bytes added to the save, or removed when negative.</param>
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public async Task Rejects_an_x_or_y_save_of_the_wrong_size(int lengthChange)
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = Synthetic3dsSaves.Write(new SAV6XY { Version = GameVersion.X });
+        Array.Resize(ref bytes, bytes.Length + lengthChange);
+        await using var saveFile = new MemoryStream(bytes);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<NotSupportedException>(exception);
+    }
+
     /// <summary>
     /// Verifies that save data with an invalid Game Boy Advance container size is rejected.
     /// </summary>

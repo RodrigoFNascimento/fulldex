@@ -88,6 +88,65 @@ public sealed class PkhexLocationTests
         Assert.Contains(magikarp, location => location.Method == EncounterMethod.OldRod && location.AreaName == "Pueblo Primavera");
     }
 
+    /// <summary>Verifies that X and Y slots are told apart by method: walking, surfing, Rock Smash, and each rod.</summary>
+    [Fact]
+    public void X_and_y_slots_follow_their_method()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var magikarp = provider.GetLocations(129, GameFamily.XY, "en")!;
+        var goldeen = provider.GetLocations(118, GameFamily.XY, "en")!;
+        var gyarados = provider.GetLocations(130, GameFamily.XY, "en")!;
+        var marill = provider.GetLocations(183, GameFamily.XY, "en")!;
+        var dwebble = provider.GetLocations(557, GameFamily.XY, "en", SaveGame.Y)!;
+        var caterpie = provider.GetLocations(10, GameFamily.XY, "en")!;
+
+        // Assert
+        Assert.Contains(new SpeciesLocation("Route 3 (Ouvert Way)", EncounterMethod.OldRod, 15, 15, [], 16), magikarp);
+        Assert.Contains(goldeen, location => location.AreaName == "Route 3 (Ouvert Way)" && location.Method == EncounterMethod.GoodRod);
+        Assert.Contains(gyarados, location => location.AreaName == "Route 3 (Ouvert Way)" && location.Method == EncounterMethod.SuperRod);
+        Assert.Contains(marill, location => location.AreaName == "Route 3 (Ouvert Way)" && location.Method == EncounterMethod.Surfing);
+        Assert.Contains(dwebble, location => location.AreaName == "Ambrette Town" && location.Method == EncounterMethod.RockSmash);
+        Assert.Contains(new SpeciesLocation("Santalune Forest", EncounterMethod.Walking, 2, 3, [], 14), caterpie);
+    }
+
+    /// <summary>Verifies that X and Y hordes and ambushes are listed, and the Friend Safari is left out.</summary>
+    [Fact]
+    public void X_and_y_list_hordes_and_ambushes_without_the_friend_safari()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var ekans = provider.GetLocations(23, GameFamily.XY, "en")!;
+        var ferroseed = provider.GetLocations(597, GameFamily.XY, "en")!;
+
+        // Assert
+        Assert.Contains(ekans, location => location.AreaName == "Route 14 (Laverre Nature Trail)" && location.Method == EncounterMethod.Horde);
+        Assert.Contains(new SpeciesLocation("Glittering Cave", EncounterMethod.Ambush, 15, 17, [], 132), ferroseed);
+        Assert.DoesNotContain(ferroseed, location => location.AreaName == "Friend Safari");
+    }
+
+    /// <summary>Verifies that X and Y gifts and legendary encounters are listed, limited to the save's game.</summary>
+    [Fact]
+    public void X_and_y_list_special_encounters_of_the_save_game()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var xerneasInX = provider.GetLocations(716, GameFamily.XY, "en", SaveGame.X)!;
+        var xerneasInY = provider.GetLocations(716, GameFamily.XY, "en", SaveGame.Y)!;
+        var lapras = provider.GetLocations(131, GameFamily.XY, "en")!;
+
+        // Assert
+        Assert.Contains(xerneasInX, location => location.Method == EncounterMethod.Special);
+        Assert.Empty(xerneasInY);
+        Assert.Contains(lapras, location => location.AreaName == "Route 12 (Fourrage Road)" && location.Method == EncounterMethod.Special);
+    }
+
     /// <summary>Verifies that a species that can't be found has no locations, and one outside the game has none at all.</summary>
     [Fact]
     public void Missing_species_have_no_locations()

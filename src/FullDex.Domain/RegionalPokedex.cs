@@ -27,5 +27,14 @@ public enum RegionalPokedex
     OriginalUnova,
 
     /// <summary>The updated Unova Pokédex used by Black 2 and White 2.</summary>
-    UpdatedUnova
+    UpdatedUnova,
+
+    /// <summary>The Central Kalos Pokédex used by X and Y.</summary>
+    CentralKalos,
+
+    /// <summary>The Coastal Kalos Pokédex used by X and Y.</summary>
+    CoastalKalos,
+
+    /// <summary>The Mountain Kalos Pokédex used by X and Y.</summary>
+    MountainKalos
 }

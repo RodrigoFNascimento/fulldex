@@ -10,10 +10,20 @@ namespace FullDex.Infrastructure;
 /// <remarks>
 /// Only the species' own wild encounters, one-time encounters and gifts, and in-game trades of the save's games are
 /// listed. Eggs, pre-evolutions, event distributions, and other games such as Pokémon Colosseum, the Pokéwalker, and the
-/// Entree Forest are left out. Area and game names come from the PKHeX.Core text of the requested language.
+/// Entree Forest are left out, and so is the Friend Safari, whose Pokémon depend on the player's friends. Area and game
+/// names come from the PKHeX.Core text of the requested language.
 /// </remarks>
 internal static class PkhexLocations
 {
+    // An X and Y area keeps the game's slot table: 60 walking slots in grass, flowers, and rough terrain, then 5 surfing,
+    // 5 Rock Smash, and 3 slots for each rod. A few areas add walking slots after the table for random forms.
+    private const int XYSurfSlot = 60;
+    private const int XYRockSmashSlot = 65;
+    private const int XYOldRodSlot = 70;
+    private const int XYGoodRodSlot = 73;
+    private const int XYSuperRodSlot = 76;
+    private const int XYTableLength = 79;
+
     /// <summary>
     /// Lists the areas and encounter methods of a species in the save's game.
     /// </summary>
@@ -81,6 +91,8 @@ internal static class PkhexLocations
         SaveGame.White => GameVersion.W,
         SaveGame.Black2 => GameVersion.B2,
         SaveGame.White2 => GameVersion.W2,
+        SaveGame.X => GameVersion.X,
+        SaveGame.Y => GameVersion.Y,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game is not supported.")
     };
 
@@ -93,6 +105,7 @@ internal static class PkhexLocations
         GameFamily.HeartGoldSoulSilver => [GameVersion.HG, GameVersion.SS],
         GameFamily.BlackWhite => [GameVersion.B, GameVersion.W],
         GameFamily.Black2White2 => [GameVersion.B2, GameVersion.W2],
+        GameFamily.XY => [GameVersion.X, GameVersion.Y],
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -100,14 +113,16 @@ internal static class PkhexLocations
     {
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 4,
-        _ => 5
+        GameFamily.BlackWhite or GameFamily.Black2White2 => 5,
+        _ => 6
     };
 
     private static PKM CreateEntity(byte generation, ushort species) => generation switch
     {
         3 => new PK3 { Species = species },
         4 => new PK4 { Species = species },
-        _ => new PK5 { Species = species }
+        5 => new PK5 { Species = species },
+        _ => new PK6 { Species = species }
     };
 
     private static EncounterMethod? GetMethod(IEncounterable encounter) => encounter switch
@@ -145,8 +160,30 @@ internal static class PkhexLocations
             SlotType5.HiddenGrotto => EncounterMethod.HiddenGrotto,
             _ => null
         },
-        EncounterStatic3 or EncounterStatic4 or EncounterStatic5 or EncounterStatic5N => EncounterMethod.Special,
-        EncounterTrade3 or EncounterTrade4PID or EncounterTrade5BW or EncounterTrade5B2W2 => EncounterMethod.Trade,
+        EncounterSlot6XY slot => slot.Type switch
+        {
+            SlotType6.Standard => GetXYStandardMethod(slot),
+            SlotType6.Horde => EncounterMethod.Horde,
+            // PKHeX.Core files the X and Y ambush tables under grass.
+            SlotType6.Grass => EncounterMethod.Ambush,
+            _ => null
+        },
+        EncounterStatic3 or EncounterStatic4 or EncounterStatic5 or EncounterStatic5N or EncounterStatic6 => EncounterMethod.Special,
+        EncounterTrade3 or EncounterTrade4PID or EncounterTrade5BW or EncounterTrade5B2W2 or EncounterTrade6 => EncounterMethod.Trade,
         _ => null
     };
+
+    private static EncounterMethod GetXYStandardMethod(EncounterSlot6XY slot)
+    {
+        var index = Array.FindIndex(slot.Parent.Slots, candidate => ReferenceEquals(candidate, slot));
+        return index switch
+        {
+            < XYSurfSlot or >= XYTableLength => EncounterMethod.Walking,
+            < XYRockSmashSlot => EncounterMethod.Surfing,
+            < XYOldRodSlot => EncounterMethod.RockSmash,
+            < XYGoodRodSlot => EncounterMethod.OldRod,
+            < XYSuperRodSlot => EncounterMethod.GoodRod,
+            _ => EncounterMethod.SuperRod
+        };
+    }
 }

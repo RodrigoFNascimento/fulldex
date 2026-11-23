@@ -11,7 +11,8 @@ namespace FullDex.Infrastructure;
 /// <remarks>
 /// Each generation has its own table. A method that the save's game can't perform is left out, along with the
 /// species only that method reaches: Beauty in FireRed and LeafGreen, and the Mt. Coronet, Moss Rock, and Ice Rock
-/// methods in HeartGold and SoulSilver. Item and move names come from the PKHeX.Core text of the requested language.
+/// methods in HeartGold and SoulSilver. The Generation VI table lists Sliggoo's evolution as a plain level, so FullDex
+/// adds the rain it needs. Item and move names come from the PKHeX.Core text of the requested language.
 /// </remarks>
 internal static class PkhexEvolutionChains
 {
@@ -68,6 +69,7 @@ internal static class PkhexEvolutionChains
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EvolutionTree.Evolves3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EvolutionTree.Evolves4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => EvolutionTree.Evolves5,
+        GameFamily.XY => EvolutionTree.Evolves6,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -75,7 +77,8 @@ internal static class PkhexEvolutionChains
     {
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EntityContext.Gen3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EntityContext.Gen4,
-        _ => EntityContext.Gen5
+        GameFamily.BlackWhite or GameFamily.Black2White2 => EntityContext.Gen5,
+        _ => EntityContext.Gen6
     };
 
     private static GameVersion GetVersion(GameFamily game) => game switch
@@ -86,7 +89,8 @@ internal static class PkhexEvolutionChains
         GameFamily.Platinum => GameVersion.Pt,
         GameFamily.HeartGoldSoulSilver => GameVersion.HG,
         GameFamily.BlackWhite => GameVersion.B,
-        _ => GameVersion.B2
+        GameFamily.Black2White2 => GameVersion.B2,
+        _ => GameVersion.X
     };
 
     private static EvolutionCondition? ToCondition(
@@ -102,6 +106,7 @@ internal static class PkhexEvolutionChains
 
         return method.Method switch
         {
+            EvolutionType.LevelUp when species == (ushort)Species.Sliggoo => new(EvolutionTrigger.LevelInRain, Level()),
             EvolutionType.LevelUp => new(EvolutionTrigger.Level, Level()),
             EvolutionType.LevelUpFriendship => new(EvolutionTrigger.Friendship),
             EvolutionType.LevelUpFriendshipMorning => new(EvolutionTrigger.FriendshipDay),
@@ -130,6 +135,14 @@ internal static class PkhexEvolutionChains
             EvolutionType.LevelUpElectric when game != GameFamily.HeartGoldSoulSilver => new(EvolutionTrigger.LevelInMagneticField),
             EvolutionType.LevelUpForest when game != GameFamily.HeartGoldSoulSilver => new(EvolutionTrigger.LevelNearMossRock),
             EvolutionType.LevelUpCold when game != GameFamily.HeartGoldSoulSilver => new(EvolutionTrigger.LevelNearIceRock),
+            EvolutionType.LevelUpFormFemale1 => new(EvolutionTrigger.LevelFemale, Level()),
+            EvolutionType.LevelUpMorning => new(EvolutionTrigger.LevelDay, Level()),
+            EvolutionType.LevelUpNight => new(EvolutionTrigger.LevelNight, Level()),
+            EvolutionType.LevelUpAffection50MoveType when method.Argument <= (int)PokemonType.Fairy =>
+                new(EvolutionTrigger.AffectionKnowingMoveType, MoveType: (PokemonType)method.Argument),
+            // PKHeX.Core names Pancham's method after a move type, but the game checks for a Dark-type party member.
+            EvolutionType.LevelUpMoveType => new(EvolutionTrigger.LevelWithDarkTypeInParty, Level()),
+            EvolutionType.LevelUpInverted => new(EvolutionTrigger.LevelUpsideDown, Level()),
             _ => null
         };
     }

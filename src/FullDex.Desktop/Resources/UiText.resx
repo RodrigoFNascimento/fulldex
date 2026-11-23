@@ -45,6 +45,9 @@
   <data name="RegionSinnoh" xml:space="preserve"><value>Sinnoh</value></data>
   <data name="RegionJohto" xml:space="preserve"><value>Johto</value></data>
   <data name="RegionUnova" xml:space="preserve"><value>Unova</value></data>
+  <data name="RegionCentralKalos" xml:space="preserve"><value>Central Kalos</value></data>
+  <data name="RegionCoastalKalos" xml:space="preserve"><value>Coastal Kalos</value></data>
+  <data name="RegionMountainKalos" xml:space="preserve"><value>Mountain Kalos</value></data>
   <data name="LoadingRegionalPokedexFormat" xml:space="preserve"><value>Loading the {0} Pokédex...</value></data>
   <data name="RegionalPokedexUnavailable" xml:space="preserve"><value>The regional Pokédex couldn't be loaded. Check your internet connection and try again.</value></data>
   <data name="UnknownSpeciesCategory" xml:space="preserve"><value>????? Pokémon</value></data>
@@ -152,6 +155,12 @@
   <data name="EvolutionLevelInMagneticField" xml:space="preserve"><value>Level up in a special magnetic field</value></data>
   <data name="EvolutionLevelNearMossRock" xml:space="preserve"><value>Level up near a Moss Rock</value></data>
   <data name="EvolutionLevelNearIceRock" xml:space="preserve"><value>Level up near an Ice Rock</value></data>
+  <data name="EvolutionLevelDay" xml:space="preserve"><value>Level {0} during the day</value></data>
+  <data name="EvolutionLevelNight" xml:space="preserve"><value>Level {0} at night</value></data>
+  <data name="EvolutionAffectionKnowingMoveType" xml:space="preserve"><value>Level up with high affection, knowing a {0}-type move</value></data>
+  <data name="EvolutionLevelWithDarkTypeInParty" xml:space="preserve"><value>Level {0} with a Dark-type Pokémon in the party</value></data>
+  <data name="EvolutionLevelUpsideDown" xml:space="preserve"><value>Level {0} while holding the console upside down</value></data>
+  <data name="EvolutionLevelInRain" xml:space="preserve"><value>Level {0} while it's raining</value></data>
   <data name="EvolutionConditionSeparator" xml:space="preserve"><value> or </value></data>
   <data name="EvolutionChain" xml:space="preserve"><value>Evolution chain</value></data>
   <data name="DoesNotEvolve" xml:space="preserve"><value>This Pokémon doesn't evolve.</value></data>
@@ -183,6 +192,8 @@
   <data name="EncounterHoneyTree" xml:space="preserve"><value>Honey tree</value></data>
   <data name="EncounterBugContest" xml:space="preserve"><value>Bug-Catching Contest</value></data>
   <data name="EncounterHiddenGrotto" xml:space="preserve"><value>Hidden Grotto</value></data>
+  <data name="EncounterHorde" xml:space="preserve"><value>Horde</value></data>
+  <data name="EncounterAmbush" xml:space="preserve"><value>Ambush</value></data>
   <data name="EncounterSpecial" xml:space="preserve"><value>Gift or special encounter</value></data>
   <data name="EncounterTrade" xml:space="preserve"><value>In-game trade</value></data>
   <data name="LevelFormat" xml:space="preserve"><value>Lv. {0}</value></data>
@@ -215,6 +226,10 @@
   <data name="EncounterConditionDustCloud" xml:space="preserve"><value>Dust cloud</value></data>
   <data name="EncounterConditionBridgeShadow" xml:space="preserve"><value>Bridge shadow</value></data>
   <data name="EncounterConditionRipplingWater" xml:space="preserve"><value>Rippling water</value></data>
+  <data name="EncounterConditionYellowFlowers" xml:space="preserve"><value>Yellow flowers</value></data>
+  <data name="EncounterConditionPurpleFlowers" xml:space="preserve"><value>Purple flowers</value></data>
+  <data name="EncounterConditionRedFlowers" xml:space="preserve"><value>Red flowers</value></data>
+  <data name="EncounterConditionRoughTerrain" xml:space="preserve"><value>Rough terrain</value></data>
   <data name="LoadingValue" xml:space="preserve"><value>Loading…</value></data>
   <data name="NameUnavailable" xml:space="preserve"><value>Couldn't be loaded</value></data>
   <data name="SpeciesData" xml:space="preserve"><value>Species data</value></data>

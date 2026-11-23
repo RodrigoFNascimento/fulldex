@@ -216,7 +216,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
 
         // Assert
         Assert.All(versions, Assert.NotEmpty);
-        Assert.All(generations, generation => Assert.InRange(generation, 3, 5));
+        Assert.All(generations, generation => Assert.InRange(generation, 3, 6));
     }
 
     private PokeApiSpeciesDetailsProvider CreateProvider(StubHandler handler) =>

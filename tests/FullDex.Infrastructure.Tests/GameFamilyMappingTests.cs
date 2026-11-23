@@ -23,7 +23,8 @@ public sealed class GameFamilyMappingTests
             (new SAV4Pt(), GameFamily.Platinum),
             (new SAV4HGSS(), GameFamily.HeartGoldSoulSilver),
             (new SAV5BW(), GameFamily.BlackWhite),
-            (new SAV5B2W2(), GameFamily.Black2White2)
+            (new SAV5B2W2(), GameFamily.Black2White2),
+            (new SAV6XY(), GameFamily.XY)
         };
 
         // Act
@@ -34,7 +35,7 @@ public sealed class GameFamilyMappingTests
     }
 
     /// <summary>
-    /// Verifies that Emerald and the Generation V games are told apart from the other games of their family,
+    /// Verifies that Emerald and the Generation V and VI games are told apart from the other games of their family,
     /// and that the other paired games aren't.
     /// </summary>
     [Fact]
@@ -51,7 +52,9 @@ public sealed class GameFamilyMappingTests
             (new SAV5BW { Version = GameVersion.B }, SaveGame.Black),
             (new SAV5BW { Version = GameVersion.W }, SaveGame.White),
             (new SAV5B2W2 { Version = GameVersion.B2 }, SaveGame.Black2),
-            (new SAV5B2W2 { Version = GameVersion.W2 }, SaveGame.White2)
+            (new SAV5B2W2 { Version = GameVersion.W2 }, SaveGame.White2),
+            (new SAV6XY { Version = GameVersion.X }, SaveGame.X),
+            (new SAV6XY { Version = GameVersion.Y }, SaveGame.Y)
         };
 
         // Act

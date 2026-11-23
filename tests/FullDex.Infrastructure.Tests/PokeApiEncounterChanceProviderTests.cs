@@ -33,7 +33,7 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
                 ]
               },
               {
-                "version": { "name": "x", "url": "https://pokeapi.co/api/v2/version/23/" },
+                "version": { "name": "sword", "url": "https://pokeapi.co/api/v2/version/33/" },
                 "max_chance": 50,
                 "encounter_details": [
                   { "chance": 50, "method": { "name": "walk" }, "condition_values": [], "min_level": 9, "max_level": 9 }
@@ -146,6 +146,25 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         Assert.Equal([new EncounterChance(20, 20, [])], chances[(177, EncounterMethod.Walking)]);
     }
 
+    /// <summary>Verifies that an X save gets the X chances, matched by the Generation VI game index.</summary>
+    [Fact]
+    public async Task X_save_uses_generation_six_game_indices()
+    {
+        // Arrange
+        var json = EncountersJson
+            .Replace("heartgold", "x", StringComparison.Ordinal)
+            .Replace("soulsilver", "y", StringComparison.Ordinal)
+            .Replace("time-night", "time-day", StringComparison.Ordinal);
+        var location = LocationJson.Replace("generation-iv", "generation-vi", StringComparison.Ordinal);
+        var provider = new PokeApiEncounterChanceProvider(new HttpClient(new RoutingHandler(json, LocationAreaJson, location)), cacheDirectory);
+
+        // Act
+        var chances = await provider.GetChancesAsync(163, GameFamily.XY, SaveGame.X, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal([new EncounterChance(30, 30, [EncounterCondition.Day])], chances[(177, EncounterMethod.Walking)]);
+    }
+
     /// <summary>Verifies that cached resources are reused by a new provider without a request, keeping only the fields FullDex uses.</summary>
     [Fact]
     public async Task Reuses_disk_cache_without_request()
@@ -164,11 +183,11 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         Assert.Empty(handler.RequestedUris);
         Assert.DoesNotContain(
             "min_level",
-            await File.ReadAllTextAsync(Path.Combine(cacheDirectory, "encounters-163.json"), TestContext.Current.CancellationToken),
+            await File.ReadAllTextAsync(Path.Combine(cacheDirectory, "encounters-v2-163.json"), TestContext.Current.CancellationToken),
             StringComparison.Ordinal);
         Assert.DoesNotContain(
-            "\"x\"",
-            await File.ReadAllTextAsync(Path.Combine(cacheDirectory, "encounters-163.json"), TestContext.Current.CancellationToken),
+            "\"sword\"",
+            await File.ReadAllTextAsync(Path.Combine(cacheDirectory, "encounters-v2-163.json"), TestContext.Current.CancellationToken),
             StringComparison.Ordinal);
     }
 
@@ -368,6 +387,38 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         Assert.Equal(
             [new EncounterChance(5, 5, []), new EncounterChance(15, 15, [EncounterCondition.RipplingWater])],
             chances[(3, EncounterMethod.SuperRod)]);
+    }
+
+    /// <summary>Verifies that X and Y hordes, ambushes, flowers, and rough terrain map to the methods FullDex shows.</summary>
+    [Fact]
+    public void X_and_y_methods_map_to_methods()
+    {
+        // Arrange
+        Detail[] details =
+        [
+            new(1, 10, "x", "horde", 5, []),
+            new(2, 10, "x", "ceiling-ambush", 15, []),
+            new(2, 11, "x", "rustling-bush-ambush", 10, []),
+            new(3, 10, "x", "walk", 4, []),
+            new(3, 10, "x", "yellow-flowers", 10, []),
+            new(3, 10, "x", "rough-terrain", 20, []),
+            new(4, 10, "x", "walk", 33, ["friend-safari-slot-1"])
+        ];
+
+        // Act
+        var chances = PokeApiEncounterChanceProvider.Combine(details);
+
+        // Assert
+        Assert.Equal([new EncounterChance(5, 5, [])], chances[(1, EncounterMethod.Horde)]);
+        Assert.Equal([new EncounterChance(10, 15, [])], chances[(2, EncounterMethod.Ambush)]);
+        Assert.Equal(
+            [
+                new EncounterChance(4, 4, []),
+                new EncounterChance(10, 10, [EncounterCondition.YellowFlowers]),
+                new EncounterChance(20, 20, [EncounterCondition.RoughTerrain])
+            ],
+            chances[(3, EncounterMethod.Walking)]);
+        Assert.False(chances.ContainsKey((4, EncounterMethod.Walking)));
     }
 
     /// <summary>Verifies that slots with conditions or methods FullDex doesn't know are left out.</summary>

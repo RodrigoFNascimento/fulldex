@@ -71,6 +71,9 @@ public sealed class PokeApiRegionalPokedexProvider : IRegionalPokedexProvider
         RegionalPokedex.UpdatedJohto => "updated-johto",
         RegionalPokedex.OriginalUnova => "original-unova",
         RegionalPokedex.UpdatedUnova => "updated-unova",
+        RegionalPokedex.CentralKalos => "kalos-central",
+        RegionalPokedex.CoastalKalos => "kalos-coastal",
+        RegionalPokedex.MountainKalos => "kalos-mountain",
         _ => throw new ArgumentOutOfRangeException(nameof(pokedex), pokedex, "The regional Pokédex is not supported.")
     };
 

@@ -72,6 +72,12 @@ public enum EncounterMethod
     /// <summary>A Hidden Grotto.</summary>
     HiddenGrotto,
 
+    /// <summary>A horde of five wild Pokémon at once.</summary>
+    Horde,
+
+    /// <summary>An ambush by a Pokémon that drops from a tree or cave ceiling, or leaps out of a bush, a rock, or the sky.</summary>
+    Ambush,
+
     /// <summary>A gift or a one-time encounter, such as a legendary Pokémon.</summary>
     Special,
 

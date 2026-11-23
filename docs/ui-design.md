@@ -125,7 +125,7 @@ FireRed and LeafGreen share a game family, and so do Ruby, Sapphire, and Emerald
 
 ### Abilities
 
-The Info tab lists the abilities below the Pokédex description, as label and value rows on the same black background. A species with one ability shows an Ability row, and one with two shows an Abilities row with both names, for example "Static / Lightning Rod". Generation V games add a Hidden ability row when the species has one. Generation III and IV games had no hidden abilities, so they never show that row.
+The Info tab lists the abilities below the Pokédex description, as label and value rows on the same black background. A species with one ability shows an Ability row, and one with two shows an Abilities row with both names, for example "Static / Lightning Rod". Generation V and later games add a Hidden ability row when the species has one. Generation III and IV games had no hidden abilities, so they never show that row.
 
 The abilities come from the save's game, so a Gengar in a Generation V save shows Levitate, not an ability from a later game. The ability names come from PokéAPI in the app's language, with English as the fallback. While they load, each row says so, and if they can't be loaded, the rows say that instead of showing an error.
 
@@ -143,7 +143,7 @@ The values come from the save's game. When the games of the save's family disagr
 
 ### Breeding
 
-The Info tab ends with the egg group, or both egg groups, for example "Monster / Grass", and the hatch time in steps. The hatch time is the species' egg cycles multiplied by the steps in one cycle in the save's generation: 256 in Generation III, 255 in Generation IV, and 257 in Generation V. So Bulbasaur hatches in 5,120 steps in a Generation III save and 5,140 steps in a Generation V save. Species that can't breed show the Undiscovered group, and still show a hatch time, because some of them, such as Pichu, hatch from eggs.
+The Info tab ends with the egg group, or both egg groups, for example "Monster / Grass", and the hatch time in steps. The hatch time is the species' egg cycles multiplied by the steps in one cycle in the save's generation: 256 in Generation III, 255 in Generation IV, and 257 from Generation V on. So Bulbasaur hatches in 5,120 steps in a Generation III save and 5,140 steps in a Generation V save. Species that can't breed show the Undiscovered group, and still show a hatch time, because some of them, such as Pichu, hatch from eggs.
 
 ### Moves
 
@@ -151,12 +151,12 @@ The Moves tab has one table per learn method: Level-up, TM and HM, Egg moves, an
 
 The moves match the save's game:
 
-- The learnsets, machine numbers, and move types come from that game, so Pikachu learns Electro Ball only in Generation V saves, and TM24 is Thunderbolt in every supported generation.
+- The learnsets, machine numbers, and move types come from that game, so Pikachu learns Electro Ball only from Generation V on, Charm is a Fairy-type move only from X and Y on, and TM24 is Thunderbolt in every supported generation.
 - FireRed and LeafGreen show their own 15 tutor moves and the ultimate moves, not Emerald's longer tutor list.
 - Ruby and Sapphire have no move tutors, but Emerald does, and the save doesn't say which of those games created it. A learn method that the games of the save's family disagree on is left out, so Hoenn saves have no Tutor table.
 - Generation III games set a damaging move's category by its type, so Fire moves are special and Fighting moves are physical. Later games use each move's own category.
 
-Move names and types come from PKHeX.Core, so the table appears at once. Power and category come from PokéAPI, using the power the save's game used: Tackle has 35 power in Generation III and IV saves and 50 in Generation V saves. They load only while the Moves tab is open, a few moves at a time, and each move is downloaded at most once per machine. While they load, those columns show `…`. Moves that can't be loaded show `?`, and the status bar says why.
+Move names and types come from PKHeX.Core, so the table appears at once. Power and category come from PokéAPI, using the power the save's game used: Tackle has 35 power in Generation III and IV saves and 50 in Generation V and X and Y saves. They load only while the Moves tab is open, a few moves at a time, and each move is downloaded at most once per machine. While they load, those columns show `…`. Moves that can't be loaded show `?`, and the status bar says why.
 
 `PkhexLearnsets` and `PokeApiMoveDataProvider` in `src/FullDex.Infrastructure` provide the data. The desktop depends only on the `ISpeciesGameDataProvider` and `IMoveDataProvider` ports.
 
@@ -167,6 +167,7 @@ The Evolution tab lists the species' family from the first stage to the last. Ea
 The family matches the save's game:
 
 - Each generation has its own evolutions, so Eevee has no Leafeon or Glaceon in a Generation III save.
+- Generation VI adds methods such as leveling up with high affection while knowing a Fairy-type move (Sylveon), with a Dark-type Pokémon in the party (Pancham), while holding the console upside down (Inkay), and while it's raining (Sliggoo).
 - A method that the save's game can't perform is left out, along with the species only that method reaches. FireRed and LeafGreen have no Beauty, so Feebas doesn't evolve there, and HeartGold and SoulSilver have no Mt. Coronet, Moss Rock, or Ice Rock, so their chains leave out Magnezone, Probopass, Leafeon, and Glaceon.
 - Stage names follow the list: a species shown as `?????` stays hidden in the chain.
 
@@ -174,11 +175,11 @@ Item and move names come from the PKHeX.Core text in the app's language, with En
 
 ### Area
 
-The Area tab lists where the species is found in the save's game, one row per area and encounter method. Each row shows the area name, the method below it, and the level or level range on the right, for example "Lv. 3–5". When the save records its game, only that game's encounters are listed and drawn on the map. Emerald saves and the Generation V saves of Black, White, Black 2, and White 2 do. The other paired games don't, so the tab shows the encounters of both games, and when only one of them has an encounter, the row names it, for example "FireRed". A species that can't be found in the game shows a note saying to evolve, breed, or trade for it.
+The Area tab lists where the species is found in the save's game, one row per area and encounter method. Each row shows the area name, the method below it, and the level or level range on the right, for example "Lv. 3–5". When the save records its game, only that game's encounters are listed and drawn on the map. Emerald saves, the Generation V saves of Black, White, Black 2, and White 2, and X and Y saves do. The other paired games don't, so the tab shows the encounters of both games, and when only one of them has an encounter, the row names it, for example "FireRed". A species that can't be found in the game shows a note saying to evolve, breed, or trade for it.
 
-The methods are walking, surfing, the Old Rod, Good Rod, and Super Rod, Rock Smash, Headbutt, swarms, honey trees, the Bug-Catching Contest, Hidden Grottoes, gifts and special encounters such as legendary Pokémon, and in-game trades. Generation V tables don't separate grass, caves, shaking grass, and dust clouds, so those all show as walking.
+The methods are walking, surfing, the Old Rod, Good Rod, and Super Rod, Rock Smash, Headbutt, swarms, honey trees, the Bug-Catching Contest, Hidden Grottoes, hordes, ambushes, gifts and special encounters such as legendary Pokémon, and in-game trades. Generation V tables don't separate grass, caves, shaking grass, and dust clouds, so those all show as walking, and X and Y flowers and rough terrain show as walking too. An X and Y ambush is a Pokémon that drops from a tree or a cave ceiling, or leaps out of a bush, a rock, or the sky. The Friend Safari isn't listed, because its Pokémon depend on the player's friends.
 
-Below the method, a row shows how likely the encounter is and when, for example "20%", "Night 85%", or "Morning, Day 10% · Night 30%". Times of day with the same rate share one entry, and a rate that's the same at every time has no condition. Encounters that need a swarm, the Poké Radar, a GBA cartridge in the DS slot, the Hoenn or Sinnoh Sound on the radio, a season, or a Generation V spot (dark grass, shaking grass, dust clouds, bridge shadows, or rippling water) follow as separate entries, for example "Poké Radar 10%". When the games of a pair, or the parts of an area, have different rates, the row shows the range, for example "5–10%". Gifts, special encounters, trades, and Hidden Grottoes have no rate.
+Below the method, a row shows how likely the encounter is and when, for example "20%", "Night 85%", or "Morning, Day 10% · Night 30%". Times of day with the same rate share one entry, and a rate that's the same at every time has no condition. Encounters that need a swarm, the Poké Radar, a GBA cartridge in the DS slot, the Hoenn or Sinnoh Sound on the radio, a season, a Generation V spot (dark grass, shaking grass, dust clouds, bridge shadows, or rippling water), or X and Y flowers or rough terrain follow as separate entries, for example "Poké Radar 10%". When the games of a pair, or the parts of an area, have different rates, the row shows the range, for example "5–10%". Gifts, special encounters, trades, and Hidden Grottoes have no rate.
 
 The rates load from PokéAPI when the Area tab opens, and `PokeApiEncounterChanceProvider` in `src/FullDex.Infrastructure` matches them to the rows by the location's game index. Until they load, or when PokéAPI can't be reached, the rows show everything else, and the status bar says the rates couldn't be loaded.
 
@@ -201,7 +202,7 @@ Above the list, the Area tab shows a subway-style map of the save's region, for 
 
 Below the base stats, the Stats tab shows the damage the species takes from each attacking type, grouped by multiplier: ×4, ×2, ×½, ×¼, and ×0. Each group lists its types as type badges, and types that deal regular damage aren't listed. A screen reader announces each group as the multiplier in words followed by the types, for example "Quarter damage: Grass".
 
-The species' types and the type chart come from the save's generation. All supported games use the Generation II to V chart, so there's no Fairy type, and Steel resists Ghost and Dark. `TypeChart` also holds the Generation VI chart for the Nintendo 3DS games, which adds the Fairy type and drops Steel's resistance to Ghost and Dark; Generation VII keeps it. The chart covers types only, not abilities such as Levitate. `TypeChart` in `src/FullDex.Domain` holds the chart.
+The species' types and the type chart come from the save's generation. The Game Boy Advance and Nintendo DS games use the Generation II to V chart, so there's no Fairy type, and Steel resists Ghost and Dark. X and Y use the Generation VI chart, which adds the Fairy type and drops Steel's resistance to Ghost and Dark; Generation VII keeps it. The chart covers types only, not abilities such as Levitate. `TypeChart` in `src/FullDex.Domain` holds the chart.
 
 ## Where things live
 

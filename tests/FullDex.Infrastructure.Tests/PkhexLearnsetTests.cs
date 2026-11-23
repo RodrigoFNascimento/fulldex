@@ -31,6 +31,7 @@ public sealed class PkhexLearnsetTests
     [InlineData(GameFamily.RubySapphireEmerald)]
     [InlineData(GameFamily.DiamondPearl)]
     [InlineData(GameFamily.BlackWhite)]
+    [InlineData(GameFamily.XY)]
     public void Machines_use_tm_and_hm_numbers(GameFamily game)
     {
         // Arrange
@@ -101,7 +102,7 @@ public sealed class PkhexLearnsetTests
 
         // Act
         var missing = games
-            .SelectMany(game => Enumerable.Range(1, game is GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald ? 386 : game is GameFamily.BlackWhite or GameFamily.Black2White2 ? 649 : 493)
+            .SelectMany(game => Enumerable.Range(1, GetSpeciesCount(game))
                 .Where(species => provider.GetLearnset(species, game, "en") is null
                     || provider.GetEvolutionChain(species, game, "en") is null
                     || provider.GetLocations(species, game, "en") is null)
@@ -110,6 +111,24 @@ public sealed class PkhexLearnsetTests
 
         // Assert
         Assert.Empty(missing);
+    }
+
+    /// <summary>Verifies that X and Y list their type tutors and give Fairy moves the Fairy type.</summary>
+    [Fact]
+    public void X_and_y_learnsets_have_type_tutors_and_fairy_moves()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var charizard = provider.GetLearnset(6, GameFamily.XY, "en")!;
+        var clefairy = provider.GetLearnset(35, GameFamily.XY, "en")!;
+
+        // Assert
+        Assert.Contains(charizard.Tutor!, move => move.Name == "Fire Pledge");
+        Assert.Contains(charizard.Tutor!, move => move.Name == "Blast Burn");
+        Assert.Contains(clefairy.LevelUp!, move => move.Name == "Moonblast" && move.Type == PokemonType.Fairy);
+        Assert.Contains(clefairy.Machines!, move => move.Name == "Dazzling Gleam" && move.Machine == "TM99");
     }
 
     /// <summary>Verifies that a species outside the game has no learnset.</summary>
@@ -125,4 +144,12 @@ public sealed class PkhexLearnsetTests
         // Assert
         Assert.Null(learnset);
     }
+
+    private static int GetSpeciesCount(GameFamily game) => game switch
+    {
+        GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 386,
+        GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 493,
+        GameFamily.BlackWhite or GameFamily.Black2White2 => 649,
+        _ => 721
+    };
 }

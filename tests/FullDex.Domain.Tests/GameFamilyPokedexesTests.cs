@@ -20,7 +20,8 @@ public sealed class GameFamilyPokedexesTests
             [GameFamily.Platinum] = [RegionalPokedex.ExtendedSinnoh],
             [GameFamily.HeartGoldSoulSilver] = [RegionalPokedex.UpdatedJohto],
             [GameFamily.BlackWhite] = [RegionalPokedex.OriginalUnova],
-            [GameFamily.Black2White2] = [RegionalPokedex.UpdatedUnova]
+            [GameFamily.Black2White2] = [RegionalPokedex.UpdatedUnova],
+            [GameFamily.XY] = [RegionalPokedex.CentralKalos, RegionalPokedex.CoastalKalos, RegionalPokedex.MountainKalos]
         };
 
         // Act

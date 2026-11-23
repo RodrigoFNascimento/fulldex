@@ -43,6 +43,9 @@ internal sealed record PokedexViewOption(RegionalPokedex? Pokedex, string Label)
         RegionalPokedex.OriginalSinnoh or RegionalPokedex.ExtendedSinnoh => UiText.RegionSinnoh,
         RegionalPokedex.UpdatedJohto => UiText.RegionJohto,
         RegionalPokedex.OriginalUnova or RegionalPokedex.UpdatedUnova => UiText.RegionUnova,
+        RegionalPokedex.CentralKalos => UiText.RegionCentralKalos,
+        RegionalPokedex.CoastalKalos => UiText.RegionCoastalKalos,
+        RegionalPokedex.MountainKalos => UiText.RegionMountainKalos,
         _ => throw new ArgumentOutOfRangeException(nameof(pokedex), pokedex, "The regional Pokédex is not supported.")
     };
 }

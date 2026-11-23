@@ -29,7 +29,10 @@ public enum GameFamily
     BlackWhite,
 
     /// <summary>Pokémon Black 2 and White 2.</summary>
-    Black2White2
+    Black2White2,
+
+    /// <summary>Pokémon X and Y.</summary>
+    XY
 }
 
 /// <summary>
@@ -52,6 +55,7 @@ public static class GameFamilyPokedexes
         GameFamily.HeartGoldSoulSilver => [RegionalPokedex.UpdatedJohto],
         GameFamily.BlackWhite => [RegionalPokedex.OriginalUnova],
         GameFamily.Black2White2 => [RegionalPokedex.UpdatedUnova],
+        GameFamily.XY => [RegionalPokedex.CentralKalos, RegionalPokedex.CoastalKalos, RegionalPokedex.MountainKalos],
         _ => throw new ArgumentOutOfRangeException(nameof(family), family, "The game family is not supported.")
     };
 }

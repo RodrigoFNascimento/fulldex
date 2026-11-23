@@ -90,7 +90,19 @@ public enum EncounterCondition
     BridgeShadow,
 
     /// <summary>In rippling water.</summary>
-    RipplingWater
+    RipplingWater,
+
+    /// <summary>In yellow flowers.</summary>
+    YellowFlowers,
+
+    /// <summary>In purple flowers.</summary>
+    PurpleFlowers,
+
+    /// <summary>In red flowers.</summary>
+    RedFlowers,
+
+    /// <summary>In rough terrain.</summary>
+    RoughTerrain
 }
 
 /// <summary>

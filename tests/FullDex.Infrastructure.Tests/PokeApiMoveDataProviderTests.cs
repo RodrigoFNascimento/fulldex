@@ -42,6 +42,7 @@ public sealed class PokeApiMoveDataProviderTests : IDisposable
     [InlineData(GameFamily.HeartGoldSoulSilver, 35)]
     [InlineData(GameFamily.BlackWhite, 50)]
     [InlineData(GameFamily.Black2White2, 50)]
+    [InlineData(GameFamily.XY, 50)]
     public async Task Returns_the_power_of_the_game(GameFamily game, int expectedPower)
     {
         // Arrange

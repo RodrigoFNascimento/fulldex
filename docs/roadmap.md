@@ -101,7 +101,7 @@ Support for the mainline Nintendo 3DS games: X and Y, Omega Ruby and Alpha Sapph
 
 Each entry reads the family's saves, maps its seen and caught flags, records which game of the pair created the save, and wires the species reference data of that game: base stats, abilities, training and breeding values, learnsets, evolutions with their methods, and game locations with their encounter methods.
 
-- [ ] X and Y, including hordes, ambush encounters, and the evolution methods new in Generation VI, such as affection, holding the console upside down, rain, and a Dark-type party member. Friend Safari depends on the player, so it's left out.
+- [x] X and Y, including hordes, ambush encounters, and the evolution methods new in Generation VI, such as affection, holding the console upside down, rain, and a Dark-type party member. Friend Safari depends on the player, so it's left out.
 - [ ] Omega Ruby and Alpha Sapphire, including DexNav and hidden encounters.
 - [ ] Sun and Moon, including SOS and Island Scan encounters, and the game-specific evolutions of Cosmoem and Rockruff. Decide whether species with an Alolan form show that form's data, since the [UI design](ui-design.md) doesn't show forms.
 - [ ] Ultra Sun and Ultra Moon, including Ultra Wormhole encounters and the expanded move tutors.

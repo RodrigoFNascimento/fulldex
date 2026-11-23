@@ -21,10 +21,15 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
     // A few requests at a time keep the first visit quick without flooding PokéAPI.
     private const int RequestLimit = 4;
 
+    // The earlier encounters-<number> files kept only the Game Boy Advance and Nintendo DS games, so the files that
+    // also keep the Nintendo 3DS games have a name of their own.
+    private const string EncountersCacheName = "encounters-v2";
+
     private static readonly string[] SupportedVersions =
     [
         "ruby", "sapphire", "emerald", "firered", "leafgreen", "diamond", "pearl", "platinum", "heartgold", "soulsilver",
-        "black", "white", "black-2", "white-2"
+        "black", "white", "black-2", "white-2", "x", "y", "omega-ruby", "alpha-sapphire", "sun", "moon", "ultra-sun",
+        "ultra-moon"
     ];
 
     private static readonly HashSet<string> DefaultStates = new(StringComparer.Ordinal)
@@ -111,8 +116,8 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
     /// <remarks>
     /// Each game, PokéAPI area, and separate table (a tree group, the story progress, or the weekday) adds up its slots
     /// on its own. The chance at a time of day is the slots without a time plus the slots of that time, and times with
-    /// the same chance share one entry. Slots that need a swarm, the Poké Radar, a GBA cartridge, the radio, a season, or
-    /// a Generation V spot are separate chances. The chances of the games, areas, and tables are then merged into
+    /// the same chance share one entry. Slots that need a swarm, the Poké Radar, a GBA cartridge, the radio, a season,
+    /// a Generation V spot, or X and Y flowers or rough terrain are separate chances. The chances of the games, areas, and tables are then merged into
     /// ranges, leaving out the ones without the encounter. Details with conditions FullDex doesn't know are left out.
     /// </remarks>
     internal static IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>> Combine(
@@ -194,7 +199,7 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
 
     /// <summary>
     /// Reduces a PokéAPI <c>pokemon/{id}/encounters</c> response to the cached form, which keeps only the Generation III
-    /// to V encounters and the fields FullDex uses.
+    /// to VII encounters and the fields FullDex uses.
     /// </summary>
     /// <param name="json">The response body.</param>
     /// <returns>The reduced JSON document.</returns>
@@ -365,7 +370,7 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
         if (!encounterCache.TryGetValue(speciesId, out var records))
         {
             records = await cache.GetAsync(
-                $"encounters-{speciesId}",
+                $"{EncountersCacheName}-{speciesId}",
                 async token => ReduceEncounters(await cache.DownloadAsync($"pokemon/{speciesId}/encounters", token).ConfigureAwait(false)),
                 ParseEncounters,
                 IsInvalid,
@@ -458,6 +463,24 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
             case "super-rod-spots":
                 (method, special) = (EncounterMethod.SuperRod, EncounterCondition.RipplingWater);
                 break;
+            case "yellow-flowers":
+                (method, special) = (EncounterMethod.Walking, EncounterCondition.YellowFlowers);
+                break;
+            case "purple-flowers":
+                (method, special) = (EncounterMethod.Walking, EncounterCondition.PurpleFlowers);
+                break;
+            case "red-flowers":
+                (method, special) = (EncounterMethod.Walking, EncounterCondition.RedFlowers);
+                break;
+            case "rough-terrain":
+                (method, special) = (EncounterMethod.Walking, EncounterCondition.RoughTerrain);
+                break;
+            case "horde":
+                method = EncounterMethod.Horde;
+                break;
+            case "trash-can-ambush" or "rustling-bush-ambush" or "ceiling-ambush" or "ground-ambush" or "sky-ambush":
+                method = EncounterMethod.Ambush;
+                break;
             default:
                 return null;
         }
@@ -540,6 +563,8 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
                 SaveGame.White => "white",
                 SaveGame.Black2 => "black-2",
                 SaveGame.White2 => "white-2",
+                SaveGame.X => "x",
+                SaveGame.Y => "y",
                 _ => throw new ArgumentOutOfRangeException(nameof(saveGame), saveGame, "The game is not supported.")
             };
             if (GetVersionNames(game).Contains(name, StringComparer.Ordinal))
@@ -560,6 +585,7 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
         GameFamily.HeartGoldSoulSilver => ["heartgold", "soulsilver"],
         GameFamily.BlackWhite => ["black", "white"],
         GameFamily.Black2White2 => ["black-2", "white-2"],
+        GameFamily.XY => ["x", "y"],
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -567,7 +593,8 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
     {
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => "generation-iii",
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => "generation-iv",
-        _ => "generation-v"
+        GameFamily.BlackWhite or GameFamily.Black2White2 => "generation-v",
+        _ => "generation-vi"
     };
 
     private static int GetIdFromUrl(string url)

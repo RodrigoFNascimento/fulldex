@@ -23,5 +23,11 @@ public enum SaveGame
     Black2,
 
     /// <summary>Pokémon White 2.</summary>
-    White2
+    White2,
+
+    /// <summary>Pokémon X.</summary>
+    X,
+
+    /// <summary>Pokémon Y.</summary>
+    Y
 }

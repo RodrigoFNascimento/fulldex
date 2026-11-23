@@ -108,6 +108,36 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesTypes(PokemonType.Normal), types);
     }
 
+    /// <summary>Verifies that X and Y types include the Fairy type the generation added.</summary>
+    [Fact]
+    public void Returns_fairy_type_in_x_and_y()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var clefairy = provider.GetTypes(35, GameFamily.XY);
+        var sylveon = provider.GetTypes(700, GameFamily.XY);
+
+        // Assert
+        Assert.Equal(new SpeciesTypes(PokemonType.Fairy), clefairy);
+        Assert.Equal(new SpeciesTypes(PokemonType.Fairy), sylveon);
+    }
+
+    /// <summary>Verifies that X and Y return the hidden ability.</summary>
+    [Fact]
+    public void Returns_hidden_ability_in_x_and_y()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var abilities = provider.GetAbilities(650, GameFamily.XY);
+
+        // Assert
+        Assert.Equal(new SpeciesAbilities([65], 171), abilities);
+    }
+
     /// <summary>Verifies that types are returned for Deoxys when the games of a family agree on them.</summary>
     [Fact]
     public void Returns_types_when_only_stats_disagree()
@@ -219,6 +249,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
     [InlineData(GameFamily.RubySapphireEmerald, 5120)]
     [InlineData(GameFamily.Platinum, 5100)]
     [InlineData(GameFamily.BlackWhite, 5140)]
+    [InlineData(GameFamily.XY, 5140)]
     public void Hatch_steps_follow_the_generation(GameFamily game, int expectedSteps)
     {
         // Arrange

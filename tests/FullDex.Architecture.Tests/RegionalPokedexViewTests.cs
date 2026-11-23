@@ -46,6 +46,22 @@ public sealed class RegionalPokedexViewTests
             options.Select(option => option.Label));
     }
 
+    /// <summary>Verifies that an X or Y save offers National and the three Kalos Pokédexes, in game order.</summary>
+    [Fact]
+    public void X_and_y_offer_the_three_kalos_pokedexes()
+    {
+        // Arrange
+        var regionalPokedexes = GameFamily.XY.GetRegionalPokedexes();
+
+        // Act
+        var options = PokedexViewOption.Create(regionalPokedexes);
+
+        // Assert
+        Assert.Equal(
+            [UiText.PokedexNational, UiText.RegionCentralKalos, UiText.RegionCoastalKalos, UiText.RegionMountainKalos],
+            options.Select(option => option.Label));
+    }
+
     /// <summary>Verifies that only the national Pokédex is offered when the regional Pokédex is unknown.</summary>
     [Fact]
     public void Save_without_regional_pokedex_offers_only_national()

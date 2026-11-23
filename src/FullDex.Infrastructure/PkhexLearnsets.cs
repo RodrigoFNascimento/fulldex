@@ -15,6 +15,7 @@ namespace FullDex.Infrastructure;
 internal static class PkhexLearnsets
 {
     private const int GenerationFiveTechnicalMachines = 95;
+    private const int GenerationSixTechnicalMachines = 100;
 
     // FireRed and LeafGreen teach the first 15 moves of the Generation III tutor table, which Emerald extends.
     private static readonly HashSet<ushort> FireRedLeafGreenTutorMoves =
@@ -62,7 +63,8 @@ internal static class PkhexLearnsets
     {
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EntityContext.Gen3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EntityContext.Gen4,
-        _ => EntityContext.Gen5
+        GameFamily.BlackWhite or GameFamily.Black2White2 => EntityContext.Gen5,
+        _ => EntityContext.Gen6
     };
 
     private static GameVersion[] GetGames(GameFamily game) => game switch
@@ -74,6 +76,7 @@ internal static class PkhexLearnsets
         GameFamily.HeartGoldSoulSilver => [GameVersion.HGSS],
         GameFamily.BlackWhite => [GameVersion.BW],
         GameFamily.Black2White2 => [GameVersion.B2W2],
+        GameFamily.XY => [GameVersion.XY],
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -132,14 +135,16 @@ internal static class PkhexLearnsets
             GameVersion.Pt => LearnSource4Pt.Instance,
             GameVersion.HGSS => LearnSource4HGSS.Instance,
             GameVersion.BW => LearnSource5BW.Instance,
-            _ => LearnSource5B2W2.Instance
+            GameVersion.B2W2 => LearnSource5B2W2.Instance,
+            _ => LearnSource6XY.Instance
         };
 
         private PKM CreateEntity() => context switch
         {
             EntityContext.Gen3 => new PK3 { Species = species },
             EntityContext.Gen4 => new PK4 { Species = species },
-            _ => new PK5 { Species = species }
+            EntityContext.Gen5 => new PK5 { Species = species },
+            _ => new PK6 { Species = species }
         };
 
         private IEnumerable<ushort> GetMoves(ILearnSource source, MoveSourceType types)
@@ -197,15 +202,19 @@ internal static class PkhexLearnsets
                 EntityContext.Gen4 => (
                     IndexOf(PersonalInfo4.MachineMovesTechnical, move),
                     IndexOf(version == GameVersion.HGSS ? PersonalInfo4.MachineMovesHiddenHGSS : PersonalInfo4.MachineMovesHiddenDPPt, move)),
-                _ => SplitGenerationFive(IndexOf(PersonalInfo5BW.MachineMoves, move))
+                EntityContext.Gen5 => Split(IndexOf(PersonalInfo5BW.MachineMoves, move), GenerationFiveTechnicalMachines),
+                _ => Split(IndexOf(LearnSource6XY.MachineMoves, move), GenerationSixTechnicalMachines)
             };
             return technical >= 0 ? $"TM{technical + 1:00}" : hidden >= 0 ? $"HM{hidden + 1:00}" : null;
         }
 
-        private static (int Technical, int Hidden) SplitGenerationFive(int index) =>
+        private static (int Technical, int Hidden) Split(int index, int technicalMachines) =>
             index < 0 ? (-1, -1)
-            : index < GenerationFiveTechnicalMachines ? (index, -1)
-            : (-1, index - GenerationFiveTechnicalMachines);
+            : index < technicalMachines ? (index, -1)
+            : (-1, index - technicalMachines);
+
+        // Generation VI added the Fairy type, which PKHeX.Core numbers after Dark.
+        private PokemonType GetLastType() => context >= EntityContext.Gen6 ? PokemonType.Fairy : PokemonType.Dark;
 
         private LearnableMove CreateMove(ushort move, int? level = null, string? machine = null)
         {
@@ -213,7 +222,7 @@ internal static class PkhexLearnsets
             return new LearnableMove(
                 move,
                 move < moveNames.Count ? moveNames[move] : move.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                type <= (byte)PokemonType.Dark ? (PokemonType)type : null,
+                type <= (byte)GetLastType() ? (PokemonType)type : null,
                 level,
                 machine);
         }
