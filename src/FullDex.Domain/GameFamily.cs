@@ -38,7 +38,10 @@ public enum GameFamily
     OmegaRubyAlphaSapphire,
 
     /// <summary>Pokémon Sun and Moon.</summary>
-    SunMoon
+    SunMoon,
+
+    /// <summary>Pokémon Ultra Sun and Ultra Moon.</summary>
+    UltraSunUltraMoon
 }
 
 /// <summary>
@@ -70,6 +73,14 @@ public static class GameFamilyPokedexes
             RegionalPokedex.OriginalAkala,
             RegionalPokedex.OriginalUlaula,
             RegionalPokedex.OriginalPoni
+        ],
+        GameFamily.UltraSunUltraMoon =>
+        [
+            RegionalPokedex.UpdatedAlola,
+            RegionalPokedex.UpdatedMelemele,
+            RegionalPokedex.UpdatedAkala,
+            RegionalPokedex.UpdatedUlaula,
+            RegionalPokedex.UpdatedPoni
         ],
         _ => throw new ArgumentOutOfRangeException(nameof(family), family, "The game family is not supported.")
     };

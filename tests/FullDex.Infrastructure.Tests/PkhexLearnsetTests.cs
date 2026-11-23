@@ -167,6 +167,23 @@ public sealed class PkhexLearnsetTests
         Assert.DoesNotContain(vulpix.LevelUp!, move => move.Name == "Ember");
     }
 
+    /// <summary>Verifies that Ultra Sun and Ultra Moon list the Battle Point tutors that Sun and Moon don't have.</summary>
+    [Fact]
+    public void Ultra_sun_and_ultra_moon_have_the_expanded_tutors()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var ultra = provider.GetLearnset(6, GameFamily.UltraSunUltraMoon, "en")!;
+        var sunMoon = provider.GetLearnset(6, GameFamily.SunMoon, "en")!;
+
+        // Assert
+        Assert.Contains(ultra.Tutor!, move => move.Name == "Dragon Pulse");
+        Assert.Contains(ultra.Tutor!, move => move.Name == "Blast Burn");
+        Assert.DoesNotContain(sunMoon.Tutor!, move => move.Name == "Dragon Pulse");
+    }
+
     /// <summary>Verifies that a species outside the game has no learnset.</summary>
     [Fact]
     public void Species_outside_the_game_has_no_learnset()
@@ -187,6 +204,7 @@ public sealed class PkhexLearnsetTests
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 493,
         GameFamily.BlackWhite or GameFamily.Black2White2 => 649,
         GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => 721,
-        _ => 802
+        GameFamily.SunMoon => 802,
+        _ => 807
     };
 }

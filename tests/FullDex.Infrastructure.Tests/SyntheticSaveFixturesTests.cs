@@ -22,8 +22,8 @@ public sealed class SyntheticSaveFixturesTests
 
         // Assert
         Assert.Equal(fixtures.Select(fixture => fixture.ExpectedLength), actualLengths);
-        Assert.Equal(11, fixtures.Count);
-        Assert.Equal(11, fixtures.Select(fixture => fixture.Name).Distinct().Count());
+        Assert.Equal(12, fixtures.Count);
+        Assert.Equal(12, fixtures.Select(fixture => fixture.Name).Distinct().Count());
     }
 
     /// <summary>

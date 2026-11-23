@@ -93,6 +93,9 @@ public enum EncounterMethod
     /// <summary>A Pokémon the Island Scan reveals on one day of the week.</summary>
     IslandScan,
 
+    /// <summary>A Pokémon met in Ultra Space, through an Ultra Wormhole.</summary>
+    UltraWormhole,
+
     /// <summary>A gift or a one-time encounter, such as a legendary Pokémon.</summary>
     Special,
 

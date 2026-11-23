@@ -204,7 +204,10 @@ public sealed class TypeChart
             or GameFamily.HeartGoldSoulSilver
             or GameFamily.BlackWhite
             or GameFamily.Black2White2 => GenerationsTwoToFive,
-        GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire or GameFamily.SunMoon => GenerationsSixAndSeven,
+        GameFamily.XY
+            or GameFamily.OmegaRubyAlphaSapphire
+            or GameFamily.SunMoon
+            or GameFamily.UltraSunUltraMoon => GenerationsSixAndSeven,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 

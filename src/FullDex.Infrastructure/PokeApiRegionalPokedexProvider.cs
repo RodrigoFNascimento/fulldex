@@ -80,6 +80,11 @@ public sealed class PokeApiRegionalPokedexProvider : IRegionalPokedexProvider
         RegionalPokedex.OriginalAkala => "original-akala",
         RegionalPokedex.OriginalUlaula => "original-ulaula",
         RegionalPokedex.OriginalPoni => "original-poni",
+        RegionalPokedex.UpdatedAlola => "updated-alola",
+        RegionalPokedex.UpdatedMelemele => "updated-melemele",
+        RegionalPokedex.UpdatedAkala => "updated-akala",
+        RegionalPokedex.UpdatedUlaula => "updated-ulaula",
+        RegionalPokedex.UpdatedPoni => "updated-poni",
         _ => throw new ArgumentOutOfRangeException(nameof(pokedex), pokedex, "The regional Pokédex is not supported.")
     };
 

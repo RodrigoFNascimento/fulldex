@@ -25,6 +25,9 @@ internal static class PkhexLocations
     private const int XYSuperRodSlot = 76;
     private const int XYTableLength = 79;
 
+    // The Ultra Space areas that Ultra Wormholes lead to. Ultra Megalopolis isn't one of them.
+    private static readonly HashSet<ushort> UltraSpaceLocations = [190, 210, 212, 214, 216, 218, 220, 222];
+
     // An Omega Ruby and Alpha Sapphire area keeps the game's slot table: 24 walking slots in grass and tall grass, 3 slots
     // of hidden Pokémon that only the DexNav finds, then 5 surfing and 3 slots for each rod. Rock Smash has its own area.
     private const int OmegaRubyAlphaSapphireDexNavSlot = 24;
@@ -113,6 +116,8 @@ internal static class PkhexLocations
         SaveGame.AlphaSapphire => GameVersion.AS,
         SaveGame.Sun => GameVersion.SN,
         SaveGame.Moon => GameVersion.MN,
+        SaveGame.UltraSun => GameVersion.US,
+        SaveGame.UltraMoon => GameVersion.UM,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game is not supported.")
     };
 
@@ -128,6 +133,7 @@ internal static class PkhexLocations
         GameFamily.XY => [GameVersion.X, GameVersion.Y],
         GameFamily.OmegaRubyAlphaSapphire => [GameVersion.OR, GameVersion.AS],
         GameFamily.SunMoon => [GameVersion.SN, GameVersion.MN],
+        GameFamily.UltraSunUltraMoon => [GameVersion.US, GameVersion.UM],
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -201,6 +207,7 @@ internal static class PkhexLocations
         },
         EncounterSlot7 slot => slot.Type == SlotType7.SOS ? EncounterMethod.Sos : EncounterMethod.Wild,
         EncounterStatic7 islandScan when IsIslandScan(islandScan) => EncounterMethod.IslandScan,
+        EncounterStatic7 ultraSpace when UltraSpaceLocations.Contains(ultraSpace.Location) => EncounterMethod.UltraWormhole,
         EncounterStatic3 or EncounterStatic4 or EncounterStatic5 or EncounterStatic5N or EncounterStatic6 or EncounterStatic7 =>
             EncounterMethod.Special,
         EncounterTrade3 or EncounterTrade4PID or EncounterTrade5BW or EncounterTrade5B2W2 or EncounterTrade6 or EncounterTrade7 =>
@@ -209,9 +216,13 @@ internal static class PkhexLocations
     };
 
     // PKHeX.Core doesn't mark Island Scan Pokémon. They're the only one-time encounters that know a set of moves, have no
-    // fixed Poké Ball, and have no guaranteed perfect IVs.
+    // fixed Poké Ball or guaranteed perfect IVs, and can be shiny.
     private static bool IsIslandScan(EncounterStatic7 encounter) =>
-        encounter.Relearn.HasMoves && encounter.FixedBall == Ball.None && encounter.FlawlessIVCount == 0 && !encounter.IsTotem;
+        encounter.Relearn.HasMoves
+        && encounter.FixedBall == Ball.None
+        && encounter.FlawlessIVCount == 0
+        && encounter.Shiny == Shiny.Random
+        && !encounter.IsTotem;
 
     private static EncounterMethod GetXYStandardMethod(EncounterSlot6XY slot)
     {

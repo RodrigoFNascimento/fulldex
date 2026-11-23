@@ -168,20 +168,23 @@ public sealed class PkhexEvolutionChainTests
     }
 
     /// <summary>Verifies that Cosmoem and Rockruff evolve as the save's game of the pair defines.</summary>
-    /// <param name="saveGame">The game that created the save.</param>
+    /// <param name="saveGame">The Sun, Moon, Ultra Sun, or Ultra Moon game that created the save.</param>
     /// <param name="legendaryId">The species Cosmoem evolves into in that game.</param>
     /// <param name="rockruffTrigger">The time Rockruff evolves at in that game.</param>
     [Theory]
     [InlineData(SaveGame.Sun, 791, EvolutionTrigger.LevelDay)]
     [InlineData(SaveGame.Moon, 792, EvolutionTrigger.LevelNight)]
-    public void Sun_and_moon_evolutions_follow_the_save_game(SaveGame saveGame, int legendaryId, EvolutionTrigger rockruffTrigger)
+    [InlineData(SaveGame.UltraSun, 791, EvolutionTrigger.LevelDay)]
+    [InlineData(SaveGame.UltraMoon, 792, EvolutionTrigger.LevelNight)]
+    public void Alola_evolutions_follow_the_save_game(SaveGame saveGame, int legendaryId, EvolutionTrigger rockruffTrigger)
     {
         // Arrange
         var provider = new PkhexSpeciesGameDataProvider();
+        var game = saveGame is SaveGame.Sun or SaveGame.Moon ? GameFamily.SunMoon : GameFamily.UltraSunUltraMoon;
 
         // Act
-        var cosmog = provider.GetEvolutionChain(789, GameFamily.SunMoon, "en", saveGame);
-        var rockruff = provider.GetEvolutionChain(744, GameFamily.SunMoon, "en", saveGame);
+        var cosmog = provider.GetEvolutionChain(789, game, "en", saveGame);
+        var rockruff = provider.GetEvolutionChain(744, game, "en", saveGame);
 
         // Assert
         Assert.Equal([789, 790, legendaryId], cosmog!.Stages.Select(stage => stage.SpeciesId));
@@ -208,6 +211,20 @@ public sealed class PkhexEvolutionChainTests
         var raichu = Assert.Single(pikachu!.Stages, stage => stage.SpeciesId == 26);
         Assert.Equal([new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Thunder Stone")], raichu.Conditions);
         Assert.Equal([new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Ice Stone")], vulpix!.Stages[1].Conditions);
+    }
+
+    /// <summary>Verifies that Ultra Space's evolutions into regular forms are left out of Ultra Sun and Ultra Moon.</summary>
+    [Fact]
+    public void Ultra_space_evolutions_into_regular_forms_are_left_out()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var cubone = provider.GetEvolutionChain(104, GameFamily.UltraSunUltraMoon, "en", SaveGame.UltraMoon);
+
+        // Assert
+        Assert.Equal([new EvolutionCondition(EvolutionTrigger.LevelNight, 28)], cubone!.Stages[1].Conditions);
     }
 
     /// <summary>Verifies the methods Sun and Moon add or change: Mount Lanakila, and rain without the Generation VI fix.</summary>

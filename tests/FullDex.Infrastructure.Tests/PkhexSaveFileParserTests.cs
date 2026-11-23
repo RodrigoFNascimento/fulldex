@@ -147,6 +147,51 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal([(int)Species.Rowlet], result.Progress.CaughtSpecies);
     }
 
+    /// <summary>Verifies that an Ultra Sun or Ultra Moon save is read as a Nintendo 3DS save of its game.</summary>
+    /// <param name="version">The game written into the synthetic save.</param>
+    /// <param name="expected">The game the parser should report.</param>
+    [Theory]
+    [InlineData(GameVersion.US, SaveGame.UltraSun)]
+    [InlineData(GameVersion.UM, SaveGame.UltraMoon)]
+    public async Task Reads_an_ultra_sun_or_ultra_moon_save(GameVersion version, SaveGame expected)
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var save = new SAV7USUM { Version = version };
+        save.Zukan.SetSeen((ushort)Species.Poipole, true);
+        save.Zukan.SetCaught((ushort)Species.Poipole, true);
+        save.Zukan.SetSeen((ushort)Species.Zeraora, true);
+        await using var saveFile = new MemoryStream(Synthetic3dsSaves.Write(save));
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(SaveFileKind.Nintendo3ds, result.Kind);
+        Assert.Equal(GameFamily.UltraSunUltraMoon, result.Family);
+        Assert.Equal(expected, result.Game);
+        Assert.Equal(807, result.Progress.TotalSpecies);
+        Assert.Equal([(int)Species.Poipole, (int)Species.Zeraora], result.Progress.SeenSpecies.Order());
+        Assert.Equal([(int)Species.Poipole], result.Progress.CaughtSpecies);
+    }
+
+    /// <summary>Verifies that an Ultra Sun or Ultra Moon save whose block checksum doesn't match is rejected as malformed.</summary>
+    [Fact]
+    public async Task Rejects_an_ultra_sun_or_ultra_moon_save_with_an_invalid_checksum()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = Synthetic3dsSaves.Write(new SAV7USUM { Version = GameVersion.US });
+        bytes[0x100] ^= 0xFF;
+        await using var saveFile = new MemoryStream(bytes);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<InvalidDataException>(exception);
+    }
+
     /// <summary>Verifies that a Sun or Moon save whose block checksum doesn't match is rejected as malformed.</summary>
     [Fact]
     public async Task Rejects_a_sun_or_moon_save_with_an_invalid_checksum()

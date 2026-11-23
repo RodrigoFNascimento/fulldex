@@ -204,6 +204,7 @@
   <data name="EncounterWild" xml:space="preserve"><value>Wild encounter</value></data>
   <data name="EncounterSos" xml:space="preserve"><value>SOS battle</value></data>
   <data name="EncounterIslandScan" xml:space="preserve"><value>Island Scan</value></data>
+  <data name="EncounterUltraWormhole" xml:space="preserve"><value>Ultra Wormhole</value></data>
   <data name="EncounterSpecial" xml:space="preserve"><value>Gift or special encounter</value></data>
   <data name="EncounterTrade" xml:space="preserve"><value>In-game trade</value></data>
   <data name="LevelFormat" xml:space="preserve"><value>Lv. {0}</value></data>

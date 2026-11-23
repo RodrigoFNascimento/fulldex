@@ -5,6 +5,6 @@ namespace FullDex.Domain;
 /// </summary>
 public enum RegionalForm
 {
-    /// <summary>The Alolan form, which Sun and Moon and Ultra Sun and Ultra Moon use for species native to Alola.</summary>
+    /// <summary>The Alolan form, which Sun, Moon, Ultra Sun, and Ultra Moon use for species native to Alola.</summary>
     Alolan
 }

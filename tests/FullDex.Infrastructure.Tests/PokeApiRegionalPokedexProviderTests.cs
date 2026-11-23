@@ -157,7 +157,8 @@ public sealed class PokeApiRegionalPokedexProviderTests : IDisposable
             [
                 "kanto", "hoenn", "original-sinnoh", "extended-sinnoh", "updated-johto", "original-unova", "updated-unova",
                 "kalos-central", "kalos-coastal", "kalos-mountain", "updated-hoenn", "original-alola", "original-melemele",
-                "original-akala", "original-ulaula", "original-poni"
+                "original-akala", "original-ulaula", "original-poni", "updated-alola", "updated-melemele", "updated-akala",
+                "updated-ulaula", "updated-poni"
             ],
             slugs);
     }

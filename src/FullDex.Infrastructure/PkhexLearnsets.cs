@@ -81,6 +81,7 @@ internal static class PkhexLearnsets
         GameFamily.XY => [GameVersion.XY],
         GameFamily.OmegaRubyAlphaSapphire => [GameVersion.ORAS],
         GameFamily.SunMoon => [GameVersion.SM],
+        GameFamily.UltraSunUltraMoon => [GameVersion.USUM],
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -144,7 +145,8 @@ internal static class PkhexLearnsets
             GameVersion.B2W2 => LearnSource5B2W2.Instance,
             GameVersion.XY => LearnSource6XY.Instance,
             GameVersion.ORAS => LearnSource6AO.Instance,
-            _ => LearnSource7SM.Instance
+            GameVersion.SM => LearnSource7SM.Instance,
+            _ => LearnSource7USUM.Instance
         };
 
         private PKM CreateEntity() => context switch

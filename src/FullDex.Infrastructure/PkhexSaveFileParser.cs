@@ -11,6 +11,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
     private const int XYSaveLength = 0x65600;
     private const int OmegaRubyAlphaSapphireSaveLength = 0x76000;
     private const int SunMoonSaveLength = 0x6BE00;
+    private const int UltraSunUltraMoonSaveLength = 0x6CC00;
 
     public async ValueTask<SaveFileReadResult> ParseAsync(
         Stream saveFile,
@@ -20,7 +21,12 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
 
         using var buffer = new MemoryStream();
         await saveFile.CopyToAsync(buffer, cancellationToken);
-        if (buffer.Length is not GameBoyAdvanceSaveLength and not NintendoDsSaveLength and not XYSaveLength and not OmegaRubyAlphaSapphireSaveLength and not SunMoonSaveLength)
+        if (buffer.Length is not GameBoyAdvanceSaveLength
+            and not NintendoDsSaveLength
+            and not XYSaveLength
+            and not OmegaRubyAlphaSapphireSaveLength
+            and not SunMoonSaveLength
+            and not UltraSunUltraMoonSaveLength)
         {
             throw new NotSupportedException("The save file size is not supported.");
         }
@@ -71,6 +77,12 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         {
             ValidateSave(sunMoonSave);
             return CreateReadResult(SaveFileKind.Nintendo3ds, sunMoonSave);
+        }
+
+        if (parsedSave is SAV7USUM ultraSunUltraMoonSave && buffer.Length == UltraSunUltraMoonSaveLength)
+        {
+            ValidateSave(ultraSunUltraMoonSave);
+            return CreateReadResult(SaveFileKind.Nintendo3ds, ultraSunUltraMoonSave);
         }
 
         throw new NotSupportedException("The identified save format is not supported.");
@@ -158,6 +170,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         SAV6XY => GameFamily.XY,
         SAV6AO => GameFamily.OmegaRubyAlphaSapphire,
         SAV7SM => GameFamily.SunMoon,
+        SAV7USUM => GameFamily.UltraSunUltraMoon,
         _ => null
     };
 
@@ -196,6 +209,12 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         {
             GameVersion.SN => SaveGame.Sun,
             GameVersion.MN => SaveGame.Moon,
+            _ => null
+        },
+        SAV7USUM => save.Version switch
+        {
+            GameVersion.US => SaveGame.UltraSun,
+            GameVersion.UM => SaveGame.UltraMoon,
             _ => null
         },
         _ => null

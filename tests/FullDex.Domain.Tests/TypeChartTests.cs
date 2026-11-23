@@ -92,6 +92,7 @@ public sealed class TypeChartTests
     [InlineData(GameFamily.XY)]
     [InlineData(GameFamily.OmegaRubyAlphaSapphire)]
     [InlineData(GameFamily.SunMoon)]
+    [InlineData(GameFamily.UltraSunUltraMoon)]
     public void Nintendo_3ds_games_use_the_generation_six_chart(GameFamily game)
     {
         // Arrange

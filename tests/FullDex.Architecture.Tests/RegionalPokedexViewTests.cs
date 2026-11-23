@@ -78,6 +78,23 @@ public sealed class RegionalPokedexViewTests
             options.Select(option => option.Label));
     }
 
+    /// <summary>Verifies that an Ultra Sun or Ultra Moon save offers its updated Alola and island Pokédexes.</summary>
+    [Fact]
+    public void Ultra_sun_and_ultra_moon_offer_the_updated_alola_and_island_pokedexes()
+    {
+        // Arrange
+        var regionalPokedexes = GameFamily.UltraSunUltraMoon.GetRegionalPokedexes();
+
+        // Act
+        var options = PokedexViewOption.Create(regionalPokedexes);
+
+        // Assert
+        Assert.Equal(
+            [UiText.PokedexNational, UiText.RegionAlola, UiText.RegionMelemele, UiText.RegionAkala, UiText.RegionUlaula, UiText.RegionPoni],
+            options.Select(option => option.Label));
+        Assert.Equal(RegionalPokedex.UpdatedAlola, options[1].Pokedex);
+    }
+
     /// <summary>Verifies that only the national Pokédex is offered when the regional Pokédex is unknown.</summary>
     [Fact]
     public void Save_without_regional_pokedex_offers_only_national()

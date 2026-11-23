@@ -200,6 +200,25 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         Assert.True(File.Exists(Path.Combine(cacheDirectory, "encounters-v2-19-alola.json")));
     }
 
+    /// <summary>Verifies that an Ultra Moon save gets only the Ultra Moon chances, matched by the Generation VII game index.</summary>
+    [Fact]
+    public async Task Ultra_moon_save_uses_only_its_game()
+    {
+        // Arrange
+        var json = EncountersJson
+            .Replace("heartgold", "ultra-sun", StringComparison.Ordinal)
+            .Replace("soulsilver", "ultra-moon", StringComparison.Ordinal)
+            .Replace("time-night", "time-day", StringComparison.Ordinal);
+        var location = LocationJson.Replace("generation-iv", "generation-vii", StringComparison.Ordinal);
+        var provider = new PokeApiEncounterChanceProvider(new HttpClient(new RoutingHandler(json, LocationAreaJson, location)), cacheDirectory);
+
+        // Act
+        var chances = await provider.GetChancesAsync(163, GameFamily.UltraSunUltraMoon, SaveGame.UltraMoon, null, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal([new EncounterChance(20, 20, [EncounterCondition.Day, EncounterCondition.Walking])], chances[(177, EncounterMethod.Wild)]);
+    }
+
     /// <summary>Verifies that cached resources are reused by a new provider without a request, keeping only the fields FullDex uses.</summary>
     [Fact]
     public async Task Reuses_disk_cache_without_request()

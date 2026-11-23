@@ -41,5 +41,11 @@ public enum SaveGame
     Sun,
 
     /// <summary>Pokémon Moon.</summary>
-    Moon
+    Moon,
+
+    /// <summary>Pokémon Ultra Sun.</summary>
+    UltraSun,
+
+    /// <summary>Pokémon Ultra Moon.</summary>
+    UltraMoon
 }

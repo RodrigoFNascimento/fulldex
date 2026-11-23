@@ -83,7 +83,7 @@ internal static class PkhexEvolutionChains
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EvolutionTree.Evolves4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => EvolutionTree.Evolves5,
         GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => EvolutionTree.Evolves6,
-        GameFamily.SunMoon => EvolutionTree.Evolves7,
+        GameFamily.SunMoon or GameFamily.UltraSunUltraMoon => EvolutionTree.Evolves7,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
@@ -107,7 +107,8 @@ internal static class PkhexEvolutionChains
         GameFamily.Black2White2 => GameVersion.B2,
         GameFamily.XY => GameVersion.X,
         GameFamily.OmegaRubyAlphaSapphire => GameVersion.AS,
-        _ => GameVersion.SN
+        GameFamily.SunMoon => GameVersion.SN,
+        _ => GameVersion.US
     };
 
     // An evolution can lead to a form the game doesn't show, such as the regular Raichu that Ultra Space gives.
@@ -117,8 +118,8 @@ internal static class PkhexEvolutionChains
     // PKHeX.Core gives a game-specific evolution an even argument in Sun and Ultra Sun, and an odd one in Moon and Ultra Moon.
     private static bool IsInSaveGame(EvolutionMethod method, SaveGame? saveGame) =>
         method.Method is not (EvolutionType.LevelUpVersion or EvolutionType.LevelUpVersionDay or EvolutionType.LevelUpVersionNight)
-        || saveGame is not (SaveGame.Sun or SaveGame.Moon)
-        || method.Argument % 2 == (saveGame == SaveGame.Sun ? 0 : 1);
+        || saveGame is not (SaveGame.Sun or SaveGame.Moon or SaveGame.UltraSun or SaveGame.UltraMoon)
+        || method.Argument % 2 == (saveGame is SaveGame.Sun or SaveGame.UltraSun ? 0 : 1);
 
     private static EvolutionCondition? ToCondition(
         EvolutionMethod method,

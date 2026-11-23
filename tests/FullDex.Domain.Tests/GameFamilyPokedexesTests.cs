@@ -30,6 +30,14 @@ public sealed class GameFamilyPokedexesTests
                 RegionalPokedex.OriginalAkala,
                 RegionalPokedex.OriginalUlaula,
                 RegionalPokedex.OriginalPoni
+            ],
+            [GameFamily.UltraSunUltraMoon] =
+            [
+                RegionalPokedex.UpdatedAlola,
+                RegionalPokedex.UpdatedMelemele,
+                RegionalPokedex.UpdatedAkala,
+                RegionalPokedex.UpdatedUlaula,
+                RegionalPokedex.UpdatedPoni
             ]
         };
 

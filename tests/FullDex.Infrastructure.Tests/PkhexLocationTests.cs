@@ -222,6 +222,31 @@ public sealed class PkhexLocationTests
         Assert.Equal(28, islandScan.Length);
     }
 
+    /// <summary>Verifies that Ultra Wormhole encounters and Ultra Sun and Ultra Moon's own Island Scan are told apart.</summary>
+    [Fact]
+    public void Ultra_sun_and_ultra_moon_list_ultra_wormholes_and_their_island_scan()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var nihilego = provider.GetLocations(793, GameFamily.UltraSunUltraMoon, "en")!;
+        var groudonInUltraSun = provider.GetLocations(383, GameFamily.UltraSunUltraMoon, "en", SaveGame.UltraSun)!;
+        var poipole = provider.GetLocations(803, GameFamily.UltraSunUltraMoon, "en")!;
+        var hypno = provider.GetLocations(97, GameFamily.UltraSunUltraMoon, "en")!;
+        var islandScan = Enumerable.Range(1, 807)
+            .Where(species => provider.GetLocations(species, GameFamily.UltraSunUltraMoon, "en")!.Any(location => location.Method == EncounterMethod.IslandScan))
+            .ToArray();
+
+        // Assert
+        Assert.Contains(nihilego, location => location.AreaName == "Ultra Deep Sea" && location.Method == EncounterMethod.UltraWormhole);
+        Assert.Contains(groudonInUltraSun, location => location.AreaName == "Ultra Space Wilds" && location.Method == EncounterMethod.UltraWormhole);
+        Assert.Contains(poipole, location => location.Method == EncounterMethod.Special);
+        Assert.DoesNotContain(hypno, location => location.Method == EncounterMethod.IslandScan);
+        Assert.Equal(28, islandScan.Length);
+        Assert.Contains(4, islandScan);
+    }
+
     /// <summary>Verifies that a species that can't be found has no locations, and one outside the game has none at all.</summary>
     [Fact]
     public void Missing_species_have_no_locations()

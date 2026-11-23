@@ -138,7 +138,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesAbilities([65], 171), abilities);
     }
 
-    /// <summary>Verifies that Sun and Moon use the Alolan form of the species native to Alola, and only those games do.</summary>
+    /// <summary>Verifies that the Alola games use the Alolan form of the species native to Alola, and only those games do.</summary>
     [Fact]
     public void Sun_and_moon_use_alolan_forms()
     {
@@ -147,10 +147,12 @@ public sealed class PkhexSpeciesGameDataProviderTests
 
         // Act
         var alolan = Enumerable.Range(1, 802).Where(species => provider.GetRegionalForm(species, GameFamily.SunMoon) is not null).ToArray();
+        var ultraAlolan = Enumerable.Range(1, 807).Where(species => provider.GetRegionalForm(species, GameFamily.UltraSunUltraMoon) is not null).ToArray();
         var xyRattata = provider.GetRegionalForm(19, GameFamily.XY);
 
         // Assert
         Assert.Equal([19, 20, 26, 27, 28, 37, 38, 50, 51, 52, 53, 74, 75, 76, 88, 89, 103, 105], alolan);
+        Assert.Equal(alolan, ultraAlolan);
         Assert.All(alolan, species => Assert.Equal(RegionalForm.Alolan, provider.GetRegionalForm(species, GameFamily.SunMoon)));
         Assert.Null(xyRattata);
     }
@@ -287,6 +289,7 @@ public sealed class PkhexSpeciesGameDataProviderTests
     [InlineData(GameFamily.XY, 5140)]
     [InlineData(GameFamily.OmegaRubyAlphaSapphire, 5140)]
     [InlineData(GameFamily.SunMoon, 5140)]
+    [InlineData(GameFamily.UltraSunUltraMoon, 5140)]
     public void Hatch_steps_follow_the_generation(GameFamily game, int expectedSteps)
     {
         // Arrange

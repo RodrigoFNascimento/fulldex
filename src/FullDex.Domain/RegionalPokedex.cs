@@ -54,5 +54,20 @@ public enum RegionalPokedex
     OriginalUlaula,
 
     /// <summary>The Poni Pokédex used by Sun and Moon.</summary>
-    OriginalPoni
+    OriginalPoni,
+
+    /// <summary>The updated Alola Pokédex used by Ultra Sun and Ultra Moon.</summary>
+    UpdatedAlola,
+
+    /// <summary>The updated Melemele Pokédex used by Ultra Sun and Ultra Moon.</summary>
+    UpdatedMelemele,
+
+    /// <summary>The updated Akala Pokédex used by Ultra Sun and Ultra Moon.</summary>
+    UpdatedAkala,
+
+    /// <summary>The updated Ula'ula Pokédex used by Ultra Sun and Ultra Moon.</summary>
+    UpdatedUlaula,
+
+    /// <summary>The updated Poni Pokédex used by Ultra Sun and Ultra Moon.</summary>
+    UpdatedPoni
 }

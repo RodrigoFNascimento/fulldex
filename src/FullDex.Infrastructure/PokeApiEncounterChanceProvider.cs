@@ -598,6 +598,8 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
                 SaveGame.AlphaSapphire => "alpha-sapphire",
                 SaveGame.Sun => "sun",
                 SaveGame.Moon => "moon",
+                SaveGame.UltraSun => "ultra-sun",
+                SaveGame.UltraMoon => "ultra-moon",
                 _ => throw new ArgumentOutOfRangeException(nameof(saveGame), saveGame, "The game is not supported.")
             };
             if (GetVersionNames(game).Contains(name, StringComparer.Ordinal))
@@ -621,6 +623,7 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
         GameFamily.XY => ["x", "y"],
         GameFamily.OmegaRubyAlphaSapphire => ["omega-ruby", "alpha-sapphire"],
         GameFamily.SunMoon => ["sun", "moon"],
+        GameFamily.UltraSunUltraMoon => ["ultra-sun", "ultra-moon"],
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game family is not supported.")
     };
 
