@@ -42,7 +42,11 @@ public sealed class SchematicRegionMapTests
         { GameFamily.XY, [] },
 
         // The Mirage spots, which move from day to day or are reached only by soaring, and soaring in the sky.
-        { GameFamily.OmegaRubyAlphaSapphire, [326, 328, 330, 332, 334, 336, 338, 340, 342, 344, 348] }
+        { GameFamily.OmegaRubyAlphaSapphire, [326, 328, 330, 332, 334, 336, 338, 340, 342, 344, 348] },
+
+        // Every place with encounters in Sun and Moon is on the town map; Poké Pelago and the event encounters are
+        // special locations.
+        { GameFamily.SunMoon, [] }
     };
 
     /// <summary>Gets each game that has a map.</summary>

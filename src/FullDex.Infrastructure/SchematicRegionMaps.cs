@@ -29,6 +29,7 @@ internal static class SchematicRegionMaps
         GameFamily.Black2White2 => CreateUpdatedUnova(),
         GameFamily.XY => CreateKalos(),
         GameFamily.OmegaRubyAlphaSapphire => CreateUpdatedHoenn(),
+        GameFamily.SunMoon => CreateAlola(),
         _ => null
     };
 
@@ -862,6 +863,105 @@ internal static class SchematicRegionMaps
         map.Town([64], 110, 63);                                      // Coumarine City
 
         return map.Build(320, 210);
+    }
+
+    private static RegionMap CreateAlola()
+    {
+        var map = new Builder(scale: 0.4);
+        map.MoveOrigin(-40, -120);
+
+        // Positions follow the Sun and Moon town map of the whole region, a 2500 × 1500 image, at its own pixel
+        // coordinates moved by the origin to leave out the empty sea. The town map is artwork with no route lines or
+        // squares, so the lines follow its roads and are all solid, and places off the roads stand apart as dots near
+        // where they're entered.
+
+        // Melemele Island: Hau'oli City east along Route 1 to Iki Town, and round the north by Routes 2 and 3.
+        map.Line([6], (720, 425), (1038, 425));                       // Route 1 (Hau'oli Outskirts)
+        map.Line([8], (1038, 425), (1038, 370), (860, 370), (860, 330)); // Route 1
+        map.Line([10], (940, 370), (940, 214), (805, 214));           // Route 3
+        map.Line([12], (720, 425), (673, 425), (673, 214), (805, 214)); // Route 2
+        map.Area([46], 805, 194);                                     // Verdant Cavern
+        map.Area([40], 880, 194);                                     // Melemele Meadow
+        map.Area([42], 912, 176);                                     // Seaward Cave
+        map.Area([30], 840, 262);                                     // Ruins of Conflict
+        map.Area([14], 975, 258);                                     // Kala'e Bay
+        map.Area([44], 707, 273);                                     // Berry Fields
+        map.Area([38], 751, 327);                                     // Hau'oli Cemetery
+        map.Area([34, 36], 999, 500);                                 // Ten Carat Hill
+        map.Area([16], 1124, 560);                                    // Melemele Sea
+
+        // Akala Island: Heahea City up Route 4 to Paniola Town, Route 5 north to Route 8, and Royal Avenue to Route 7.
+        map.Connector((1477, 561), (1730, 561));                      // Heahea City's road to Hano Grand Resort
+        map.Line([50], (1540, 561), (1540, 420), (1605, 420));        // Route 4
+        map.Line([52], (1605, 420), (1605, 363), (1665, 363), (1665, 166)); // Route 5
+        map.Line([54], (1665, 363), (1665, 561));                     // Route 6
+        map.Connector((1665, 363), (1798, 363));                      // Royal Avenue
+        map.Line([56], (1798, 363), (1798, 220));                     // Route 7
+        map.Line([58], (1798, 220), (1798, 166), (1605, 166));        // Route 8
+        map.Area([78], 1640, 390);                                    // Paniola Ranch
+        map.Area([86, 88], 1573, 285);                                // Brooklet Hill
+        map.Area([90], 1640, 200);                                    // Lush Jungle
+        map.Area([82], 1747, 276);                               // Wela Volcano Park
+        map.Area([64], 1790, 590);                                    // Hano Beach
+
+        // South Akala: Diglett's Tunnel down to Route 9 and Konikoni City, then Memorial Hill and Akala Outskirts.
+        map.Line([100], (1578, 561), (1578, 650));                    // Diglett's Tunnel
+        map.Line([60], (1578, 650), (1440, 650));                     // Route 9
+        map.Line([76], (1440, 650), (1440, 717), (1557, 717));        // Memorial Hill
+        map.Line([94], (1557, 717), (1610, 717));                     // Akala Outskirts
+        map.Area([92], 1610, 640);                                    // Ruins of Life
+
+        // Ula'ula Island: Malie City round the east by Routes 11, 12, and 13 to Tapu Village, and back north by
+        // Routes 15, 16, and 17 to Po Town.
+        map.Line([106], (2202, 960), (2090, 960));                    // Route 10
+        map.Line([136], (2090, 960), (2090, 905));                    // Mount Hokulani
+        map.Line([108], (2202, 960), (2384, 960));                    // Route 11
+        map.Line([122], (2384, 960), (2384, 1209));                   // Route 12
+        map.Line([112], (2384, 1209), (2110, 1209));                  // Route 13
+        map.Line([146], (2110, 1209), (2110, 1045));                  // Mount Lanakila
+        map.Line([126], (2110, 1209), (2110, 1300));                  // Route 14
+        map.Line([116], (2110, 1209), (1970, 1209), (1970, 1070));    // Route 15
+        map.Line([118], (1970, 1070), (1970, 1020));                  // Route 16
+        map.Line([128], (1970, 1020), (1970, 960));                   // Ula'ula Meadow
+        map.Line([120], (1970, 960), (1970, 900), (2014, 900), (2014, 823)); // Route 17
+        map.Area([134], 2255, 915);                                   // Malie Garden
+        map.Area([138], 2340, 1105);                                  // Blush Mountain
+        map.Area([110], 2410, 1240);                                  // Ula'ula Beach
+        map.Area([124], 2190, 1150);                                  // Haina Desert
+        map.Area([140], 2200, 1040);                                  // Ruins of Abundance
+        map.Area([142, 144], 2033, 974);                              // Lake of the Sunne and Lake of the Moone
+        map.Area([150], 2140, 1260);                                  // Thrifty Megamart (Abandoned Site)
+
+        // Poni Island: Seafolk Village north through Poni Wilds and along Ancient Poni Path, up Vast Poni Canyon, and
+        // east through Poni Grove and Poni Plains to Poni Gauntlet.
+        map.Line([158], (234, 816), (234, 728));                      // Poni Wilds
+        map.Line([160], (234, 728), (300, 728), (300, 776), (420, 776)); // Ancient Poni Path
+        map.Line([174], (365, 776), (365, 600));                      // Vast Poni Canyon
+        map.Line([162], (420, 776), (420, 805), (445, 805));          // Poni Breaker Coast
+        map.Line([164], (420, 776), (474, 776));                      // Poni Grove
+        map.Line([166], (474, 776), (474, 620));                      // Poni Plains
+        map.Line([170], (474, 620), (474, 552), (400, 552));          // Poni Gauntlet
+        map.Area([176, 178], 322, 555);                               // Altar of the Sunne and Altar of the Moone
+        map.Area([180], 465, 812);                                    // Ruins of Hope
+        map.Area([156], 450, 650);                                    // Poni Meadow
+        map.Area([168], 520, 620);                                    // Poni Coast
+        map.Area([182], 437, 590);                                    // Resolution Cave
+        map.Area([184], 95, 790);                                     // Exeggutor Island
+
+        // Towns last, so they draw over the lines.
+        map.Town([20, 18, 22], 720, 425);                             // Hau'oli City
+        map.Town([24], 860, 330);                                     // Iki Town
+        map.Town([70], 1477, 561);                                    // Heahea City
+        map.Town([68], 1605, 420);                                    // Paniola Town
+        map.Town([72], 1440, 650);                                    // Konikoni City
+        map.Town([132, 192], 2202, 960);                              // Malie City, with the Outer Cape
+        map.Town([114], 2110, 1209);                                  // Tapu Village
+        map.Town([130], 2014, 823);                                   // Po Town
+        map.Town([154], 2110, 1045);                                  // Pokémon League
+        map.Town([172], 234, 816);                                    // Seafolk Village
+        map.Town([188], 990, 880);                                    // Aether Paradise
+
+        return map.Build(2420, 1230);
     }
 
     /// <summary>Collects the lines and stops of a map.</summary>
