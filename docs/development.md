@@ -36,6 +36,8 @@ Tests don't show layout, so look at a desktop change in the running app as well:
 - Agents whose desktop-control tools only reach installed apps can't drive the debug build. Start `src/FullDex.Desktop/bin/Debug/net10.0/FullDex.Desktop.exe`, capture its window with a PowerShell script that calls the Win32 `PrintWindow` function, and maximize it with `ShowWindow` to see the whole top bar. Check what needs a click, such as a menu, with tests instead.
 - To see how the app reacts to progress, such as newly caught species, make a copy of a save with fewer catches. A .NET file-based program in the scratch folder, starting with `#:package PKHeX.Core@<the version in FullDex.Infrastructure.csproj>` and run with `dotnet run edit.cs -- <in> <out>`, can load the copy with `SaveUtil.GetSaveFile`, clear flags with `SetCaught(species, false)`, and write it with `save.Write()`. Read the result back to check: this works for a FireRed save, but the cleared flags don't stick in a Platinum save.
 - To act like an emulator saving, write a truncated copy over the save, then rename the full copy over it a moment later. The app should reload quietly, without an error banner.
+- To check the window with an agent's screen-control tool, ask for access to `FullDex.Desktop.exe`, the name of the debug build started by `dotnet run`. The name "FullDex" doesn't match it.
+- Bulbapedia refuses automated page fetches with HTTP 403, but its pages load in a real browser, such as an agent's built-in browser pane. Use it to check game facts, such as reward requirements, and write them in FullDex's own words.
 - Stop the app before the next build, or the build fails with MSB3027 because the files in `bin/Debug` are locked.
 
 ## Continuous integration

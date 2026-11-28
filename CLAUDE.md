@@ -8,3 +8,4 @@ All project instructions are shared with other agents and live in AGENTS.md. Edi
 
 - Project skills are in `.claude/skills/` and load automatically; invoke the matching one when a task falls within its scope.
 - Before editing files matched by an instruction file in `.github/instructions/`, read that file and follow it.
+- A Bash heredoc that holds an edit script with apostrophes, such as C# strings or English text, can fail with "unexpected EOF while looking for matching `''". Write the script to a file in the scratchpad and run that file instead.
