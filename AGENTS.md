@@ -47,6 +47,8 @@ Run the narrowest relevant test project first, for example:
 dotnet test tests/FullDex.Architecture.Tests/FullDex.Architecture.Tests.csproj
 ```
 
+If `dotnet build`, `dotnet test`, or `dotnet run` fails because files in `bin/Debug` are locked by FullDex.Desktop or Microsoft Visual Studio (MSB3027 or MSB3021), the app is probably still running from Visual Studio. Ask the user in one line to stop it, naming the locking process from the error, and rerun the same command after they confirm. Don't switch to `-c Release` or another output folder to get around the lock.
+
 See [the development guide](docs/development.md) and [the desktop quality checks](docs/desktop-quality-checks.md) for details.
 
 ## Testing standards
@@ -69,6 +71,19 @@ See [the development guide](docs/development.md) and [the desktop quality checks
 - Remove all unused `using` statements from C# files.
 - Add XML documentation comments to all public and internal members. Do not duplicate comments on interface implementations when documentation is inherited automatically, and do not document members used only by framework conventions.
 - Write commit messages in the Conventional Commits format (see the `conventional-commit` skill).
+
+## Lessons learned
+
+Keep what you learn in the repository, not in a tool's private memory, so every agent and contributor benefits.
+
+When you finish a roadmap item:
+
+1. List what you learned while doing it: facts about the save formats or game data, pitfalls, workflow steps that worked or failed, and corrections the user gave.
+2. For each lesson, name the file it belongs in: the existing doc, skill, or instruction file that covers that topic. Add a new file only when no existing one fits.
+3. Show the list and the target files to the user and ask whether to commit them. Don't write or commit the lessons until the user confirms.
+4. After confirmation, add each lesson to its file, then commit them in a separate `docs:` commit.
+
+Leave out lessons the code, tests, or git history already record, and lessons that only mattered for that one task.
 
 ## Skills
 
