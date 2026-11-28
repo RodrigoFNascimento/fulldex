@@ -112,3 +112,33 @@ Each entry reads the family's saves, maps its seen and caught flags, records whi
 - [x] Omega Ruby and Alpha Sapphire: Hoenn.
 - [x] Sun and Moon: Alola, with its four islands.
 - [x] Ultra Sun and Ultra Moon: Alola.
+
+## Game Boy and Game Boy Color games
+
+Support for the mainline Game Boy and Game Boy Color games: Red, Blue, and Yellow, and Gold, Silver, and Crystal. PKHeX.Core reads their saves, including Japanese, Korean, and Nintendo 3DS Virtual Console saves, and bundles their personal tables, learnsets, evolutions, and encounters. PokéAPI has their Pokédex entries, move data, encounter rates, and the Kanto and original Johto Pokédexes. The species keep the PokéSprite sprites, so the look doesn't change.
+
+Red and Blue, Yellow, Gold and Silver, and Crystal are four game families, because their learnsets, encounters, and personal tables differ, as Diamond and Pearl differ from Platinum. Saves record Yellow and Crystal apart from the other games, but don't record Red from Blue or Gold from Silver.
+
+### Groundwork
+
+- [ ] Define the supported Game Boy save families, sizes, and detection rules in a support contract, add Game Boy and Game Boy Color platforms, and document how users get a save from a cartridge, an emulator, or the Nintendo 3DS Virtual Console. Red, Blue, and Yellow saves are `0x8000` bytes, and so are international Gold, Silver, and Crystal saves and Japanese Pokémon Stadium saves, so detection must reject Stadium saves. Japanese Gold, Silver, and Crystal saves are `0x10000` bytes. Decide which emulator save sizes to accept, because emulators can add a real-time clock footer to Gold, Silver, and Crystal saves.
+- [ ] Build synthetic Game Boy save fixtures. A blank save that PKHeX.Core creates isn't detected when it's read back, so the fixtures must add whatever the detector checks, such as valid party and box lists, before detection.
+- [ ] Convert the type numbers of the Generation I and II personal tables, which use the games' internal numbering (Electric is 23), to `PokemonType`.
+- [ ] Add the Generation I type chart: no Steel or Dark types, Bug and Poison super effective against each other, Ghost with no effect on Psychic, and Ice dealing regular damage to Fire.
+- [ ] Show the single Special stat of Generation I in the Stats tab, and count it once in the total.
+- [ ] Hide the data that the Game Boy games don't have, instead of showing values from the personal tables: abilities, and the EV yield, which these games replace with stat experience; in Generation I also gender, egg groups, hatch time, and base friendship. The Generation I tables report every species as genderless.
+- [ ] Show one Pokédex view when the regional Pokédex numbers species like the national one, as the Kanto Pokédex of Red, Blue, and Yellow does.
+
+### Save support and species data
+
+Each entry reads the family's saves, maps its seen and caught flags, and wires the species reference data of that game: base stats, training and breeding values, learnsets, evolutions with their methods, and game locations with their encounter methods. Gifts and static encounters of Generation I have no location number, so they need a location of their own.
+
+- [ ] Red and Blue, with the Kanto Pokédex, TMs and HMs, trade and stone evolutions, Safari Zone, fishing, gift, Game Corner, and in-game trade encounters. Japanese saves can come from Red, Green, or Blue, whose encounters differ.
+- [ ] Yellow, including the starter Pikachu, the gift starters, and the catch rates and learnsets that differ from Red and Blue.
+- [ ] Gold and Silver, with the original Johto Pokédex, the Generation II type chart, time-of-day encounters, Headbutt trees, Rock Smash, swarms, the Bug-Catching Contest, egg moves, and the evolution methods new in Generation II, such as friendship, time of day, trading with a held item, and Tyrogue's stats. Which Headbutt trees have rarer species depends on the player's Trainer ID, so those trees are left out.
+- [ ] Crystal, including its move tutors and its own encounters and level-up moves.
+
+### Region maps
+
+- [ ] Red, Blue, and Yellow: Kanto, adapted from the FireRed and LeafGreen map without the Sevii Islands.
+- [ ] Gold, Silver, and Crystal: Johto and Kanto, adapted from the HeartGold and SoulSilver map without the places that only the remakes have, such as the Safari Zone and Routes 47 and 48.
