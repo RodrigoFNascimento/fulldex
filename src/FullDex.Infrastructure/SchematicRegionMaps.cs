@@ -28,6 +28,7 @@ internal static class SchematicRegionMaps
         GameFamily.BlackWhite => CreateOriginalUnova(),
         GameFamily.Black2White2 => CreateUpdatedUnova(),
         GameFamily.XY => CreateKalos(),
+        GameFamily.OmegaRubyAlphaSapphire => CreateUpdatedHoenn(),
         _ => null
     };
 
@@ -373,6 +374,101 @@ internal static class SchematicRegionMaps
         map.Area([70], 232, 84);                                      // Victory Road
 
         return map.Build(232, 128);
+    }
+
+    private static RegionMap CreateUpdatedHoenn()
+    {
+        var map = new Builder(scale: 3);
+
+        // Positions and connections follow the Omega Ruby and Alpha Sapphire town map, a 320 × 210 screenshot of the
+        // lower screen, at its own pixel coordinates. Places the town map has no square for light up the route or town
+        // they're entered from: Desert Ruins Route 111, Ancient Tomb and Scorched Slab Route 120, Island Cave Route 105,
+        // Sealed Chamber Route 134, Team Magma Hideout Jagged Pass, and Team Aqua Hideout Lilycove City. The Mirage spots
+        // move from day to day or are reached only by soaring, so they appear only in the list.
+
+        // West: Rustboro up Route 115 to Meteor Falls, and along Route 114 to Fallarbor and Route 113 to Route 111.
+        map.Line([232], (9, 80), (9, 47));                            // Route 115
+        map.Line([230], (9, 47), (26, 47), (26, 24), (42, 24));       // Route 114
+        map.Area([272], 15, 47);                                      // Meteor Falls
+        map.Line([228], (42, 24), (97, 24));                          // Route 113
+
+        // South-west: Rustboro down Route 104 to Petalburg, then Oldale, Littleroot, and the sea to Dewford.
+        map.Line([210], (9, 80), (9, 134), (20, 134));                // Route 104
+        map.Area([282], 9, 110);                                      // Petalburg Woods
+        map.Line([206], (20, 134), (53, 134));                        // Route 102
+        map.Line([204], (53, 134), (53, 156));                        // Route 101
+        map.Line([208], (53, 134), (53, 123), (97, 123));             // Route 103
+        map.Line([212, 306], (9, 134), (9, 177));                     // Route 105, with Island Cave
+        map.Line([214], (9, 177), (31, 177), (31, 189));              // Route 106
+        map.Area([280], 19, 189);                                     // Granite Cave
+        map.Line([216], (31, 189), (70, 189));                        // Route 107
+        map.Line([218], (70, 189), (97, 189));                        // Route 108
+        map.Area([304], 80, 178);                                     // Sea Mauville
+        map.Line([220], (97, 189), (97, 145));                        // Route 109
+
+        // Middle: Rustboro east through Rusturf Tunnel to Verdanturf and Mauville, and Route 111 north of Mauville.
+        map.Line([234], (9, 80), (53, 80));                           // Route 116
+        map.Line([274], (53, 80), (53, 90));                          // Rusturf Tunnel
+        map.Line([236], (53, 90), (97, 90));                          // Route 117
+        map.Line([222], (97, 145), (97, 90));                         // Route 110
+        map.Area([302], 108, 102);                                    // New Mauville
+        map.Line([224, 278], (97, 90), (97, 24));                     // Route 111, with Desert Ruins
+        map.Line([226], (97, 68), (65, 68));                          // Route 112
+        map.Area([286, 314], 70, 57);                                 // Jagged Pass, with Team Magma Hideout
+        map.Area([288], 81, 57);                                      // Fiery Path
+
+        // North-east: Mauville east to Fortree and Lilycove, with Mt. Pyre on Route 122.
+        map.Line([238], (97, 90), (130, 90));                         // Route 118
+        map.Line([240], (130, 90), (130, 24), (141, 24));             // Route 119
+        map.Line([242, 308, 312], (141, 24), (152, 24), (152, 57));   // Route 120, with Ancient Tomb and Scorched Slab
+        map.Line([244], (152, 57), (224, 57));                        // Route 121
+        map.Area([324], 180, 46);                                     // Safari Zone
+        map.Line([246], (194, 57), (194, 90));                        // Route 122
+        map.Area([290], 194, 77);                                     // Mt. Pyre
+        map.Line([248], (130, 90), (194, 90));                        // Route 123
+
+        // East: the sea from Lilycove to Mossdeep, Sootopolis, and Ever Grande.
+        map.Line([250], (224, 57), (246, 57), (246, 75), (285, 75));  // Route 124
+        map.Line([254], (246, 75), (246, 116));                       // Route 126
+        map.Area([296], 230, 101);                                    // Cave of Origin
+        map.Line([252], (285, 75), (285, 59));                        // Route 125
+        map.Area([300], 292, 59);                                     // Shoal Cave
+        map.Line([256], (285, 75), (285, 134));                       // Route 127
+        map.Line([258], (285, 134), (306, 134));                      // Route 128
+        map.Area([294], 276, 134);                                    // Seafloor Cavern
+        map.Area([298], 306, 122);                                    // Victory Road
+
+        // South: the sea west from Route 128 past Pacifidlog to Slateport.
+        map.Line([260], (285, 134), (285, 145), (279, 145));          // Route 129
+        map.Line([262], (279, 145), (247, 145));                      // Route 130
+        map.Line([264], (247, 145), (207, 145));                      // Route 131
+        map.Area([316], 232, 133);                                    // Sky Pillar
+        map.Area([318], 256, 168);                                    // Battle Resort
+        map.Line([266], (207, 145), (170, 145));                      // Route 132
+        map.Line([268], (170, 145), (136, 145));                      // Route 133
+        map.Area([320], 148, 184);                                    // Southern Island
+        map.Line([270, 310], (136, 145), (97, 145));                  // Route 134, with Sealed Chamber
+
+        // Towns last, so they draw over the lines.
+        map.Town([178], 42, 24);                                      // Fallarbor Town
+        map.Town([192], 141, 24);                                     // Fortree City
+        map.Town([176], 65, 68);                                      // Lavaridge Town
+        map.Town([194, 292], 224, 57);                                // Lilycove City, with Team Aqua Hideout
+        map.Town([190], 9, 80);                                       // Rustboro City
+        map.Town([180], 53, 90);                                      // Verdanturf Town
+        map.Town([188], 97, 90);                                      // Mauville City
+        map.Town([196], 285, 75);                                     // Mossdeep City
+        map.Town([198], 246, 116);                                    // Sootopolis City
+        map.Town([202], 306, 110);                                    // Pokémon League
+        map.Town([184], 20, 134);                                     // Petalburg City
+        map.Town([172], 53, 134);                                     // Oldale Town
+        map.Town([200], 306, 134);                                    // Ever Grande City
+        map.Town([186], 97, 145);                                     // Slateport City
+        map.Town([182], 207, 145);                                    // Pacifidlog Town
+        map.Town([170], 53, 156);                                     // Littleroot Town
+        map.Town([174], 31, 189);                                     // Dewford Town
+
+        return map.Build(320, 210);
     }
 
     private static RegionMap CreateJohtoAndKanto()

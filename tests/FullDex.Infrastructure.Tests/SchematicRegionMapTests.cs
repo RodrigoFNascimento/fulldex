@@ -39,7 +39,10 @@ public sealed class SchematicRegionMapTests
         { GameFamily.Black2White2, [143, 147] },
 
         // Unknown Dungeon, which the town map has no circle for.
-        { GameFamily.XY, [168] }
+        { GameFamily.XY, [168] },
+
+        // The Mirage spots, which move from day to day or are reached only by soaring, and soaring in the sky.
+        { GameFamily.OmegaRubyAlphaSapphire, [326, 328, 330, 332, 334, 336, 338, 340, 342, 344, 348] }
     };
 
     /// <summary>Gets each game that has a map.</summary>

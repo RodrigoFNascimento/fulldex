@@ -72,6 +72,7 @@ dotnet run --project tools/FullDex.RegionMapTools -- enlarge design-references/x
   - HeartGold and SoulSilver have Johto and Kanto, which the game shows as two maps. FullDex draws them as one, with Kanto 430 to the right so that Tohjo Falls is the same point on both. Generation IV special locations start at 2000.
   - Black and White share Unova's shape with Black 2 and White 2, but many places differ. Start from a new screenshot.
   - X and Y share `CreateKalos`, drawn from a 320 × 210 screenshot of the lower-screen town map in `design-references/xy/`, with `new Builder(scale: 3)`. To check it, enlarge the screenshot three times with `enlarge` and run `compare XY <kalos3.png> <out.png>`. Generation VI numbers its in-game trades from 30000, like Generation V.
+  - Omega Ruby and Alpha Sapphire use `CreateUpdatedHoenn`, drawn from a 320 × 210 screenshot of the lower-screen town map in `design-references/oras/` with `new Builder(scale: 3)`, like Kalos. Towns are the pink squares (`circles ... "#F05070"`) and places the green ones (`"#00FF00"`). To check it, enlarge the screenshot three times and run `compare OmegaRubyAlphaSapphire <oras3.png> <out.png>`. Places without a square, such as the Regi chambers and the team hideouts, carry their number on the route or town they're entered from. The Mirage spots and soaring in the sky are on the test's left-out list.
 
 ## Tests
 
