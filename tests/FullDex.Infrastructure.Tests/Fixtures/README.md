@@ -8,7 +8,9 @@ These fixtures provide deterministic byte containers for infrastructure tests. T
 - The invalid-size entries cover the truncated and oversized cases defined by the save-support documents.
 - A family marker is placed at byte zero only to keep generated fixtures distinguishable in tests. It is not a format identifier, checksum, or claim that the container is a valid save file.
 
-These are shape fixtures, not parser-valid save files. Add format-valid synthetic sections and checksums when the corresponding parser is implemented. Do not replace them with copied save files; any external fixture requires provenance and redistribution-rights documentation under [the legal and data policy](../../../docs/legal-and-data.md).
+`SyntheticGameBoySaves.cs` writes parser-valid Red, Blue, and Yellow saves: PKHeX.Core creates a blank save, the helper adds the end markers of the party and current box lists that the detector checks, and PKHeX.Core writes the checksum. `Synthetic3dsSaves.cs` does the same for the Nintendo 3DS block table.
+
+The entries in `SyntheticSaveFixtures.cs` are shape fixtures, not parser-valid save files. Add format-valid synthetic sections and checksums when the corresponding parser is implemented. Do not replace them with copied save files; any external fixture requires provenance and redistribution-rights documentation under [the legal and data policy](../../../docs/legal-and-data.md).
 
 ## Provenance
 

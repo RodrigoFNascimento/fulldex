@@ -14,6 +14,8 @@ public sealed class GameFamilyPokedexesTests
         // Arrange
         var expected = new Dictionary<GameFamily, RegionalPokedex[]>
         {
+            [GameFamily.RedBlue] = [],
+            [GameFamily.Yellow] = [],
             [GameFamily.FireRedLeafGreen] = [RegionalPokedex.Kanto],
             [GameFamily.RubySapphireEmerald] = [RegionalPokedex.Hoenn],
             [GameFamily.DiamondPearl] = [RegionalPokedex.OriginalSinnoh],

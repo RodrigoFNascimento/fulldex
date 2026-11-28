@@ -6,12 +6,16 @@ namespace FullDex.Infrastructure;
 
 public sealed class PkhexSaveFileParser : ISaveFileParser
 {
+    private const int GameBoySaveLength = 0x8000;
     private const int GameBoyAdvanceSaveLength = 0x20000;
     private const int NintendoDsSaveLength = 0x80000;
     private const int XYSaveLength = 0x65600;
     private const int OmegaRubyAlphaSapphireSaveLength = 0x76000;
     private const int SunMoonSaveLength = 0x6BE00;
     private const int UltraSunUltraMoonSaveLength = 0x6CC00;
+
+    // Emulators can add a footer of 0x10, 0x2C, or 0x30 bytes after Game Boy save data, which PKHeX.Core reads past.
+    private static readonly int[] GameBoyEmulatorFooterLengths = [0x10, 0x2C, 0x30];
 
     public async ValueTask<SaveFileReadResult> ParseAsync(
         Stream saveFile,
@@ -21,7 +25,8 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
 
         using var buffer = new MemoryStream();
         await saveFile.CopyToAsync(buffer, cancellationToken);
-        if (buffer.Length is not GameBoyAdvanceSaveLength
+        if (!IsGameBoySaveLength(buffer.Length)
+            && buffer.Length is not GameBoyAdvanceSaveLength
             and not NintendoDsSaveLength
             and not XYSaveLength
             and not OmegaRubyAlphaSapphireSaveLength
@@ -39,6 +44,13 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         catch (ArgumentException exception)
         {
             throw new NotSupportedException("PKHeX.Core could not identify the save format.", exception);
+        }
+
+        // Pokémon Stadium saves have a type of their own, so only Red, Blue, and Yellow saves are SAV1.
+        if (parsedSave is SAV1 generationOneSave)
+        {
+            ValidateSave(generationOneSave);
+            return CreateReadResult(SaveFileKind.GameBoy, generationOneSave);
         }
 
         if (parsedSave is SAV3 generationThreeSave
@@ -88,6 +100,17 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         throw new NotSupportedException("The identified save format is not supported.");
     }
 
+    private static bool IsGameBoySaveLength(long length) =>
+        length == GameBoySaveLength || GameBoyEmulatorFooterLengths.Any(footer => length == GameBoySaveLength + footer);
+
+    private static void ValidateSave(SAV1 save)
+    {
+        if (!save.IsVersionValid() || !save.ChecksumsValid)
+        {
+            throw new InvalidDataException("The identified save file failed structural validation.");
+        }
+    }
+
     private static void ValidateSave(SAV3 save)
     {
         if (!save.IsVersionValid() || !save.ChecksumsValid)
@@ -128,6 +151,11 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         }
     }
 
+    private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV1 save)
+    {
+        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
+    }
+
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV3 save)
     {
         return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
@@ -160,6 +188,8 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
     /// <returns>The game family, or <see langword="null"/> when FullDex doesn't support the game.</returns>
     internal static GameFamily? GetFamily(SaveFile save) => save switch
     {
+        SAV1 { Version: GameVersion.YW } => GameFamily.Yellow,
+        SAV1 => GameFamily.RedBlue,
         SAV3FRLG => GameFamily.FireRedLeafGreen,
         SAV3RS or SAV3E => GameFamily.RubySapphireEmerald,
         SAV4DP => GameFamily.DiamondPearl,

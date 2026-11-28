@@ -20,6 +20,7 @@ internal static class SchematicRegionMaps
     /// <returns>The map, or <see langword="null"/> when FullDex has no map of the region.</returns>
     public static RegionMap? Create(GameFamily game) => game switch
     {
+        GameFamily.RedBlue or GameFamily.Yellow => CreateKanto(),
         GameFamily.FireRedLeafGreen => CreateKantoAndSeviiIslands(),
         GameFamily.RubySapphireEmerald => CreateHoenn(),
         GameFamily.DiamondPearl => CreateSinnoh(isPlatinum: false),
@@ -157,6 +158,18 @@ internal static class SchematicRegionMaps
         return map.Build(1106, 860);
     }
 
+    private static RegionMap CreateKanto()
+    {
+        var map = new Builder(scale: 4);
+
+        // Red, Blue, and Yellow have the same towns, places, and connections as FireRed and LeafGreen's Kanto, so they
+        // share its panel without the Sevii Islands. Their encounters use the same location numbers, and the Magikarp
+        // salesman in the Route 4 Pokémon Center lights up Route 4.
+        map.MoveOrigin(-36, -28);
+        DrawKanto(map, isGenerationOne: true);
+        return map.Build(164, 140);
+    }
+
     private static RegionMap CreateKantoAndSeviiIslands()
     {
         var map = new Builder(scale: 4);
@@ -168,67 +181,7 @@ internal static class SchematicRegionMaps
         // list.
         map.MoveOrigin(-36, -28);
 
-        // Kanto, west: Indigo Plateau down Route 23 to Viridian, and up to Pewter.
-        map.Line([123], (52, 60), (52, 100));                         // Route 23
-        map.Area([132], 52, 68);                                      // Victory Road
-        map.Line([122], (52, 100), (68, 100));                        // Route 22
-        map.Line([102], (68, 68), (68, 100));                         // Route 2
-        map.Area([131], 68, 76);                                      // Diglett's Cave, entrance from Route 2
-        map.Area([126], 68, 84);                                      // Viridian Forest
-
-        // Kanto, south-west: Viridian down to Pallet and Cinnabar, and across the sea to Fuchsia.
-        map.Line([101], (68, 100), (68, 124));                        // Route 1
-        map.Line([121], (68, 124), (68, 148));                        // Route 21
-        map.Line([120], (68, 148), (128, 148));                       // Route 20
-        map.Area([139], 100, 148);                                    // Seafoam Islands
-        map.Line([119], (128, 148), (128, 132));                      // Route 19
-
-        // Kanto, north: Pewter east to Cerulean, on to Bill's house, and to Rock Tunnel.
-        map.Line([103], (68, 68), (108, 68), (108, 60));              // Route 3
-        map.Area([127], 108, 60);                                     // Mt. Moon
-        map.Line([104], (108, 60), (148, 60));                        // Route 4
-        map.Line([124], (148, 60), (148, 44));                        // Route 24
-        map.Line([125], (148, 44), (168, 44));                        // Route 25
-        map.Line([109], (148, 60), (180, 60));                        // Route 9
-        map.Area([138], 180, 60);                                     // Rock Tunnel
-        map.Line([110], (180, 60), (180, 84));                        // Route 10
-        map.Area([142], 180, 68);                                     // Power Plant
-
-        // Kanto, middle: the roads around Saffron.
-        map.Line([105], (148, 60), (148, 84));                        // Route 5
-        map.Line([106], (148, 84), (148, 108));                       // Route 6
-        map.Line([107], (124, 84), (148, 84));                        // Route 7
-        map.Line([108], (148, 84), (180, 84));                        // Route 8
-
-        // Kanto, south-east: Vermilion and Lavender down to Fuchsia, and Cycling Road back to Celadon.
-        map.Line([111], (148, 108), (180, 108));                      // Route 11
-        map.Area([131], 156, 108);                                    // Diglett's Cave, entrance from Route 11
-        map.Line([112], (180, 84), (180, 124));                       // Route 12
-        map.Line([113], (180, 124), (156, 124));                      // Route 13
-        map.Line([114], (156, 124), (156, 132));                      // Route 14
-        map.Line([115], (156, 132), (128, 132));                      // Route 15
-        map.Line([116], (124, 84), (92, 84));                         // Route 16
-        map.Line([117], (92, 84), (92, 132));                         // Route 17
-        map.Line([118], (92, 132), (128, 132));                       // Route 18
-
-        // Kanto towns last, so they draw over the lines.
-        map.Town([97], 52, 60);                                       // Indigo Plateau
-        map.Town([90], 68, 68);                                       // Pewter City
-        map.Town([89], 68, 100);                                      // Viridian City
-        map.Town([88], 68, 124);                                      // Pallet Town
-        map.Town([96], 68, 148);                                      // Cinnabar Island
-        map.Town([91], 148, 60);                                      // Cerulean City
-        map.Town([98, 134], 148, 84);                                 // Saffron City, with Silph Co.
-        map.Town([92], 180, 84);                                      // Lavender Town
-        map.Town([93, 128], 148, 108);                                // Vermilion City, with the S.S. Anne
-        map.Town([94], 124, 84);                                      // Celadon City
-        map.Town([95], 128, 132);                                     // Fuchsia City
-
-        // Places inside a town's square on the town map, drawn after the towns so they stay visible.
-        map.Area([141], 152, 64);                                     // Cerulean Cave
-        map.Area([140], 184, 88);                                     // Pokémon Tower
-        map.Area([136], 132, 132);                                    // Safari Zone
-        map.Area([135], 72, 152);                                     // Pokémon Mansion
+        DrawKanto(map, isGenerationOne: false);
 
         // Sevii Islands, top right: One, Two, and Three Island.
         map.MoveOrigin(136, -44);
@@ -271,6 +224,76 @@ internal static class SchematicRegionMaps
         map.Town([148], 76, 100);                                     // Seven Island
 
         return map.Build(340, 248);
+    }
+
+    /// <summary>
+    /// Draws Kanto as the FireRed and LeafGreen town map shows it, at the map's current origin.
+    /// </summary>
+    /// <param name="map">The map to draw on.</param>
+    /// <param name="isGenerationOne">Whether the map is for Red, Blue, and Yellow, which add the Route 4 Pokémon Center.</param>
+    private static void DrawKanto(Builder map, bool isGenerationOne)
+    {
+        // Kanto, west: Indigo Plateau down Route 23 to Viridian, and up to Pewter.
+        map.Line([123], (52, 60), (52, 100));                         // Route 23
+        map.Area([132], 52, 68);                                      // Victory Road
+        map.Line([122], (52, 100), (68, 100));                        // Route 22
+        map.Line([102], (68, 68), (68, 100));                         // Route 2
+        map.Area([131], 68, 76);                                      // Diglett's Cave, entrance from Route 2
+        map.Area([126], 68, 84);                                      // Viridian Forest
+
+        // Kanto, south-west: Viridian down to Pallet and Cinnabar, and across the sea to Fuchsia.
+        map.Line([101], (68, 100), (68, 124));                        // Route 1
+        map.Line([121], (68, 124), (68, 148));                        // Route 21
+        map.Line([120], (68, 148), (128, 148));                       // Route 20
+        map.Area([139], 100, 148);                                    // Seafoam Islands
+        map.Line([119], (128, 148), (128, 132));                      // Route 19
+
+        // Kanto, north: Pewter east to Cerulean, on to Bill's house, and to Rock Tunnel.
+        map.Line([103], (68, 68), (108, 68), (108, 60));              // Route 3
+        map.Area([127], 108, 60);                                     // Mt. Moon
+        map.Line(isGenerationOne ? [104, 99] : [104], (108, 60), (148, 60)); // Route 4, with its Pokémon Center
+        map.Line([124], (148, 60), (148, 44));                        // Route 24
+        map.Line([125], (148, 44), (168, 44));                        // Route 25
+        map.Line([109], (148, 60), (180, 60));                        // Route 9
+        map.Area([138], 180, 60);                                     // Rock Tunnel
+        map.Line([110], (180, 60), (180, 84));                        // Route 10
+        map.Area([142], 180, 68);                                     // Power Plant
+
+        // Kanto, middle: the roads around Saffron.
+        map.Line([105], (148, 60), (148, 84));                        // Route 5
+        map.Line([106], (148, 84), (148, 108));                       // Route 6
+        map.Line([107], (124, 84), (148, 84));                        // Route 7
+        map.Line([108], (148, 84), (180, 84));                        // Route 8
+
+        // Kanto, south-east: Vermilion and Lavender down to Fuchsia, and Cycling Road back to Celadon.
+        map.Line([111], (148, 108), (180, 108));                      // Route 11
+        map.Area([131], 156, 108);                                    // Diglett's Cave, entrance from Route 11
+        map.Line([112], (180, 84), (180, 124));                       // Route 12
+        map.Line([113], (180, 124), (156, 124));                      // Route 13
+        map.Line([114], (156, 124), (156, 132));                      // Route 14
+        map.Line([115], (156, 132), (128, 132));                      // Route 15
+        map.Line([116], (124, 84), (92, 84));                         // Route 16
+        map.Line([117], (92, 84), (92, 132));                         // Route 17
+        map.Line([118], (92, 132), (128, 132));                       // Route 18
+
+        // Kanto towns last, so they draw over the lines.
+        map.Town([97], 52, 60);                                       // Indigo Plateau
+        map.Town([90], 68, 68);                                       // Pewter City
+        map.Town([89], 68, 100);                                      // Viridian City
+        map.Town([88], 68, 124);                                      // Pallet Town
+        map.Town([96], 68, 148);                                      // Cinnabar Island
+        map.Town([91], 148, 60);                                      // Cerulean City
+        map.Town([98, 134], 148, 84);                                 // Saffron City, with Silph Co.
+        map.Town([92], 180, 84);                                      // Lavender Town
+        map.Town([93, 128], 148, 108);                                // Vermilion City, with the S.S. Anne
+        map.Town([94], 124, 84);                                      // Celadon City
+        map.Town([95], 128, 132);                                     // Fuchsia City
+
+        // Places inside a town's square on the town map, drawn after the towns so they stay visible.
+        map.Area([141], 152, 64);                                     // Cerulean Cave
+        map.Area([140], 184, 88);                                     // Pokémon Tower
+        map.Area([136], 132, 132);                                    // Safari Zone
+        map.Area([135], 72, 152);                                     // Pokémon Mansion
     }
 
     private static RegionMap CreateHoenn()

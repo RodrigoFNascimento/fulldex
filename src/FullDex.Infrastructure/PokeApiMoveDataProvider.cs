@@ -156,6 +156,8 @@ public sealed class PokeApiMoveDataProvider : IMoveDataProvider
     // PokéAPI version group identifiers, which follow release order for the supported games.
     private static int[] GetVersionGroupIds(GameFamily game) => game switch
     {
+        GameFamily.RedBlue => [1],
+        GameFamily.Yellow => [2],
         GameFamily.FireRedLeafGreen => [7],
         GameFamily.RubySapphireEmerald => [5, 6],
         GameFamily.DiamondPearl => [8],

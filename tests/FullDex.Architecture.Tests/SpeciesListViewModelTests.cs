@@ -255,6 +255,24 @@ public sealed class SpeciesListViewModelTests
         Assert.Equal("21", viewModel.TotalText);
     }
 
+    /// <summary>Verifies that a Generation I species shows one Special row instead of Special Attack and Special Defense.</summary>
+    [Fact]
+    public void Single_special_stat_shows_one_special_row()
+    {
+        // Arrange
+        var stats = new SpeciesBaseStats(1, 2, 3, 4, 4, 6, HasSingleSpecial: true);
+
+        // Act
+        var viewModel = SpeciesStatsViewModel.FromBaseStats(stats, CultureInfo.InvariantCulture);
+
+        // Assert
+        Assert.Equal(
+            [UiText.HitPointsStat, UiText.AttackStat, UiText.DefenseStat, UiText.SpecialStat, UiText.SpeedStat],
+            viewModel.Stats.Select(row => row.Label));
+        Assert.Equal([1, 2, 3, 4, 6], viewModel.Stats.Select(row => row.Value));
+        Assert.Equal("16", viewModel.TotalText);
+    }
+
     /// <summary>Verifies that the type effectiveness groups follow the multiplier order and skip regular damage.</summary>
     [Fact]
     public void Type_effectiveness_groups_attacking_types_by_multiplier()

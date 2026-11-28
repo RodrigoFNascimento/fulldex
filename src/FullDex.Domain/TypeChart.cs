@@ -11,8 +11,9 @@ public sealed record TypeMatchup(PokemonType AttackingType, double Multiplier);
 /// Contains the type effectiveness rules of a generation.
 /// </summary>
 /// <remarks>
-/// Generations II to V share one chart. Generation VI added the Fairy type and made Steel take regular damage from
-/// Ghost and Dark, and Generation VII kept that chart.
+/// Generation I has no Steel or Dark types. In its chart Bug and Poison are super effective against each other, Ghost
+/// has no effect on Psychic, and Ice deals regular damage to Fire. Generations II to V share one chart. Generation VI
+/// added the Fairy type and made Steel take regular damage from Ghost and Dark, and Generation VII kept that chart.
 /// </remarks>
 public sealed class TypeChart
 {
@@ -159,6 +160,10 @@ public sealed class TypeChart
             [(PokemonType.Dark, PokemonType.Dark)] = NotVeryEffective
         };
 
+    private static readonly TypeChart GenerationOne = new(
+        GenerationsTwoToFiveTypes.Where(type => type is not (PokemonType.Steel or PokemonType.Dark)).ToArray(),
+        CreateGenerationOneMultipliers());
+
     private static readonly TypeChart GenerationsTwoToFive = new(GenerationsTwoToFiveTypes, GenerationsTwoToFiveMultipliers);
 
     private static readonly TypeChart GenerationsSixAndSeven = new(
@@ -179,11 +184,12 @@ public sealed class TypeChart
     /// <summary>
     /// Gets the type chart of a generation.
     /// </summary>
-    /// <param name="generation">The generation number, from 2 to 7.</param>
+    /// <param name="generation">The generation number, from 1 to 7.</param>
     /// <returns>The type chart of the generation.</returns>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the generation has no supported chart.</exception>
     public static TypeChart ForGeneration(int generation) => generation switch
     {
+        1 => GenerationOne,
         >= 2 and <= 5 => GenerationsTwoToFive,
         6 or 7 => GenerationsSixAndSeven,
         _ => throw new ArgumentOutOfRangeException(nameof(generation), generation, "The generation has no supported type chart.")
@@ -197,6 +203,7 @@ public sealed class TypeChart
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the game family isn't supported.</exception>
     public static TypeChart ForGame(GameFamily game) => game switch
     {
+        GameFamily.RedBlue or GameFamily.Yellow => GenerationOne,
         GameFamily.FireRedLeafGreen
             or GameFamily.RubySapphireEmerald
             or GameFamily.DiamondPearl
@@ -230,6 +237,19 @@ public sealed class TypeChart
                 attacking,
                 defendingTypes.Distinct().Aggregate(1.0, (product, defending) => product * GetMultiplier(attacking, defending))))
             .ToArray();
+    }
+
+    private static Dictionary<(PokemonType Attacking, PokemonType Defending), double> CreateGenerationOneMultipliers()
+    {
+        var multipliers = GenerationsTwoToFiveMultipliers
+            .Where(entry => entry.Key.Attacking is not (PokemonType.Steel or PokemonType.Dark)
+                && entry.Key.Defending is not (PokemonType.Steel or PokemonType.Dark))
+            .ToDictionary(entry => entry.Key, entry => entry.Value);
+        multipliers[(PokemonType.Bug, PokemonType.Poison)] = SuperEffective;
+        multipliers[(PokemonType.Poison, PokemonType.Bug)] = SuperEffective;
+        multipliers[(PokemonType.Ghost, PokemonType.Psychic)] = NoEffect;
+        multipliers.Remove((PokemonType.Ice, PokemonType.Fire));
+        return multipliers;
     }
 
     private static Dictionary<(PokemonType Attacking, PokemonType Defending), double> CreateGenerationSixMultipliers()

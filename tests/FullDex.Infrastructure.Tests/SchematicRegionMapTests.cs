@@ -17,6 +17,10 @@ public sealed class SchematicRegionMapTests
     /// </summary>
     public static TheoryData<GameFamily, int[]> MappedGames => new()
     {
+        // Every place with encounters in Red, Blue, and Yellow is on the map.
+        { GameFamily.RedBlue, [] },
+        { GameFamily.Yellow, [] },
+
         // Navel Rock and Birth Island, which no town map has a square for, and the in-game trades, which Generation III
         // gives the location number 254.
         { GameFamily.FireRedLeafGreen, [174, 187, 254] },

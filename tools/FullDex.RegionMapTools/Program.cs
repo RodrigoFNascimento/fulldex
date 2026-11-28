@@ -339,6 +339,8 @@ internal static class Program
 
     private static (byte Generation, GameVersion Version) GetGeneration(GameFamily game) => game switch
     {
+        GameFamily.RedBlue => (1, GameVersion.RD),
+        GameFamily.Yellow => (1, GameVersion.YW),
         GameFamily.FireRedLeafGreen => (3, GameVersion.FR),
         GameFamily.RubySapphireEmerald => (3, GameVersion.E),
         GameFamily.DiamondPearl => (4, GameVersion.D),

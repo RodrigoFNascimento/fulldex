@@ -27,12 +27,14 @@ public static class MoveCategoryRules
     /// <param name="damageClass">The move's own category, as Generation IV and later games define it.</param>
     /// <param name="type">The move's type in the save's generation, or <see langword="null"/> for a move without one, such as Curse before Generation V.</param>
     /// <returns>
-    /// The category. Generation III games set the category of a damaging move by its type, so Fire moves are special and
-    /// Fighting moves are physical. Later games use each move's own category.
+    /// The category. Generation I to III games set the category of a damaging move by its type, so Fire moves are special
+    /// and Fighting moves are physical. Later games use each move's own category.
     /// </returns>
     public static MoveCategory ForGame(GameFamily game, MoveCategory damageClass, PokemonType? type)
     {
-        if (damageClass == MoveCategory.Status || game is not (GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald) || type is null)
+        if (damageClass == MoveCategory.Status
+            || game is not (GameFamily.RedBlue or GameFamily.Yellow or GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald)
+            || type is null)
         {
             return damageClass;
         }

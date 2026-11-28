@@ -21,13 +21,14 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
     // A few requests at a time keep the first visit quick without flooding PokéAPI.
     private const int RequestLimit = 4;
 
-    // The earlier encounters-<number> files kept only the Game Boy Advance and Nintendo DS games, so the files that
-    // also keep the Nintendo 3DS games have a name of their own.
-    private const string EncountersCacheName = "encounters-v2";
+    // The earlier encounters-<number> files kept only the Game Boy Advance and Nintendo DS games, and the
+    // encounters-v2-<number> files didn't keep the Game Boy games, so the files that keep every supported game have a
+    // name of their own.
+    private const string EncountersCacheName = "encounters-v3";
 
     private static readonly string[] SupportedVersions =
     [
-        "ruby", "sapphire", "emerald", "firered", "leafgreen", "diamond", "pearl", "platinum", "heartgold", "soulsilver",
+        "red", "blue", "yellow", "ruby", "sapphire", "emerald", "firered", "leafgreen", "diamond", "pearl", "platinum", "heartgold", "soulsilver",
         "black", "white", "black-2", "white-2", "x", "y", "omega-ruby", "alpha-sapphire", "sun", "moon", "ultra-sun",
         "ultra-moon"
     ];
@@ -203,7 +204,7 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
     }
 
     /// <summary>
-    /// Reduces a PokéAPI <c>pokemon/{id}/encounters</c> response to the cached form, which keeps only the Generation III
+    /// Reduces a PokéAPI <c>pokemon/{id}/encounters</c> response to the cached form, which keeps only the encounters of the
     /// to VII encounters and the fields FullDex uses.
     /// </summary>
     /// <param name="json">The response body.</param>
@@ -613,6 +614,8 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
 
     private static string[] GetVersionNames(GameFamily game) => game switch
     {
+        GameFamily.RedBlue => ["red", "blue"],
+        GameFamily.Yellow => ["yellow"],
         GameFamily.FireRedLeafGreen => ["firered", "leafgreen"],
         GameFamily.RubySapphireEmerald => ["ruby", "sapphire", "emerald"],
         GameFamily.DiamondPearl => ["diamond", "pearl"],
@@ -629,7 +632,9 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
 
     private static string GetGenerationName(GameFamily game) => game switch
     {
-        GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => "generation-iii",
+        // PKHeX.Core numbers the Red, Blue, and Yellow areas like FireRed and LeafGreen, so their Generation III game
+        // indices match.
+        GameFamily.RedBlue or GameFamily.Yellow or GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => "generation-iii",
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => "generation-iv",
         GameFamily.BlackWhite or GameFamily.Black2White2 => "generation-v",
         GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => "generation-vi",

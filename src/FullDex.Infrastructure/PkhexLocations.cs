@@ -11,8 +11,10 @@ namespace FullDex.Infrastructure;
 /// Only the species' own wild encounters, one-time encounters and gifts, and in-game trades of the save's games are
 /// listed. Eggs, pre-evolutions, event distributions, and other games such as Pokémon Colosseum, the Pokéwalker, and the
 /// Entree Forest are left out, and so is the Friend Safari, whose Pokémon depend on the player's friends. The Sun and
-/// Moon tables don't tell walking, surfing, and fishing apart, so those slots are wild encounters. Area and game names
-/// come from the PKHeX.Core text of the requested language.
+/// Moon tables don't tell walking, surfing, and fishing apart, so those slots are wild encounters. Red, Blue, and Yellow
+/// encounters use the FireRed and LeafGreen location numbers, and their gifts, one-time encounters, and trades get their
+/// place from <see cref="GenerationOneLocations"/>. Area and game names come from the PKHeX.Core text of the requested
+/// language.
 /// </remarks>
 internal static class PkhexLocations
 {
@@ -74,7 +76,10 @@ internal static class PkhexLocations
                     && encounter is ILocation location
                     && GetMethod(encounter) is { } method)
                 {
-                    found.Add((location.Location, method, encounter.LevelMin, encounter.LevelMax, version));
+                    IReadOnlyList<ushort> places = generation == 1 && location.Location == 0
+                        ? GenerationOneLocations.Get(encounter, version)
+                        : [location.Location];
+                    found.AddRange(places.Select(place => (place, method, (int)encounter.LevelMin, (int)encounter.LevelMax, version)));
                 }
             }
         }
@@ -91,10 +96,18 @@ internal static class PkhexLocations
                     group.Max(item => item.LevelMax),
                     groupVersions.Length == versions.Length
                         ? []
-                        : versions.Where(groupVersions.Contains).Select(version => strings.gamelist[(int)version]).ToArray(),
+                        : versions.Where(groupVersions.Contains).Select(version => GetGameName(strings, version)).ToArray(),
                     group.Key.Location);
             })
             .ToArray();
+    }
+
+    // PKHeX.Core names international Blue "Blue [INT]/Green [JP]", because it shares a number with Japanese Green.
+    private static string GetGameName(GameStrings strings, GameVersion version)
+    {
+        var name = strings.gamelist[(int)version];
+        var regionStart = name.IndexOf(" [", StringComparison.Ordinal);
+        return version == GameVersion.GN && regionStart > 0 ? name[..regionStart] : name;
     }
 
     private static GameVersion[] GetVersions(GameFamily game, SaveGame? saveGame)
@@ -123,6 +136,9 @@ internal static class PkhexLocations
 
     private static GameVersion[] GetVersions(GameFamily game) => game switch
     {
+        // Japanese Blue, with its own encounters, isn't listed, because FullDex shows the international games.
+        GameFamily.RedBlue => [GameVersion.RD, GameVersion.GN],
+        GameFamily.Yellow => [GameVersion.YW],
         GameFamily.FireRedLeafGreen => [GameVersion.FR, GameVersion.LG],
         GameFamily.RubySapphireEmerald => [GameVersion.R, GameVersion.S, GameVersion.E],
         GameFamily.DiamondPearl => [GameVersion.D, GameVersion.P],
@@ -139,6 +155,7 @@ internal static class PkhexLocations
 
     private static byte GetGeneration(GameFamily game) => game switch
     {
+        GameFamily.RedBlue or GameFamily.Yellow => 1,
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => 5,
@@ -148,6 +165,7 @@ internal static class PkhexLocations
 
     private static PKM CreateEntity(byte generation, ushort species, byte form) => generation switch
     {
+        1 => new PK1 { Species = species },
         3 => new PK3 { Species = species },
         4 => new PK4 { Species = species },
         5 => new PK5 { Species = species },
@@ -157,6 +175,15 @@ internal static class PkhexLocations
 
     private static EncounterMethod? GetMethod(IEncounterable encounter) => encounter switch
     {
+        EncounterSlot1 slot => slot.Type switch
+        {
+            SlotType1.Grass => EncounterMethod.Walking,
+            SlotType1.Surf => EncounterMethod.Surfing,
+            SlotType1.Old_Rod => EncounterMethod.OldRod,
+            SlotType1.Good_Rod => EncounterMethod.GoodRod,
+            SlotType1.Super_Rod => EncounterMethod.SuperRod,
+            _ => null
+        },
         EncounterSlot3 slot => slot.Type switch
         {
             SlotType3.Grass => EncounterMethod.Walking,
@@ -208,9 +235,9 @@ internal static class PkhexLocations
         EncounterSlot7 slot => slot.Type == SlotType7.SOS ? EncounterMethod.Sos : EncounterMethod.Wild,
         EncounterStatic7 islandScan when IsIslandScan(islandScan) => EncounterMethod.IslandScan,
         EncounterStatic7 ultraSpace when UltraSpaceLocations.Contains(ultraSpace.Location) => EncounterMethod.UltraWormhole,
-        EncounterStatic3 or EncounterStatic4 or EncounterStatic5 or EncounterStatic5N or EncounterStatic6 or EncounterStatic7 =>
+        EncounterStatic1 or EncounterStatic3 or EncounterStatic4 or EncounterStatic5 or EncounterStatic5N or EncounterStatic6 or EncounterStatic7 =>
             EncounterMethod.Special,
-        EncounterTrade3 or EncounterTrade4PID or EncounterTrade5BW or EncounterTrade5B2W2 or EncounterTrade6 or EncounterTrade7 =>
+        EncounterTrade1 or EncounterTrade3 or EncounterTrade4PID or EncounterTrade5BW or EncounterTrade5B2W2 or EncounterTrade6 or EncounterTrade7 =>
             EncounterMethod.Trade,
         _ => null
     };

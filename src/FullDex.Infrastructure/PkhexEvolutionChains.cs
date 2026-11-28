@@ -79,6 +79,7 @@ internal static class PkhexEvolutionChains
 
     private static EvolutionTree GetTree(GameFamily game) => game switch
     {
+        GameFamily.RedBlue or GameFamily.Yellow => EvolutionTree.Evolves1,
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EvolutionTree.Evolves3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EvolutionTree.Evolves4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => EvolutionTree.Evolves5,
@@ -89,6 +90,7 @@ internal static class PkhexEvolutionChains
 
     private static EntityContext GetContext(GameFamily game) => game switch
     {
+        GameFamily.RedBlue or GameFamily.Yellow => EntityContext.Gen1,
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EntityContext.Gen3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EntityContext.Gen4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => EntityContext.Gen5,
@@ -98,6 +100,8 @@ internal static class PkhexEvolutionChains
 
     private static GameVersion GetVersion(GameFamily game) => game switch
     {
+        GameFamily.RedBlue => GameVersion.RB,
+        GameFamily.Yellow => GameVersion.YW,
         GameFamily.FireRedLeafGreen => GameVersion.FR,
         GameFamily.RubySapphireEmerald => GameVersion.E,
         GameFamily.DiamondPearl => GameVersion.D,

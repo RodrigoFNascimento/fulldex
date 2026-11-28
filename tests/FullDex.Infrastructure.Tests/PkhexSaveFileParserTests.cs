@@ -10,6 +10,107 @@ namespace FullDex.Infrastructure.Tests;
 /// </summary>
 public sealed class PkhexSaveFileParserTests
 {
+    /// <summary>Verifies that a Red, Blue, or Yellow save is read as a Game Boy save of its family, with its Pokédex progress.</summary>
+    /// <param name="isYellow">Whether the synthetic save is a Yellow save.</param>
+    /// <param name="expected">The game family the parser should report.</param>
+    [Theory]
+    [InlineData(false, GameFamily.RedBlue)]
+    [InlineData(true, GameFamily.Yellow)]
+    public async Task Reads_a_red_blue_or_yellow_save(bool isYellow, GameFamily expected)
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var save = SyntheticGameBoySaves.Create(isYellow);
+        save.SetSeen((ushort)Species.Pikachu, true);
+        save.SetCaught((ushort)Species.Pikachu, true);
+        save.SetSeen((ushort)Species.Mew, true);
+        await using var saveFile = new MemoryStream(SyntheticGameBoySaves.Write(save));
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(SaveFileKind.GameBoy, result.Kind);
+        Assert.Equal(expected, result.Family);
+        Assert.Null(result.Game);
+        Assert.Equal(151, result.Progress.TotalSpecies);
+        Assert.Equal([(int)Species.Pikachu, (int)Species.Mew], result.Progress.SeenSpecies.Order());
+        Assert.Equal([(int)Species.Pikachu], result.Progress.CaughtSpecies);
+    }
+
+    /// <summary>Verifies that a Game Boy save with an emulator's footer after the save data is read.</summary>
+    /// <param name="footerLength">The length of the footer.</param>
+    [Theory]
+    [InlineData(0x10)]
+    [InlineData(0x2C)]
+    [InlineData(0x30)]
+    public async Task Reads_a_red_or_blue_save_with_an_emulator_footer(int footerLength)
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = SyntheticGameBoySaves.Write(SyntheticGameBoySaves.Create(isYellow: false));
+        await using var saveFile = new MemoryStream([.. bytes, .. new byte[footerLength]]);
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(GameFamily.RedBlue, result.Family);
+    }
+
+    /// <summary>Verifies that a Red, Blue, or Yellow save whose checksum doesn't match is rejected as malformed.</summary>
+    [Fact]
+    public async Task Rejects_a_red_or_blue_save_with_an_invalid_checksum()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = SyntheticGameBoySaves.Write(SyntheticGameBoySaves.Create(isYellow: false));
+        bytes[0x2600] ^= 0xFF;
+        await using var saveFile = new MemoryStream(bytes);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<InvalidDataException>(exception);
+    }
+
+    /// <summary>Verifies that a Game Boy sized payload that isn't a save is rejected as unsupported.</summary>
+    [Fact]
+    public async Task Rejects_an_unidentified_game_boy_payload()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        await using var saveFile = new MemoryStream(new byte[0x8000]);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<NotSupportedException>(exception);
+    }
+
+    /// <summary>Verifies that a Game Boy save one byte too long or too short is rejected before detection.</summary>
+    /// <param name="lengthChange">The number of bytes added to or removed from the save.</param>
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public async Task Rejects_a_game_boy_save_of_the_wrong_size(int lengthChange)
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = SyntheticGameBoySaves.Write(SyntheticGameBoySaves.Create(isYellow: false));
+        await using var saveFile = new MemoryStream(new byte[bytes.Length + lengthChange]);
+        saveFile.Write(bytes, 0, Math.Min(bytes.Length, bytes.Length + lengthChange));
+        saveFile.Position = 0;
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<NotSupportedException>(exception);
+    }
+
     /// <summary>Verifies that a Black 2 or White 2 save reports the game recorded in its data.</summary>
     /// <param name="version">The game written into the synthetic save.</param>
     /// <param name="expected">The game the parser should report.</param>

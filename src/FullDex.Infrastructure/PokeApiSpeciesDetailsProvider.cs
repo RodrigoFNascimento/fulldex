@@ -186,6 +186,8 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
     /// <returns>The version names.</returns>
     internal static IReadOnlyList<string> GetVersions(GameFamily family) => family switch
     {
+        GameFamily.RedBlue => ["red", "blue"],
+        GameFamily.Yellow => ["yellow"],
         GameFamily.FireRedLeafGreen => ["firered", "leafgreen"],
         GameFamily.RubySapphireEmerald => ["ruby", "sapphire", "emerald"],
         GameFamily.DiamondPearl => ["diamond", "pearl"],
@@ -207,6 +209,7 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
     /// <returns>The generation number.</returns>
     internal static int GetGeneration(GameFamily family) => family switch
     {
+        GameFamily.RedBlue or GameFamily.Yellow => 1,
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => 5,

@@ -10,6 +10,12 @@ namespace FullDex.Domain;
 /// </remarks>
 public enum GameFamily
 {
+    /// <summary>Pokémon Red and Blue.</summary>
+    RedBlue,
+
+    /// <summary>Pokémon Yellow.</summary>
+    Yellow,
+
     /// <summary>Pokémon FireRed and LeafGreen.</summary>
     FireRedLeafGreen,
 
@@ -53,10 +59,14 @@ public static class GameFamilyPokedexes
     /// Gets the regional Pokédexes of a game family, in the order the games list them.
     /// </summary>
     /// <param name="family">The game family.</param>
-    /// <returns>The regional Pokédexes of the family. Each supported family has at least one.</returns>
+    /// <returns>
+    /// The regional Pokédexes of the family. Red, Blue, and Yellow have none, because their Kanto Pokédex numbers species
+    /// like the national one; every other supported family has at least one.
+    /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the game family isn't supported.</exception>
     public static IReadOnlyList<RegionalPokedex> GetRegionalPokedexes(this GameFamily family) => family switch
     {
+        GameFamily.RedBlue or GameFamily.Yellow => [],
         GameFamily.FireRedLeafGreen => [RegionalPokedex.Kanto],
         GameFamily.RubySapphireEmerald => [RegionalPokedex.Hoenn],
         GameFamily.DiamondPearl => [RegionalPokedex.OriginalSinnoh],

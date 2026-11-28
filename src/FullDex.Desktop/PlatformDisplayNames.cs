@@ -15,6 +15,7 @@ internal static class PlatformDisplayNames
     /// <returns>The localized platform name.</returns>
     public static string Get(SaveFileKind kind) => kind switch
     {
+        SaveFileKind.GameBoy => UiText.PlatformGameBoy,
         SaveFileKind.GameBoyAdvance => UiText.PlatformGameBoyAdvance,
         SaveFileKind.NintendoDs => UiText.PlatformNintendoDs,
         SaveFileKind.Nintendo3ds => UiText.PlatformNintendo3ds,

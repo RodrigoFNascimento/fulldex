@@ -197,7 +197,7 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
 
         // Assert
         Assert.Contains(handler.RequestedUris, uri => uri.AbsolutePath.EndsWith("/pokemon/rattata-alola/encounters", StringComparison.Ordinal));
-        Assert.True(File.Exists(Path.Combine(cacheDirectory, "encounters-v2-19-alola.json")));
+        Assert.True(File.Exists(Path.Combine(cacheDirectory, "encounters-v3-19-alola.json")));
     }
 
     /// <summary>Verifies that an Ultra Moon save gets only the Ultra Moon chances, matched by the Generation VII game index.</summary>
@@ -237,11 +237,11 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         Assert.Empty(handler.RequestedUris);
         Assert.DoesNotContain(
             "min_level",
-            await File.ReadAllTextAsync(Path.Combine(cacheDirectory, "encounters-v2-163.json"), TestContext.Current.CancellationToken),
+            await File.ReadAllTextAsync(Path.Combine(cacheDirectory, "encounters-v3-163.json"), TestContext.Current.CancellationToken),
             StringComparison.Ordinal);
         Assert.DoesNotContain(
             "\"sword\"",
-            await File.ReadAllTextAsync(Path.Combine(cacheDirectory, "encounters-v2-163.json"), TestContext.Current.CancellationToken),
+            await File.ReadAllTextAsync(Path.Combine(cacheDirectory, "encounters-v3-163.json"), TestContext.Current.CancellationToken),
             StringComparison.Ordinal);
     }
 

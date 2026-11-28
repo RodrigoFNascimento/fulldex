@@ -192,9 +192,63 @@ public sealed class TypeChartTests
         Assert.Same(TypeChart.ForGame(GameFamily.Black2White2), generationFive);
     }
 
+    /// <summary>Verifies that Red, Blue, and Yellow use the Generation I chart, which has no Steel or Dark types.</summary>
+    /// <param name="game">The Generation I game family.</param>
+    [Theory]
+    [InlineData(GameFamily.RedBlue)]
+    [InlineData(GameFamily.Yellow)]
+    public void Game_boy_games_use_the_generation_one_chart(GameFamily game)
+    {
+        // Arrange
+        var chart = TypeChart.ForGame(game);
+
+        // Act
+        var attackingTypes = chart.GetMatchupsAgainst([PokemonType.Normal]).Select(matchup => matchup.AttackingType).ToArray();
+
+        // Assert
+        Assert.Same(TypeChart.ForGeneration(1), chart);
+        Assert.Equal(15, attackingTypes.Length);
+        Assert.DoesNotContain(PokemonType.Steel, attackingTypes);
+        Assert.DoesNotContain(PokemonType.Dark, attackingTypes);
+    }
+
+    /// <summary>Verifies the matchups that Generation I has and later generations changed.</summary>
+    [Fact]
+    public void Generation_one_matchups_differ_from_generation_two()
+    {
+        // Arrange
+        var chart = TypeChart.ForGeneration(1);
+
+        // Act
+        var againstPoison = chart.GetMatchupsAgainst([PokemonType.Poison]);
+        var againstBug = chart.GetMatchupsAgainst([PokemonType.Bug]);
+        var againstPsychic = chart.GetMatchupsAgainst([PokemonType.Psychic]);
+        var againstFire = chart.GetMatchupsAgainst([PokemonType.Fire]);
+
+        // Assert
+        Assert.Equal(2, againstPoison.Single(matchup => matchup.AttackingType == PokemonType.Bug).Multiplier);
+        Assert.Equal(2, againstBug.Single(matchup => matchup.AttackingType == PokemonType.Poison).Multiplier);
+        Assert.Equal(0, againstPsychic.Single(matchup => matchup.AttackingType == PokemonType.Ghost).Multiplier);
+        Assert.Equal(1, againstFire.Single(matchup => matchup.AttackingType == PokemonType.Ice).Multiplier);
+    }
+
+    /// <summary>Verifies that the Generation I chart rejects a Steel-type species, because the type didn't exist yet.</summary>
+    [Fact]
+    public void Generation_one_rejects_steel_defender()
+    {
+        // Arrange
+        var chart = TypeChart.ForGeneration(1);
+
+        // Act
+        var exception = Record.Exception(() => chart.GetMatchupsAgainst([PokemonType.Steel]));
+
+        // Assert
+        Assert.IsType<ArgumentException>(exception);
+    }
+
     /// <summary>Verifies that a generation without a supported chart is rejected.</summary>
     [Theory]
-    [InlineData(1)]
+    [InlineData(0)]
     [InlineData(8)]
     public void Unsupported_generation_is_rejected(int generation)
     {

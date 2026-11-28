@@ -33,6 +33,7 @@
   <data name="SearchSpecies" xml:space="preserve"><value>Buscar por nombre o número</value></data>
   <data name="StateFilter" xml:space="preserve"><value>Filtrar por estado</value></data>
   <data name="NoMatchingSpecies" xml:space="preserve"><value>Ningún Pokémon coincide con la búsqueda.</value></data>
+  <data name="PlatformGameBoy" xml:space="preserve"><value>Game Boy</value></data>
   <data name="PlatformGameBoyAdvance" xml:space="preserve"><value>Game Boy Advance</value></data>
   <data name="PlatformNintendoDs" xml:space="preserve"><value>Nintendo DS</value></data>
   <data name="PlatformNintendo3ds" xml:space="preserve"><value>Nintendo 3DS</value></data>
@@ -94,6 +95,7 @@
   <data name="DefenseStat" xml:space="preserve"><value>Defensa</value></data>
   <data name="SpecialAttackStat" xml:space="preserve"><value>At. esp.</value></data>
   <data name="SpecialDefenseStat" xml:space="preserve"><value>Def. esp.</value></data>
+  <data name="SpecialStat" xml:space="preserve"><value>Especial</value></data>
   <data name="SpeedStat" xml:space="preserve"><value>Velocidad</value></data>
   <data name="BaseStatTotal" xml:space="preserve"><value>Total</value></data>
   <data name="AbilityLabel" xml:space="preserve"><value>Habilidad</value></data>

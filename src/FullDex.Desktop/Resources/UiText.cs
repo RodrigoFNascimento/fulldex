@@ -92,6 +92,9 @@ public static class UiText
     /// <summary>Gets the label of the Special Defense base stat.</summary>
     public static string SpecialDefenseStat => Get(nameof(SpecialDefenseStat));
 
+    /// <summary>Gets the label of the single Special base stat of Generation I games.</summary>
+    public static string SpecialStat => Get(nameof(SpecialStat));
+
     /// <summary>Gets the label of the Speed base stat.</summary>
     public static string SpeedStat => Get(nameof(SpeedStat));
 
@@ -268,6 +271,9 @@ public static class UiText
 
     /// <summary>Gets the Game Boy Advance platform name.</summary>
     public static string PlatformGameBoyAdvance => Get(nameof(PlatformGameBoyAdvance));
+
+    /// <summary>Gets the Game Boy platform name.</summary>
+    public static string PlatformGameBoy => Get(nameof(PlatformGameBoy));
 
     /// <summary>Gets the Nintendo DS platform name.</summary>
     public static string PlatformNintendoDs => Get(nameof(PlatformNintendoDs));

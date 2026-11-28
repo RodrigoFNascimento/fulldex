@@ -35,7 +35,7 @@ internal sealed class SpeciesStatsViewModel
     }
 
     /// <summary>
-    /// Gets the six base stats in the order the games list them.
+    /// Gets the base stats in the order the games list them: six, or five in Generation I games, which have one Special stat.
     /// </summary>
     public IReadOnlyList<SpeciesStatRow> Stats { get; }
 
@@ -62,13 +62,16 @@ internal sealed class SpeciesStatsViewModel
 
         SpeciesStatRow Row(string label, int value) => new(label, value, value.ToString(culture));
 
+        SpeciesStatRow[] special = stats.HasSingleSpecial
+            ? [Row(UiText.SpecialStat, stats.SpecialAttack)]
+            : [Row(UiText.SpecialAttackStat, stats.SpecialAttack), Row(UiText.SpecialDefenseStat, stats.SpecialDefense)];
+
         return new(
             [
                 Row(UiText.HitPointsStat, stats.HitPoints),
                 Row(UiText.AttackStat, stats.Attack),
                 Row(UiText.DefenseStat, stats.Defense),
-                Row(UiText.SpecialAttackStat, stats.SpecialAttack),
-                Row(UiText.SpecialDefenseStat, stats.SpecialDefense),
+                .. special,
                 Row(UiText.SpeedStat, stats.Speed)
             ],
             stats.Total.ToString(culture));

@@ -8,6 +8,9 @@ public enum SaveFileKind
     /// <summary>Indicates that the save-file platform is unknown.</summary>
     Unknown,
 
+    /// <summary>Indicates a Game Boy save file.</summary>
+    GameBoy,
+
     /// <summary>Indicates a Game Boy Advance save file.</summary>
     GameBoyAdvance,
 

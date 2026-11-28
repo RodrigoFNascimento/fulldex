@@ -12,7 +12,8 @@ namespace FullDex.Infrastructure;
 /// A game family can include games whose tables differ, such as Deoxys in FireRed and LeafGreen. The save
 /// doesn't say which of those games created it, so a value is left out when the tables disagree on it. A species
 /// with a regional form that the game marks as the local variant, such as Alolan Rattata in Sun and Moon, reads that
-/// form's entry.
+/// form's entry. Generation I games have no abilities, genders, eggs, effort values, or friendship, so that data is
+/// left out of their species, and their single Special stat fills both special stats.
 /// </remarks>
 public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
 {
@@ -21,7 +22,8 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
 
     /// <inheritdoc />
     public SpeciesBaseStats? GetBaseStats(int speciesId, GameFamily game) =>
-        GetAgreedValue(speciesId, game, info => new SpeciesBaseStats(info.HP, info.ATK, info.DEF, info.SPA, info.SPD, info.SPE));
+        GetAgreedValue(speciesId, game, info => new SpeciesBaseStats(
+            info.HP, info.ATK, info.DEF, info.SPA, info.SPD, info.SPE, HasSingleSpecial: IsGenerationOne(game)));
 
     /// <inheritdoc />
     public SpeciesTypes? GetTypes(int speciesId, GameFamily game) =>
@@ -29,26 +31,28 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
 
     /// <inheritdoc />
     public SpeciesAbilities? GetAbilities(int speciesId, GameFamily game) =>
-        GetAgreedValue(speciesId, game, ToAbilities);
+        IsGenerationOne(game) ? null : GetAgreedValue(speciesId, game, ToAbilities);
 
     /// <inheritdoc />
     public SpeciesTrainingData? GetTrainingData(int speciesId, GameFamily game) =>
         HasSpecies(speciesId, game)
             ? new SpeciesTrainingData(
                 GetAgreedNumber(speciesId, game, info => info.CatchRate),
-                GetAgreedValue(speciesId, game, info => new EffortValueYield(info.EV_HP, info.EV_ATK, info.EV_DEF, info.EV_SPA, info.EV_SPD, info.EV_SPE)),
+                IsGenerationOne(game)
+                    ? null
+                    : GetAgreedValue(speciesId, game, info => new EffortValueYield(info.EV_HP, info.EV_ATK, info.EV_DEF, info.EV_SPA, info.EV_SPD, info.EV_SPE)),
                 GetAgreedNumber(speciesId, game, info => info.BaseEXP),
                 GetAgreedNumber(speciesId, game, info => (LevelingRate)info.EXPGrowth),
-                GetAgreedNumber(speciesId, game, info => info.BaseFriendship))
+                IsGenerationOne(game) ? null : GetAgreedNumber(speciesId, game, info => info.BaseFriendship))
             : null;
 
     /// <inheritdoc />
     public GenderRatio? GetGenderRatio(int speciesId, GameFamily game) =>
-        GetAgreedValue(speciesId, game, info => GenderRatio.FromGameValue(info.Gender));
+        IsGenerationOne(game) ? null : GetAgreedValue(speciesId, game, info => GenderRatio.FromGameValue(info.Gender));
 
     /// <inheritdoc />
     public SpeciesBreedingData? GetBreedingData(int speciesId, GameFamily game) =>
-        HasSpecies(speciesId, game)
+        HasSpecies(speciesId, game) && !IsGenerationOne(game)
             ? new SpeciesBreedingData(
                 GetAgreedValue(speciesId, game, ToEggGroups),
                 GetAgreedNumber(speciesId, game, info => info.HatchCycles * GetStepsPerEggCycle(game)))
@@ -129,6 +133,10 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
             ? AlolanForm
             : (byte)0;
 
+    // Red, Blue, and Yellow have one Special stat, which PKHeX.Core returns as both special stats, and no abilities,
+    // genders, eggs, effort values, or friendship, although their tables return placeholder values for them.
+    private static bool IsGenerationOne(GameFamily game) => game is GameFamily.RedBlue or GameFamily.Yellow;
+
     private static bool HasSpecies(int speciesId, GameFamily game)
     {
         var tables = GetTables(game);
@@ -156,6 +164,8 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
 
     private static IPersonalTable[] GetTables(GameFamily game) => game switch
     {
+        GameFamily.RedBlue => [PersonalTable.RB],
+        GameFamily.Yellow => [PersonalTable.Y],
         GameFamily.FireRedLeafGreen => [PersonalTable.FR, PersonalTable.LG],
         GameFamily.RubySapphireEmerald => [PersonalTable.RS, PersonalTable.E],
         GameFamily.DiamondPearl => [PersonalTable.DP],
@@ -191,9 +201,38 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
 
     private static SpeciesTypes ToTypes(IPersonalInfo info)
     {
-        // PKHeX.Core numbers types in the games' order, which PokemonType follows. A single-type species repeats its type.
-        var primary = (PokemonType)info.Type1;
-        var secondary = (PokemonType)info.Type2;
+        // From Generation III on, PKHeX.Core numbers types in the games' order, which PokemonType follows. The Generation I
+        // tables keep the cartridge's own numbers. A single-type species repeats its type.
+        var primary = info is PersonalInfo1 ? FromGameBoyType(info.Type1) : (PokemonType)info.Type1;
+        var secondary = info is PersonalInfo1 ? FromGameBoyType(info.Type2) : (PokemonType)info.Type2;
         return new SpeciesTypes(primary, secondary == primary ? null : secondary);
     }
+
+    /// <summary>
+    /// Converts a type number of the Game Boy cartridges to a type.
+    /// </summary>
+    /// <param name="type">The cartridge's type number, for example 20 for Fire.</param>
+    /// <returns>The type.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when the number isn't a Game Boy type.</exception>
+    internal static PokemonType FromGameBoyType(byte type) => type switch
+    {
+        0 => PokemonType.Normal,
+        1 => PokemonType.Fighting,
+        2 => PokemonType.Flying,
+        3 => PokemonType.Poison,
+        4 => PokemonType.Ground,
+        5 => PokemonType.Rock,
+        7 => PokemonType.Bug,
+        8 => PokemonType.Ghost,
+        9 => PokemonType.Steel,
+        20 => PokemonType.Fire,
+        21 => PokemonType.Water,
+        22 => PokemonType.Grass,
+        23 => PokemonType.Electric,
+        24 => PokemonType.Psychic,
+        25 => PokemonType.Ice,
+        26 => PokemonType.Dragon,
+        27 => PokemonType.Dark,
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, "The number isn't a Game Boy type.")
+    };
 }
