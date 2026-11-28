@@ -14,6 +14,8 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     private Bitmap? sprite;
     private bool isRevealed;
     private int displayNumber;
+    private SpeciesProgressState progressState;
+    private bool isNewlyCaught;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SpeciesStateViewModel"/> class.
@@ -27,7 +29,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
         SpeciesId = speciesId;
         displayNumber = speciesId;
         Name = name;
-        ProgressState = progressState;
+        this.progressState = progressState;
         SpriteUrl = PokespriteAssetCatalog.GetRegularSpriteUrl(name, form);
     }
 
@@ -69,7 +71,12 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     /// <summary>
     /// Gets the progress state for the species.
     /// </summary>
-    public SpeciesProgressState ProgressState { get; }
+    public SpeciesProgressState ProgressState => progressState;
+
+    /// <summary>
+    /// Gets a value indicating whether the species was caught after the save was opened, which the list highlights.
+    /// </summary>
+    public bool IsNewlyCaught => isNewlyCaught;
 
     /// <summary>
     /// Gets the localized progress state for the species.
@@ -104,7 +111,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
         UiText.SpeciesAccessibleNameFormat,
         NumberText,
         ShowsIdentity ? Name : UiText.UnknownSpeciesAccessibleName,
-        State);
+        IsNewlyCaught ? UiText.NewlyCaught : State);
 
     /// <summary>
     /// Gets the URL of the regular PokéSprite asset, or <see langword="null"/> when the name has no asset.
@@ -154,5 +161,39 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
             OnPropertyChanged(nameof(DisplayName));
             OnPropertyChanged(nameof(AccessibleName));
         }
+    }
+
+    /// <summary>
+    /// Updates the progress state after the save is read again, and marks the species as newly caught when it wasn't caught before.
+    /// </summary>
+    /// <param name="state">The progress state in the save as it was read again.</param>
+    /// <returns><see langword="true"/> when the species became caught.</returns>
+    public bool UpdateProgressState(SpeciesProgressState state)
+    {
+        var becameCaught = state == SpeciesProgressState.Caught && progressState != SpeciesProgressState.Caught;
+        if (SetProperty(ref progressState, state, nameof(ProgressState)))
+        {
+            if (state != SpeciesProgressState.Caught)
+            {
+                isNewlyCaught = false;
+            }
+
+            OnPropertyChanged(nameof(State));
+            OnPropertyChanged(nameof(IsCaught));
+            OnPropertyChanged(nameof(IsSeenOnly));
+            OnPropertyChanged(nameof(IsNotSeen));
+            OnPropertyChanged(nameof(ShowsIdentity));
+            OnPropertyChanged(nameof(IsRevealedUnseen));
+            OnPropertyChanged(nameof(DisplayName));
+        }
+
+        if (becameCaught)
+        {
+            isNewlyCaught = true;
+        }
+
+        OnPropertyChanged(nameof(IsNewlyCaught));
+        OnPropertyChanged(nameof(AccessibleName));
+        return becameCaught;
     }
 }

@@ -70,6 +70,16 @@ FullDex remembers the local paths of the last five saves it read, the latest fir
 - When a missing save is chosen from the list, it's removed, and the status bar says why.
 - Paths are compared after `Path.GetFullPath`, case-insensitively on Windows and macOS, so a picked file and a remembered path that spell it differently, such as with `/` and `\` on Windows, are listed once.
 
+## Reloading a changed save
+
+While a save with a local path is open, FullDex watches its file. When an emulator writes the save, the list updates on its own, keeping the Pokédex view, search, state filter, selected species, and detail tab, and the status bar says the save was reloaded and how many species were newly caught.
+
+- Species caught since the save was opened show a gold "New" badge at the end of their row, and a screen reader announces them as newly caught. The badges stay through later reloads and clear when a save is opened.
+- Emulators may write the save in chunks, or write a temporary file and rename it over the save, so FullDex waits until the file has been quiet for half a second before reading it. A read that fails, because the file is locked or reads as malformed while it's being written, is retried quietly up to four times, a second apart. Only when every try fails does the status bar say so, and the list keeps the last version that could be read. No error banner appears.
+- A save of another game or platform, for example when the file was replaced, loads as a new save, without badges.
+
+`SaveFileWatcher` and `SaveFileReloader` in `src/FullDex.Desktop` do the watching and retrying, and `MainWindowViewModel.ReloadProgress` updates the list.
+
 ## Regional Pokédex
 
 When the save's game is known, the top bar shows a selector with National followed by each regional Pokédex of the game, for example National and Unova. A game with several regional Pokédexes, such as Kalos with Central, Coastal, and Mountain, gets one option for each. National is selected after each load.

@@ -13,6 +13,11 @@
   <data name="SaveFileNotFoundFormat" xml:space="preserve"><value>No se encontró {0}. Puede que se haya movido, cambiado de nombre o eliminado.</value></data>
   <data name="RecentSaveRemovedFormat" xml:space="preserve"><value>No se encontró {0}, así que se quitó de las partidas recientes.</value></data>
   <data name="SaveFileOpenFailedFormat" xml:space="preserve"><value>No se pudo abrir {0}. Cierra cualquier programa que lo esté usando e inténtalo de nuevo.</value></data>
+  <data name="NewlyCaught" xml:space="preserve"><value>Capturado hace poco</value></data>
+  <data name="NewBadge" xml:space="preserve"><value>Nuevo</value></data>
+  <data name="SaveReloadedFormat" xml:space="preserve"><value>{0} cambió y se volvió a cargar.</value></data>
+  <data name="SaveReloadedWithCatchesFormat" xml:space="preserve"><value>{0} cambió y se volvió a cargar: {1} capturados hace poco.</value></data>
+  <data name="SaveReloadFailedFormat" xml:space="preserve"><value>{0} cambió, pero no se pudo leer. La lista muestra la última versión que se pudo leer.</value></data>
   <data name="DragAndDropInstruction" xml:space="preserve"><value>o arrastra un archivo de guardado a cualquier lugar de esta ventana.</value></data>
   <data name="InitialStatus" xml:space="preserve"><value>Selecciona un archivo de guardado para comenzar.</value></data>
   <data name="ProgressSummary" xml:space="preserve"><value>Resumen del progreso</value></data>

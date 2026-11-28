@@ -257,11 +257,17 @@
 											   Classes="rowText"
 											   Classes.notSeen="{Binding IsNotSeen}"
 											   Text="{Binding NumberText}" />
-									<TextBlock Grid.Column="3"
-											   Classes="rowText"
-											   Classes.notSeen="{Binding IsNotSeen}"
-											   Text="{Binding DisplayName}"
-											   TextTrimming="CharacterEllipsis" />
+									<DockPanel Grid.Column="3">
+										<Border DockPanel.Dock="Right"
+												Classes="newBadge"
+												IsVisible="{Binding IsNewlyCaught}">
+											<TextBlock Text="{x:Static resources:UiText.NewBadge}" />
+										</Border>
+										<TextBlock Classes="rowText"
+												   Classes.notSeen="{Binding IsNotSeen}"
+												   Text="{Binding DisplayName}"
+												   TextTrimming="CharacterEllipsis" />
+									</DockPanel>
 								</Grid>
 							</Grid>
 						</DataTemplate>

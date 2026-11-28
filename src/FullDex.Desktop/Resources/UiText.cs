@@ -38,6 +38,21 @@ public static class UiText
     /// <summary>Gets the status shown when a save can't be opened, with a file name placeholder.</summary>
     public static string SaveFileOpenFailedFormat => Get(nameof(SaveFileOpenFailedFormat));
 
+    /// <summary>Gets the state announced for a species caught since the save was opened.</summary>
+    public static string NewlyCaught => Get(nameof(NewlyCaught));
+
+    /// <summary>Gets the badge text of a species caught since the save was opened.</summary>
+    public static string NewBadge => Get(nameof(NewBadge));
+
+    /// <summary>Gets the status shown after a changed save is reloaded, with a file name placeholder.</summary>
+    public static string SaveReloadedFormat => Get(nameof(SaveReloadedFormat));
+
+    /// <summary>Gets the status shown after a changed save is reloaded with new catches, with file name and count placeholders.</summary>
+    public static string SaveReloadedWithCatchesFormat => Get(nameof(SaveReloadedWithCatchesFormat));
+
+    /// <summary>Gets the status shown when a changed save can't be read, with a file name placeholder.</summary>
+    public static string SaveReloadFailedFormat => Get(nameof(SaveReloadFailedFormat));
+
     /// <summary>Gets the drag-and-drop instruction.</summary>
     public static string DragAndDropInstruction => Get(nameof(DragAndDropInstruction));
 

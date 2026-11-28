@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Input;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FullDex.Application;
 using FullDex.Desktop.Resources;
@@ -13,7 +14,15 @@ namespace FullDex.Desktop;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private const int SaveReloadAttempts = 4;
+    private static readonly TimeSpan SaveSettleDelay = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan SaveRetryDelay = TimeSpan.FromSeconds(1);
+
     private readonly SaveFileReader saveFileReader;
+    private SaveFileWatcher? saveWatcher;
+    private CancellationTokenSource? reloadCancellation;
+    private bool isReloading;
+    private bool isReloadPending;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MainWindow"/> class.
@@ -76,6 +85,16 @@ public partial class MainWindow : Window
         }
 
         return outcome.Succeeded;
+    }
+
+    /// <summary>
+    /// Stops watching the save when the window closes.
+    /// </summary>
+    /// <param name="e">The event data.</param>
+    protected override void OnClosed(EventArgs e)
+    {
+        StopWatchingSave();
+        base.OnClosed(e);
     }
 
     /// <summary>
@@ -337,9 +356,112 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (loaded && path is not null)
+        if (!loaded)
+        {
+            return;
+        }
+
+        StopWatchingSave();
+        if (path is not null)
         {
             ViewModel.RecentSaves.Remember(path);
+            StartWatchingSave(path);
+        }
+    }
+
+    private void StartWatchingSave(string path)
+    {
+        try
+        {
+            reloadCancellation = new CancellationTokenSource();
+            saveWatcher = new SaveFileWatcher(path, SaveSettleDelay, () => Dispatcher.UIThread.Post(() => _ = ReloadWatchedSaveAsync()));
+        }
+        catch (Exception exception) when (exception is IOException
+            or ArgumentException
+            or UnauthorizedAccessException
+            or PlatformNotSupportedException)
+        {
+            // Reloading is a convenience, so a folder that can't be watched only leaves it off.
+            StopWatchingSave();
+        }
+    }
+
+    private void StopWatchingSave()
+    {
+        saveWatcher?.Dispose();
+        saveWatcher = null;
+        reloadCancellation?.Cancel();
+        reloadCancellation?.Dispose();
+        reloadCancellation = null;
+    }
+
+    private async Task ReloadWatchedSaveAsync()
+    {
+        if (isReloading)
+        {
+            isReloadPending = true;
+            return;
+        }
+
+        isReloading = true;
+        try
+        {
+            do
+            {
+                isReloadPending = false;
+                if (saveWatcher is not { } watcher || reloadCancellation is not { } cancellation)
+                {
+                    return;
+                }
+
+                var path = watcher.Path;
+                var reloader = new SaveFileReloader(token => ReadSaveAsync(path, token), SaveReloadAttempts, SaveRetryDelay);
+                SaveFileReadResult? result;
+                try
+                {
+                    result = await reloader.ReloadAsync(cancellation.Token);
+                }
+                catch (OperationCanceledException)
+                {
+                    return;
+                }
+
+                if (saveWatcher != watcher)
+                {
+                    return;
+                }
+
+                var name = Path.GetFileName(path);
+                if (result is null)
+                {
+                    ViewModel.StatusMessage = string.Format(UiText.SaveReloadFailedFormat, name);
+                    continue;
+                }
+
+                var newlyCaught = ViewModel.ReloadProgress(result);
+                ViewModel.StatusMessage = newlyCaught > 0
+                    ? string.Format(UiText.SaveReloadedWithCatchesFormat, name, newlyCaught)
+                    : string.Format(UiText.SaveReloadedFormat, name);
+            }
+            while (isReloadPending);
+        }
+        finally
+        {
+            isReloading = false;
+        }
+    }
+
+    private async Task<SaveFileReadOutcome?> ReadSaveAsync(string path, CancellationToken cancellationToken)
+    {
+        try
+        {
+            // Share writes and deletes so the emulator can keep saving while FullDex reads.
+            await using var saveFile = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return await saveFileReader.ReadAsync(saveFile, cancellationToken);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            return null;
         }
     }
 }

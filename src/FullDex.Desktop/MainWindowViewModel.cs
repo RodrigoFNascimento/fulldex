@@ -22,6 +22,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SpeciesLearnset? selectedSpeciesLearnset;
     private CancellationTokenSource? speciesInfoCancellation;
     private GameFamily? saveFamily;
+    private SaveFileReadResult? loadedSave;
     private SaveGame? saveSingleGame;
     private SpeciesInfoViewModel selectedSpeciesInfo = SpeciesInfoViewModel.Unknown(CultureInfo.CurrentCulture);
     private SpeciesStatsViewModel? selectedSpeciesStats;
@@ -515,6 +516,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(result);
 
         var progress = result.Progress;
+        loadedSave = result;
         saveFamily = result.Family;
         saveSingleGame = result.Game;
         SetDiagnosticSummary(string.Empty);
@@ -537,6 +539,59 @@ internal sealed class MainWindowViewModel : ObservableObject
         unseenSpritesRequested = false;
         ApplyUnseenVisibility();
         _ = LoadSpritesAsync(rows.Where(row => !row.IsNotSeen), spriteLoadCancellation.Token);
+    }
+
+    /// <summary>
+    /// Updates the list after the loaded save is read again, keeping the view, search, filter, selection, and tab,
+    /// and highlights the species caught since the save was opened.
+    /// </summary>
+    /// <remarks>
+    /// A save of another game or platform, for example when the file was replaced, is shown as a new save instead.
+    /// </remarks>
+    /// <param name="result">The save as it was read again.</param>
+    /// <returns>The number of species caught since the previous read.</returns>
+    public int ReloadProgress(SaveFileReadResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+
+        if (loadedSave is not { } previous
+            || previous.Kind != result.Kind
+            || previous.Family != result.Family
+            || previous.Game != result.Game
+            || previous.Progress.TotalSpecies != result.Progress.TotalSpecies)
+        {
+            ShowProgress(result);
+            return 0;
+        }
+
+        loadedSave = result;
+        SetDiagnosticSummary(string.Empty);
+        var progress = result.Progress;
+        var newlyCaught = 0;
+        var newlySeen = new List<SpeciesStateViewModel>();
+        foreach (var row in Species)
+        {
+            var wasNotSeen = row.IsNotSeen;
+            if (row.UpdateProgressState(GetProgressState(progress, row.SpeciesId)))
+            {
+                newlyCaught++;
+            }
+
+            if (wasNotSeen && !row.IsNotSeen && row.Sprite is null)
+            {
+                newlySeen.Add(row);
+            }
+        }
+
+        UpdateSummaries();
+        ApplySearch();
+        RefreshSelectedSpeciesInfo();
+        if (spriteLoadCancellation is not null && newlySeen.Count > 0)
+        {
+            _ = LoadSpritesAsync(newlySeen, spriteLoadCancellation.Token);
+        }
+
+        return newlyCaught;
     }
 
     /// <summary>
@@ -564,22 +619,23 @@ internal sealed class MainWindowViewModel : ObservableObject
         var rows = new List<SpeciesStateViewModel>(progress.TotalSpecies);
         for (var speciesId = 1; speciesId <= progress.TotalSpecies; speciesId++)
         {
-            var state = progress.CaughtSpecies.Contains(speciesId)
-                ? SpeciesProgressState.Caught
-                : progress.SeenSpecies.Contains(speciesId)
-                    ? SpeciesProgressState.Seen
-                    : SpeciesProgressState.NotSeen;
-
             rows.Add(new SpeciesStateViewModel(
                 speciesId,
                 speciesNameProvider.GetName(speciesId)
                     ?? string.Format(UiText.SpeciesNameFormat, speciesId),
-                state,
+                GetProgressState(progress, speciesId),
                 getForm(speciesId)));
         }
 
         return rows;
     }
+
+    private static SpeciesProgressState GetProgressState(PokedexProgress progress, int speciesId) =>
+        progress.CaughtSpecies.Contains(speciesId)
+            ? SpeciesProgressState.Caught
+            : progress.SeenSpecies.Contains(speciesId)
+                ? SpeciesProgressState.Seen
+                : SpeciesProgressState.NotSeen;
 
     private void ApplyUnseenVisibility()
     {

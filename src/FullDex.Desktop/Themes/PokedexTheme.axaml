@@ -236,6 +236,19 @@
 		<Setter Property="Stroke" Value="{StaticResource PokedexSelectedTextBrush}" />
 	</Style>
 
+	<Style Selector="Border.newBadge">
+		<Setter Property="Background" Value="{StaticResource PokedexAccentBrush}" />
+		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="Padding" Value="6,1" />
+		<Setter Property="Margin" Value="8,0,24,0" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="Border.newBadge TextBlock">
+		<Setter Property="Foreground" Value="{StaticResource PokedexInkBrush}" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+
 	<Style Selector="Image.revealedUnseen">
 		<Setter Property="Opacity" Value="0.45" />
 	</Style>

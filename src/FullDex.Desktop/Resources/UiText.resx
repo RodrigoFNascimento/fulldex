@@ -13,6 +13,11 @@
   <data name="SaveFileNotFoundFormat" xml:space="preserve"><value>{0} wasn't found. It may have been moved, renamed, or deleted.</value></data>
   <data name="RecentSaveRemovedFormat" xml:space="preserve"><value>{0} wasn't found, so it was removed from the recent saves.</value></data>
   <data name="SaveFileOpenFailedFormat" xml:space="preserve"><value>{0} couldn't be opened. Close any program that's using it and try again.</value></data>
+  <data name="NewlyCaught" xml:space="preserve"><value>Newly caught</value></data>
+  <data name="NewBadge" xml:space="preserve"><value>New</value></data>
+  <data name="SaveReloadedFormat" xml:space="preserve"><value>{0} changed and was reloaded.</value></data>
+  <data name="SaveReloadedWithCatchesFormat" xml:space="preserve"><value>{0} changed and was reloaded: {1} newly caught.</value></data>
+  <data name="SaveReloadFailedFormat" xml:space="preserve"><value>{0} changed, but it couldn't be read. The list shows the last version that could be read.</value></data>
   <data name="DragAndDropInstruction" xml:space="preserve"><value>or drag and drop a save file anywhere in this window.</value></data>
   <data name="InitialStatus" xml:space="preserve"><value>Select a save file to begin.</value></data>
   <data name="ProgressSummary" xml:space="preserve"><value>Progress summary</value></data>
