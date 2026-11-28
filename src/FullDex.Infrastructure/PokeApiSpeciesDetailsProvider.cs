@@ -188,6 +188,8 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
     {
         GameFamily.RedBlue => ["red", "blue"],
         GameFamily.Yellow => ["yellow"],
+        GameFamily.GoldSilver => ["gold", "silver"],
+        GameFamily.Crystal => ["crystal"],
         GameFamily.FireRedLeafGreen => ["firered", "leafgreen"],
         GameFamily.RubySapphireEmerald => ["ruby", "sapphire", "emerald"],
         GameFamily.DiamondPearl => ["diamond", "pearl"],
@@ -210,6 +212,7 @@ public sealed partial class PokeApiSpeciesDetailsProvider : ISpeciesDetailsProvi
     internal static int GetGeneration(GameFamily family) => family switch
     {
         GameFamily.RedBlue or GameFamily.Yellow => 1,
+        GameFamily.GoldSilver or GameFamily.Crystal => 2,
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => 5,

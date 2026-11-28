@@ -11,6 +11,9 @@ public enum RegionalPokedex
     /// <summary>The Kanto Pokédex used by FireRed and LeafGreen.</summary>
     Kanto,
 
+    /// <summary>The original Johto Pokédex used by Gold, Silver, and Crystal.</summary>
+    OriginalJohto,
+
     /// <summary>The Hoenn Pokédex used by Ruby, Sapphire, and Emerald.</summary>
     Hoenn,
 

@@ -204,7 +204,9 @@ public sealed class TypeChart
     public static TypeChart ForGame(GameFamily game) => game switch
     {
         GameFamily.RedBlue or GameFamily.Yellow => GenerationOne,
-        GameFamily.FireRedLeafGreen
+        GameFamily.GoldSilver
+            or GameFamily.Crystal
+            or GameFamily.FireRedLeafGreen
             or GameFamily.RubySapphireEmerald
             or GameFamily.DiamondPearl
             or GameFamily.Platinum

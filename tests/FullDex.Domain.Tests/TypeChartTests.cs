@@ -212,6 +212,25 @@ public sealed class TypeChartTests
         Assert.DoesNotContain(PokemonType.Dark, attackingTypes);
     }
 
+    /// <summary>Verifies that Gold, Silver, and Crystal use the Generation II chart, which adds Steel and Dark.</summary>
+    /// <param name="game">The Generation II game family.</param>
+    [Theory]
+    [InlineData(GameFamily.GoldSilver)]
+    [InlineData(GameFamily.Crystal)]
+    public void Game_boy_color_games_use_the_generation_two_chart(GameFamily game)
+    {
+        // Arrange
+        var chart = TypeChart.ForGame(game);
+
+        // Act
+        var matchups = chart.GetMatchupsAgainst([PokemonType.Psychic]);
+
+        // Assert
+        Assert.Same(TypeChart.ForGeneration(2), chart);
+        Assert.Equal(2, matchups.Single(matchup => matchup.AttackingType == PokemonType.Ghost).Multiplier);
+        Assert.Equal(2, matchups.Single(matchup => matchup.AttackingType == PokemonType.Dark).Multiplier);
+    }
+
     /// <summary>Verifies the matchups that Generation I has and later generations changed.</summary>
     [Fact]
     public void Generation_one_matchups_differ_from_generation_two()

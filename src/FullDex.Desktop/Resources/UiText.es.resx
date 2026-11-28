@@ -34,6 +34,7 @@
   <data name="StateFilter" xml:space="preserve"><value>Filtrar por estado</value></data>
   <data name="NoMatchingSpecies" xml:space="preserve"><value>Ningún Pokémon coincide con la búsqueda.</value></data>
   <data name="PlatformGameBoy" xml:space="preserve"><value>Game Boy</value></data>
+  <data name="PlatformGameBoyColor" xml:space="preserve"><value>Game Boy Color</value></data>
   <data name="PlatformGameBoyAdvance" xml:space="preserve"><value>Game Boy Advance</value></data>
   <data name="PlatformNintendoDs" xml:space="preserve"><value>Nintendo DS</value></data>
   <data name="PlatformNintendo3ds" xml:space="preserve"><value>Nintendo 3DS</value></data>

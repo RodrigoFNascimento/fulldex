@@ -16,6 +16,8 @@ public sealed class GameFamilyPokedexesTests
         {
             [GameFamily.RedBlue] = [],
             [GameFamily.Yellow] = [],
+            [GameFamily.GoldSilver] = [RegionalPokedex.OriginalJohto],
+            [GameFamily.Crystal] = [RegionalPokedex.OriginalJohto],
             [GameFamily.FireRedLeafGreen] = [RegionalPokedex.Kanto],
             [GameFamily.RubySapphireEmerald] = [RegionalPokedex.Hoenn],
             [GameFamily.DiamondPearl] = [RegionalPokedex.OriginalSinnoh],

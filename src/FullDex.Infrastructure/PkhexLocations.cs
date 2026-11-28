@@ -13,7 +13,9 @@ namespace FullDex.Infrastructure;
 /// Entree Forest are left out, and so is the Friend Safari, whose Pokémon depend on the player's friends. The Sun and
 /// Moon tables don't tell walking, surfing, and fishing apart, so those slots are wild encounters. Red, Blue, and Yellow
 /// encounters use the FireRed and LeafGreen location numbers, and their gifts, one-time encounters, and trades get their
-/// place from <see cref="GenerationOneLocations"/>. Area and game names come from the PKHeX.Core text of the requested
+/// place from <see cref="GenerationOneLocations"/>. Gold, Silver, and Crystal trades and roaming Pokémon get their place
+/// from <see cref="GenerationTwoLocations"/>, and the Headbutt trees whose rarer Pokémon depend on the player's Trainer
+/// ID are left out. Area and game names come from the PKHeX.Core text of the requested
 /// language.
 /// </remarks>
 internal static class PkhexLocations
@@ -76,9 +78,12 @@ internal static class PkhexLocations
                     && encounter is ILocation location
                     && GetMethod(encounter) is { } method)
                 {
-                    IReadOnlyList<ushort> places = generation == 1 && location.Location == 0
-                        ? GenerationOneLocations.Get(encounter, version)
-                        : [location.Location];
+                    var places = generation switch
+                    {
+                        1 when location.Location == 0 => GenerationOneLocations.Get(encounter, version),
+                        2 => GenerationTwoLocations.Get(encounter) ?? [location.Location],
+                        _ => [location.Location]
+                    };
                     found.AddRange(places.Select(place => (place, method, (int)encounter.LevelMin, (int)encounter.LevelMax, version)));
                 }
             }
@@ -139,6 +144,8 @@ internal static class PkhexLocations
         // Japanese Blue, with its own encounters, isn't listed, because FullDex shows the international games.
         GameFamily.RedBlue => [GameVersion.RD, GameVersion.GN],
         GameFamily.Yellow => [GameVersion.YW],
+        GameFamily.GoldSilver => [GameVersion.GD, GameVersion.SI],
+        GameFamily.Crystal => [GameVersion.C],
         GameFamily.FireRedLeafGreen => [GameVersion.FR, GameVersion.LG],
         GameFamily.RubySapphireEmerald => [GameVersion.R, GameVersion.S, GameVersion.E],
         GameFamily.DiamondPearl => [GameVersion.D, GameVersion.P],
@@ -156,6 +163,7 @@ internal static class PkhexLocations
     private static byte GetGeneration(GameFamily game) => game switch
     {
         GameFamily.RedBlue or GameFamily.Yellow => 1,
+        GameFamily.GoldSilver or GameFamily.Crystal => 2,
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => 5,
@@ -166,6 +174,7 @@ internal static class PkhexLocations
     private static PKM CreateEntity(byte generation, ushort species, byte form) => generation switch
     {
         1 => new PK1 { Species = species },
+        2 => new PK2 { Species = species },
         3 => new PK3 { Species = species },
         4 => new PK4 { Species = species },
         5 => new PK5 { Species = species },
@@ -235,9 +244,24 @@ internal static class PkhexLocations
         EncounterSlot7 slot => slot.Type == SlotType7.SOS ? EncounterMethod.Sos : EncounterMethod.Wild,
         EncounterStatic7 islandScan when IsIslandScan(islandScan) => EncounterMethod.IslandScan,
         EncounterStatic7 ultraSpace when UltraSpaceLocations.Contains(ultraSpace.Location) => EncounterMethod.UltraWormhole,
-        EncounterStatic1 or EncounterStatic3 or EncounterStatic4 or EncounterStatic5 or EncounterStatic5N or EncounterStatic6 or EncounterStatic7 =>
+        EncounterSlot2 slot => slot.Type switch
+        {
+            SlotType2.Grass => EncounterMethod.Walking,
+            SlotType2.Surf => EncounterMethod.Surfing,
+            SlotType2.Old_Rod => EncounterMethod.OldRod,
+            SlotType2.Good_Rod => EncounterMethod.GoodRod,
+            SlotType2.Super_Rod => EncounterMethod.SuperRod,
+            SlotType2.Rock_Smash => EncounterMethod.RockSmash,
+            SlotType2.Headbutt => EncounterMethod.Headbutt,
+            SlotType2.BugContest => EncounterMethod.BugContest,
+            _ => null
+        },
+
+        // PKHeX.Core lists the Qwilfish and Remoraid that a phone call brings to Routes 32 and 44 as one-time encounters.
+        EncounterStatic2 { Species: (ushort)Species.Qwilfish or (ushort)Species.Remoraid } => EncounterMethod.Swarm,
+        EncounterStatic1 or EncounterStatic2 or EncounterStatic3 or EncounterStatic4 or EncounterStatic5 or EncounterStatic5N or EncounterStatic6 or EncounterStatic7 =>
             EncounterMethod.Special,
-        EncounterTrade1 or EncounterTrade3 or EncounterTrade4PID or EncounterTrade5BW or EncounterTrade5B2W2 or EncounterTrade6 or EncounterTrade7 =>
+        EncounterTrade1 or EncounterTrade2 or EncounterTrade3 or EncounterTrade4PID or EncounterTrade5BW or EncounterTrade5B2W2 or EncounterTrade6 or EncounterTrade7 =>
             EncounterMethod.Trade,
         _ => null
     };

@@ -41,7 +41,7 @@ internal sealed record PokedexViewOption(RegionalPokedex? Pokedex, string Label)
         RegionalPokedex.Kanto => UiText.RegionKanto,
         RegionalPokedex.Hoenn or RegionalPokedex.UpdatedHoenn => UiText.RegionHoenn,
         RegionalPokedex.OriginalSinnoh or RegionalPokedex.ExtendedSinnoh => UiText.RegionSinnoh,
-        RegionalPokedex.UpdatedJohto => UiText.RegionJohto,
+        RegionalPokedex.OriginalJohto or RegionalPokedex.UpdatedJohto => UiText.RegionJohto,
         RegionalPokedex.OriginalUnova or RegionalPokedex.UpdatedUnova => UiText.RegionUnova,
         RegionalPokedex.CentralKalos => UiText.RegionCentralKalos,
         RegionalPokedex.CoastalKalos => UiText.RegionCoastalKalos,

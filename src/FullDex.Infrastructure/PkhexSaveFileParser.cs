@@ -7,6 +7,7 @@ namespace FullDex.Infrastructure;
 public sealed class PkhexSaveFileParser : ISaveFileParser
 {
     private const int GameBoySaveLength = 0x8000;
+    private const int JapaneseGameBoyColorSaveLength = 0x10000;
     private const int GameBoyAdvanceSaveLength = 0x20000;
     private const int NintendoDsSaveLength = 0x80000;
     private const int XYSaveLength = 0x65600;
@@ -15,7 +16,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
     private const int UltraSunUltraMoonSaveLength = 0x6CC00;
 
     // Emulators can add a footer of 0x10, 0x2C, or 0x30 bytes after Game Boy save data, which PKHeX.Core reads past.
-    private static readonly int[] GameBoyEmulatorFooterLengths = [0x10, 0x2C, 0x30];
+    private static readonly int[] GameBoyFooterLengths = [0, 0x10, 0x2C, 0x30];
 
     public async ValueTask<SaveFileReadResult> ParseAsync(
         Stream saveFile,
@@ -51,6 +52,12 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         {
             ValidateSave(generationOneSave);
             return CreateReadResult(SaveFileKind.GameBoy, generationOneSave);
+        }
+
+        if (parsedSave is SAV2 generationTwoSave)
+        {
+            ValidateSave(generationTwoSave);
+            return CreateReadResult(SaveFileKind.GameBoyColor, generationTwoSave);
         }
 
         if (parsedSave is SAV3 generationThreeSave
@@ -100,10 +107,19 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         throw new NotSupportedException("The identified save format is not supported.");
     }
 
+    // Japanese and Korean Gold, Silver, and Crystal saves are twice as long as the other Game Boy saves.
     private static bool IsGameBoySaveLength(long length) =>
-        length == GameBoySaveLength || GameBoyEmulatorFooterLengths.Any(footer => length == GameBoySaveLength + footer);
+        GameBoyFooterLengths.Any(footer => length == GameBoySaveLength + footer || length == JapaneseGameBoyColorSaveLength + footer);
 
     private static void ValidateSave(SAV1 save)
+    {
+        if (!save.IsVersionValid() || !save.ChecksumsValid)
+        {
+            throw new InvalidDataException("The identified save file failed structural validation.");
+        }
+    }
+
+    private static void ValidateSave(SAV2 save)
     {
         if (!save.IsVersionValid() || !save.ChecksumsValid)
         {
@@ -156,6 +172,11 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
     }
 
+    private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV2 save)
+    {
+        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
+    }
+
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV3 save)
     {
         return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
@@ -190,6 +211,8 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
     {
         SAV1 { Version: GameVersion.YW } => GameFamily.Yellow,
         SAV1 => GameFamily.RedBlue,
+        SAV2 { Version: GameVersion.C } => GameFamily.Crystal,
+        SAV2 => GameFamily.GoldSilver,
         SAV3FRLG => GameFamily.FireRedLeafGreen,
         SAV3RS or SAV3E => GameFamily.RubySapphireEmerald,
         SAV4DP => GameFamily.DiamondPearl,

@@ -16,6 +16,7 @@ internal static class PlatformDisplayNames
     public static string Get(SaveFileKind kind) => kind switch
     {
         SaveFileKind.GameBoy => UiText.PlatformGameBoy,
+        SaveFileKind.GameBoyColor => UiText.PlatformGameBoyColor,
         SaveFileKind.GameBoyAdvance => UiText.PlatformGameBoyAdvance,
         SaveFileKind.NintendoDs => UiText.PlatformNintendoDs,
         SaveFileKind.Nintendo3ds => UiText.PlatformNintendo3ds,

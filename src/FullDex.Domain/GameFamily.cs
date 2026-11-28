@@ -16,6 +16,12 @@ public enum GameFamily
     /// <summary>Pokémon Yellow.</summary>
     Yellow,
 
+    /// <summary>Pokémon Gold and Silver.</summary>
+    GoldSilver,
+
+    /// <summary>Pokémon Crystal.</summary>
+    Crystal,
+
     /// <summary>Pokémon FireRed and LeafGreen.</summary>
     FireRedLeafGreen,
 
@@ -67,6 +73,7 @@ public static class GameFamilyPokedexes
     public static IReadOnlyList<RegionalPokedex> GetRegionalPokedexes(this GameFamily family) => family switch
     {
         GameFamily.RedBlue or GameFamily.Yellow => [],
+        GameFamily.GoldSilver or GameFamily.Crystal => [RegionalPokedex.OriginalJohto],
         GameFamily.FireRedLeafGreen => [RegionalPokedex.Kanto],
         GameFamily.RubySapphireEmerald => [RegionalPokedex.Hoenn],
         GameFamily.DiamondPearl => [RegionalPokedex.OriginalSinnoh],

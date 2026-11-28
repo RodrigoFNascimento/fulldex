@@ -14,7 +14,7 @@ namespace FullDex.Infrastructure;
 /// </remarks>
 internal static class PkhexLearnsets
 {
-    private const int GenerationOneTechnicalMachines = 50;
+    private const int GameBoyTechnicalMachines = 50;
     private const int GenerationFiveTechnicalMachines = 95;
     private const int GenerationSixTechnicalMachines = 100;
 
@@ -64,6 +64,7 @@ internal static class PkhexLearnsets
     private static EntityContext GetContext(GameFamily game) => game switch
     {
         GameFamily.RedBlue or GameFamily.Yellow => EntityContext.Gen1,
+        GameFamily.GoldSilver or GameFamily.Crystal => EntityContext.Gen2,
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EntityContext.Gen3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EntityContext.Gen4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => EntityContext.Gen5,
@@ -75,6 +76,8 @@ internal static class PkhexLearnsets
     {
         GameFamily.RedBlue => [GameVersion.RB],
         GameFamily.Yellow => [GameVersion.YW],
+        GameFamily.GoldSilver => [GameVersion.GS],
+        GameFamily.Crystal => [GameVersion.C],
         GameFamily.FireRedLeafGreen => [GameVersion.FR, GameVersion.LG],
         GameFamily.RubySapphireEmerald => [GameVersion.RS, GameVersion.E],
         GameFamily.DiamondPearl => [GameVersion.DP],
@@ -140,6 +143,8 @@ internal static class PkhexLearnsets
         {
             GameVersion.RB => LearnSource1RB.Instance,
             GameVersion.YW => LearnSource1YW.Instance,
+            GameVersion.GS => LearnSource2GS.Instance,
+            GameVersion.C => LearnSource2C.Instance,
             GameVersion.FR => LearnSource3FR.Instance,
             GameVersion.LG => LearnSource3LG.Instance,
             GameVersion.RS => LearnSource3RS.Instance,
@@ -158,6 +163,7 @@ internal static class PkhexLearnsets
         private PKM CreateEntity() => context switch
         {
             EntityContext.Gen1 => new PK1 { Species = species },
+            EntityContext.Gen2 => new PK2 { Species = species },
             EntityContext.Gen3 => new PK3 { Species = species },
             EntityContext.Gen4 => new PK4 { Species = species },
             EntityContext.Gen5 => new PK5 { Species = species },
@@ -216,8 +222,9 @@ internal static class PkhexLearnsets
 
             var (technical, hidden) = context switch
             {
-                // Generation I has fewer than 256 moves, so its machine table stores each move in one byte.
-                EntityContext.Gen1 => Split(move <= byte.MaxValue ? PersonalInfo1.MachineMoves.IndexOf((byte)move) : -1, GenerationOneTechnicalMachines),
+                // The Game Boy games have fewer than 256 moves, so their machine tables store each move in one byte.
+                EntityContext.Gen1 => Split(move <= byte.MaxValue ? PersonalInfo1.MachineMoves.IndexOf((byte)move) : -1, GameBoyTechnicalMachines),
+                EntityContext.Gen2 => Split(move <= byte.MaxValue ? PersonalInfo2.MachineMoves.IndexOf((byte)move) : -1, GameBoyTechnicalMachines),
                 EntityContext.Gen3 => (IndexOf(PersonalInfo3.MachineMovesTechnical, move), IndexOf(PersonalInfo3.MachineMovesHidden, move)),
                 EntityContext.Gen4 => (
                     IndexOf(PersonalInfo4.MachineMovesTechnical, move),

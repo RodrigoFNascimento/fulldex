@@ -4,16 +4,17 @@ FullDex is a cross-platform .NET desktop application for examining Pokédex prog
 
 ## Project status
 
-FullDex reads saves from the mainline Generation I games and the Generation III to VII games, and shows their Pokédex progress:
+FullDex reads saves from the mainline Generation I to VII games and shows their Pokédex progress:
 
 | Platform | Games |
 | --- | --- |
 | Game Boy | Red and Blue, Yellow |
+| Game Boy Color | Gold and Silver, Crystal |
 | Game Boy Advance | Ruby and Sapphire, Emerald, FireRed and LeafGreen |
 | Nintendo DS | Diamond and Pearl, Platinum, HeartGold and SoulSilver, Black and White, Black 2 and White 2 |
 | Nintendo 3DS | X and Y, Omega Ruby and Alpha Sapphire, Sun and Moon, Ultra Sun and Ultra Moon |
 
-See [Game Boy save support](docs/gb-save-support.md), [GBA save support](docs/gba-save-support.md), [Nintendo DS save support](docs/nds-save-support.md), and [Nintendo 3DS save support](docs/3ds-save-support.md) for the detection and validation rules, and for how to get a save from a Game Boy cartridge, an emulator, or a Nintendo 3DS. Support for Gold, Silver, and Crystal is planned in the [roadmap](docs/roadmap.md#game-boy-and-game-boy-color-games).
+See [Game Boy save support](docs/gb-save-support.md), [GBA save support](docs/gba-save-support.md), [Nintendo DS save support](docs/nds-save-support.md), and [Nintendo 3DS save support](docs/3ds-save-support.md) for the detection and validation rules, and for how to get a save from a Game Boy cartridge, an emulator, or a Nintendo 3DS.
 
 ## Features
 

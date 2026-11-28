@@ -158,6 +158,8 @@ public sealed class PokeApiMoveDataProvider : IMoveDataProvider
     {
         GameFamily.RedBlue => [1],
         GameFamily.Yellow => [2],
+        GameFamily.GoldSilver => [3],
+        GameFamily.Crystal => [4],
         GameFamily.FireRedLeafGreen => [7],
         GameFamily.RubySapphireEmerald => [5, 6],
         GameFamily.DiamondPearl => [8],

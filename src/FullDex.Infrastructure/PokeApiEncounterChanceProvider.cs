@@ -28,7 +28,7 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
 
     private static readonly string[] SupportedVersions =
     [
-        "red", "blue", "yellow", "ruby", "sapphire", "emerald", "firered", "leafgreen", "diamond", "pearl", "platinum", "heartgold", "soulsilver",
+        "red", "blue", "yellow", "gold", "silver", "crystal", "ruby", "sapphire", "emerald", "firered", "leafgreen", "diamond", "pearl", "platinum", "heartgold", "soulsilver",
         "black", "white", "black-2", "white-2", "x", "y", "omega-ruby", "alpha-sapphire", "sun", "moon", "ultra-sun",
         "ultra-moon"
     ];
@@ -616,6 +616,8 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
     {
         GameFamily.RedBlue => ["red", "blue"],
         GameFamily.Yellow => ["yellow"],
+        GameFamily.GoldSilver => ["gold", "silver"],
+        GameFamily.Crystal => ["crystal"],
         GameFamily.FireRedLeafGreen => ["firered", "leafgreen"],
         GameFamily.RubySapphireEmerald => ["ruby", "sapphire", "emerald"],
         GameFamily.DiamondPearl => ["diamond", "pearl"],
@@ -635,6 +637,7 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
         // PKHeX.Core numbers the Red, Blue, and Yellow areas like FireRed and LeafGreen, so their Generation III game
         // indices match.
         GameFamily.RedBlue or GameFamily.Yellow or GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => "generation-iii",
+        GameFamily.GoldSilver or GameFamily.Crystal => "generation-ii",
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => "generation-iv",
         GameFamily.BlackWhite or GameFamily.Black2White2 => "generation-v",
         GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => "generation-vi",

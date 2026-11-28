@@ -65,6 +65,7 @@ public sealed class PokeApiRegionalPokedexProvider : IRegionalPokedexProvider
     internal static string GetSlug(RegionalPokedex pokedex) => pokedex switch
     {
         RegionalPokedex.Kanto => "kanto",
+        RegionalPokedex.OriginalJohto => "original-johto",
         RegionalPokedex.Hoenn => "hoenn",
         RegionalPokedex.OriginalSinnoh => "original-sinnoh",
         RegionalPokedex.ExtendedSinnoh => "extended-sinnoh",

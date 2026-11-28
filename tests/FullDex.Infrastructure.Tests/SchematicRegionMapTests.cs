@@ -21,6 +21,10 @@ public sealed class SchematicRegionMapTests
         { GameFamily.RedBlue, [] },
         { GameFamily.Yellow, [] },
 
+        // Every place with encounters in Gold, Silver, and Crystal is on the map.
+        { GameFamily.GoldSilver, [] },
+        { GameFamily.Crystal, [] },
+
         // Navel Rock and Birth Island, which no town map has a square for, and the in-game trades, which Generation III
         // gives the location number 254.
         { GameFamily.FireRedLeafGreen, [174, 187, 254] },

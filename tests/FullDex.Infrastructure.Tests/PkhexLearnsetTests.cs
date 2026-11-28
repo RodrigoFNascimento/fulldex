@@ -201,6 +201,7 @@ public sealed class PkhexLearnsetTests
     private static int GetSpeciesCount(GameFamily game) => game switch
     {
         GameFamily.RedBlue or GameFamily.Yellow => 151,
+        GameFamily.GoldSilver or GameFamily.Crystal => 251,
         GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 386,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 493,
         GameFamily.BlackWhite or GameFamily.Black2White2 => 649,

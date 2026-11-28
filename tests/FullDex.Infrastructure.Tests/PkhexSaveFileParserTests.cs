@@ -111,6 +111,86 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<NotSupportedException>(exception);
     }
 
+    /// <summary>Verifies that a Gold, Silver, or Crystal save is read as a Game Boy Color save of its family.</summary>
+    /// <param name="isCrystal">Whether the synthetic save is a Crystal save.</param>
+    /// <param name="expected">The game family the parser should report.</param>
+    [Theory]
+    [InlineData(false, GameFamily.GoldSilver)]
+    [InlineData(true, GameFamily.Crystal)]
+    public async Task Reads_a_gold_silver_or_crystal_save(bool isCrystal, GameFamily expected)
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var save = SyntheticGameBoySaves.CreateGameBoyColor(isCrystal);
+        save.SetSeen((ushort)Species.Chikorita, true);
+        save.SetCaught((ushort)Species.Chikorita, true);
+        save.SetSeen((ushort)Species.Celebi, true);
+        await using var saveFile = new MemoryStream(SyntheticGameBoySaves.Write(save));
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(SaveFileKind.GameBoyColor, result.Kind);
+        Assert.Equal(expected, result.Family);
+        Assert.Null(result.Game);
+        Assert.Equal(251, result.Progress.TotalSpecies);
+        Assert.Equal([(int)Species.Chikorita, (int)Species.Celebi], result.Progress.SeenSpecies.Order());
+        Assert.Equal([(int)Species.Chikorita], result.Progress.CaughtSpecies);
+    }
+
+    /// <summary>Verifies that a Gold, Silver, or Crystal save with an emulator's real-time clock footer is read.</summary>
+    /// <param name="footerLength">The length of the footer.</param>
+    [Theory]
+    [InlineData(0x10)]
+    [InlineData(0x2C)]
+    [InlineData(0x30)]
+    public async Task Reads_a_crystal_save_with_an_emulator_footer(int footerLength)
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = SyntheticGameBoySaves.Write(SyntheticGameBoySaves.CreateGameBoyColor(isCrystal: true));
+        await using var saveFile = new MemoryStream([.. bytes, .. new byte[footerLength]]);
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(GameFamily.Crystal, result.Family);
+    }
+
+    /// <summary>Verifies that a Gold, Silver, or Crystal save whose checksum doesn't match is rejected as malformed.</summary>
+    [Fact]
+    public async Task Rejects_a_gold_or_silver_save_with_an_invalid_checksum()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = SyntheticGameBoySaves.Write(SyntheticGameBoySaves.CreateGameBoyColor(isCrystal: false));
+        bytes[0x2100] ^= 0xFF;
+        await using var saveFile = new MemoryStream(bytes);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<InvalidDataException>(exception);
+    }
+
+    /// <summary>Verifies that a Japanese-sized Game Boy Color payload that isn't a save is rejected as unsupported.</summary>
+    [Fact]
+    public async Task Rejects_an_unidentified_japanese_game_boy_color_payload()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        await using var saveFile = new MemoryStream(new byte[0x10000]);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<NotSupportedException>(exception);
+    }
+
     /// <summary>Verifies that a Black 2 or White 2 save reports the game recorded in its data.</summary>
     /// <param name="version">The game written into the synthetic save.</param>
     /// <param name="expected">The game the parser should report.</param>

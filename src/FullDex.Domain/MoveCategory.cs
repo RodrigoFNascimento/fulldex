@@ -33,7 +33,12 @@ public static class MoveCategoryRules
     public static MoveCategory ForGame(GameFamily game, MoveCategory damageClass, PokemonType? type)
     {
         if (damageClass == MoveCategory.Status
-            || game is not (GameFamily.RedBlue or GameFamily.Yellow or GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald)
+            || game is not (GameFamily.RedBlue
+                or GameFamily.Yellow
+                or GameFamily.GoldSilver
+                or GameFamily.Crystal
+                or GameFamily.FireRedLeafGreen
+                or GameFamily.RubySapphireEmerald)
             || type is null)
         {
             return damageClass;

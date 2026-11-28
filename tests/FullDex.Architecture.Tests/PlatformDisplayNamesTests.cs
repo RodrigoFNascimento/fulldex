@@ -17,6 +17,7 @@ public sealed class PlatformDisplayNamesTests
     [InlineData(nameof(SaveFileKind.GameBoyAdvance), "Game Boy Advance")]
     [InlineData(nameof(SaveFileKind.NintendoDs), "Nintendo DS")]
     [InlineData(nameof(SaveFileKind.GameBoy), "Game Boy")]
+    [InlineData(nameof(SaveFileKind.GameBoyColor), "Game Boy Color")]
     [InlineData(nameof(SaveFileKind.Nintendo3ds), "Nintendo 3DS")]
     [InlineData(nameof(SaveFileKind.Unknown), "Unknown platform")]
     public void Platform_has_readable_name(string kindName, string expectedName)

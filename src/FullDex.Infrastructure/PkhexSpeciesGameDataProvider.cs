@@ -12,8 +12,9 @@ namespace FullDex.Infrastructure;
 /// A game family can include games whose tables differ, such as Deoxys in FireRed and LeafGreen. The save
 /// doesn't say which of those games created it, so a value is left out when the tables disagree on it. A species
 /// with a regional form that the game marks as the local variant, such as Alolan Rattata in Sun and Moon, reads that
-/// form's entry. Generation I games have no abilities, genders, eggs, effort values, or friendship, so that data is
-/// left out of their species, and their single Special stat fills both special stats.
+/// form's entry. Game Boy games have no abilities or effort values, and Generation I games also have no genders, eggs,
+/// or friendship, so that data is left out of their species. The Generation I single Special stat fills both special
+/// stats.
 /// </remarks>
 public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
 {
@@ -31,14 +32,14 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
 
     /// <inheritdoc />
     public SpeciesAbilities? GetAbilities(int speciesId, GameFamily game) =>
-        IsGenerationOne(game) ? null : GetAgreedValue(speciesId, game, ToAbilities);
+        IsGameBoy(game) ? null : GetAgreedValue(speciesId, game, ToAbilities);
 
     /// <inheritdoc />
     public SpeciesTrainingData? GetTrainingData(int speciesId, GameFamily game) =>
         HasSpecies(speciesId, game)
             ? new SpeciesTrainingData(
                 GetAgreedNumber(speciesId, game, info => info.CatchRate),
-                IsGenerationOne(game)
+                IsGameBoy(game)
                     ? null
                     : GetAgreedValue(speciesId, game, info => new EffortValueYield(info.EV_HP, info.EV_ATK, info.EV_DEF, info.EV_SPA, info.EV_SPD, info.EV_SPE)),
                 GetAgreedNumber(speciesId, game, info => info.BaseEXP),
@@ -62,10 +63,10 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
     /// Gets the number of steps in one egg cycle in the games of a family.
     /// </summary>
     /// <param name="game">The family of the save's game.</param>
-    /// <returns>256 in Generation III, 255 in Generation IV, and 257 from Generation V on.</returns>
+    /// <returns>256 in Generations II and III, 255 in Generation IV, and 257 from Generation V on.</returns>
     internal static int GetStepsPerEggCycle(GameFamily game) => game switch
     {
-        GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 256,
+        GameFamily.GoldSilver or GameFamily.Crystal or GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => 256,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => 255,
         GameFamily.BlackWhite
             or GameFamily.Black2White2
@@ -133,9 +134,14 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
             ? AlolanForm
             : (byte)0;
 
-    // Red, Blue, and Yellow have one Special stat, which PKHeX.Core returns as both special stats, and no abilities,
-    // genders, eggs, effort values, or friendship, although their tables return placeholder values for them.
+    // Red, Blue, and Yellow have one Special stat, which PKHeX.Core returns as both special stats, and no genders, eggs,
+    // or friendship, although their tables return placeholder values for them.
     private static bool IsGenerationOne(GameFamily game) => game is GameFamily.RedBlue or GameFamily.Yellow;
+
+    // The Game Boy games have no abilities, and their effort value fields hold the base stats, which these games use as
+    // stat experience.
+    private static bool IsGameBoy(GameFamily game) =>
+        IsGenerationOne(game) || game is GameFamily.GoldSilver or GameFamily.Crystal;
 
     private static bool HasSpecies(int speciesId, GameFamily game)
     {
@@ -166,6 +172,8 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
     {
         GameFamily.RedBlue => [PersonalTable.RB],
         GameFamily.Yellow => [PersonalTable.Y],
+        GameFamily.GoldSilver => [PersonalTable.GS],
+        GameFamily.Crystal => [PersonalTable.C],
         GameFamily.FireRedLeafGreen => [PersonalTable.FR, PersonalTable.LG],
         GameFamily.RubySapphireEmerald => [PersonalTable.RS, PersonalTable.E],
         GameFamily.DiamondPearl => [PersonalTable.DP],
@@ -201,10 +209,11 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
 
     private static SpeciesTypes ToTypes(IPersonalInfo info)
     {
-        // From Generation III on, PKHeX.Core numbers types in the games' order, which PokemonType follows. The Generation I
+        // From Generation III on, PKHeX.Core numbers types in the games' order, which PokemonType follows. The Game Boy
         // tables keep the cartridge's own numbers. A single-type species repeats its type.
-        var primary = info is PersonalInfo1 ? FromGameBoyType(info.Type1) : (PokemonType)info.Type1;
-        var secondary = info is PersonalInfo1 ? FromGameBoyType(info.Type2) : (PokemonType)info.Type2;
+        var isGameBoy = info is PersonalInfo1 or PersonalInfo2;
+        var primary = isGameBoy ? FromGameBoyType(info.Type1) : (PokemonType)info.Type1;
+        var secondary = isGameBoy ? FromGameBoyType(info.Type2) : (PokemonType)info.Type2;
         return new SpeciesTypes(primary, secondary == primary ? null : secondary);
     }
 

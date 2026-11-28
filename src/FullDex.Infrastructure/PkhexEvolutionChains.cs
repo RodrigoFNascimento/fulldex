@@ -9,7 +9,10 @@ namespace FullDex.Infrastructure;
 /// Builds evolution families from the evolution tables bundled with PKHeX.Core.
 /// </summary>
 /// <remarks>
-/// Each generation has its own table. A method that the save's game can't perform is left out, along with the
+/// Each generation has its own table, except Gold, Silver, and Crystal: the PKHeX.Core Generation II table lists
+/// friendship, time-of-day, held-item, and stat evolutions as plain levels or trades, so those games read the Generation
+/// III table, whose methods for the first 251 species are the same as Generation II's. A method that the save's game
+/// can't perform is left out, along with the
 /// species only that method reaches: Beauty in FireRed and LeafGreen, and the Mt. Coronet, Moss Rock, and Ice Rock
 /// methods in HeartGold and SoulSilver. The Generation VI table lists Sliggoo's evolution as a plain level, so FullDex
 /// adds the rain it needs. Each species follows the form the game shows, so Alolan Meowth evolves with friendship in Sun
@@ -49,9 +52,15 @@ internal static class PkhexEvolutionChains
         }
 
         var tree = GetTree(game);
+
+        // A table can be newer than the game, such as the Generation III table that Gold, Silver, and Crystal read, so
+        // pre-evolutions the game doesn't have, such as Azurill, are skipped.
+        bool HasPreEvolution(ushort species) =>
+            tree.Reverse.GetPreEvolutions(species, getForm(species)).Any(ancestor => ancestor.Species <= maxSpeciesId);
         var root = tree.Reverse.GetPreEvolutions((ushort)speciesId, getForm((ushort)speciesId))
             .Select(ancestor => ancestor.Species)
-            .FirstOrDefault(ancestor => !tree.Reverse.GetPreEvolutions(ancestor, getForm(ancestor)).Any(), (ushort)speciesId);
+            .Where(ancestor => ancestor <= maxSpeciesId)
+            .FirstOrDefault(ancestor => !HasPreEvolution(ancestor), (ushort)speciesId);
 
         var strings = GameInfo.GetStrings(languageCode);
         var itemNames = strings.GetItemStrings(GetContext(game), GetVersion(game));
@@ -80,7 +89,7 @@ internal static class PkhexEvolutionChains
     private static EvolutionTree GetTree(GameFamily game) => game switch
     {
         GameFamily.RedBlue or GameFamily.Yellow => EvolutionTree.Evolves1,
-        GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EvolutionTree.Evolves3,
+        GameFamily.GoldSilver or GameFamily.Crystal or GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EvolutionTree.Evolves3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EvolutionTree.Evolves4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => EvolutionTree.Evolves5,
         GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => EvolutionTree.Evolves6,
@@ -91,7 +100,9 @@ internal static class PkhexEvolutionChains
     private static EntityContext GetContext(GameFamily game) => game switch
     {
         GameFamily.RedBlue or GameFamily.Yellow => EntityContext.Gen1,
-        GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EntityContext.Gen3,
+
+        // The Generation III table numbers its items like Generation III, so their names come from that generation.
+        GameFamily.GoldSilver or GameFamily.Crystal or GameFamily.FireRedLeafGreen or GameFamily.RubySapphireEmerald => EntityContext.Gen3,
         GameFamily.DiamondPearl or GameFamily.Platinum or GameFamily.HeartGoldSoulSilver => EntityContext.Gen4,
         GameFamily.BlackWhite or GameFamily.Black2White2 => EntityContext.Gen5,
         GameFamily.XY or GameFamily.OmegaRubyAlphaSapphire => EntityContext.Gen6,
@@ -102,6 +113,7 @@ internal static class PkhexEvolutionChains
     {
         GameFamily.RedBlue => GameVersion.RB,
         GameFamily.Yellow => GameVersion.YW,
+        GameFamily.GoldSilver or GameFamily.Crystal => GameVersion.E,
         GameFamily.FireRedLeafGreen => GameVersion.FR,
         GameFamily.RubySapphireEmerald => GameVersion.E,
         GameFamily.DiamondPearl => GameVersion.D,

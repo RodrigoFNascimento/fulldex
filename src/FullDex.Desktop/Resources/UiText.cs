@@ -275,6 +275,9 @@ public static class UiText
     /// <summary>Gets the Game Boy platform name.</summary>
     public static string PlatformGameBoy => Get(nameof(PlatformGameBoy));
 
+    /// <summary>Gets the Game Boy Color platform name.</summary>
+    public static string PlatformGameBoyColor => Get(nameof(PlatformGameBoyColor));
+
     /// <summary>Gets the Nintendo DS platform name.</summary>
     public static string PlatformNintendoDs => Get(nameof(PlatformNintendoDs));
 
