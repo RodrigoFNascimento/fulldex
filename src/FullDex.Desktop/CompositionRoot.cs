@@ -106,5 +106,6 @@ internal static class CompositionRoot
             CreateGameTextProvider(),
             CreateMoveDataProvider(),
             CreateEncounterChanceProvider(),
-            CreateSaveHistoryStore());
+            CreateSaveHistoryStore(),
+            EmulatorSaveLocator.ForCurrentSystem());
 }

@@ -21,6 +21,9 @@ See [Game Boy save support](docs/gb-save-support.md), [GBA save support](docs/gb
 - Open a save with the file picker or by dragging it onto the window. Unsupported and malformed files get a clear diagnostic.
 - See seen and caught totals, and browse the species list in a theme inspired by the Black 2 and White 2 Pokédex.
 - Switch between the national and regional Pokédex, search by name or number, filter by seen or caught state, and show or hide unseen species.
+- Filter the list by type and generation, sort it by number, type, or generation, and list the evolutions you can do now.
+- Track diploma and Shiny Charm progress and list the species each one still needs.
+- On first launch, open a save found in the save folders of RetroArch, Citra, Lime3DS, Azahar, OpenEmu, or EmuDeck.
 - Read the Pokédex entry of caught species: category, types, height, weight, and description.
 - Look up per-game reference data in the detail tabs:
   - **Info**: abilities, gender ratio, catch rate, EV yield, experience, leveling rate, friendship, egg groups, and hatch steps.

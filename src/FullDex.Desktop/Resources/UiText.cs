@@ -536,6 +536,78 @@ public static class UiText
     /// <summary>Gets the generic file-read diagnostic title.</summary>
     public static string FileReadError => Get(nameof(FileReadError));
 
+    /// <summary>Gets the type filter option that lists every type.</summary>
+    public static string AllTypes => Get(nameof(AllTypes));
+
+    /// <summary>Gets the generation filter option that lists every generation.</summary>
+    public static string AllGenerations => Get(nameof(AllGenerations));
+
+    /// <summary>Gets the generation filter option format, with a Roman numeral placeholder.</summary>
+    public static string GenerationFormat => Get(nameof(GenerationFormat));
+
+    /// <summary>Gets the sort option that keeps the Pokédex order.</summary>
+    public static string SortByNumber => Get(nameof(SortByNumber));
+
+    /// <summary>Gets the sort option that groups species by type.</summary>
+    public static string SortByType => Get(nameof(SortByType));
+
+    /// <summary>Gets the sort option that groups species by generation.</summary>
+    public static string SortByGeneration => Get(nameof(SortByGeneration));
+
+    /// <summary>Gets the completion goal option that doesn't limit the list.</summary>
+    public static string GoalNone => Get(nameof(GoalNone));
+
+    /// <summary>Gets the completion goal option of the evolutions the player can do now, with a count placeholder.</summary>
+    public static string GoalReadyToEvolveFormat => Get(nameof(GoalReadyToEvolveFormat));
+
+    /// <summary>Gets the name of the Pokédex diploma.</summary>
+    public static string RewardDiploma => Get(nameof(RewardDiploma));
+
+    /// <summary>Gets the name of the Shiny Charm.</summary>
+    public static string RewardShinyCharm => Get(nameof(RewardShinyCharm));
+
+    /// <summary>Gets the completion goal option of a reward, with name, done, required, and count placeholders.</summary>
+    public static string GoalRewardProgressFormat => Get(nameof(GoalRewardProgressFormat));
+
+    /// <summary>Gets the completion goal option of a reward the save has completed, with a name placeholder.</summary>
+    public static string GoalRewardCompleteFormat => Get(nameof(GoalRewardCompleteFormat));
+
+    /// <summary>Gets the word that says a reward counts caught species.</summary>
+    public static string RewardCountCaught => Get(nameof(RewardCountCaught));
+
+    /// <summary>Gets the word that says a reward counts seen species.</summary>
+    public static string RewardCountSeen => Get(nameof(RewardCountSeen));
+
+    /// <summary>Gets the line that names the caught previous stage of a ready evolution, with a species name placeholder.</summary>
+    public static string ReadyToEvolveFromFormat => Get(nameof(ReadyToEvolveFromFormat));
+
+    /// <summary>Gets the line below a ready evolution's name, with caught stage and method placeholders.</summary>
+    public static string ReadyToEvolveNoteFormat => Get(nameof(ReadyToEvolveNoteFormat));
+
+    /// <summary>Gets the accessible name of the type filter.</summary>
+    public static string TypeFilter => Get(nameof(TypeFilter));
+
+    /// <summary>Gets the accessible name of the generation filter.</summary>
+    public static string GenerationFilter => Get(nameof(GenerationFilter));
+
+    /// <summary>Gets the accessible name of the sort order.</summary>
+    public static string SortOrder => Get(nameof(SortOrder));
+
+    /// <summary>Gets the accessible name of the completion goal.</summary>
+    public static string CompletionGoal => Get(nameof(CompletionGoal));
+
+    /// <summary>Gets the heading of the emulator saves found on first launch.</summary>
+    public static string FoundSavesHeading => Get(nameof(FoundSavesHeading));
+
+    /// <summary>Gets the label of a found save, with file name and emulator placeholders.</summary>
+    public static string FoundSaveFormat => Get(nameof(FoundSaveFormat));
+
+    /// <summary>Gets the accessible name of a found save, with file name, emulator, and folder placeholders.</summary>
+    public static string FoundSaveAccessibleNameFormat => Get(nameof(FoundSaveAccessibleNameFormat));
+
+    /// <summary>Gets the accessible name of the list of found saves.</summary>
+    public static string FoundSavesList => Get(nameof(FoundSavesList));
+
     /// <summary>Gets a localized resource value for the current UI culture.</summary>
     /// <param name="key">The resource key.</param>
     /// <returns>The localized resource value, or the key when no value exists.</returns>

@@ -59,6 +59,18 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SpeciesDetailTabOption? selectedDetailTab;
     private SpeciesDetailTab preferredDetailTab = SpeciesDetailTab.Info;
     private TimeSpan speciesInfoDownloadDelay;
+    private IReadOnlyList<PokedexReward> rewards = [];
+    private RegionalPokedex? viewPokedex;
+    private IReadOnlyDictionary<int, ReadyEvolution> readyEvolutions = new Dictionary<int, ReadyEvolution>();
+    private IReadOnlyDictionary<PokedexReward, IReadOnlySet<int>> rewardNeeds = new Dictionary<PokedexReward, IReadOnlySet<int>>();
+    private IReadOnlyList<SpeciesListOption<PokemonType?>> typeFilters = [new(null, UiText.AllTypes)];
+    private SpeciesListOption<PokemonType?>? selectedTypeFilter;
+    private IReadOnlyList<SpeciesListOption<int?>> generationFilters = [new(null, UiText.AllGenerations)];
+    private SpeciesListOption<int?>? selectedGenerationFilter;
+    private IReadOnlyList<SpeciesListOption<SpeciesSortOrder>> sortOrders = [new(SpeciesSortOrder.Number, UiText.SortByNumber)];
+    private SpeciesListOption<SpeciesSortOrder>? selectedSortOrder;
+    private IReadOnlyList<SpeciesGoalOption> goals = [new(SpeciesGoal.None, null, UiText.GoalNone)];
+    private SpeciesGoalOption? selectedGoal;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
@@ -108,12 +120,171 @@ internal sealed class MainWindowViewModel : ObservableObject
         showUnseenSpecies = preferences.ShowUnseenSpecies;
         showAllSpeciesData = preferences.ShowAllSpeciesData;
         RecentSaves = new RecentSavesViewModel(preferences.RecentSaves, SavePreferences);
+        selectedTypeFilter = typeFilters[0];
+        selectedGenerationFilter = generationFilters[0];
+        selectedSortOrder = sortOrders[0];
+        selectedGoal = goals[0];
+    }
+
+    /// <summary>
+    /// Gets the type filters offered above the species list: every type, then each type of the save's generation.
+    /// </summary>
+    public IReadOnlyList<SpeciesListOption<PokemonType?>> TypeFilters
+    {
+        get => typeFilters;
+        private set
+        {
+            if (SetProperty(ref typeFilters, value))
+            {
+                OnPropertyChanged(nameof(HasTypeFilter));
+                OnPropertyChanged(nameof(HasListTools));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the list can be filtered by type, which needs the save's game.
+    /// </summary>
+    public bool HasTypeFilter => TypeFilters.Count > 1;
+
+    /// <summary>
+    /// Gets or sets the type the listed species must have.
+    /// </summary>
+    public SpeciesListOption<PokemonType?>? SelectedTypeFilter
+    {
+        get => selectedTypeFilter;
+        set
+        {
+            if (value is not null && SetProperty(ref selectedTypeFilter, value))
+            {
+                ApplySearch();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the generation filters offered above the species list: every generation, then each generation the save has.
+    /// </summary>
+    public IReadOnlyList<SpeciesListOption<int?>> GenerationFilters
+    {
+        get => generationFilters;
+        private set
+        {
+            if (SetProperty(ref generationFilters, value))
+            {
+                OnPropertyChanged(nameof(HasGenerationFilter));
+                OnPropertyChanged(nameof(HasListTools));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the save has species of more than one generation to filter by.
+    /// </summary>
+    public bool HasGenerationFilter => GenerationFilters.Count > 2;
+
+    /// <summary>
+    /// Gets or sets the generation that introduced the listed species.
+    /// </summary>
+    public SpeciesListOption<int?>? SelectedGenerationFilter
+    {
+        get => selectedGenerationFilter;
+        set
+        {
+            if (value is not null && SetProperty(ref selectedGenerationFilter, value))
+            {
+                ApplySearch();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the orders the species list can be sorted in.
+    /// </summary>
+    public IReadOnlyList<SpeciesListOption<SpeciesSortOrder>> SortOrders
+    {
+        get => sortOrders;
+        private set
+        {
+            if (SetProperty(ref sortOrders, value))
+            {
+                OnPropertyChanged(nameof(HasSortOrders));
+                OnPropertyChanged(nameof(HasListTools));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the list can be sorted in more than one order.
+    /// </summary>
+    public bool HasSortOrders => SortOrders.Count > 1;
+
+    /// <summary>
+    /// Gets or sets the order of the species list.
+    /// </summary>
+    public SpeciesListOption<SpeciesSortOrder>? SelectedSortOrder
+    {
+        get => selectedSortOrder;
+        set
+        {
+            if (value is not null && SetProperty(ref selectedSortOrder, value))
+            {
+                ApplySearch();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the completion goals offered above the species list, each with its progress: no goal, the evolutions the
+    /// player can do now, and the Pokédex rewards of the current view, such as the diploma and the Shiny Charm.
+    /// </summary>
+    public IReadOnlyList<SpeciesGoalOption> Goals
+    {
+        get => goals;
+        private set
+        {
+            if (SetProperty(ref goals, value))
+            {
+                OnPropertyChanged(nameof(HasGoals));
+                OnPropertyChanged(nameof(HasListTools));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether there is a completion goal to choose.
+    /// </summary>
+    public bool HasGoals => Goals.Count > 1;
+
+    /// <summary>
+    /// Gets a value indicating whether the row of list filters above the species list has anything to show.
+    /// </summary>
+    public bool HasListTools => HasTypeFilter || HasGenerationFilter || HasSortOrders || HasGoals;
+
+    /// <summary>
+    /// Gets or sets the completion goal that limits the species list.
+    /// </summary>
+    public SpeciesGoalOption? SelectedGoal
+    {
+        get => selectedGoal;
+        set
+        {
+            if (value is not null && SetProperty(ref selectedGoal, value))
+            {
+                ApplySearch();
+            }
+        }
     }
 
     /// <summary>
     /// Gets the saves opened most recently, which the recent saves menu lists and the next launch reopens.
     /// </summary>
     public RecentSavesViewModel RecentSaves { get; }
+
+    /// <summary>
+    /// Gets the saves found in the save folders of common emulators, which the welcome card lists on first launch.
+    /// </summary>
+    public FoundSavesViewModel FoundSaves { get; } = new();
 
     /// <summary>
     /// Gets a value indicating whether progress has been loaded.
@@ -476,6 +647,8 @@ internal sealed class MainWindowViewModel : ObservableObject
         {
             if (SetProperty(ref showAllSpeciesData, value))
             {
+                // The type filter and order use only the types the detail panel shows.
+                ApplySearch();
                 RefreshSelectedSpeciesInfo();
                 SavePreferences();
             }
@@ -510,6 +683,9 @@ internal sealed class MainWindowViewModel : ObservableObject
         {
             SearchText = string.Empty;
             SelectedStateFilter = StateFilters[0];
+            SelectedTypeFilter = TypeFilters[0];
+            SelectedGenerationFilter = GenerationFilters[0];
+            SelectedGoal = Goals[0];
         }
 
         SelectedSpecies = row;
@@ -533,7 +709,16 @@ internal sealed class MainWindowViewModel : ObservableObject
         HasProgress = true;
         PlatformText = string.Format(UiText.PlatformPokedexFormat, PlatformDisplayNames.Get(result.Kind));
         var rows = CreateSpeciesRows(progress, speciesNameProvider, speciesId => GetRegionalForm(speciesId, result.Family));
+        if (result.Family is { } rowFamily && gameDataProvider is not null)
+        {
+            foreach (var row in rows)
+            {
+                row.SetTypes(gameDataProvider.GetTypes(row.SpeciesId, rowFamily));
+            }
+        }
+
         Species = rows;
+        ResetListTools(progress, result);
         CancelPokedexViewLoad();
         PokedexViews = result.Family is { } family && regionalPokedexProvider is not null
             ? PokedexViewOption.Create(family.GetRegionalPokedexes())
@@ -542,6 +727,8 @@ internal sealed class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedPokedexView));
         PokedexViewChange = Task.CompletedTask;
         viewSpecies = rows;
+        viewPokedex = null;
+        FindReadyEvolutions();
         UpdateSummaries();
         spriteLoadCancellation?.Cancel();
         spriteLoadCancellation?.Dispose();
@@ -652,6 +839,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             }
         }
 
+        FindReadyEvolutions();
         UpdateSummaries();
         ApplySearch();
         RefreshSelectedSpeciesInfo();
@@ -778,7 +966,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         CancelPokedexViewLoad();
         if (option.Pokedex is not { } regionalPokedex || regionalPokedexProvider is null)
         {
-            ShowView(Species, Species.Select(row => row.SpeciesId).ToArray());
+            ShowView(Species, Species.Select(row => row.SpeciesId).ToArray(), null);
             return;
         }
 
@@ -798,7 +986,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             var regionalEntries = entries.Where(entry => rowsBySpecies.ContainsKey(entry.SpeciesId)).ToArray();
             ShowView(
                 regionalEntries.Select(entry => rowsBySpecies[entry.SpeciesId]).ToArray(),
-                regionalEntries.Select(entry => entry.RegionalNumber).ToArray());
+                regionalEntries.Select(entry => entry.RegionalNumber).ToArray(),
+                regionalPokedex);
             StatusMessage = previousStatus;
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
@@ -872,8 +1061,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private RegionalForm? GetRegionalForm(int speciesId, GameFamily? game) =>
         game is { } family ? gameDataProvider?.GetRegionalForm(speciesId, family) : null;
 
-    private bool ShowsSpeciesData(SpeciesStateViewModel row) =>
-        row.IsCaught || (ShowAllSpeciesData && row.ShowsIdentity);
+    private bool ShowsSpeciesData(SpeciesStateViewModel row) => SpeciesSearch.ShowsData(row, ShowAllSpeciesData);
 
     private void RefreshSelectedSpeciesInfo()
     {
@@ -1004,7 +1192,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         pokedexViewCancellation = null;
     }
 
-    private void ShowView(IReadOnlyList<SpeciesStateViewModel> rows, IReadOnlyList<int> displayNumbers)
+    private void ShowView(IReadOnlyList<SpeciesStateViewModel> rows, IReadOnlyList<int> displayNumbers, RegionalPokedex? pokedex)
     {
         for (var index = 0; index < rows.Count; index++)
         {
@@ -1012,6 +1200,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         viewSpecies = rows;
+        viewPokedex = pokedex;
         UpdateSummaries();
         ApplySearch();
     }
@@ -1025,12 +1214,157 @@ internal sealed class MainWindowViewModel : ObservableObject
         CaughtSummary = $"{caught} / {total}";
         CompletionSummary = string.Format(UiText.CaughtProgressFormat, FormatPercentage(caught, total));
         UpdateSessionChanges();
+        UpdateGoals();
     }
+
+    private void ResetListTools(PokedexProgress progress, SaveFileReadResult result)
+    {
+        rewards = result.Family is { } family ? PokedexRewards.For(family, result.Game) : [];
+        TypeFilters = result.Family is { } typeFamily && gameDataProvider is not null
+            ? [new(null, UiText.AllTypes), .. TypeChart.ForGame(typeFamily).Types.Select(type => new SpeciesListOption<PokemonType?>(type, UiText.Get($"Type{type}")))]
+            : [new(null, UiText.AllTypes)];
+        var latestGeneration = SpeciesGenerations.GetGeneration(Math.Clamp(progress.TotalSpecies, 1, 809));
+        GenerationFilters =
+        [
+            new(null, UiText.AllGenerations),
+            .. Enumerable.Range(1, latestGeneration).Select(generation => new SpeciesListOption<int?>(
+                generation,
+                string.Format(CultureInfo.CurrentCulture, UiText.GenerationFormat, ToRomanNumeral(generation))))
+        ];
+        var orders = new List<SpeciesListOption<SpeciesSortOrder>> { new(SpeciesSortOrder.Number, UiText.SortByNumber) };
+        if (HasTypeFilter)
+        {
+            orders.Add(new(SpeciesSortOrder.Type, UiText.SortByType));
+        }
+
+        if (HasGenerationFilter)
+        {
+            orders.Add(new(SpeciesSortOrder.Generation, UiText.SortByGeneration));
+        }
+
+        SortOrders = orders;
+        selectedTypeFilter = TypeFilters[0];
+        selectedGenerationFilter = GenerationFilters[0];
+        selectedSortOrder = SortOrders[0];
+        selectedGoal = Goals[0];
+        OnPropertyChanged(nameof(SelectedTypeFilter));
+        OnPropertyChanged(nameof(SelectedGenerationFilter));
+        OnPropertyChanged(nameof(SelectedSortOrder));
+        OnPropertyChanged(nameof(SelectedGoal));
+    }
+
+    private void FindReadyEvolutions()
+    {
+        if (saveFamily is not { } game || gameDataProvider is not { } provider)
+        {
+            readyEvolutions = new Dictionary<int, ReadyEvolution>();
+            return;
+        }
+
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var states = Species.ToDictionary(row => row.SpeciesId, row => row.ProgressState);
+        readyEvolutions = ReadyEvolutions.Find(
+            states.Keys,
+            speciesId => states.GetValueOrDefault(speciesId, SpeciesProgressState.NotSeen),
+            speciesId => provider.GetEvolutionChain(speciesId, game, language, saveSingleGame));
+    }
+
+    private void UpdateGoals()
+    {
+        var culture = CultureInfo.CurrentCulture;
+        var options = new List<SpeciesGoalOption> { new(SpeciesGoal.None, null, UiText.GoalNone) };
+        if (saveFamily is not null && gameDataProvider is not null)
+        {
+            var ready = viewSpecies.Count(row => readyEvolutions.ContainsKey(row.SpeciesId));
+            options.Add(new(SpeciesGoal.ReadyToEvolve, null, string.Format(culture, UiText.GoalReadyToEvolveFormat, ready)));
+        }
+
+        var needs = new Dictionary<PokedexReward, IReadOnlySet<int>>();
+        if (loadedSave is { } save)
+        {
+            var viewIds = viewSpecies.Select(row => row.SpeciesId).ToArray();
+            foreach (var reward in rewards.Where(reward => reward.Pokedex == viewPokedex))
+            {
+                var progress = reward.Measure(viewIds, save.Progress);
+                needs[reward] = progress.StillNeeded.ToHashSet();
+                options.Add(new(SpeciesGoal.Reward, reward, FormatRewardProgress(reward, progress, culture)));
+            }
+        }
+
+        rewardNeeds = needs;
+        var previous = selectedGoal;
+        Goals = options;
+        selectedGoal = options.FirstOrDefault(option => option.IsSameGoal(previous)) ?? options[0];
+        OnPropertyChanged(nameof(SelectedGoal));
+    }
+
+    private static string FormatRewardProgress(PokedexReward reward, PokedexRewardProgress progress, CultureInfo culture)
+    {
+        var name = reward.Kind == PokedexRewardKind.ShinyCharm ? UiText.RewardShinyCharm : UiText.RewardDiploma;
+        return progress.IsComplete
+            ? string.Format(culture, UiText.GoalRewardCompleteFormat, name)
+            : string.Format(
+                culture,
+                UiText.GoalRewardProgressFormat,
+                name,
+                progress.Done,
+                progress.Required,
+                reward.Count == PokedexRewardCount.Seen ? UiText.RewardCountSeen : UiText.RewardCountCaught);
+    }
+
+    private IReadOnlySet<int>? GetGoalSpecies() => selectedGoal switch
+    {
+        { Goal: SpeciesGoal.ReadyToEvolve } => readyEvolutions.Keys.ToHashSet(),
+        { Goal: SpeciesGoal.Reward, Reward: { } reward } => rewardNeeds.GetValueOrDefault(reward) ?? new HashSet<int>(),
+        _ => null
+    };
+
+    private void UpdatePlanNotes()
+    {
+        var showsEvolutions = selectedGoal?.Goal == SpeciesGoal.ReadyToEvolve;
+        var culture = CultureInfo.CurrentCulture;
+        foreach (var row in Species)
+        {
+            row.SetPlanNote(showsEvolutions && readyEvolutions.TryGetValue(row.SpeciesId, out var evolution)
+                ? FormatReadyEvolution(evolution, culture)
+                : string.Empty);
+        }
+    }
+
+    private string FormatReadyEvolution(ReadyEvolution evolution, CultureInfo culture)
+    {
+        // Until FullDex reads the boxes, a caught species may have been traded away, so the note says "You've caught".
+        var caught = string.Format(culture, UiText.ReadyToEvolveFromFormat, GetListedSpeciesName(evolution.FromSpeciesId));
+        var methods = string.Join(
+            UiText.EvolutionConditionSeparator,
+            evolution.Conditions.Select(condition => SpeciesEvolutionViewModel.FormatCondition(condition, GetListedSpeciesName, culture)));
+        return methods.Length > 0 ? string.Format(culture, UiText.ReadyToEvolveNoteFormat, caught, methods) : caught;
+    }
+
+    private static string ToRomanNumeral(int generation) => generation switch
+    {
+        1 => "I",
+        2 => "II",
+        3 => "III",
+        4 => "IV",
+        5 => "V",
+        6 => "VI",
+        7 => "VII",
+        _ => generation.ToString(CultureInfo.InvariantCulture)
+    };
 
     private void ApplySearch()
     {
         var previousSelection = SelectedSpecies;
-        var matches = SpeciesSearch.Filter(viewSpecies, SearchText, selectedStateFilter.Filter);
+        UpdatePlanNotes();
+        var matches = SpeciesSearch.Filter(viewSpecies, new SpeciesListFilter(
+            SearchText,
+            selectedStateFilter.Filter,
+            selectedTypeFilter?.Value,
+            selectedGenerationFilter?.Value,
+            GetGoalSpecies(),
+            selectedSortOrder?.Value ?? SpeciesSortOrder.Number,
+            ShowAllSpeciesData));
         VisibleSpecies = matches;
         SelectedSpecies = previousSelection is not null && matches.Contains(previousSelection)
             ? previousSelection

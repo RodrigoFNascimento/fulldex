@@ -227,6 +227,41 @@
 		<Setter Property="Foreground" Value="{StaticResource PokedexSelectedTextBrush}" />
 	</Style>
 
+	<Style Selector="TextBlock.rowNote">
+		<Setter Property="Foreground" Value="{StaticResource PokedexMutedTextBrush}" />
+		<Setter Property="FontSize" Value="12" />
+	</Style>
+	<Style Selector="ListBoxItem:selected TextBlock.rowNote">
+		<Setter Property="Foreground" Value="{StaticResource PokedexSelectedTextBrush}" />
+	</Style>
+
+	<!-- The list tools sit on the red grid above the species list, so they use the black bar colors. -->
+	<Style Selector="WrapPanel.listTools">
+		<Setter Property="Margin" Value="0,0,16,4" />
+	</Style>
+	<Style Selector="ComboBox.listTool">
+		<Setter Property="Margin" Value="0,0,8,6" />
+		<Setter Property="MinWidth" Value="120" />
+		<Setter Property="MinHeight" Value="30" />
+		<Setter Property="Padding" Value="10,4" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="Foreground" Value="White" />
+		<Setter Property="Background" Value="{StaticResource PokedexInkBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="4" />
+	</Style>
+	<Style Selector="ComboBox.listTool:pointerover /template/ Border#Background">
+		<Setter Property="Background" Value="{StaticResource PokedexHoverBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="ComboBox.listTool:pointerover /template/ ContentControl#ContentPresenter">
+		<Setter Property="Foreground" Value="White" />
+	</Style>
+	<Style Selector="ComboBox.listTool /template/ PathIcon#DropDownGlyph">
+		<Setter Property="Foreground" Value="{StaticResource PokedexAccentBrush}" />
+	</Style>
+
 	<Style Selector="Border.iconFrame">
 		<Setter Property="Width" Value="60" />
 		<Setter Property="Height" Value="40" />

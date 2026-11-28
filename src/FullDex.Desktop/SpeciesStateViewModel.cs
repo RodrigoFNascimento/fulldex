@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
+using FullDex.Application;
 using FullDex.Desktop.Resources;
 using FullDex.Domain;
 
@@ -16,6 +17,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     private int displayNumber;
     private SpeciesProgressState progressState;
     private bool isNewlyCaught;
+    private string planNote = string.Empty;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SpeciesStateViewModel"/> class.
@@ -79,6 +81,36 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     public bool IsNewlyCaught => isNewlyCaught;
 
     /// <summary>
+    /// Gets the types of the species in the save's game, or <see langword="null"/> when they aren't known.
+    /// </summary>
+    /// <remarks>
+    /// The list uses them to filter and sort by type. The row never shows them, so they don't reveal anything.
+    /// </remarks>
+    public SpeciesTypes? Types { get; private set; }
+
+    /// <summary>
+    /// Gets the line shown below the name while a completion goal is selected, for example
+    /// "You've caught Kadabra · Trade", or an empty string.
+    /// </summary>
+    public string PlanNote
+    {
+        get => planNote;
+        private set
+        {
+            if (SetProperty(ref planNote, value))
+            {
+                OnPropertyChanged(nameof(HasPlanNote));
+                OnPropertyChanged(nameof(AccessibleName));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the row shows a line below the name.
+    /// </summary>
+    public bool HasPlanNote => PlanNote.Length > 0;
+
+    /// <summary>
     /// Gets the localized progress state for the species.
     /// </summary>
     public string State => ProgressState switch
@@ -106,12 +138,19 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     /// <summary>
     /// Gets the name announced by assistive technologies for the species.
     /// </summary>
-    public string AccessibleName => string.Format(
-        CultureInfo.CurrentCulture,
-        UiText.SpeciesAccessibleNameFormat,
-        NumberText,
-        ShowsIdentity ? Name : UiText.UnknownSpeciesAccessibleName,
-        IsNewlyCaught ? UiText.NewlyCaught : State);
+    public string AccessibleName
+    {
+        get
+        {
+            var name = string.Format(
+                CultureInfo.CurrentCulture,
+                UiText.SpeciesAccessibleNameFormat,
+                NumberText,
+                ShowsIdentity ? Name : UiText.UnknownSpeciesAccessibleName,
+                IsNewlyCaught ? UiText.NewlyCaught : State);
+            return HasPlanNote ? $"{name}. {PlanNote}" : name;
+        }
+    }
 
     /// <summary>
     /// Gets the URL of the regular PokéSprite asset, or <see langword="null"/> when the name has no asset.
@@ -135,6 +174,18 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     {
         Sprite = sprite;
     }
+
+    /// <summary>
+    /// Sets the types of the species in the save's game.
+    /// </summary>
+    /// <param name="types">The types, or <see langword="null"/> when they aren't known.</param>
+    public void SetTypes(SpeciesTypes? types) => Types = types;
+
+    /// <summary>
+    /// Sets the line shown below the name.
+    /// </summary>
+    /// <param name="note">The line, or an empty string to show none.</param>
+    public void SetPlanNote(string note) => PlanNote = note ?? string.Empty;
 
     /// <summary>
     /// Sets the species number shown in the Pokédex.

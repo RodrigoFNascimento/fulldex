@@ -1,4 +1,5 @@
 using System.Globalization;
+using FullDex.Domain;
 
 namespace FullDex.Desktop;
 
@@ -36,6 +37,46 @@ internal static class SpeciesSearch
             .ToList();
     }
 
+    /// <summary>
+    /// Returns the rows that match every criterion of a list filter, in the requested order.
+    /// </summary>
+    /// <remarks>
+    /// The type filter matches only rows whose types the detail panel shows, so it can't reveal the types of a species
+    /// the player hasn't caught. Sorting by type puts those rows last, in their original order.
+    /// </remarks>
+    /// <param name="rows">The rows to search.</param>
+    /// <param name="filter">The criteria and order.</param>
+    /// <returns>The matching rows.</returns>
+    public static IReadOnlyList<SpeciesStateViewModel> Filter(IEnumerable<SpeciesStateViewModel> rows, SpeciesListFilter filter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+
+        var matches = Filter(rows, filter.Query, filter.State)
+            .Where(row => (filter.Type is not { } type || (ShowsData(row, filter.ShowAllSpeciesData) && row.Types?.All.Contains(type) == true))
+                && (filter.Generation is not { } generation || SpeciesGenerations.GetGeneration(row.SpeciesId) == generation)
+                && (filter.Species is not { } allowed || allowed.Contains(row.SpeciesId)));
+        return (filter.Order switch
+        {
+            SpeciesSortOrder.Type => matches
+                .OrderBy(row => ShowsData(row, filter.ShowAllSpeciesData) && row.Types is { } types ? (int)types.Primary : int.MaxValue)
+                .ThenBy(row => ShowsData(row, filter.ShowAllSpeciesData) && row.Types?.Secondary is { } secondary ? (int)secondary : -1),
+            SpeciesSortOrder.Generation => matches.OrderBy(row => SpeciesGenerations.GetGeneration(row.SpeciesId)),
+            _ => matches
+        }).ToList();
+    }
+
+    /// <summary>
+    /// Returns a value indicating whether the detail panel shows a species' Pokédex entry and reference data.
+    /// </summary>
+    /// <param name="row">The species row.</param>
+    /// <param name="showAllSpeciesData">The "Show all species data" option.</param>
+    /// <returns><see langword="true"/> for a caught species, or for a species whose name is shown while the option is on.</returns>
+    public static bool ShowsData(SpeciesStateViewModel row, bool showAllSpeciesData)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        return row.IsCaught || (showAllSpeciesData && row.ShowsIdentity);
+    }
+
     private static bool MatchesState(SpeciesProgressState state, SpeciesStateFilter filter) => filter switch
     {
         SpeciesStateFilter.Caught => state == SpeciesProgressState.Caught,
@@ -70,3 +111,22 @@ internal static class SpeciesSearch
                 : null;
     }
 }
+
+/// <summary>
+/// Describes the criteria and order of the species list.
+/// </summary>
+/// <param name="Query">The text typed in the search box, or <see langword="null"/>.</param>
+/// <param name="State">The progress state the rows must have.</param>
+/// <param name="Type">The type the rows must have, or <see langword="null"/> for any type.</param>
+/// <param name="Generation">The generation that introduced the rows' species, or <see langword="null"/> for any.</param>
+/// <param name="Species">The only species to list, such as the ones a completion goal needs, or <see langword="null"/> for every species.</param>
+/// <param name="Order">The order of the rows.</param>
+/// <param name="ShowAllSpeciesData">The "Show all species data" option, which decides whose types the filter can match.</param>
+internal sealed record SpeciesListFilter(
+    string? Query = null,
+    SpeciesStateFilter State = SpeciesStateFilter.All,
+    PokemonType? Type = null,
+    int? Generation = null,
+    IReadOnlySet<int>? Species = null,
+    SpeciesSortOrder Order = SpeciesSortOrder.Number,
+    bool ShowAllSpeciesData = false);

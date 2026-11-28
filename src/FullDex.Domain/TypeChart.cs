@@ -182,6 +182,11 @@ public sealed class TypeChart
     }
 
     /// <summary>
+    /// Gets the types of the chart's generation, in type order.
+    /// </summary>
+    public IReadOnlyList<PokemonType> Types => types;
+
+    /// <summary>
     /// Gets the type chart of a generation.
     /// </summary>
     /// <param name="generation">The generation number, from 1 to 7.</param>

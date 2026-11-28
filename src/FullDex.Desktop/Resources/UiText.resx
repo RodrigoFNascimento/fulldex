@@ -285,4 +285,28 @@
   <data name="HalfDamage" xml:space="preserve"><value>Half damage</value></data>
   <data name="QuarterDamage" xml:space="preserve"><value>Quarter damage</value></data>
   <data name="NoDamage" xml:space="preserve"><value>No damage</value></data>
+  <data name="AllTypes" xml:space="preserve"><value>All types</value></data>
+  <data name="AllGenerations" xml:space="preserve"><value>All generations</value></data>
+  <data name="GenerationFormat" xml:space="preserve"><value>Generation {0}</value></data>
+  <data name="SortByNumber" xml:space="preserve"><value>By number</value></data>
+  <data name="SortByType" xml:space="preserve"><value>By type</value></data>
+  <data name="SortByGeneration" xml:space="preserve"><value>By generation</value></data>
+  <data name="GoalNone" xml:space="preserve"><value>Every species</value></data>
+  <data name="GoalReadyToEvolveFormat" xml:space="preserve"><value>Ready to evolve ({0})</value></data>
+  <data name="RewardDiploma" xml:space="preserve"><value>Diploma</value></data>
+  <data name="RewardShinyCharm" xml:space="preserve"><value>Shiny Charm</value></data>
+  <data name="GoalRewardProgressFormat" xml:space="preserve"><value>{0}: {1}/{2} {3}</value></data>
+  <data name="GoalRewardCompleteFormat" xml:space="preserve"><value>{0}: complete</value></data>
+  <data name="RewardCountCaught" xml:space="preserve"><value>caught</value></data>
+  <data name="RewardCountSeen" xml:space="preserve"><value>seen</value></data>
+  <data name="ReadyToEvolveFromFormat" xml:space="preserve"><value>You've caught {0}</value></data>
+  <data name="ReadyToEvolveNoteFormat" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="TypeFilter" xml:space="preserve"><value>Filter by type</value></data>
+  <data name="GenerationFilter" xml:space="preserve"><value>Filter by generation</value></data>
+  <data name="SortOrder" xml:space="preserve"><value>Sort order</value></data>
+  <data name="CompletionGoal" xml:space="preserve"><value>Completion goal</value></data>
+  <data name="FoundSavesHeading" xml:space="preserve"><value>Saves found on this computer</value></data>
+  <data name="FoundSaveFormat" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="FoundSaveAccessibleNameFormat" xml:space="preserve"><value>Open {0} from {1}, in {2}</value></data>
+  <data name="FoundSavesList" xml:space="preserve"><value>Saves found on this computer</value></data>
 </root>

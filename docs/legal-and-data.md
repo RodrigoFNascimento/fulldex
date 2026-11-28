@@ -34,6 +34,8 @@ FullDex is a tool for reading save files supplied by the user. The repository di
 
 The desktop application requires network access to load PokéSprite assets. If an asset cannot be loaded or a species name has no matching asset, the species number, name, and progress state remain available without the image. If PokéAPI can't be reached and the regional Pokédex isn't cached, the app keeps the national view and says so in the status bar. If a species entry isn't cached, the info card shows placeholders and says the entry couldn't be loaded. If ability names aren't cached, the ability rows say they couldn't be loaded. If move data isn't cached, the Moves tab shows `?` for power and category and the status bar says why. If encounter rates aren't cached, the Area tab lists the areas without rates and the status bar says why.
 
+The Pokédex reward requirements in `PokedexRewards` are facts about the games, written in FullDex's own words and checked against the Bulbapedia diploma and Shiny Charm pages in November 2026. No text or table is copied from those pages.
+
 ## Reference-data requirements
 
 Every JSON or SQLite dataset must document:

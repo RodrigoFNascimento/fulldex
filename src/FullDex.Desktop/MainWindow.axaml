@@ -221,6 +221,30 @@
 								   TextWrapping="Wrap"
 								   MaxWidth="220" />
 					</StackPanel>
+					<StackPanel Spacing="6"
+								Margin="0,8,0,0"
+								IsVisible="{Binding FoundSaves.HasSaves}">
+						<TextBlock Text="{x:Static resources:UiText.FoundSavesHeading}"
+								   FontWeight="SemiBold" />
+						<ItemsControl ItemsSource="{Binding FoundSaves.Saves}"
+									  automation:AutomationProperties.Name="{x:Static resources:UiText.FoundSavesList}">
+							<ItemsControl.ItemsPanel>
+								<ItemsPanelTemplate>
+									<StackPanel Spacing="6" />
+								</ItemsPanelTemplate>
+							</ItemsControl.ItemsPanel>
+							<ItemsControl.ItemTemplate>
+								<DataTemplate x:DataType="local:FoundSaveViewModel">
+									<Button Classes="barButton"
+											HorizontalAlignment="Stretch"
+											HorizontalContentAlignment="Left"
+											Content="{Binding Label}"
+											automation:AutomationProperties.Name="{Binding AccessibleName}"
+											Click="FoundSaveButton_OnClick" />
+								</DataTemplate>
+							</ItemsControl.ItemTemplate>
+						</ItemsControl>
+					</StackPanel>
 				</StackPanel>
 			</Border>
 
@@ -228,69 +252,101 @@
 				  ColumnDefinitions="5*,7*"
 				  Margin="0,20,0,16">
 				<!-- The species list comes before the detail panel so that Tab reaches it right after the search bar. -->
-				<Border Grid.Column="1"
-						Classes="card"
-						IsVisible="{Binding HasNoMatches}"
-						HorizontalAlignment="Center"
-						VerticalAlignment="Center">
-					<TextBlock Text="{x:Static resources:UiText.NoMatchingSpecies}"
-							   TextWrapping="Wrap" />
-				</Border>
-				<ListBox x:Name="SpeciesList"
-						 Grid.Column="1"
-						 Classes="species"
-						 IsVisible="{Binding !HasNoMatches}"
-						 ItemsSource="{Binding VisibleSpecies}"
-						 SelectedItem="{Binding SelectedSpecies}"
-						 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesStates}">
-					<ListBox.ItemTemplate>
-						<DataTemplate x:DataType="local:SpeciesStateViewModel">
-							<Grid ColumnDefinitions="*,16"
-								  Height="48"
-								  automation:AutomationProperties.Name="{Binding AccessibleName}">
-								<Border Grid.Column="0" Classes="rowFill" />
-								<Path Grid.Column="1"
-									  Classes="rowFill"
-									  Data="M0,0 L1,0 L0,1 Z"
-									  Stretch="Fill" />
-								<Grid Grid.Column="0"
-									  ColumnDefinitions="72,28,52,*"
-									  Margin="6,0,0,0">
-									<Border Grid.Column="0"
-											Classes="iconFrame"
-											IsVisible="{Binding ShowsIdentity}">
-										<Image Source="{Binding Sprite}"
-											   Classes.revealedUnseen="{Binding IsRevealedUnseen}"
-											   RenderOptions.BitmapInterpolationMode="None"
-											   Width="68"
-											   Height="56"
-											   Margin="0,-12,0,0"
-											   Stretch="Uniform" />
-									</Border>
-									<ContentControl Grid.Column="1"
-													Content="{Binding}"
-													ContentTemplate="{StaticResource SpeciesProgressMarker}"
-													VerticalAlignment="Center" />
-									<TextBlock Grid.Column="2"
-											   Classes="rowText"
-											   Classes.notSeen="{Binding IsNotSeen}"
-											   Text="{Binding NumberText}" />
-									<DockPanel Grid.Column="3">
-										<Border DockPanel.Dock="Right"
-												Classes="newBadge"
-												IsVisible="{Binding IsNewlyCaught}">
-											<TextBlock Text="{x:Static resources:UiText.NewBadge}" />
-										</Border>
-										<TextBlock Classes="rowText"
-												   Classes.notSeen="{Binding IsNotSeen}"
-												   Text="{Binding DisplayName}"
-												   TextTrimming="CharacterEllipsis" />
-									</DockPanel>
-								</Grid>
-							</Grid>
-						</DataTemplate>
-					</ListBox.ItemTemplate>
-				</ListBox>
+				<DockPanel Grid.Column="1">
+					<WrapPanel DockPanel.Dock="Top"
+							   Classes="listTools"
+							   IsVisible="{Binding HasListTools}">
+						<ComboBox Classes="listTool"
+								  IsVisible="{Binding HasTypeFilter}"
+								  ItemsSource="{Binding TypeFilters}"
+								  SelectedItem="{Binding SelectedTypeFilter}"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.TypeFilter}" />
+						<ComboBox Classes="listTool"
+								  IsVisible="{Binding HasGenerationFilter}"
+								  ItemsSource="{Binding GenerationFilters}"
+								  SelectedItem="{Binding SelectedGenerationFilter}"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.GenerationFilter}" />
+						<ComboBox Classes="listTool"
+								  IsVisible="{Binding HasSortOrders}"
+								  ItemsSource="{Binding SortOrders}"
+								  SelectedItem="{Binding SelectedSortOrder}"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.SortOrder}" />
+						<ComboBox Classes="listTool"
+								  IsVisible="{Binding HasGoals}"
+								  ItemsSource="{Binding Goals}"
+								  SelectedItem="{Binding SelectedGoal}"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.CompletionGoal}" />
+					</WrapPanel>
+					<Panel>
+						<Border Classes="card"
+								IsVisible="{Binding HasNoMatches}"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center">
+							<TextBlock Text="{x:Static resources:UiText.NoMatchingSpecies}"
+									   TextWrapping="Wrap" />
+						</Border>
+						<ListBox x:Name="SpeciesList"
+								 Classes="species"
+								 IsVisible="{Binding !HasNoMatches}"
+								 ItemsSource="{Binding VisibleSpecies}"
+								 SelectedItem="{Binding SelectedSpecies}"
+								 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesStates}">
+							<ListBox.ItemTemplate>
+								<DataTemplate x:DataType="local:SpeciesStateViewModel">
+									<Grid ColumnDefinitions="*,16"
+										  Height="48"
+										  automation:AutomationProperties.Name="{Binding AccessibleName}">
+										<Border Grid.Column="0" Classes="rowFill" />
+										<Path Grid.Column="1"
+											  Classes="rowFill"
+											  Data="M0,0 L1,0 L0,1 Z"
+											  Stretch="Fill" />
+										<Grid Grid.Column="0"
+											  ColumnDefinitions="72,28,52,*"
+											  Margin="6,0,0,0">
+											<Border Grid.Column="0"
+													Classes="iconFrame"
+													IsVisible="{Binding ShowsIdentity}">
+												<Image Source="{Binding Sprite}"
+													   Classes.revealedUnseen="{Binding IsRevealedUnseen}"
+													   RenderOptions.BitmapInterpolationMode="None"
+													   Width="68"
+													   Height="56"
+													   Margin="0,-12,0,0"
+													   Stretch="Uniform" />
+											</Border>
+											<ContentControl Grid.Column="1"
+															Content="{Binding}"
+															ContentTemplate="{StaticResource SpeciesProgressMarker}"
+															VerticalAlignment="Center" />
+											<TextBlock Grid.Column="2"
+													   Classes="rowText"
+													   Classes.notSeen="{Binding IsNotSeen}"
+													   Text="{Binding NumberText}" />
+											<DockPanel Grid.Column="3">
+												<Border DockPanel.Dock="Right"
+														Classes="newBadge"
+														IsVisible="{Binding IsNewlyCaught}">
+													<TextBlock Text="{x:Static resources:UiText.NewBadge}" />
+												</Border>
+												<StackPanel VerticalAlignment="Center">
+													<TextBlock Classes="rowText"
+															   Classes.notSeen="{Binding IsNotSeen}"
+															   Text="{Binding DisplayName}"
+															   TextTrimming="CharacterEllipsis" />
+													<TextBlock Classes="rowNote"
+															   IsVisible="{Binding HasPlanNote}"
+															   Text="{Binding PlanNote}"
+															   TextTrimming="CharacterEllipsis" />
+												</StackPanel>
+											</DockPanel>
+										</Grid>
+									</Grid>
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+					</Panel>
+				</DockPanel>
 
 				<Grid Grid.Column="0"
 					  Margin="0,0,24,0">

@@ -164,10 +164,10 @@ These items change only the desktop app and use data FullDex already reads.
 
 These items use reference data FullDex already reads for one species at a time, applied to the whole list.
 
-- [ ] Filter and sort the species list by type and by generation.
-- [ ] List the evolutions the player can do now: species not yet caught whose earlier stage is caught, with the method. Until FullDex reads boxes, say "You've caught Kadabra", not "You have Kadabra", because a caught species may have been traded away.
-- [ ] Show diploma and Shiny Charm progress, with the species still needed. Record for each game which species the reward leaves out, such as mythicals, and whether it counts seen or caught species, because some regional Pokédexes complete on seen species.
-- [ ] Help players find their saves on first launch by detecting the save folders of common emulators on each operating system.
+- [x] Filter and sort the species list by type and by generation. See [UI design](ui-design.md#list-tools).
+- [x] List the evolutions the player can do now: species not yet caught whose earlier stage is caught, with the method. Until FullDex reads boxes, say "You've caught Kadabra", not "You have Kadabra", because a caught species may have been traded away.
+- [x] Show diploma and Shiny Charm progress, with the species still needed. Record for each game which species the reward leaves out, such as mythicals, and whether it counts seen or caught species, because some regional Pokédexes complete on seen species.
+- [x] Help players find their saves on first launch by detecting the save folders of common emulators on each operating system.
 
 ### Catch planner
 

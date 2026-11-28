@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private static readonly TimeSpan SaveRetryDelay = TimeSpan.FromSeconds(1);
 
     private readonly SaveFileReader saveFileReader;
+    private readonly ISaveFileLocator saveFileLocator;
     private SaveFileWatcher? saveWatcher;
     private CancellationTokenSource? reloadCancellation;
     private bool isReloading;
@@ -37,6 +38,7 @@ public partial class MainWindow : Window
     /// <param name="moveDataProvider">The provider of move power and categories.</param>
     /// <param name="encounterChanceProvider">The provider of encounter chances.</param>
     /// <param name="saveHistoryStore">The store that remembers each save's progress between launches.</param>
+    /// <param name="saveFileLocator">The locator of saves in the save folders of common emulators.</param>
     public MainWindow(
         SaveFileReader saveFileReader,
         ISpeciesNameProvider speciesNameProvider,
@@ -47,9 +49,11 @@ public partial class MainWindow : Window
         IGameTextProvider gameTextProvider,
         IMoveDataProvider moveDataProvider,
         IEncounterChanceProvider encounterChanceProvider,
-        ISaveHistoryStore saveHistoryStore)
+        ISaveHistoryStore saveHistoryStore,
+        ISaveFileLocator saveFileLocator)
     {
         this.saveFileReader = saveFileReader;
+        this.saveFileLocator = saveFileLocator;
         DataContext = new MainWindowViewModel(
             speciesNameProvider,
             regionalPokedexProvider,
@@ -104,7 +108,8 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Reopens the save opened last, if any, once the window is shown.
+    /// Reopens the save opened last, if any, once the window is shown. On first launch, when there is none, looks for
+    /// saves in the save folders of common emulators instead.
     /// </summary>
     /// <param name="e">The event data.</param>
     protected override async void OnOpened(EventArgs e)
@@ -113,6 +118,18 @@ public partial class MainWindow : Window
         if (ViewModel.RecentSaves.LastPath is { } path)
         {
             await OpenRecentSaveAsync(path, forgetWhenMissing: false);
+            return;
+        }
+
+        try
+        {
+            await ViewModel.FoundSaves.FindAsync(
+                saveFileLocator,
+                async (candidate, token) => (await ReadSaveAsync(candidate, token))?.Succeeded == true);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or OperationCanceledException)
+        {
+            // Finding saves is a convenience, so a failure only leaves the list empty.
         }
     }
 
@@ -307,6 +324,15 @@ public partial class MainWindow : Window
             }
 
             ViewModel.StatusMessage = string.Format(UiText.ExportedMissingFormat, missing.Count, file.Name);
+        }
+    }
+
+    private async void FoundSaveButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: FoundSaveViewModel save })
+        {
+            e.Handled = true;
+            await OpenRecentSaveAsync(save.Path, forgetWhenMissing: false);
         }
     }
 

@@ -285,4 +285,28 @@
   <data name="HalfDamage" xml:space="preserve"><value>Mitad de daño</value></data>
   <data name="QuarterDamage" xml:space="preserve"><value>Cuarto de daño</value></data>
   <data name="NoDamage" xml:space="preserve"><value>Sin daño</value></data>
+  <data name="AllTypes" xml:space="preserve"><value>Todos los tipos</value></data>
+  <data name="AllGenerations" xml:space="preserve"><value>Todas las generaciones</value></data>
+  <data name="GenerationFormat" xml:space="preserve"><value>Generación {0}</value></data>
+  <data name="SortByNumber" xml:space="preserve"><value>Por número</value></data>
+  <data name="SortByType" xml:space="preserve"><value>Por tipo</value></data>
+  <data name="SortByGeneration" xml:space="preserve"><value>Por generación</value></data>
+  <data name="GoalNone" xml:space="preserve"><value>Todas las especies</value></data>
+  <data name="GoalReadyToEvolveFormat" xml:space="preserve"><value>Listos para evolucionar ({0})</value></data>
+  <data name="RewardDiploma" xml:space="preserve"><value>Diploma</value></data>
+  <data name="RewardShinyCharm" xml:space="preserve"><value>Amuleto Iris</value></data>
+  <data name="GoalRewardProgressFormat" xml:space="preserve"><value>{0}: {1}/{2} {3}</value></data>
+  <data name="GoalRewardCompleteFormat" xml:space="preserve"><value>{0}: completo</value></data>
+  <data name="RewardCountCaught" xml:space="preserve"><value>atrapados</value></data>
+  <data name="RewardCountSeen" xml:space="preserve"><value>vistos</value></data>
+  <data name="ReadyToEvolveFromFormat" xml:space="preserve"><value>Has atrapado a {0}</value></data>
+  <data name="ReadyToEvolveNoteFormat" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="TypeFilter" xml:space="preserve"><value>Filtrar por tipo</value></data>
+  <data name="GenerationFilter" xml:space="preserve"><value>Filtrar por generación</value></data>
+  <data name="SortOrder" xml:space="preserve"><value>Orden</value></data>
+  <data name="CompletionGoal" xml:space="preserve"><value>Objetivo</value></data>
+  <data name="FoundSavesHeading" xml:space="preserve"><value>Partidas encontradas en este equipo</value></data>
+  <data name="FoundSaveFormat" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="FoundSaveAccessibleNameFormat" xml:space="preserve"><value>Abrir {0} de {1}, en {2}</value></data>
+  <data name="FoundSavesList" xml:space="preserve"><value>Partidas encontradas en este equipo</value></data>
 </root>

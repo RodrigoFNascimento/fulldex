@@ -42,13 +42,15 @@ Adapt for the desktop:
 | Sun, Moon, Ultra Sun, and Ultra Moon wild encounters show as one "Wild encounter" row per area, and the rate line breaks it down into walking, surfing, fishing, and bubbling spots. | The PKHeX.Core tables for these games don't tell those methods apart, and PokéAPI, which does, is only available at runtime. The list still works offline. |
 | Animations come last. | The structure and palette matter more than motion. |
 | No information appears only on hover or in a tooltip. Hover changes only a background, and everything it highlights is also shown by selection or keyboard focus. | Keyboard, controller, and touch users can't hover. The architecture tests reject tooltips in `MainWindow.axaml`. |
+| The type filter matches only species whose types the detail panel shows, and sorting by type puts the others last. | Types are part of the Pokédex entry, so a filter must not reveal them for a species the player hasn't caught. Turn on "Show all species data" to filter every named species. |
+| A completion goal limits the list to the species it needs, and combines with the search and the other filters. Names follow the list, so a needed species the player hasn't seen stays `?????`. | A goal answers what to catch next without a separate screen, and never reveals more than the list. |
 | Display options are remembered between launches, and a missing or unreadable preferences file falls back to the defaults without an error. | A preference is a convenience, so failing to read or save it shouldn't interrupt the user. See [Preferences](#preferences). |
 
 ## Keyboard navigation
 
 Every part of the window works without a mouse. The keys extend the existing handling in `MainWindow` and don't go through an input-action layer, as [ADR 0002](adr/0002-desktop-only-until-a-port-is-planned.md) decides. On a Steam Deck, Steam Input can map the controls to these keys.
 
-- Tab moves through the top bar, the search box, the state filters, the Export missing button, the species list, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
+- Tab moves through the top bar, the search box, the state filters, the Export missing button, the list tools, the species list, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
 - In the species list, Up and Down move through the species, and Left and Right switch the detail tab, so one hand can browse and compare.
 - In the detail tab bar, Left and Right switch tabs. Ctrl+Tab and Ctrl+Shift+Tab switch tabs from anywhere, wrapping around at either end.
 - When the content of a tab has focus, Up, Down, Page Up, Page Down, Home, and End scroll it. Tab moves on to the evolution stages, which Enter or Space selects.
@@ -89,6 +91,59 @@ When a save opens that FullDex read in an earlier session, the Seen and Caught c
 - The badges count species of the current Pokédex view, like the chips they sit in. Only gains are counted.
 
 `JsonSaveHistoryStore` in `src/FullDex.Infrastructure` keeps the seen and caught species of each save in `save-history.json`, next to `preferences.json`. The file holds trainer names and IDs, and it stays on the computer. Delete it to forget the history. The desktop depends only on the `ISaveHistoryStore` port.
+
+## List tools
+
+Above the species list, a row of drop-downs filters and sorts the list. It wraps onto a second row when the list column is narrow. Each drop-down appears only when the save has something to choose:
+
+- **Type**: All types, then each type of the save's generation, so Generation I saves have no Steel, Dark, or Fairy option. A species matches only when the detail panel shows its types: when it's caught, or when its name is shown while "Show all species data" is on.
+- **Generation**: All generations, then each generation up to the save's, by the generation that introduced the species. Saves of one generation, such as Red, Blue, and Yellow, have no generation filter.
+- **Sort**: By number keeps the order of the current Pokédex view. By type groups species by primary type, then secondary type, in type order, with the species whose types aren't shown last. By generation groups them by generation, keeping the view's order inside each one.
+- **Goal**: Every species, Ready to evolve, and the Pokédex rewards of the current view, each with its progress in the label, for example "Diploma: 140/150 caught" or "Shiny Charm: complete".
+
+The filters combine with the search and the state filter. Selecting an evolution stage that the filters hide clears them, as it clears the search. A new save resets them, and a reload keeps them.
+
+### Ready to evolve
+
+The Ready to evolve goal lists the species of the current view that aren't caught but whose previous stage is caught, with a line below the name, for example "You've caught Kadabra · Trade". Only the stage right before counts, so a caught Charmander makes Charmeleon ready, not Charizard, and every branch of a caught Eevee is ready. The methods come from the Evolution tab's family for the save's game. FullDex doesn't read the boxes yet, so the line says "You've caught", not "You have", because a caught species may have been traded away. A screen reader announces the line after the row.
+
+### Diploma and Shiny Charm
+
+Each reward goal lists the species it still needs. The rewards of a regional Pokédex appear in that view, and the National Pokédex rewards in the National view. `PokedexRewards` in `src/FullDex.Domain` records each game's rewards, whether they count seen or caught species, and the species they leave out, following the diploma and Shiny Charm tables on Bulbapedia:
+
+| Games | Rewards |
+| --- | --- |
+| Red, Blue, Yellow | Diploma: 150 caught, without Mew. |
+| Gold, Silver, Crystal | Diploma: 249 caught, without Mew and Celebi. |
+| Ruby, Sapphire, Emerald | Hoenn diploma without Jirachi and Deoxys. National diploma without Mew, Celebi, Jirachi, and Deoxys, and also without Chikorita in Ruby and Sapphire, because of a bug, or without Lugia and Ho-Oh in Emerald. Saves that don't record Emerald use the Ruby and Sapphire rule. |
+| FireRed, LeafGreen | Kanto diploma without Mew. National diploma without Mew, Lugia, Ho-Oh, Celebi, Jirachi, and Deoxys. |
+| Diamond, Pearl | Sinnoh diploma: every species seen, without Manaphy. National diploma without Lugia, Ho-Oh, and the Mythical Pokémon up to Arceus. |
+| Platinum | Sinnoh diploma: all 210 species seen, Manaphy included. National diploma as in Diamond and Pearl. |
+| HeartGold, SoulSilver | Johto diploma without Mew and Celebi. National diploma without the Mythical Pokémon up to Arceus. |
+| Black, White | Unova diploma without Victini, Keldeo, Meloetta, and Genesect. National diploma without the Mythical Pokémon up to Genesect. |
+| Black 2, White 2 | As Black and White, plus the Shiny Charm for the same National Pokédex. |
+| X, Y | Central Kalos diploma without Diancie, Hoopa, and Volcanion, Coastal Kalos without Articuno, Zapdos, and Moltres, and Mountain Kalos without Mewtwo. National diploma and Shiny Charm without the Mythical Pokémon up to Volcanion. |
+| Omega Ruby, Alpha Sapphire | Hoenn diploma without Rayquaza, Jirachi, and Deoxys. National diploma and Shiny Charm without the Mythical Pokémon up to Volcanion, except Deoxys, which they need. |
+| Sun, Moon, Ultra Sun, Ultra Moon | No diploma. The Shiny Charm for the Alola Pokédex, without its Mythical Pokémon. |
+
+Every diploma counts caught species except the Sinnoh diplomas, which count seen ones; a caught species counts as seen. X and Y also give a diploma for completing all three Kalos Pokédexes, which isn't listed because it follows from the three regional ones. The Shiny Charm of Black 2 and White 2, X and Y, and Omega Ruby and Alpha Sapphire is assumed to use the same species as the National diploma, so Omega Ruby and Alpha Sapphire need Deoxys for it too.
+
+## Finding saves on first launch
+
+When no save has been opened yet, the welcome card lists up to six saves found in the save folders of common emulators, the most recently written first, each with its file name and emulator. Selecting one opens it like a recent save. FullDex looks only in the folders those emulators use by default:
+
+| Emulator | Windows | macOS | Linux and Steam Deck |
+| --- | --- | --- | --- |
+| RetroArch | `%APPDATA%\RetroArch\saves` and `C:\RetroArch-Win64\saves` | `~/Library/Application Support/RetroArch/saves` and `~/Documents/RetroArch/saves` | `~/.config/retroarch/saves` and the Flatpak folder |
+| Citra, Lime3DS, Azahar | `%APPDATA%\<name>\sdmc\Nintendo 3DS` | `~/Library/Application Support/<name>/sdmc/Nintendo 3DS` | `~/.local/share/<name>-emu/sdmc/Nintendo 3DS`, and the Citra and Azahar Flatpak folders |
+| OpenEmu | | `~/Library/Application Support/OpenEmu` | |
+| EmuDeck | | | `~/Emulation/saves` |
+
+- A candidate is a `.sav`, `.srm`, or `.dsv` file, or a Nintendo 3DS `main` save in a game's `data` folder, between 8 KiB and 2 MiB. FullDex reads the 24 newest candidates and lists those that read as supported saves, so other games' saves are left out.
+- mGBA, VisualBoyAdvance-M, melonDS, and DeSmuME keep saves next to the game by default, so their saves can't be found without knowing where the games are. Open those with the file picker.
+- The search runs in the background after the window opens. A folder that can't be read is skipped, and nothing is shown when nothing is found.
+
+`EmulatorSaveLocator` in `src/FullDex.Infrastructure` finds the candidates, and `FoundSavesViewModel` in `src/FullDex.Desktop` reads them. The desktop depends only on the `ISaveFileLocator` port.
 
 ## Exporting missing species
 
@@ -258,7 +313,7 @@ The species' types and the type chart come from the save's generation. Red, Blue
 - Presentation state: `MainWindowViewModel`, `SpeciesStateViewModel`, and `SpeciesInfoViewModel` in `src/FullDex.Desktop`.
 - Detail tab state: `MainWindowViewModel` decides which tabs the selected species has and builds the Stats, Evolution, and Area content. A tab that loads its own data has its own view model: `InfoTabViewModel` holds the Info tab's reference data rows and loads the ability names, and `MovesTabViewModel` loads move power and categories while the Moves tab is open. Give a new tab its own view model when it downloads or caches data.
 - Height and weight formatting: `SpeciesMeasurements` in `src/FullDex.Desktop`.
-- Search and filter rules: `SpeciesSearch` in `src/FullDex.Desktop`.
+- Search, filter, and sort rules: `SpeciesSearch` in `src/FullDex.Desktop`. Ready evolutions: `ReadyEvolutions` there too. Pokédex rewards: `PokedexRewards` in `src/FullDex.Domain`.
 
 ## Reference screenshots
 
