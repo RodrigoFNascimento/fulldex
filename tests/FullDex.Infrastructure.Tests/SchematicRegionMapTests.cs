@@ -46,7 +46,11 @@ public sealed class SchematicRegionMapTests
 
         // Every place with encounters in Sun and Moon is on the town map; Poké Pelago and the event encounters are
         // special locations.
-        { GameFamily.SunMoon, [] }
+        { GameFamily.SunMoon, [] },
+
+        // Ultra Deep Sea, Ultra Megalopolis, Megalo Tower, and the Ultra Space worlds, which are reached through
+        // Ultra Wormholes and aren't on the town map.
+        { GameFamily.UltraSunUltraMoon, [190, 206, 208, 210, 212, 214, 216, 218, 220, 222] }
     };
 
     /// <summary>Gets each game that has a map.</summary>

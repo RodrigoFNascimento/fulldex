@@ -29,7 +29,8 @@ internal static class SchematicRegionMaps
         GameFamily.Black2White2 => CreateUpdatedUnova(),
         GameFamily.XY => CreateKalos(),
         GameFamily.OmegaRubyAlphaSapphire => CreateUpdatedHoenn(),
-        GameFamily.SunMoon => CreateAlola(),
+        GameFamily.SunMoon => CreateAlola(isUltra: false),
+        GameFamily.UltraSunUltraMoon => CreateAlola(isUltra: true),
         _ => null
     };
 
@@ -865,7 +866,7 @@ internal static class SchematicRegionMaps
         return map.Build(320, 210);
     }
 
-    private static RegionMap CreateAlola()
+    private static RegionMap CreateAlola(bool isUltra)
     {
         var map = new Builder(scale: 0.4);
         map.MoveOrigin(-40, -120);
@@ -873,13 +874,22 @@ internal static class SchematicRegionMaps
         // Positions follow the Sun and Moon town map of the whole region, a 2500 × 1500 image, at its own pixel
         // coordinates moved by the origin to leave out the empty sea. The town map is artwork with no route lines or
         // squares, so the lines follow its roads and are all solid, and places off the roads stand apart as dots near
-        // where they're entered.
+        // where they're entered. Ultra Sun and Ultra Moon's island town maps have the same layout; they add Mahalo
+        // Trail, the Trainers' School on Route 1, Sandy Cave, Dividing Peak Tunnel between Routes 7 and 8, and Team
+        // Rocket's Castle in Aether Paradise, and have no encounters at the altars of Poni Island.
+        int[] Ultra(int[] common, params int[] ultraOnly) => isUltra ? [.. common, .. ultraOnly] : common;
 
         // Melemele Island: Hau'oli City east along Route 1 to Iki Town, and round the north by Routes 2 and 3.
-        map.Line([6], (720, 425), (1038, 425));                       // Route 1 (Hau'oli Outskirts)
+        map.Line(Ultra([6], 230), (720, 425), (1038, 425));           // Route 1 (Hau'oli Outskirts), with the Trainers' School
         map.Line([8], (1038, 425), (1038, 370), (860, 370), (860, 330)); // Route 1
         map.Line([10], (940, 370), (940, 214), (805, 214));           // Route 3
         map.Line([12], (720, 425), (673, 425), (673, 214), (805, 214)); // Route 2
+        if (isUltra)
+        {
+            map.Line([28], (860, 330), (860, 282));                   // Mahalo Trail, up to the Ruins of Conflict
+            map.Area([200], 1090, 470);                               // Sandy Cave, off Big Wave Beach
+        }
+
         map.Area([46], 805, 194);                                     // Verdant Cavern
         map.Area([40], 880, 194);                                     // Melemele Meadow
         map.Area([42], 912, 176);                                     // Seaward Cave
@@ -896,8 +906,18 @@ internal static class SchematicRegionMaps
         map.Line([52], (1605, 420), (1605, 363), (1665, 363), (1665, 166)); // Route 5
         map.Line([54], (1665, 363), (1665, 561));                     // Route 6
         map.Connector((1665, 363), (1798, 363));                      // Royal Avenue
-        map.Line([56], (1798, 363), (1798, 220));                     // Route 7
-        map.Line([58], (1798, 220), (1798, 166), (1605, 166));        // Route 8
+        if (isUltra)
+        {
+            map.Line([56], (1798, 363), (1798, 260));                 // Route 7
+            map.Line([232], (1798, 260), (1798, 200));                // Dividing Peak Tunnel
+            map.Line([58], (1798, 200), (1798, 166), (1605, 166));    // Route 8
+        }
+        else
+        {
+            map.Line([56], (1798, 363), (1798, 220));                 // Route 7
+            map.Line([58], (1798, 220), (1798, 166), (1605, 166));    // Route 8
+        }
+
         map.Area([78], 1640, 390);                                    // Paniola Ranch
         map.Area([86, 88], 1573, 285);                                // Brooklet Hill
         map.Area([90], 1640, 200);                                    // Lush Jungle
@@ -941,7 +961,11 @@ internal static class SchematicRegionMaps
         map.Line([164], (420, 776), (474, 776));                      // Poni Grove
         map.Line([166], (474, 776), (474, 620));                      // Poni Plains
         map.Line([170], (474, 620), (474, 552), (400, 552));          // Poni Gauntlet
-        map.Area([176, 178], 322, 555);                               // Altar of the Sunne and Altar of the Moone
+        if (!isUltra)
+        {
+            map.Area([176, 178], 322, 555);                           // Altar of the Sunne and Altar of the Moone
+        }
+
         map.Area([180], 465, 812);                                    // Ruins of Hope
         map.Area([156], 450, 650);                                    // Poni Meadow
         map.Area([168], 520, 620);                                    // Poni Coast
@@ -959,7 +983,7 @@ internal static class SchematicRegionMaps
         map.Town([130], 2014, 823);                                   // Po Town
         map.Town([154], 2110, 1045);                                  // Pokémon League
         map.Town([172], 234, 816);                                    // Seafolk Village
-        map.Town([188], 990, 880);                                    // Aether Paradise
+        map.Town(Ultra([188], 224), 990, 880);                        // Aether Paradise, with Team Rocket's Castle
 
         return map.Build(2420, 1230);
     }

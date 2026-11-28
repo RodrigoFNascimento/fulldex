@@ -111,4 +111,4 @@ Each entry reads the family's saves, maps its seen and caught flags, records whi
 - [x] X and Y: Kalos.
 - [x] Omega Ruby and Alpha Sapphire: Hoenn.
 - [x] Sun and Moon: Alola, with its four islands.
-- [ ] Ultra Sun and Ultra Moon: Alola.
+- [x] Ultra Sun and Ultra Moon: Alola.
