@@ -95,12 +95,20 @@
 							<StackPanel Orientation="Horizontal" Spacing="8">
 								<TextBlock Text="{x:Static resources:UiText.Seen}" />
 								<TextBlock Text="{Binding SeenSummary}" FontWeight="SemiBold" />
+								<Border Classes="change"
+										IsVisible="{Binding HasSeenChange}">
+									<TextBlock Text="{Binding SeenChangeText}" />
+								</Border>
 							</StackPanel>
 						</Border>
 						<Border Classes="chip">
 							<StackPanel Orientation="Horizontal" Spacing="8">
 								<TextBlock Text="{x:Static resources:UiText.Caught}" />
 								<TextBlock Text="{Binding CaughtSummary}" FontWeight="SemiBold" />
+								<Border Classes="change"
+										IsVisible="{Binding HasCaughtChange}">
+									<TextBlock Text="{Binding CaughtChangeText}" />
+								</Border>
 							</StackPanel>
 						</Border>
 						<TextBlock Text="{Binding CompletionSummary}"

@@ -30,6 +30,11 @@
   <data name="NothingMissing" xml:space="preserve"><value>Todas las especies de esta Pokédex están capturadas, así que no hay nada que exportar.</value></data>
   <data name="ExportedMissingFormat" xml:space="preserve"><value>Se exportaron {0} especies faltantes a {1}.</value></data>
   <data name="ExportFailedFormat" xml:space="preserve"><value>No se pudo escribir {0}. Elige otra carpeta o cierra cualquier programa que esté usando el archivo.</value></data>
+  <data name="ChangeCountFormat" xml:space="preserve"><value>+{0}</value></data>
+  <data name="SinceLastSessionFormat" xml:space="preserve"><value>Desde la última vez que abriste esta partida: {0}.</value></data>
+  <data name="CaughtSinceLastSessionFormat" xml:space="preserve"><value>{0} capturados más</value></data>
+  <data name="SeenSinceLastSessionFormat" xml:space="preserve"><value>{0} vistos más</value></data>
+  <data name="ListSeparator" xml:space="preserve"><value>, </value></data>
   <data name="DragAndDropInstruction" xml:space="preserve"><value>o arrastra un archivo de guardado a cualquier lugar de esta ventana.</value></data>
   <data name="InitialStatus" xml:space="preserve"><value>Selecciona un archivo de guardado para comenzar.</value></data>
   <data name="ProgressSummary" xml:space="preserve"><value>Resumen del progreso</value></data>

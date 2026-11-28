@@ -23,6 +23,12 @@ internal sealed class MainWindowViewModel : ObservableObject
     private CancellationTokenSource? speciesInfoCancellation;
     private GameFamily? saveFamily;
     private SaveFileReadResult? loadedSave;
+    private readonly ISaveHistoryStore? saveHistoryStore;
+    private PokedexProgress? lastSessionProgress;
+    private SaveIdentity? lastSessionIdentity;
+    private string seenChangeText = string.Empty;
+    private string caughtChangeText = string.Empty;
+    private string changeSinceLastSession = string.Empty;
     private SaveGame? saveSingleGame;
     private SpeciesInfoViewModel selectedSpeciesInfo = SpeciesInfoViewModel.Unknown(CultureInfo.CurrentCulture);
     private SpeciesStatsViewModel? selectedSpeciesStats;
@@ -66,6 +72,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <param name="gameTextProvider">The provider of localized ability names, or <see langword="null"/> to hide the abilities.</param>
     /// <param name="moveDataProvider">The provider of move power and categories, or <see langword="null"/> to show them as unknown.</param>
     /// <param name="encounterChanceProvider">The provider of encounter chances, or <see langword="null"/> to show the areas without them.</param>
+    /// <param name="saveHistoryStore">The store that remembers each save's progress between launches, or <see langword="null"/> to show no changes since the last session.</param>
     public MainWindowViewModel(
         ISpeciesNameProvider speciesNameProvider,
         IRegionalPokedexProvider? regionalPokedexProvider = null,
@@ -75,8 +82,10 @@ internal sealed class MainWindowViewModel : ObservableObject
         ISpeciesGameDataProvider? gameDataProvider = null,
         IGameTextProvider? gameTextProvider = null,
         IMoveDataProvider? moveDataProvider = null,
-        IEncounterChanceProvider? encounterChanceProvider = null)
+        IEncounterChanceProvider? encounterChanceProvider = null,
+        ISaveHistoryStore? saveHistoryStore = null)
     {
+        this.saveHistoryStore = saveHistoryStore;
         this.speciesNameProvider = speciesNameProvider ?? throw new ArgumentNullException(nameof(speciesNameProvider));
         this.regionalPokedexProvider = regionalPokedexProvider;
         this.speciesDetailsProvider = speciesDetailsProvider;
@@ -517,6 +526,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
         var progress = result.Progress;
         loadedSave = result;
+        RecordSessionProgress(result);
         saveFamily = result.Family;
         saveSingleGame = result.Game;
         SetDiagnosticSummary(string.Empty);
@@ -542,6 +552,58 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets how many more species of the current view are seen than when the save was last read in an earlier session,
+    /// for example "+10", or an empty string when none are.
+    /// </summary>
+    public string SeenChangeText
+    {
+        get => seenChangeText;
+        private set
+        {
+            if (SetProperty(ref seenChangeText, value))
+            {
+                OnPropertyChanged(nameof(HasSeenChange));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether more species are seen than in the last session.
+    /// </summary>
+    public bool HasSeenChange => SeenChangeText.Length > 0;
+
+    /// <summary>
+    /// Gets how many more species of the current view are caught than when the save was last read in an earlier session,
+    /// for example "+6", or an empty string when none are.
+    /// </summary>
+    public string CaughtChangeText
+    {
+        get => caughtChangeText;
+        private set
+        {
+            if (SetProperty(ref caughtChangeText, value))
+            {
+                OnPropertyChanged(nameof(HasCaughtChange));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether more species are caught than in the last session.
+    /// </summary>
+    public bool HasCaughtChange => CaughtChangeText.Length > 0;
+
+    /// <summary>
+    /// Gets a sentence that describes what changed since the save was last read in an earlier session, for example
+    /// "Since you last opened this save: 6 more caught, 10 more seen.", or an empty string when nothing did.
+    /// </summary>
+    public string ChangeSinceLastSession
+    {
+        get => changeSinceLastSession;
+        private set => SetProperty(ref changeSinceLastSession, value);
+    }
+
+    /// <summary>
     /// Gets the species of the current Pokédex view that aren't caught, in list order, ignoring the search and state filter.
     /// </summary>
     public IReadOnlyList<SpeciesStateViewModel> MissingSpecies => viewSpecies.Where(row => !row.IsCaught).ToArray();
@@ -563,13 +625,15 @@ internal sealed class MainWindowViewModel : ObservableObject
             || previous.Kind != result.Kind
             || previous.Family != result.Family
             || previous.Game != result.Game
-            || previous.Progress.TotalSpecies != result.Progress.TotalSpecies)
+            || previous.Progress.TotalSpecies != result.Progress.TotalSpecies
+            || previous.Identity != result.Identity)
         {
             ShowProgress(result);
             return 0;
         }
 
         loadedSave = result;
+        RecordSessionProgress(result);
         SetDiagnosticSummary(string.Empty);
         var progress = result.Progress;
         var newlyCaught = 0;
@@ -641,6 +705,57 @@ internal sealed class MainWindowViewModel : ObservableObject
             : progress.SeenSpecies.Contains(speciesId)
                 ? SpeciesProgressState.Seen
                 : SpeciesProgressState.NotSeen;
+
+    private void RecordSessionProgress(SaveFileReadResult result)
+    {
+        if (result.Identity is not { } identity || saveHistoryStore is null)
+        {
+            lastSessionIdentity = null;
+            lastSessionProgress = null;
+            return;
+        }
+
+        // The baseline is the progress recorded by an earlier session, so it's loaded once per save in each session,
+        // while every read records the latest progress for the next session.
+        if (identity != lastSessionIdentity)
+        {
+            lastSessionIdentity = identity;
+            lastSessionProgress = saveHistoryStore.Load(identity);
+        }
+
+        saveHistoryStore.Save(identity, result.Progress);
+    }
+
+    private void UpdateSessionChanges()
+    {
+        if (lastSessionProgress is not { } baseline)
+        {
+            SeenChangeText = string.Empty;
+            CaughtChangeText = string.Empty;
+            ChangeSinceLastSession = string.Empty;
+            return;
+        }
+
+        var culture = CultureInfo.CurrentCulture;
+        var seen = viewSpecies.Count(row => !row.IsNotSeen && !baseline.SeenSpecies.Contains(row.SpeciesId));
+        var caught = viewSpecies.Count(row => row.IsCaught && !baseline.CaughtSpecies.Contains(row.SpeciesId));
+        SeenChangeText = seen > 0 ? string.Format(culture, UiText.ChangeCountFormat, seen) : string.Empty;
+        CaughtChangeText = caught > 0 ? string.Format(culture, UiText.ChangeCountFormat, caught) : string.Empty;
+        var parts = new List<string>(2);
+        if (caught > 0)
+        {
+            parts.Add(string.Format(culture, UiText.CaughtSinceLastSessionFormat, caught));
+        }
+
+        if (seen > 0)
+        {
+            parts.Add(string.Format(culture, UiText.SeenSinceLastSessionFormat, seen));
+        }
+
+        ChangeSinceLastSession = parts.Count > 0
+            ? string.Format(culture, UiText.SinceLastSessionFormat, string.Join(UiText.ListSeparator, parts))
+            : string.Empty;
+    }
 
     private void ApplyUnseenVisibility()
     {
@@ -909,6 +1024,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         SeenSummary = $"{seen} / {total}";
         CaughtSummary = $"{caught} / {total}";
         CompletionSummary = string.Format(UiText.CaughtProgressFormat, FormatPercentage(caught, total));
+        UpdateSessionChanges();
     }
 
     private void ApplySearch()

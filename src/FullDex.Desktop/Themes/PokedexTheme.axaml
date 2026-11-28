@@ -104,6 +104,18 @@
 		<Setter Property="Foreground" Value="{StaticResource PokedexPanelTextBrush}" />
 	</Style>
 
+	<Style Selector="Border.chip Border.change">
+		<Setter Property="Background" Value="{StaticResource PokedexSelectedBrush}" />
+		<Setter Property="CornerRadius" Value="3" />
+		<Setter Property="Padding" Value="5,0" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="Border.chip Border.change TextBlock">
+		<Setter Property="Foreground" Value="{StaticResource PokedexSelectedTextBrush}" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+
 	<Style Selector="Border.card">
 		<Setter Property="Background" Value="{StaticResource PokedexPanelBrush}" />
 		<Setter Property="CornerRadius" Value="6" />

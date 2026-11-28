@@ -30,6 +30,11 @@
   <data name="NothingMissing" xml:space="preserve"><value>Every species in this Pokédex is caught, so there is nothing to export.</value></data>
   <data name="ExportedMissingFormat" xml:space="preserve"><value>Exported {0} missing species to {1}.</value></data>
   <data name="ExportFailedFormat" xml:space="preserve"><value>{0} couldn't be written. Choose another folder or close any program that's using the file.</value></data>
+  <data name="ChangeCountFormat" xml:space="preserve"><value>+{0}</value></data>
+  <data name="SinceLastSessionFormat" xml:space="preserve"><value>Since you last opened this save: {0}.</value></data>
+  <data name="CaughtSinceLastSessionFormat" xml:space="preserve"><value>{0} more caught</value></data>
+  <data name="SeenSinceLastSessionFormat" xml:space="preserve"><value>{0} more seen</value></data>
+  <data name="ListSeparator" xml:space="preserve"><value>, </value></data>
   <data name="DragAndDropInstruction" xml:space="preserve"><value>or drag and drop a save file anywhere in this window.</value></data>
   <data name="InitialStatus" xml:space="preserve"><value>Select a save file to begin.</value></data>
   <data name="ProgressSummary" xml:space="preserve"><value>Progress summary</value></data>

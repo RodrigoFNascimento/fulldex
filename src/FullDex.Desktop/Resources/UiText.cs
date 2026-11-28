@@ -89,6 +89,21 @@ public static class UiText
     /// <summary>Gets the status shown when an export can't be written, with a file name placeholder.</summary>
     public static string ExportFailedFormat => Get(nameof(ExportFailedFormat));
 
+    /// <summary>Gets the format of a count gained since the last session, with a count placeholder.</summary>
+    public static string ChangeCountFormat => Get(nameof(ChangeCountFormat));
+
+    /// <summary>Gets the sentence that introduces the changes since the last session, with a placeholder for the changes.</summary>
+    public static string SinceLastSessionFormat => Get(nameof(SinceLastSessionFormat));
+
+    /// <summary>Gets the caught part of the changes since the last session, with a count placeholder.</summary>
+    public static string CaughtSinceLastSessionFormat => Get(nameof(CaughtSinceLastSessionFormat));
+
+    /// <summary>Gets the seen part of the changes since the last session, with a count placeholder.</summary>
+    public static string SeenSinceLastSessionFormat => Get(nameof(SeenSinceLastSessionFormat));
+
+    /// <summary>Gets the text that joins the items of a short list.</summary>
+    public static string ListSeparator => Get(nameof(ListSeparator));
+
     /// <summary>Gets the drag-and-drop instruction.</summary>
     public static string DragAndDropInstruction => Get(nameof(DragAndDropInstruction));
 

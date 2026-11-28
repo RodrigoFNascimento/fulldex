@@ -169,37 +169,37 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV1 save)
     {
-        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
+        return CreateReadResult(kind, save, save.MaxSpeciesID, save.GetSeen, save.GetCaught);
     }
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV2 save)
     {
-        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
+        return CreateReadResult(kind, save, save.MaxSpeciesID, save.GetSeen, save.GetCaught);
     }
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV3 save)
     {
-        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
+        return CreateReadResult(kind, save, save.MaxSpeciesID, save.GetSeen, save.GetCaught);
     }
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV4 save)
     {
-        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.Dex.GetSeen, save.Dex.GetCaught);
+        return CreateReadResult(kind, save, save.MaxSpeciesID, save.Dex.GetSeen, save.Dex.GetCaught);
     }
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV5 save)
     {
-        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.Zukan.GetSeen, save.Zukan.GetCaught);
+        return CreateReadResult(kind, save, save.MaxSpeciesID, save.Zukan.GetSeen, save.Zukan.GetCaught);
     }
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV6 save)
     {
-        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
+        return CreateReadResult(kind, save, save.MaxSpeciesID, save.GetSeen, save.GetCaught);
     }
 
     private static SaveFileReadResult CreateReadResult(SaveFileKind kind, SAV7 save)
     {
-        return CreateReadResult(kind, GetFamily(save), GetGame(save), save.MaxSpeciesID, save.GetSeen, save.GetCaught);
+        return CreateReadResult(kind, save, save.MaxSpeciesID, save.GetSeen, save.GetCaught);
     }
 
     /// <summary>
@@ -275,8 +275,7 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
 
     private static SaveFileReadResult CreateReadResult(
         SaveFileKind kind,
-        GameFamily? family,
-        SaveGame? game,
+        SaveFile save,
         ushort maxSpeciesId,
         Func<ushort, bool> getSeen,
         Func<ushort, bool> getCaught)
@@ -290,10 +289,25 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
             caughtFlags[index] = getCaught(speciesId);
         }
 
+        var family = GetFamily(save);
         return new SaveFileReadResult(
             kind,
             PokedexProgressMapper.Map(seenFlags, caughtFlags),
             family,
-            game);
+            GetGame(save),
+            GetIdentity(kind, family, save));
+    }
+
+    /// <summary>
+    /// Gets the trainer that identifies a save between launches.
+    /// </summary>
+    /// <param name="kind">The platform of the save.</param>
+    /// <param name="family">The family of the save's game.</param>
+    /// <param name="save">The parsed save file.</param>
+    /// <returns>The identity, or <see langword="null"/> for a blank save with no trainer name or ID.</returns>
+    internal static SaveIdentity? GetIdentity(SaveFileKind kind, GameFamily? family, SaveFile save)
+    {
+        var name = save.OT.Trim();
+        return name.Length == 0 && save.ID32 == 0 ? null : new SaveIdentity(kind, family, name, save.ID32);
     }
 }

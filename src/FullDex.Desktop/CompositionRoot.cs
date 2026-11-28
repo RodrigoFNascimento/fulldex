@@ -26,6 +26,8 @@ internal static class CompositionRoot
 
     private static string PreferencesFilePath => Path.Combine(ApplicationDataDirectory, "preferences.json");
 
+    private static string SaveHistoryFilePath => Path.Combine(ApplicationDataDirectory, "save-history.json");
+
     /// <summary>
     /// Creates the save-file parser used by the application.
     /// </summary>
@@ -83,6 +85,13 @@ internal static class CompositionRoot
         new JsonUserPreferencesStore(PreferencesFilePath);
 
     /// <summary>
+    /// Creates the store that remembers each save's progress between launches.
+    /// </summary>
+    /// <returns>The configured save history store.</returns>
+    public static ISaveHistoryStore CreateSaveHistoryStore() =>
+        new JsonSaveHistoryStore(SaveHistoryFilePath);
+
+    /// <summary>
     /// Creates the main application window.
     /// </summary>
     /// <returns>The configured main window.</returns>
@@ -96,5 +105,6 @@ internal static class CompositionRoot
             new PkhexSpeciesGameDataProvider(),
             CreateGameTextProvider(),
             CreateMoveDataProvider(),
-            CreateEncounterChanceProvider());
+            CreateEncounterChanceProvider(),
+            CreateSaveHistoryStore());
 }

@@ -212,6 +212,38 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal(expected, result.Game);
     }
 
+    /// <summary>Verifies that a save reports its trainer, so the same save is recognized between launches.</summary>
+    [Fact]
+    public async Task Reports_the_trainer_that_identifies_the_save()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var save = new SAV5B2W2 { Version = GameVersion.B2, OT = "Rosa", TID16 = 12345, SID16 = 54321 };
+        await using var saveFile = new MemoryStream(save.Write().ToArray());
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(
+            new FullDex.Application.SaveIdentity(SaveFileKind.NintendoDs, GameFamily.Black2White2, "Rosa", (54321u << 16) | 12345u),
+            result.Identity);
+    }
+
+    /// <summary>Verifies that a blank save with no trainer name or ID has no identity, so blank saves aren't confused.</summary>
+    [Fact]
+    public void Blank_trainer_has_no_identity()
+    {
+        // Arrange
+        var save = new SAV5B2W2 { OT = string.Empty, ID32 = 0 };
+
+        // Act
+        var identity = PkhexSaveFileParser.GetIdentity(SaveFileKind.NintendoDs, GameFamily.Black2White2, save);
+
+        // Assert
+        Assert.Null(identity);
+    }
+
     /// <summary>Verifies that an X or Y save is read as a Nintendo 3DS save of its game, with its Pokédex progress.</summary>
     /// <param name="version">The game written into the synthetic save.</param>
     /// <param name="expected">The game the parser should report.</param>

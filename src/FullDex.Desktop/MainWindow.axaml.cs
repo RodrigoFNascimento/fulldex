@@ -36,6 +36,7 @@ public partial class MainWindow : Window
     /// <param name="gameTextProvider">The provider of localized ability names.</param>
     /// <param name="moveDataProvider">The provider of move power and categories.</param>
     /// <param name="encounterChanceProvider">The provider of encounter chances.</param>
+    /// <param name="saveHistoryStore">The store that remembers each save's progress between launches.</param>
     public MainWindow(
         SaveFileReader saveFileReader,
         ISpeciesNameProvider speciesNameProvider,
@@ -45,7 +46,8 @@ public partial class MainWindow : Window
         ISpeciesGameDataProvider gameDataProvider,
         IGameTextProvider gameTextProvider,
         IMoveDataProvider moveDataProvider,
-        IEncounterChanceProvider encounterChanceProvider)
+        IEncounterChanceProvider encounterChanceProvider,
+        ISaveHistoryStore saveHistoryStore)
     {
         this.saveFileReader = saveFileReader;
         DataContext = new MainWindowViewModel(
@@ -56,7 +58,8 @@ public partial class MainWindow : Window
             gameDataProvider: gameDataProvider,
             gameTextProvider: gameTextProvider,
             moveDataProvider: moveDataProvider,
-            encounterChanceProvider: encounterChanceProvider);
+            encounterChanceProvider: encounterChanceProvider,
+            saveHistoryStore: saveHistoryStore);
         InitializeComponent();
     }
 
@@ -76,7 +79,10 @@ public partial class MainWindow : Window
         {
             var result = outcome.Result!;
             ViewModel.ShowProgress(result);
-            ViewModel.StatusMessage = string.Format(UiText.LoadedSaveFormat, PlatformDisplayNames.Get(result.Kind));
+            var loaded = string.Format(UiText.LoadedSaveFormat, PlatformDisplayNames.Get(result.Kind));
+            ViewModel.StatusMessage = ViewModel.ChangeSinceLastSession is { Length: > 0 } change
+                ? $"{loaded} {change}"
+                : loaded;
         }
         else
         {

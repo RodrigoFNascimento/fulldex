@@ -80,6 +80,16 @@ While a save with a local path is open, FullDex watches its file. When an emulat
 
 `SaveFileWatcher` and `SaveFileReloader` in `src/FullDex.Desktop` do the watching and retrying, and `MainWindowViewModel.ReloadProgress` updates the list.
 
+## Changes since the last session
+
+When a save opens that FullDex read in an earlier session, the Seen and Caught chips in the top bar add a small badge with the gain, for example "+6", and the status bar says what changed, for example "Since you last opened this save: 6 more caught, 10 more seen." Nothing is shown when nothing was gained, or when FullDex reads the save for the first time.
+
+- The parser reports the save's identity: its platform, game family, trainer name, and full trainer ID. The file path isn't part of it, because players move and rename saves, so a copy of the same save is recognized too. A blank save with no trainer name or ID has no identity and shows no changes.
+- The comparison uses the progress recorded the last time an earlier session read the save. While the app runs, reloads keep comparing with that earlier session, so the badges grow as the player catches more, and every read records the latest progress for the next session.
+- The badges count species of the current Pokédex view, like the chips they sit in. Only gains are counted.
+
+`JsonSaveHistoryStore` in `src/FullDex.Infrastructure` keeps the seen and caught species of each save in `save-history.json`, next to `preferences.json`. The file holds trainer names and IDs, and it stays on the computer. Delete it to forget the history. The desktop depends only on the `ISaveHistoryStore` port.
+
 ## Exporting missing species
 
 The Export missing button in the bottom bar saves the species of the current Pokédex view that aren't caught yet, so players can keep a checklist outside the app. The file dialog offers CSV and plain text, and the file's extension decides the format: `.txt` writes plain text, and any other extension writes CSV.
