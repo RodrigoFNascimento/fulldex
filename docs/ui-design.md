@@ -48,7 +48,7 @@ Adapt for the desktop:
 
 Every part of the window works without a mouse. The keys extend the existing handling in `MainWindow` and don't go through an input-action layer, as [ADR 0002](adr/0002-desktop-only-until-a-port-is-planned.md) decides. On a Steam Deck, Steam Input can map the controls to these keys.
 
-- Tab moves through the top bar, the search box, the state filters, the species list, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
+- Tab moves through the top bar, the search box, the state filters, the Export missing button, the species list, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
 - In the species list, Up and Down move through the species, and Left and Right switch the detail tab, so one hand can browse and compare.
 - In the detail tab bar, Left and Right switch tabs. Ctrl+Tab and Ctrl+Shift+Tab switch tabs from anywhere, wrapping around at either end.
 - When the content of a tab has focus, Up, Down, Page Up, Page Down, Home, and End scroll it. Tab moves on to the evolution stages, which Enter or Space selects.
@@ -79,6 +79,16 @@ While a save with a local path is open, FullDex watches its file. When an emulat
 - A save of another game or platform, for example when the file was replaced, loads as a new save, without badges.
 
 `SaveFileWatcher` and `SaveFileReloader` in `src/FullDex.Desktop` do the watching and retrying, and `MainWindowViewModel.ReloadProgress` updates the list.
+
+## Exporting missing species
+
+The Export missing button in the bottom bar saves the species of the current Pokédex view that aren't caught yet, so players can keep a checklist outside the app. The file dialog offers CSV and plain text, and the file's extension decides the format: `.txt` writes plain text, and any other extension writes CSV.
+
+- The export lists every species of the view that isn't caught, in list order, whatever the search and state filter show.
+- Each species has the number of the current view, the name, and its state, Seen or Not seen, in the app's language. The CSV has a header row, and plain text has one line per species, for example `002 Ivysaur (Seen)`.
+- Names follow the list, so an unseen species stays `?????` unless "Show unseen Pokémon" is on. An export never reveals more than the list.
+- The CSV starts with a UTF-8 byte order mark, so spreadsheet apps read accented names, such as Flabébé, correctly.
+- When every species of the view is caught, the status bar says there's nothing to export, and no file dialog opens.
 
 ## Regional Pokédex
 

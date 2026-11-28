@@ -252,6 +252,58 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void ExportMissingButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        var missing = ViewModel.MissingSpecies;
+        if (missing.Count == 0)
+        {
+            ViewModel.StatusMessage = UiText.NothingMissing;
+            return;
+        }
+
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = UiText.ExportMissingTitle,
+            SuggestedFileName = UiText.ExportMissingFileName,
+            DefaultExtension = "csv",
+            ShowOverwritePrompt = true,
+            FileTypeChoices =
+            [
+                new FilePickerFileType(UiText.CsvFileType) { Patterns = ["*.csv"], MimeTypes = ["text/csv"] },
+                new FilePickerFileType(UiText.PlainTextFileType) { Patterns = ["*.txt"], MimeTypes = ["text/plain"] }
+            ]
+        });
+        if (file is null)
+        {
+            return;
+        }
+
+        using (file)
+        {
+            // CSV starts with a byte order mark so spreadsheet apps read accented names, such as Flabébé, as UTF-8.
+            var plainText = MissingSpeciesExport.IsPlainText(file.Name);
+            var text = plainText ? MissingSpeciesExport.ToPlainText(missing) : MissingSpeciesExport.ToCsv(missing);
+            try
+            {
+                await using var stream = await file.OpenWriteAsync();
+                if (stream.CanSeek)
+                {
+                    stream.SetLength(0);
+                }
+
+                await using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: !plainText));
+                await writer.WriteAsync(text);
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                ViewModel.StatusMessage = string.Format(UiText.ExportFailedFormat, file.Name);
+                return;
+            }
+
+            ViewModel.StatusMessage = string.Format(UiText.ExportedMissingFormat, missing.Count, file.Name);
+        }
+    }
+
     private void EvolutionStage_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (sender is Button { DataContext: EvolutionStageViewModel stage })

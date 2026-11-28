@@ -130,7 +130,7 @@
 				Classes="bar"
 				BorderThickness="0,3,0,0"
 				Padding="16,6">
-			<Grid ColumnDefinitions="Auto,Auto,*">
+			<Grid ColumnDefinitions="Auto,Auto,Auto,*">
 				<TextBox x:Name="SearchBox"
 						 Grid.Column="0"
 						 Classes="search"
@@ -157,7 +157,14 @@
 						</DataTemplate>
 					</ListBox.ItemTemplate>
 				</ListBox>
-				<TextBlock Grid.Column="2"
+				<Button Grid.Column="2"
+						Classes="barButton"
+						IsVisible="{Binding HasProgress}"
+						Content="{x:Static resources:UiText.ExportMissing}"
+						automation:AutomationProperties.Name="{x:Static resources:UiText.ExportMissing}"
+						Margin="12,0,0,0"
+						Click="ExportMissingButton_OnClick" />
+				<TextBlock Grid.Column="3"
 						   Text="{Binding StatusMessage}"
 						   FontSize="13"
 						   Margin="16,0,0,0"

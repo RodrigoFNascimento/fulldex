@@ -18,6 +18,18 @@
   <data name="SaveReloadedFormat" xml:space="preserve"><value>{0} changed and was reloaded.</value></data>
   <data name="SaveReloadedWithCatchesFormat" xml:space="preserve"><value>{0} changed and was reloaded: {1} newly caught.</value></data>
   <data name="SaveReloadFailedFormat" xml:space="preserve"><value>{0} changed, but it couldn't be read. The list shows the last version that could be read.</value></data>
+  <data name="ExportMissing" xml:space="preserve"><value>Export missing…</value></data>
+  <data name="ExportMissingTitle" xml:space="preserve"><value>Export the species not caught yet</value></data>
+  <data name="ExportMissingFileName" xml:space="preserve"><value>missing-pokemon</value></data>
+  <data name="CsvFileType" xml:space="preserve"><value>CSV file</value></data>
+  <data name="PlainTextFileType" xml:space="preserve"><value>Text file</value></data>
+  <data name="ExportNumberColumn" xml:space="preserve"><value>Number</value></data>
+  <data name="ExportNameColumn" xml:space="preserve"><value>Name</value></data>
+  <data name="ExportStateColumn" xml:space="preserve"><value>State</value></data>
+  <data name="ExportLineFormat" xml:space="preserve"><value>{0} {1} ({2})</value></data>
+  <data name="NothingMissing" xml:space="preserve"><value>Every species in this Pokédex is caught, so there is nothing to export.</value></data>
+  <data name="ExportedMissingFormat" xml:space="preserve"><value>Exported {0} missing species to {1}.</value></data>
+  <data name="ExportFailedFormat" xml:space="preserve"><value>{0} couldn't be written. Choose another folder or close any program that's using the file.</value></data>
   <data name="DragAndDropInstruction" xml:space="preserve"><value>or drag and drop a save file anywhere in this window.</value></data>
   <data name="InitialStatus" xml:space="preserve"><value>Select a save file to begin.</value></data>
   <data name="ProgressSummary" xml:space="preserve"><value>Progress summary</value></data>

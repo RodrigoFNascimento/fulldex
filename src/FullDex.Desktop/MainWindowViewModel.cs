@@ -542,6 +542,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets the species of the current Pokédex view that aren't caught, in list order, ignoring the search and state filter.
+    /// </summary>
+    public IReadOnlyList<SpeciesStateViewModel> MissingSpecies => viewSpecies.Where(row => !row.IsCaught).ToArray();
+
+    /// <summary>
     /// Updates the list after the loaded save is read again, keeping the view, search, filter, selection, and tab,
     /// and highlights the species caught since the save was opened.
     /// </summary>

@@ -18,6 +18,18 @@
   <data name="SaveReloadedFormat" xml:space="preserve"><value>{0} cambió y se volvió a cargar.</value></data>
   <data name="SaveReloadedWithCatchesFormat" xml:space="preserve"><value>{0} cambió y se volvió a cargar: {1} capturados hace poco.</value></data>
   <data name="SaveReloadFailedFormat" xml:space="preserve"><value>{0} cambió, pero no se pudo leer. La lista muestra la última versión que se pudo leer.</value></data>
+  <data name="ExportMissing" xml:space="preserve"><value>Exportar faltantes…</value></data>
+  <data name="ExportMissingTitle" xml:space="preserve"><value>Exportar las especies que faltan por capturar</value></data>
+  <data name="ExportMissingFileName" xml:space="preserve"><value>pokemon-faltantes</value></data>
+  <data name="CsvFileType" xml:space="preserve"><value>Archivo CSV</value></data>
+  <data name="PlainTextFileType" xml:space="preserve"><value>Archivo de texto</value></data>
+  <data name="ExportNumberColumn" xml:space="preserve"><value>Número</value></data>
+  <data name="ExportNameColumn" xml:space="preserve"><value>Nombre</value></data>
+  <data name="ExportStateColumn" xml:space="preserve"><value>Estado</value></data>
+  <data name="ExportLineFormat" xml:space="preserve"><value>{0} {1} ({2})</value></data>
+  <data name="NothingMissing" xml:space="preserve"><value>Todas las especies de esta Pokédex están capturadas, así que no hay nada que exportar.</value></data>
+  <data name="ExportedMissingFormat" xml:space="preserve"><value>Se exportaron {0} especies faltantes a {1}.</value></data>
+  <data name="ExportFailedFormat" xml:space="preserve"><value>No se pudo escribir {0}. Elige otra carpeta o cierra cualquier programa que esté usando el archivo.</value></data>
   <data name="DragAndDropInstruction" xml:space="preserve"><value>o arrastra un archivo de guardado a cualquier lugar de esta ventana.</value></data>
   <data name="InitialStatus" xml:space="preserve"><value>Selecciona un archivo de guardado para comenzar.</value></data>
   <data name="ProgressSummary" xml:space="preserve"><value>Resumen del progreso</value></data>

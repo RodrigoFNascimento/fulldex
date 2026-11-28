@@ -53,6 +53,42 @@ public static class UiText
     /// <summary>Gets the status shown when a changed save can't be read, with a file name placeholder.</summary>
     public static string SaveReloadFailedFormat => Get(nameof(SaveReloadFailedFormat));
 
+    /// <summary>Gets the label of the button that exports the species not caught yet.</summary>
+    public static string ExportMissing => Get(nameof(ExportMissing));
+
+    /// <summary>Gets the title of the export file dialog.</summary>
+    public static string ExportMissingTitle => Get(nameof(ExportMissingTitle));
+
+    /// <summary>Gets the suggested file name of an export, without extension.</summary>
+    public static string ExportMissingFileName => Get(nameof(ExportMissingFileName));
+
+    /// <summary>Gets the name of the CSV file type in the export file dialog.</summary>
+    public static string CsvFileType => Get(nameof(CsvFileType));
+
+    /// <summary>Gets the name of the plain text file type in the export file dialog.</summary>
+    public static string PlainTextFileType => Get(nameof(PlainTextFileType));
+
+    /// <summary>Gets the number column header of a CSV export.</summary>
+    public static string ExportNumberColumn => Get(nameof(ExportNumberColumn));
+
+    /// <summary>Gets the name column header of a CSV export.</summary>
+    public static string ExportNameColumn => Get(nameof(ExportNameColumn));
+
+    /// <summary>Gets the state column header of a CSV export.</summary>
+    public static string ExportStateColumn => Get(nameof(ExportStateColumn));
+
+    /// <summary>Gets the plain text export line format, with number, name, and state placeholders.</summary>
+    public static string ExportLineFormat => Get(nameof(ExportLineFormat));
+
+    /// <summary>Gets the status shown when an export has no species to list.</summary>
+    public static string NothingMissing => Get(nameof(NothingMissing));
+
+    /// <summary>Gets the status shown after an export, with count and file name placeholders.</summary>
+    public static string ExportedMissingFormat => Get(nameof(ExportedMissingFormat));
+
+    /// <summary>Gets the status shown when an export can't be written, with a file name placeholder.</summary>
+    public static string ExportFailedFormat => Get(nameof(ExportFailedFormat));
+
     /// <summary>Gets the drag-and-drop instruction.</summary>
     public static string DragAndDropInstruction => Get(nameof(DragAndDropInstruction));
 
