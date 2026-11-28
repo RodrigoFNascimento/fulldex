@@ -25,6 +25,17 @@ dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
 
 Run the narrowest test project first while developing a component, then run the full solution test suite before opening a pull request.
 
+The build has known warnings that come from outside the latest changes: NU1903 for the `Tmds.DBus.Protocol` package that Avalonia brings in, and AVLN3001 because `MainWindow` has no parameterless constructor. Leave them alone unless the task is about them, and check the build output for any other warning.
+
+### Checking a change in the app
+
+Tests don't show layout, so look at a desktop change in the running app as well:
+
+- Use a save from the ignored `design-references/game/` folder, if the project owner has put one there, and copy it to a scratch folder first, so a test that edits or deletes the file leaves the original alone. Never commit a save.
+- The app reads and writes the real `preferences.json` (see [UI design](ui-design.md#preferences)). Back it up before a test changes it, for example to list recent saves, and restore it afterward. Write Windows paths with `/` or escaped `\\`: an unescaped `\` makes the file invalid, and the app then quietly loads the defaults.
+- Agents whose desktop-control tools only reach installed apps can't drive the debug build. Start `src/FullDex.Desktop/bin/Debug/net10.0/FullDex.Desktop.exe`, capture its window with a PowerShell script that calls the Win32 `PrintWindow` function, and maximize it with `ShowWindow` to see the whole top bar. Check what needs a click, such as a menu, with tests instead.
+- Stop the app before the next build, or the build fails with MSB3027 because the files in `bin/Debug` are locked.
+
 ## Continuous integration
 
 The [CI workflow](../.github/workflows/ci.yml) restores, builds, and tests the solution in the Release configuration on Windows, Linux, and macOS, because the desktop project publishes for all three. It runs on every pull request and on every push to `main`, and you can start it by hand from the Actions tab. A failure on one operating system doesn't cancel the others, so each run shows which platforms are affected.
