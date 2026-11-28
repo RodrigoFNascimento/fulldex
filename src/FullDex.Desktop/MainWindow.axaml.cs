@@ -65,6 +65,16 @@ public partial class MainWindow : Window
             encounterChanceProvider: encounterChanceProvider,
             saveHistoryStore: saveHistoryStore);
         InitializeComponent();
+
+        // Fill the menu before it opens: items added while it opens aren't measured, so it shows as an empty sliver.
+        UpdateRecentSavesMenu();
+        ViewModel.RecentSaves.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(RecentSavesViewModel.Saves))
+            {
+                UpdateRecentSavesMenu();
+            }
+        };
     }
 
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;
@@ -365,13 +375,9 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
-    private void RecentSavesMenu_OnOpening(object? sender, EventArgs e)
+    private void UpdateRecentSavesMenu()
     {
-        if (sender is not MenuFlyout menu)
-        {
-            return;
-        }
-
+        var menu = (MenuFlyout)SelectFileSplitButton.Flyout!;
         menu.Items.Clear();
         foreach (var save in ViewModel.RecentSaves.Saves)
         {

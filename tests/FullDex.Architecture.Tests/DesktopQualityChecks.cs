@@ -115,6 +115,22 @@ public sealed class DesktopQualityChecks
         Assert.Empty(tooltips);
     }
 
+    /// <summary>Verifies no menu is filled while it opens, because Avalonia sizes it before the new items are measured.</summary>
+    [Fact]
+    public void Menus_are_not_filled_while_they_open()
+    {
+        // Arrange
+        var document = LoadMainWindowMarkup();
+
+        // Act
+        var filledWhileOpening = document.Descendants()
+            .Where(element => element.Name.LocalName == "MenuFlyout" && element.Attribute("Opening") is not null)
+            .ToArray();
+
+        // Assert
+        Assert.Empty(filledWhileOpening);
+    }
+
     /// <summary>Verifies the neutral and Spanish resource values are available.</summary>
     [Fact]
     public void Localization_resources_provide_neutral_and_spanish_values()
