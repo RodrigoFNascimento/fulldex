@@ -695,7 +695,7 @@ internal static class SchematicRegionMaps
         var map = new Builder(scale: 3);
 
         // Positions and connections follow the X and Y town map, a 320 × 210 screenshot of the lower screen, at its own
-        // pixel coordinates. Kalos's routes meet at Lumiose City and run diagonally there, as on the town map. Tower of
+        // pixel coordinates, and only Azure Bay is dotted, as there. Kalos's routes meet at Lumiose City and run diagonally there, as on the town map. Tower of
         // Mastery lights up Shalour City and Team Flare Secret HQ lights up Lumiose City, and Unknown Dungeon, which
         // has no circle on the town map, appears only in the list.
 
@@ -730,7 +730,7 @@ internal static class SchematicRegionMaps
         map.Line([34], (131, 120), (94, 93));                         // Route 6
         map.Area([36], 94, 93);                                       // Parfum Palace
         map.Line([38], (131, 120), (71, 120));                        // Route 7
-        map.Passage([134], (71, 120), (56, 120));                     // Connecting Cave
+        map.Line([134], (71, 120), (56, 120));                        // Connecting Cave, solid as on the town map
         map.Area([134], 71, 120);
         map.Line([42], (56, 120), (72, 158));                         // Route 8
         map.Line([46], (72, 158), (116, 158));                        // Route 9

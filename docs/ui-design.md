@@ -196,7 +196,7 @@ Above the list, the Area tab shows a subway-style map of the save's region, for 
 - Positions and connections follow the in-game town map, drawn in FullDex's own style. FullDex doesn't copy or trace the games' map artwork.
 - The map has no names, like the in-game town map. The list below it names the places.
 - Towns are white-ringed circles, and the other places are dots. Most places stand apart from the lines, as on the in-game map.
-- Underground passages such as Clay Tunnel and Relic Passage are dotted, as on the in-game map.
+- A line is dotted where the in-game map draws it dotted, such as Clay Tunnel and Relic Passage in Unova and Azure Bay in Kalos, and solid elsewhere.
 - Only the towns and the places with encounters are drawn. Places the in-game town map doesn't show, such as Nature Preserve and Hidden Grottos, appear only in the list.
 - The map scales to the panel width and keeps its aspect ratio.
 

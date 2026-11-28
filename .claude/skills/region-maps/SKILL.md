@@ -17,7 +17,7 @@ These were settled with the project owner while drawing Black 2 and White 2, and
 - **Towns and places with encounters only.** Draw every town, with or without encounters. Draw any other place only if FullDex lists encounters there. Leave out places without encounters, such as story-only buildings, event places, and item-only places.
 - **Places the town map doesn't show stay in the list only.** For example, Nature Preserve is reached only by plane, and Hidden Grottos share one location number. Add them to the test's left-out list (see Tests).
 - **Areas stand apart from the lines.** Draw an area as a dot with no line to it, unless the in-game map draws a line to it.
-- **Dotted lines mean underground passages**, such as tunnels and sewers, as on the in-game map. Water routes are solid, because the in-game map doesn't mark them.
+- **Dotted or solid follows the in-game map.** Draw a line dotted exactly where the in-game town map draws it dotted, and solid everywhere else, whatever the place is. For example, Unova's town maps dot underground passages such as Clay Tunnel, while Kalos's dots Azure Bay, a water route, and draws Connecting Cave solid. Don't decide from the kind of place.
 - **Connectors.** A bridge or path with no encounters, which joins routes that do have them, is a `Connector` with no location numbers. It draws gray and never lights up.
 - **Merge sub-areas.** Give a place every location number that belongs to it. For example, Mistralton Cave is `[54, 74]` because Guidance Chamber is inside it, and Clay Tunnel includes the Underground Ruins and its chambers.
 - **A town that differs between paired games** goes on one stop with both numbers, for example White Forest and Black City as `[51, 50]`.
