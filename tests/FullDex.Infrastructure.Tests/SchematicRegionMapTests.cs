@@ -36,7 +36,10 @@ public sealed class SchematicRegionMapTests
         { GameFamily.BlackWhite, [62] },
 
         // Hidden Grotto and Nature Preserve.
-        { GameFamily.Black2White2, [143, 147] }
+        { GameFamily.Black2White2, [143, 147] },
+
+        // Unknown Dungeon, which the town map has no circle for.
+        { GameFamily.XY, [168] }
     };
 
     /// <summary>Gets each game that has a map.</summary>

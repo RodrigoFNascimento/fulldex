@@ -27,6 +27,7 @@ internal static class SchematicRegionMaps
         GameFamily.HeartGoldSoulSilver => CreateJohtoAndKanto(),
         GameFamily.BlackWhite => CreateOriginalUnova(),
         GameFamily.Black2White2 => CreateUpdatedUnova(),
+        GameFamily.XY => CreateKalos(),
         _ => null
     };
 
@@ -687,6 +688,83 @@ internal static class SchematicRegionMaps
         map.Town([4], 1155, 782);                                     // Nuvema Town
 
         return map.Build(1275, 835);
+    }
+
+    private static RegionMap CreateKalos()
+    {
+        var map = new Builder(scale: 3);
+
+        // Positions and connections follow the X and Y town map, a 320 × 210 screenshot of the lower screen, at its own
+        // pixel coordinates. Kalos's routes meet at Lumiose City and run diagonally there, as on the town map. Tower of
+        // Mastery lights up Shalour City and Team Flare Secret HQ lights up Lumiose City, and Unknown Dungeon, which
+        // has no circle on the town map, appears only in the list.
+
+        // North: Lumiose up Route 14 to Laverre, and east to Dendemille by Route 15 or Route 16.
+        map.Line([68], (165, 23), (165, 77));                         // Route 14
+        map.Line([74], (165, 23), (218, 62));                         // Route 15
+        map.Line([78], (165, 77), (218, 62));                         // Route 16
+        map.Area([142], 190, 54);                                     // Lost Hotel
+        map.Area([82], 231, 48);                                      // Frost Cavern
+
+        // East: Dendemille to Anistar, Couriway, and Snowbelle, and the Pokémon League above Victory Road.
+        map.Line([84], (218, 62), (281, 80));                         // Route 17
+        map.Area([140], 307, 78);                                     // Terminus Cave
+        map.Line([88], (281, 80), (297, 96));                         // Route 18
+        map.Line([92], (297, 96), (270, 117));                        // Route 19
+        map.Line([96], (270, 117), (258, 158));                       // Route 20
+        map.Area([98], 258, 158);                                     // Pokémon Village
+        map.Line([100], (270, 117), (234, 117));                      // Route 21
+        map.Line([104], (234, 117), (234, 92));                       // Victory Road
+        map.Area([104], 234, 117);
+        map.Line([102], (234, 117), (196, 117));                      // Route 22
+
+        // South: Lumiose down Route 4 to Santalune, and through Santalune Forest to Aquacorde and Vaniville.
+        map.Line([20], (165, 77), (196, 117));                        // Route 4
+        map.Line([16], (196, 117), (211, 134));                       // Route 3
+        map.Area([14], 211, 134);                                     // Santalune Forest
+        map.Line([12], (211, 134), (211, 155));                       // Route 2
+        map.Connector((211, 155), (211, 179));                        // Route 1
+
+        // West: Lumiose down Route 5 to Camphrier, and on to Parfum Palace, Cyllage, and Ambrette.
+        map.Line([28], (165, 77), (131, 120));                        // Route 5
+        map.Line([34], (131, 120), (94, 93));                         // Route 6
+        map.Area([36], 94, 93);                                       // Parfum Palace
+        map.Line([38], (131, 120), (71, 120));                        // Route 7
+        map.Passage([134], (71, 120), (56, 120));                     // Connecting Cave
+        map.Area([134], 71, 120);
+        map.Line([42], (56, 120), (72, 158));                         // Route 8
+        map.Line([46], (72, 158), (116, 158));                        // Route 9
+        map.Area([132], 116, 158);                                    // Glittering Cave
+
+        // North-west: Cyllage up the coast to Geosenge, Shalour, and Coumarine, and back to Lumiose by Route 13.
+        map.Line([50], (56, 120), (29, 100));                         // Route 10
+        map.Line([54], (29, 100), (39, 83), (48, 76));                // Route 11
+        map.Area([56], 39, 83);                                       // Reflection Cave
+        map.Line([62], (48, 76), (110, 63));                          // Route 12
+        map.Line([66], (110, 63), (165, 77));                         // Route 13
+        map.Passage([112], (110, 63), (80, 38));                      // Azure Bay, dotted as on the town map
+        map.Area([146], 80, 38);                                      // Sea Spirit's Den
+
+        // Towns last, so they draw over the lines.
+        map.Town([70], 165, 23);                                      // Laverre City
+        map.Town([22, 138], 165, 77);                                 // Lumiose City, with Team Flare Secret HQ
+        map.Town([76], 218, 62);                                      // Dendemille Town
+        map.Town([86], 281, 80);                                      // Anistar City
+        map.Town([90], 297, 96);                                      // Couriway Town
+        map.Town([94], 270, 117);                                     // Snowbelle City
+        map.Town([106], 234, 92);                                     // Pokémon League
+        map.Town([18], 196, 117);                                     // Santalune City
+        map.Town([10], 211, 155);                                     // Aquacorde Town
+        map.Town([6], 211, 179);                                      // Vaniville Town
+        map.Town([108], 240, 193);                                    // Kiloude City
+        map.Town([30], 131, 120);                                     // Camphrier Town
+        map.Town([40], 56, 120);                                      // Cyllage City
+        map.Town([44], 72, 158);                                      // Ambrette Town
+        map.Town([52], 29, 100);                                      // Geosenge Town
+        map.Town([58, 60], 48, 76);                                   // Shalour City, with Tower of Mastery
+        map.Town([64], 110, 63);                                      // Coumarine City
+
+        return map.Build(320, 210);
     }
 
     /// <summary>Collects the lines and stops of a map.</summary>

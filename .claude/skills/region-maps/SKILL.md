@@ -67,6 +67,7 @@ dotnet run --project tools/FullDex.RegionMapTools -- labels design-references/bw
   - Diamond, Pearl, and Platinum share `CreateSinnoh`, which adds Platinum's own places, such as Distortion World, only for Platinum, because the tests fail on a place a game has no encounters at. Its coordinates are the screenshot's minus its empty 96-pixel left margin, so compare it with `compare Platinum <screenshot.png> <out.png> -96 0`.
   - HeartGold and SoulSilver have Johto and Kanto, which the game shows as two maps. FullDex draws them as one, with Kanto 430 to the right so that Tohjo Falls is the same point on both. Generation IV special locations start at 2000.
   - Black and White share Unova's shape with Black 2 and White 2, but many places differ. Start from a new screenshot.
+  - X and Y share `CreateKalos`, drawn from a 320 × 210 screenshot of the lower-screen town map in `design-references/xy/`, with `new Builder(scale: 3)`. To check it, enlarge the screenshot three times with nearest-neighbor scaling and run `compare XY <kalos3.png> <out.png>`. Generation VI numbers its in-game trades from 30000, like Generation V.
 
 ## Tests
 

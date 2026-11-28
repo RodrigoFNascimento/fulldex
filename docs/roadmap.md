@@ -108,7 +108,7 @@ Each entry reads the family's saves, maps its seen and caught flags, records whi
 
 ### Region maps
 
-- [ ] X and Y: Kalos.
+- [x] X and Y: Kalos.
 - [ ] Omega Ruby and Alpha Sapphire: Hoenn, adapted from the Ruby and Sapphire map.
 - [ ] Sun and Moon: Alola, with its four islands.
 - [ ] Ultra Sun and Ultra Moon: Alola.

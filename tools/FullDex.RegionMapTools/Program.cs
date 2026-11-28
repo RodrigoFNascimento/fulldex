@@ -230,6 +230,10 @@ internal static class Program
         GameFamily.HeartGoldSoulSilver => (4, GameVersion.HG),
         GameFamily.BlackWhite => (5, GameVersion.W),
         GameFamily.Black2White2 => (5, GameVersion.W2),
+        GameFamily.XY => (6, GameVersion.Y),
+        GameFamily.OmegaRubyAlphaSapphire => (6, GameVersion.AS),
+        GameFamily.SunMoon => (7, GameVersion.MN),
+        GameFamily.UltraSunUltraMoon => (7, GameVersion.UM),
         _ => throw new ArgumentException($"{game} is not supported.")
     };
 
