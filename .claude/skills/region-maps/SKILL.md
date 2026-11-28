@@ -65,6 +65,7 @@ dotnet run --project tools/FullDex.RegionMapTools -- enlarge design-references/x
 - **Names can carry a version suffix** such as "Victory Road (B2/W2)". The map has no names, so it doesn't matter there, but use the number, not the name, to tell places apart.
 - **Some places have a story event but no encounters.** For example, the Lake Guardians' event starts at Cave of Being, but you catch them in Nacrene City, Celestial Tower, and on Route 23, where the game data puts them. Trust `places`, not memory.
 - **Special locations**, such as in-game trades, aren't places. They start at 2000 in Generation IV and 30000 in Generation V, and the tests ignore everything from 2000 up.
+- **Only towns may carry numbers without encounters.** A town can keep a sub-area that has no encounters, such as Hau'oli City's Marina, but the tests fail on any other place that does, such as the Totem's Den of Wela Volcano Park.
 - **Which game made the save.** Emerald saves and the Generation V saves of Black, White, Black 2, and White 2 record it, so the Area tab shows only that game's encounters. FireRed and LeafGreen, Ruby and Sapphire, Diamond and Pearl, and HeartGold and SoulSilver saves don't, so both games' encounters light up.
 - **Per-game notes for the maps still to draw:**
   - FireRed and LeafGreen have Kanto and the Sevii Islands, which the game shows as four town maps. `CreateKantoAndSeviiIslands` draws each as a panel of one map, at the screenshot's own coordinates moved by `MoveOrigin`. GBA town maps are 240 × 160 with 8-pixel squares, so read positions from a copy made with `enlarge <screenshot> 4 <out.png> 8`, and use `new Builder(scale: 4)` so the dots and lines have room. To check a panel, enlarge its screenshot four times with `enlarge` and run `compare` with the panel's origin times four, for example `compare FireRedLeafGreen <kanto4.png> <out.png> -144 -112`. Ruby, Sapphire, and Emerald can use the same approach. Generation III numbers its in-game trades 254, so the test leaves that number out.
@@ -74,6 +75,7 @@ dotnet run --project tools/FullDex.RegionMapTools -- enlarge design-references/x
   - Black and White share Unova's shape with Black 2 and White 2, but many places differ. Start from a new screenshot.
   - X and Y share `CreateKalos`, drawn from a 320 × 210 screenshot of the lower-screen town map in `design-references/xy/`, with `new Builder(scale: 3)`. To check it, enlarge the screenshot three times with `enlarge` and run `compare XY <kalos3.png> <out.png>`. Generation VI numbers its in-game trades from 30000, like Generation V.
   - Omega Ruby and Alpha Sapphire use `CreateUpdatedHoenn`, drawn from a 320 × 210 screenshot of the lower-screen town map in `design-references/oras/` with `new Builder(scale: 3)`, like Kalos. Towns are the pink squares (`circles ... "#F05070"`) and places the green ones (`"#00FF00"`). To check it, enlarge the screenshot three times and run `compare OmegaRubyAlphaSapphire <oras3.png> <out.png>`. Places without a square, such as the Regi chambers and the team hideouts, carry their number on the route or town they're entered from. The Mirage spots and soaring in the sky are on the test's left-out list.
+  - Sun and Moon use `CreateAlola`, drawn from a 2500 × 1500 image of the whole-region town map in `design-references/sm/`, with `new Builder(scale: 0.4)` and `MoveOrigin(-40, -120)` to leave out the empty sea. That town map is artwork with no route lines or squares, so `circles` finds nothing. Follow its roads instead, and name the places from the annotated map in the same folder. To check it, shrink the image to 1000 × 600 (see Working tips) and run `compare SunMoon <alola.png> <out.png> -16 -48`.
 
 ## Tests
 
@@ -99,5 +101,5 @@ dotnet test tests/FullDex.Infrastructure.Tests/FullDex.Infrastructure.Tests.cspr
 ## Working tips
 
 - Write long scripts to a file in the scratchpad and run the file. Inline shell heredocs break on code with apostrophes.
-- Python imaging libraries aren't installed. Use `circles`, `enlarge`, `compare`, and `labels` to work with images.
+- Python imaging libraries aren't installed. Use `circles`, `enlarge`, `compare`, and `labels` to work with images. To crop or shrink a large screenshot, which the tools can't do, use a PowerShell script in the scratchpad that loads `System.Drawing`, and declare its parameters as `[int]` so the coordinates aren't joined as strings.
 - Read a screenshot once and note the coordinates you need, rather than reading it again.
