@@ -731,6 +731,7 @@ internal sealed class MainWindowViewModel : ObservableObject
                     selected.SpeciesId,
                     GetListedSpeciesName,
                     speciesId => viewSpecies.Any(row => row.SpeciesId == speciesId),
+                    GetSpeciesProgressState,
                     culture)
                 : null;
         var tabs = new List<SpeciesDetailTabOption>();
@@ -802,6 +803,9 @@ internal sealed class MainWindowViewModel : ObservableObject
         species.FirstOrDefault(row => row.SpeciesId == speciesId)?.DisplayName
             ?? speciesNameProvider.GetName(speciesId)
             ?? UiText.UnknownSpeciesName;
+
+    private SpeciesProgressState GetSpeciesProgressState(int speciesId) =>
+        species.FirstOrDefault(row => row.SpeciesId == speciesId)?.ProgressState ?? SpeciesProgressState.NotSeen;
 
     private SpeciesGameDataSource? GetSelectedGameDataSource() =>
         SelectedSpecies is { } row && ShowsSpeciesData(row) && saveFamily is { } game && gameDataProvider is not null

@@ -172,6 +172,7 @@
   <data name="EvolutionLevelAtMountLanakila" xml:space="preserve"><value>Level up at Mount Lanakila</value></data>
   <data name="EvolutionConditionSeparator" xml:space="preserve"><value> or </value></data>
   <data name="EvolutionChain" xml:space="preserve"><value>Evolution chain</value></data>
+  <data name="EvolutionStageAccessibleNameFormat" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="DoesNotEvolve" xml:space="preserve"><value>This Pokémon doesn't evolve.</value></data>
   <data name="LevelUpMoves" xml:space="preserve"><value>Level-up</value></data>
   <data name="MachineMoves" xml:space="preserve"><value>TM and HM</value></data>

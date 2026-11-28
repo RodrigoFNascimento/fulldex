@@ -158,6 +158,9 @@ public static class UiText
     /// <summary>Gets the accessible name of the evolution chain.</summary>
     public static string EvolutionChain => Get(nameof(EvolutionChain));
 
+    /// <summary>Gets the accessible evolution stage format, with name and state placeholders.</summary>
+    public static string EvolutionStageAccessibleNameFormat => Get(nameof(EvolutionStageAccessibleNameFormat));
+
     /// <summary>Gets the note shown for a species without evolutions.</summary>
     public static string DoesNotEvolve => Get(nameof(DoesNotEvolve));
 

@@ -9,7 +9,7 @@ namespace FullDex.Desktop;
 /// <summary>
 /// Represents the display state of one species in the Pokédex.
 /// </summary>
-internal sealed class SpeciesStateViewModel : ObservableObject
+internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgressMarker
 {
     private Bitmap? sprite;
     private bool isRevealed;

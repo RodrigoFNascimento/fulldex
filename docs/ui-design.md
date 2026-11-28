@@ -165,7 +165,7 @@ Move names and types come from PKHeX.Core, so the table appears at once. Power a
 
 ### Evolution
 
-The Evolution tab lists the species' family from the first stage to the last. Each later stage is indented under the stage it evolves from, with its method in words below its name, for example "Level 16", "Use Thunder Stone", or "Trade holding Metal Coat". A branching family such as Eevee's lists every branch under its parent, in National Pokédex order, and a stage reached in two ways joins them with "or". The selected species is highlighted, and selecting another stage selects that species in the list, clearing the search and state filter when they hide it. A stage that the current Pokédex view doesn't list can't be selected. A species that doesn't evolve shows a note instead of a chain.
+The Evolution tab lists the species' family from the first stage to the last. Each stage shows the same seen or caught marker as the species list, before its name, and a screen reader announces the stage's state after its name. Each later stage is indented under the stage it evolves from, with its method in words below its name, for example "Level 16", "Use Thunder Stone", or "Trade holding Metal Coat". A branching family such as Eevee's lists every branch under its parent, in National Pokédex order, and a stage reached in two ways joins them with "or". The selected species is highlighted, and selecting another stage selects that species in the list, clearing the search and state filter when they hide it. A stage that the current Pokédex view doesn't list can't be selected. A species that doesn't evolve shows a note instead of a chain.
 
 The family matches the save's game:
 

@@ -14,6 +14,30 @@
 		DragDrop.AllowDrop="True"
 		DragDrop.DragOver="Window_OnDragOver"
 		DragDrop.Drop="Window_OnDrop">
+	<Window.Resources>
+		<DataTemplate x:Key="SpeciesProgressMarker"
+					  x:DataType="local:ISpeciesProgressMarker">
+			<Panel Width="18"
+				   Height="18">
+				<Ellipse Classes="notSeenMarker"
+						 IsVisible="{Binding IsNotSeen}" />
+				<Ellipse Classes="seenMarker"
+						 IsVisible="{Binding IsSeenOnly}" />
+				<Panel IsVisible="{Binding IsCaught}">
+					<Ellipse Fill="White" />
+					<Path Data="M0,9 A9,9 0 0 1 18,9 Z"
+						  Fill="{StaticResource PokedexBallRedBrush}" />
+					<Rectangle Height="2"
+							   Fill="{StaticResource PokedexInkBrush}" />
+					<Ellipse Width="7"
+							 Height="7"
+							 Fill="White"
+							 Stroke="{StaticResource PokedexInkBrush}"
+							 StrokeThickness="1.5" />
+				</Panel>
+			</Panel>
+		</DataTemplate>
+	</Window.Resources>
 	<DockPanel>
 		<Border DockPanel.Dock="Top"
 				Classes="bar"
@@ -214,27 +238,10 @@
 											   Margin="0,-12,0,0"
 											   Stretch="Uniform" />
 									</Border>
-									<Panel Grid.Column="1"
-										   Width="18"
-										   Height="18"
-										   VerticalAlignment="Center">
-										<Ellipse Classes="notSeenMarker"
-												 IsVisible="{Binding IsNotSeen}" />
-										<Ellipse Classes="seenMarker"
-												 IsVisible="{Binding IsSeenOnly}" />
-										<Panel IsVisible="{Binding IsCaught}">
-											<Ellipse Fill="White" />
-											<Path Data="M0,9 A9,9 0 0 1 18,9 Z"
-												  Fill="{StaticResource PokedexBallRedBrush}" />
-											<Rectangle Height="2"
-													   Fill="{StaticResource PokedexInkBrush}" />
-											<Ellipse Width="7"
-													 Height="7"
-													 Fill="White"
-													 Stroke="{StaticResource PokedexInkBrush}"
-													 StrokeThickness="1.5" />
-										</Panel>
-									</Panel>
+									<ContentControl Grid.Column="1"
+													Content="{Binding}"
+													ContentTemplate="{StaticResource SpeciesProgressMarker}"
+													VerticalAlignment="Center" />
 									<TextBlock Grid.Column="2"
 											   Classes="rowText"
 											   Classes.notSeen="{Binding IsNotSeen}"
@@ -574,13 +581,20 @@
 														IsEnabled="{Binding CanSelect}"
 														Click="EvolutionStage_OnClick"
 														automation:AutomationProperties.Name="{Binding AccessibleName}">
-													<StackPanel>
-														<TextBlock Classes="stageName"
-																   Text="{Binding Name}" />
-														<TextBlock Classes="stageCondition"
-																   Text="{Binding Condition}"
-																   IsVisible="{Binding HasCondition}" />
-													</StackPanel>
+													<DockPanel>
+														<ContentControl DockPanel.Dock="Left"
+																		Content="{Binding}"
+																		ContentTemplate="{StaticResource SpeciesProgressMarker}"
+																		VerticalAlignment="Top"
+																		Margin="0,2,8,0" />
+														<StackPanel>
+															<TextBlock Classes="stageName"
+																	   Text="{Binding Name}" />
+															<TextBlock Classes="stageCondition"
+																	   Text="{Binding Condition}"
+																	   IsVisible="{Binding HasCondition}" />
+														</StackPanel>
+													</DockPanel>
 												</Button>
 											</DockPanel>
 										</DataTemplate>

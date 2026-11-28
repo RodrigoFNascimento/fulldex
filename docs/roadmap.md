@@ -154,7 +154,7 @@ Tools that help players finish the Pokédex by answering what to catch next and 
 
 These items change only the desktop app and use data FullDex already reads.
 
-- [ ] Show the seen or caught marker on each stage in the Evolution tab.
+- [x] Show the seen or caught marker on each stage in the Evolution tab.
 - [ ] Remember recent saves and reopen the last one on launch. Keep the save's local path when it's opened, because `MainWindow.LoadStorageFileAsync` keeps only a stream today. Store the paths in `preferences.json`.
 - [ ] Reload the save when its file changes, and highlight species that are newly caught. Emulators may write a temporary file and rename it, or write the file in chunks, so wait until the writes settle and retry quietly when the save reads as malformed instead of showing an error.
 - [ ] Export the list of missing species as CSV or plain text.

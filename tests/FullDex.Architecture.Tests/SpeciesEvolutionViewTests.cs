@@ -40,6 +40,34 @@ public sealed class SpeciesEvolutionViewTests
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.Get("EvolutionLevel"), 16), stages[1].Condition);
     }
 
+    /// <summary>Verifies that each stage shows the seen or caught marker of its species, and announces it.</summary>
+    [Fact]
+    public void Stages_show_their_progress_state()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+
+        // Act
+        viewModel.ShowProgress(CreateResult(caught: [2], seen: [1, 2]));
+        viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 2);
+
+        // Assert
+        var stages = viewModel.SelectedSpeciesEvolution!.Stages;
+        Assert.Equal(
+            [SpeciesProgressState.Seen, SpeciesProgressState.Caught, SpeciesProgressState.NotSeen],
+            stages.Select(stage => stage.ProgressState));
+        Assert.Equal([false, true, false], stages.Select(stage => stage.IsCaught));
+        Assert.Equal([true, false, false], stages.Select(stage => stage.IsSeenOnly));
+        Assert.Equal([false, false, true], stages.Select(stage => stage.IsNotSeen));
+        Assert.Equal(
+            string.Format(CultureInfo.CurrentCulture, UiText.EvolutionStageAccessibleNameFormat, "Bulbasaur", UiText.Seen),
+            stages[0].AccessibleName);
+        Assert.StartsWith(
+            string.Format(CultureInfo.CurrentCulture, UiText.EvolutionStageAccessibleNameFormat, "Ivysaur", UiText.Caught),
+            stages[1].AccessibleName,
+            StringComparison.Ordinal);
+    }
+
     /// <summary>Verifies that a stage the save hasn't seen keeps its name hidden.</summary>
     [Fact]
     public void Unseen_stage_keeps_its_name_hidden()
