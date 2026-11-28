@@ -38,8 +38,8 @@ public sealed class SchematicRegionMapTests
         // Hidden Grotto and Nature Preserve.
         { GameFamily.Black2White2, [143, 147] },
 
-        // Unknown Dungeon, which the town map has no circle for.
-        { GameFamily.XY, [168] },
+        // Every place with encounters in X and Y is on the town map or lights up where it's entered from.
+        { GameFamily.XY, [] },
 
         // The Mirage spots, which move from day to day or are reached only by soaring, and soaring in the sky.
         { GameFamily.OmegaRubyAlphaSapphire, [326, 328, 330, 332, 334, 336, 338, 340, 342, 344, 348] }

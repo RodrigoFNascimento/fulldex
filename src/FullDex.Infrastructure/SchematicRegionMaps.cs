@@ -791,9 +791,10 @@ internal static class SchematicRegionMaps
         var map = new Builder(scale: 3);
 
         // Positions and connections follow the X and Y town map, a 320 × 210 screenshot of the lower screen, at its own
-        // pixel coordinates, and only Azure Bay is dotted, as there. Kalos's routes meet at Lumiose City and run diagonally there, as on the town map. Tower of
-        // Mastery lights up Shalour City and Team Flare Secret HQ lights up Lumiose City, and Unknown Dungeon, which
-        // has no circle on the town map, appears only in the list.
+        // pixel coordinates, and only Azure Bay is dotted, as there. Kalos's routes meet at Lumiose City and run
+        // diagonally there, as on the town map. Tower of Mastery lights up Shalour City, Team Flare Secret HQ lights up
+        // Lumiose City, and Unknown Dungeon, which has no circle on the town map, lights up Pokémon Village, where it's
+        // entered.
 
         // North: Lumiose up Route 14 to Laverre, and east to Dendemille by Route 15 or Route 16.
         map.Line([68], (165, 23), (165, 77));                         // Route 14
@@ -808,7 +809,7 @@ internal static class SchematicRegionMaps
         map.Line([88], (281, 80), (297, 96));                         // Route 18
         map.Line([92], (297, 96), (270, 117));                        // Route 19
         map.Line([96], (270, 117), (258, 158));                       // Route 20
-        map.Area([98], 258, 158);                                     // Pokémon Village
+        map.Area([98, 168], 258, 158);                                // Pokémon Village, with Unknown Dungeon
         map.Line([100], (270, 117), (234, 117));                      // Route 21
         map.Line([104], (234, 117), (234, 92));                       // Victory Road
         map.Area([104], 234, 117);
