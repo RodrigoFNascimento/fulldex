@@ -97,7 +97,13 @@ internal sealed class MainWindowViewModel : ObservableObject
         var preferences = preferencesStore?.Load() ?? UserPreferences.Default;
         showUnseenSpecies = preferences.ShowUnseenSpecies;
         showAllSpeciesData = preferences.ShowAllSpeciesData;
+        RecentSaves = new RecentSavesViewModel(preferences.RecentSaves, SavePreferences);
     }
+
+    /// <summary>
+    /// Gets the saves opened most recently, which the recent saves menu lists and the next launch reopens.
+    /// </summary>
+    public RecentSavesViewModel RecentSaves { get; }
 
     /// <summary>
     /// Gets a value indicating whether progress has been loaded.
@@ -813,7 +819,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             : null;
 
     private void SavePreferences() =>
-        preferencesStore?.Save(new UserPreferences(ShowUnseenSpecies, ShowAllSpeciesData));
+        preferencesStore?.Save(new UserPreferences(ShowUnseenSpecies, ShowAllSpeciesData, RecentSaves.Paths));
 
     private void CancelPokedexViewLoad()
     {

@@ -58,7 +58,8 @@ public partial class MainWindow : Window
     /// </summary>
     /// <param name="saveFile">The stream containing the save file.</param>
     /// <param name="cancellationToken">The token used to cancel the read.</param>
-    internal async Task LoadSaveFileAsync(Stream saveFile, CancellationToken cancellationToken = default)
+    /// <returns><see langword="true"/> when the save was read.</returns>
+    internal async Task<bool> LoadSaveFileAsync(Stream saveFile, CancellationToken cancellationToken = default)
     {
         var outcome = await saveFileReader.ReadAsync(saveFile, cancellationToken);
 
@@ -72,6 +73,21 @@ public partial class MainWindow : Window
         {
             ViewModel.ShowDiagnostic(outcome);
             ViewModel.StatusMessage = outcome.ErrorMessage ?? string.Empty;
+        }
+
+        return outcome.Succeeded;
+    }
+
+    /// <summary>
+    /// Reopens the save opened last, if any, once the window is shown.
+    /// </summary>
+    /// <param name="e">The event data.</param>
+    protected override async void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        if (ViewModel.RecentSaves.LastPath is { } path)
+        {
+            await OpenRecentSaveAsync(path, forgetWhenMissing: false);
         }
     }
 
@@ -246,11 +262,84 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
+    private void RecentSavesMenu_OnOpening(object? sender, EventArgs e)
+    {
+        if (sender is not MenuFlyout menu)
+        {
+            return;
+        }
+
+        menu.Items.Clear();
+        foreach (var save in ViewModel.RecentSaves.Saves)
+        {
+            var item = new MenuItem { Header = save.Label };
+            item.Click += async (_, args) =>
+            {
+                args.Handled = true;
+                await OpenRecentSaveAsync(save.Path, forgetWhenMissing: true);
+            };
+            menu.Items.Add(item);
+        }
+    }
+
+    private async Task OpenRecentSaveAsync(string path, bool forgetWhenMissing)
+    {
+        IStorageFile? file;
+        try
+        {
+            file = await StorageProvider.TryGetFileFromPathAsync(path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            file = null;
+        }
+
+        if (file is null)
+        {
+            var name = Path.GetFileName(path);
+            if (forgetWhenMissing)
+            {
+                ViewModel.RecentSaves.Forget(path);
+                ViewModel.StatusMessage = string.Format(UiText.RecentSaveRemovedFormat, name);
+            }
+            else
+            {
+                ViewModel.StatusMessage = string.Format(UiText.SaveFileNotFoundFormat, name);
+            }
+
+            return;
+        }
+
+        using (file)
+        {
+            await LoadStorageFileAsync(file);
+        }
+    }
+
     private async Task LoadStorageFileAsync(IStorageFile file)
     {
         ViewModel.StatusMessage = string.Format(UiText.ReadingFileFormat, file.Name);
 
-        await using var saveFile = await file.OpenReadAsync();
-        await LoadSaveFileAsync(saveFile);
+        // Keep the local path, which the stream doesn't carry, so the save can be reopened later.
+        var path = file.TryGetLocalPath();
+        bool loaded;
+        try
+        {
+            await using var saveFile = await file.OpenReadAsync();
+            loaded = await LoadSaveFileAsync(saveFile);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            var format = exception is FileNotFoundException or DirectoryNotFoundException
+                ? UiText.SaveFileNotFoundFormat
+                : UiText.SaveFileOpenFailedFormat;
+            ViewModel.StatusMessage = string.Format(format, file.Name);
+            return;
+        }
+
+        if (loaded && path is not null)
+        {
+            ViewModel.RecentSaves.Remember(path);
+        }
     }
 }

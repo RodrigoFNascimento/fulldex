@@ -131,6 +131,26 @@
 		<Setter Property="Foreground" Value="{StaticResource PokedexSelectedTextBrush}" />
 		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
 	</Style>
+	<Style Selector="SplitButton.barButton">
+		<Setter Property="Foreground" Value="White" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+		<Setter Property="CornerRadius" Value="4" />
+	</Style>
+	<Style Selector="SplitButton.barButton /template/ Button">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Foreground" Value="White" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="SplitButton.barButton /template/ Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{StaticResource PokedexSelectedBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource PokedexSelectedTextBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="SplitButton.barButton /template/ Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{StaticResource PokedexInkBrush}" />
+		<Setter Property="Foreground" Value="{StaticResource PokedexSelectedTextBrush}" />
+		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
+	</Style>
 	<Style Selector="Border.card Button.barButton">
 		<Setter Property="Background" Value="{StaticResource PokedexInkBrush}" />
 	</Style>

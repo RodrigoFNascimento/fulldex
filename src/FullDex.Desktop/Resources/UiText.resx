@@ -8,6 +8,11 @@
   <data name="AppHeading" xml:space="preserve"><value>FullDex save file viewer</value></data>
   <data name="IntroductoryDescription" xml:space="preserve"><value>Load a save file to review Pokédex progress.</value></data>
   <data name="SelectSaveFile" xml:space="preserve"><value>Select a save file</value></data>
+  <data name="SelectSaveFileOrRecent" xml:space="preserve"><value>Select a save file, or open a recent save</value></data>
+  <data name="RecentSaveFormat" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="SaveFileNotFoundFormat" xml:space="preserve"><value>{0} wasn't found. It may have been moved, renamed, or deleted.</value></data>
+  <data name="RecentSaveRemovedFormat" xml:space="preserve"><value>{0} wasn't found, so it was removed from the recent saves.</value></data>
+  <data name="SaveFileOpenFailedFormat" xml:space="preserve"><value>{0} couldn't be opened. Close any program that's using it and try again.</value></data>
   <data name="DragAndDropInstruction" xml:space="preserve"><value>or drag and drop a save file anywhere in this window.</value></data>
   <data name="InitialStatus" xml:space="preserve"><value>Select a save file to begin.</value></data>
   <data name="ProgressSummary" xml:space="preserve"><value>Progress summary</value></data>

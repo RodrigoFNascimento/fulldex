@@ -107,8 +107,19 @@
 								   Foreground="{StaticResource PokedexAccentBrush}"
 								   Margin="4,0" />
 					</StackPanel>
+					<SplitButton Classes="barButton"
+								 Content="{x:Static resources:UiText.SelectSaveFile}"
+								 IsVisible="{Binding RecentSaves.HasSaves}"
+								 automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFileOrRecent}"
+								 Click="SelectFileButton_OnClick">
+						<SplitButton.Flyout>
+							<MenuFlyout Placement="BottomEdgeAlignedRight"
+										Opening="RecentSavesMenu_OnOpening" />
+						</SplitButton.Flyout>
+					</SplitButton>
 					<Button Classes="barButton"
 							Content="{x:Static resources:UiText.SelectSaveFile}"
+							IsVisible="{Binding !RecentSaves.HasSaves}"
 							automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFile}"
 							Click="SelectFileButton_OnClick" />
 				</StackPanel>

@@ -60,7 +60,15 @@ Every part of the window works without a mouse. The keys extend the existing han
 
 The "Show unseen Pokémon" and "Show all species data" options are saved as soon as they change and restored on the next launch. Both start off on first launch.
 
-`JsonUserPreferencesStore` in `src/FullDex.Infrastructure` stores the options in `preferences.json` under the `FullDex` folder of the local application data folder, next to the PokéAPI cache. Delete the file to reset the options. The desktop depends only on the `IUserPreferencesStore` port. Add future options to `UserPreferences` and the same file. An option missing from an older file loads its default.
+`JsonUserPreferencesStore` in `src/FullDex.Infrastructure` stores the options in `preferences.json` under the `FullDex` folder of the local application data folder, next to the PokéAPI cache. Delete the file to reset the options. The desktop depends only on the `IUserPreferencesStore` port. The recent saves are stored in the same file. Add future options to `UserPreferences` and the same file. An option missing from an older file loads its default.
+
+### Recent saves
+
+FullDex remembers the local paths of the last five saves it read, the latest first, and reopens the latest one on launch. Once a save is remembered, the select button in the top bar becomes a split button: its main part still opens the file picker, and its arrow lists the recent saves by file name, followed by their folder. A save is remembered only when it's read successfully and the platform gives its local path, so a file picked from a location without a local path isn't listed.
+
+- When the save opened on launch is missing, the status bar says so, and the save stays in the list, because it may be on a drive that isn't connected.
+- When a missing save is chosen from the list, it's removed, and the status bar says why.
+- Paths are compared after `Path.GetFullPath`, case-insensitively on Windows and macOS, so a picked file and a remembered path that spell it differently, such as with `/` and `\` on Windows, are listed once.
 
 ## Regional Pokédex
 

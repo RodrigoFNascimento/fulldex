@@ -8,6 +8,11 @@
   <data name="AppHeading" xml:space="preserve"><value>Visor de archivos de guardado de FullDex</value></data>
   <data name="IntroductoryDescription" xml:space="preserve"><value>Carga un archivo de guardado para revisar el progreso de la Pokédex.</value></data>
   <data name="SelectSaveFile" xml:space="preserve"><value>Seleccionar un archivo de guardado</value></data>
+  <data name="SelectSaveFileOrRecent" xml:space="preserve"><value>Seleccionar un archivo de guardado o abrir una partida reciente</value></data>
+  <data name="RecentSaveFormat" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="SaveFileNotFoundFormat" xml:space="preserve"><value>No se encontró {0}. Puede que se haya movido, cambiado de nombre o eliminado.</value></data>
+  <data name="RecentSaveRemovedFormat" xml:space="preserve"><value>No se encontró {0}, así que se quitó de las partidas recientes.</value></data>
+  <data name="SaveFileOpenFailedFormat" xml:space="preserve"><value>No se pudo abrir {0}. Cierra cualquier programa que lo esté usando e inténtalo de nuevo.</value></data>
   <data name="DragAndDropInstruction" xml:space="preserve"><value>o arrastra un archivo de guardado a cualquier lugar de esta ventana.</value></data>
   <data name="InitialStatus" xml:space="preserve"><value>Selecciona un archivo de guardado para comenzar.</value></data>
   <data name="ProgressSummary" xml:space="preserve"><value>Resumen del progreso</value></data>

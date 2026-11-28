@@ -23,6 +23,21 @@ public static class UiText
     /// <summary>Gets the save-file selection action.</summary>
     public static string SelectSaveFile => Get(nameof(SelectSaveFile));
 
+    /// <summary>Gets the accessible name of the button that selects a save file or opens a recent one.</summary>
+    public static string SelectSaveFileOrRecent => Get(nameof(SelectSaveFileOrRecent));
+
+    /// <summary>Gets the recent saves menu item format, with file name and folder placeholders.</summary>
+    public static string RecentSaveFormat => Get(nameof(RecentSaveFormat));
+
+    /// <summary>Gets the status shown when a remembered save is missing, with a file name placeholder.</summary>
+    public static string SaveFileNotFoundFormat => Get(nameof(SaveFileNotFoundFormat));
+
+    /// <summary>Gets the status shown when a missing save is removed from the recent saves, with a file name placeholder.</summary>
+    public static string RecentSaveRemovedFormat => Get(nameof(RecentSaveRemovedFormat));
+
+    /// <summary>Gets the status shown when a save can't be opened, with a file name placeholder.</summary>
+    public static string SaveFileOpenFailedFormat => Get(nameof(SaveFileOpenFailedFormat));
+
     /// <summary>Gets the drag-and-drop instruction.</summary>
     public static string DragAndDropInstruction => Get(nameof(DragAndDropInstruction));
 

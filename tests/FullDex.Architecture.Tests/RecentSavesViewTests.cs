@@ -1,0 +1,130 @@
+using FullDex.Application;
+using FullDex.Desktop;
+using NSubstitute;
+using Xunit;
+
+namespace FullDex.Architecture.Tests;
+
+/// <summary>
+/// Verifies the list of recently opened saves that the recent saves menu shows and the next launch reopens.
+/// </summary>
+public sealed class RecentSavesViewTests
+{
+    /// <summary>Verifies that the remembered saves load from the preferences, the latest first.</summary>
+    [Fact]
+    public void Saved_recent_saves_load_from_preferences()
+    {
+        // Arrange
+        var preferencesStore = Substitute.For<IUserPreferencesStore>();
+        preferencesStore.Load().Returns(new UserPreferences(false, RecentSaves: [Rooted("b.sav"), Rooted("a.sav")]));
+
+        // Act
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), preferencesStore: preferencesStore);
+
+        // Assert
+        Assert.True(viewModel.RecentSaves.HasSaves);
+        Assert.Equal(Rooted("b.sav"), viewModel.RecentSaves.LastPath);
+        Assert.Equal([Rooted("b.sav"), Rooted("a.sav")], viewModel.RecentSaves.Paths);
+    }
+
+    /// <summary>Verifies that opening a save moves it to the top and saves the list with the display options.</summary>
+    [Fact]
+    public void Remembering_a_save_moves_it_to_the_top_and_saves_it()
+    {
+        // Arrange
+        var preferencesStore = Substitute.For<IUserPreferencesStore>();
+        preferencesStore.Load().Returns(new UserPreferences(true, RecentSaves: [Rooted("b.sav"), Rooted("a.sav")]));
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), preferencesStore: preferencesStore);
+
+        // Act
+        viewModel.RecentSaves.Remember(Rooted("a.sav"));
+
+        // Assert
+        Assert.Equal([Rooted("a.sav"), Rooted("b.sav")], viewModel.RecentSaves.Paths);
+        preferencesStore.Received(1).Save(new UserPreferences(true, RecentSaves: [Rooted("a.sav"), Rooted("b.sav")]));
+    }
+
+    /// <summary>Verifies that reopening the save already at the top doesn't save the preferences again.</summary>
+    [Fact]
+    public void Remembering_the_latest_save_again_changes_nothing()
+    {
+        // Arrange
+        var changes = 0;
+        var recentSaves = new RecentSavesViewModel([Rooted("a.sav")], () => changes++);
+
+        // Act
+        recentSaves.Remember(Rooted("a.sav"));
+
+        // Assert
+        Assert.Equal([Rooted("a.sav")], recentSaves.Paths);
+        Assert.Equal(0, changes);
+    }
+
+    /// <summary>Verifies that the same file spelled with the other directory separator isn't listed twice.</summary>
+    [Fact]
+    public void Same_file_with_other_separators_is_listed_once()
+    {
+        // Arrange
+        var path = Rooted("a.sav");
+        var otherSpelling = path.Replace(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        var recentSaves = new RecentSavesViewModel([otherSpelling, Rooted("b.sav")], () => { });
+
+        // Act
+        recentSaves.Remember(Rooted("b.sav"));
+        recentSaves.Remember(path);
+
+        // Assert
+        Assert.Equal([path, Rooted("b.sav")], recentSaves.Paths);
+    }
+
+    /// <summary>Verifies that the list keeps only the latest saves.</summary>
+    [Fact]
+    public void List_forgets_the_oldest_save_beyond_its_capacity()
+    {
+        // Arrange
+        var paths = Enumerable.Range(1, RecentSavesViewModel.Capacity).Select(number => Rooted($"{number}.sav")).ToArray();
+        var recentSaves = new RecentSavesViewModel(paths, () => { });
+
+        // Act
+        recentSaves.Remember(Rooted("new.sav"));
+
+        // Assert
+        Assert.Equal(RecentSavesViewModel.Capacity, recentSaves.Saves.Count);
+        Assert.Equal(Rooted("new.sav"), recentSaves.LastPath);
+        Assert.DoesNotContain(paths[^1], recentSaves.Paths);
+    }
+
+    /// <summary>Verifies that a forgotten save leaves the list.</summary>
+    [Fact]
+    public void Forgetting_a_save_removes_it()
+    {
+        // Arrange
+        var changes = 0;
+        var recentSaves = new RecentSavesViewModel([Rooted("a.sav"), Rooted("b.sav")], () => changes++);
+
+        // Act
+        recentSaves.Forget(Rooted("a.sav"));
+        recentSaves.Forget(Rooted("missing.sav"));
+
+        // Assert
+        Assert.Equal([Rooted("b.sav")], recentSaves.Paths);
+        Assert.Equal(1, changes);
+    }
+
+    /// <summary>Verifies that a menu item names the file and then its folder.</summary>
+    [Fact]
+    public void Menu_item_names_the_file_and_its_folder()
+    {
+        // Arrange
+        var path = Rooted("emerald.sav");
+
+        // Act
+        var label = new RecentSaveViewModel(path).Label;
+
+        // Assert
+        Assert.StartsWith("emerald.sav", label, StringComparison.Ordinal);
+        Assert.EndsWith(Path.GetDirectoryName(path)!, label, StringComparison.Ordinal);
+    }
+
+    private static string Rooted(string fileName) => Path.Combine(Path.GetTempPath(), "saves", fileName);
+}

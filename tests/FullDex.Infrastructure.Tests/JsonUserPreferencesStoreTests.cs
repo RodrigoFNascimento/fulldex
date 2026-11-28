@@ -84,6 +84,40 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.False(preferences.ShowAllSpeciesData);
     }
 
+    /// <summary>Verifies that the recent saves are saved and loaded in order.</summary>
+    [Fact]
+    public void Recent_saves_load_in_a_new_store()
+    {
+        // Arrange
+        var saved = new UserPreferences(ShowUnseenSpecies: false, RecentSaves: [@"C:\Saves\emerald.sav", "/home/player/saves/black.sav"]);
+        new JsonUserPreferencesStore(FilePath).Save(saved);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(saved, preferences);
+    }
+
+    /// <summary>Verifies that a file saved before recent saves existed, or with empty entries, loads only real paths.</summary>
+    [Theory]
+    [InlineData("""{ "showUnseenSpecies": true }""", new string[0])]
+    [InlineData("""{ "recentSaves": ["", null, "/saves/red.sav"] }""", new[] { "/saves/red.sav" })]
+    public void Recent_saves_skip_missing_and_empty_entries(string content, string[] expected)
+    {
+        // Arrange
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(FilePath, content);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(expected, preferences.RecentSaves);
+    }
+
     /// <summary>Verifies that saving again replaces the previous preferences and leaves no temporary files.</summary>
     [Fact]
     public void Saving_again_replaces_previous_preferences()
