@@ -5,6 +5,7 @@ using Avalonia.Headless;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform;
 using FullDex.Application;
 using FullDex.Desktop;
 using FullDex.Domain;
@@ -26,7 +27,7 @@ internal static class Program
         Usage: dotnet run --project tools/FullDex.RegionMapTools -- <command> <game> [arguments]
 
         <game> is a GameFamily value: FireRedLeafGreen, RubySapphireEmerald, DiamondPearl, Platinum,
-        HeartGoldSoulSilver, BlackWhite, or Black2White2.
+        HeartGoldSoulSilver, BlackWhite, Black2White2, XY, OmegaRubyAlphaSapphire, SunMoon, or UltraSunUltraMoon.
 
         Commands:
           places <game>                              List every place with encounters, its species count, and
@@ -43,7 +44,18 @@ internal static class Program
           labels <screenshot.png> <points.txt> <out.png>
                                                      Number points on a screenshot. Each line of points.txt is
                                                      "<label> <x> <y>" in screenshot pixels.
+          circles <screenshot.png> <#rrggbb> [tolerance]
+                                                     List the centre and pixel count of each patch of the color,
+                                                     such as the fill of the town map's circles. Tolerance is the
+                                                     largest difference allowed in each channel, 40 by default.
+          enlarge <screenshot.png> <factor> <out.png> [grid]
+                                                     Enlarge a screenshot with nearest-neighbor scaling, for
+                                                     compare. A grid spacing, in screenshot pixels, adds a
+                                                     numbered grid for reading positions.
         """;
+
+    // Patches larger than this are background, such as the sea, rather than a circle's fill.
+    private const int LargestCircle = 400;
 
     private static readonly IBrush Background = new SolidColorBrush(Color.Parse("#141414"));
 
@@ -70,6 +82,14 @@ internal static class Program
                     output,
                     new Point(double.Parse(x, CultureInfo.InvariantCulture), double.Parse(y, CultureInfo.InvariantCulture))),
                 ["labels", var screenshot, var points, var output] => Labels(screenshot, points, output),
+                ["circles", var screenshot, var color] => Circles(screenshot, Color.Parse(color), 40),
+                ["circles", var screenshot, var color, var tolerance] => Circles(screenshot, Color.Parse(color), int.Parse(tolerance, CultureInfo.InvariantCulture)),
+                ["enlarge", var screenshot, var factor, var output] => Enlarge(screenshot, int.Parse(factor, CultureInfo.InvariantCulture), output, 0),
+                ["enlarge", var screenshot, var factor, var output, var grid] => Enlarge(
+                    screenshot,
+                    int.Parse(factor, CultureInfo.InvariantCulture),
+                    output,
+                    int.Parse(grid, CultureInfo.InvariantCulture)),
                 _ => Fail(Usage)
             };
         }
@@ -197,6 +217,102 @@ internal static class Program
 
         Save(canvas, image.Size, 1, output);
         return 0;
+    }
+
+    private static int Circles(string screenshot, Color color, int tolerance)
+    {
+        StartAvalonia();
+        var (pixels, width, height) = ReadPixels(screenshot);
+        bool Matches(int index) =>
+            Math.Abs(pixels[index * 4 + 2] - color.R) <= tolerance
+            && Math.Abs(pixels[index * 4 + 1] - color.G) <= tolerance
+            && Math.Abs(pixels[index * 4] - color.B) <= tolerance;
+
+        var visited = new bool[width * height];
+        var pending = new Stack<int>();
+        for (var start = 0; start < visited.Length; start++)
+        {
+            if (visited[start] || !Matches(start))
+            {
+                continue;
+            }
+
+            visited[start] = true;
+            pending.Push(start);
+            var (count, sumX, sumY) = (0, 0.0, 0.0);
+            while (pending.TryPop(out var index))
+            {
+                var (x, y) = (index % width, index / width);
+                (count, sumX, sumY) = (count + 1, sumX + x, sumY + y);
+                foreach (var (nextX, nextY) in new[] { (x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1) })
+                {
+                    var next = nextY * width + nextX;
+                    if (nextX >= 0 && nextX < width && nextY >= 0 && nextY < height && !visited[next] && Matches(next))
+                    {
+                        visited[next] = true;
+                        pending.Push(next);
+                    }
+                }
+            }
+
+            if (count is >= 4 and <= LargestCircle)
+            {
+                Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{sumX / count,7:0.0} {sumY / count,7:0.0}  {count,4} pixels"));
+            }
+        }
+
+        return 0;
+    }
+
+    private static int Enlarge(string screenshot, int factor, string output, int grid)
+    {
+        StartAvalonia();
+        using var image = new Bitmap(screenshot);
+        var (width, height) = (image.PixelSize.Width, image.PixelSize.Height);
+        var canvas = new Canvas { Width = width * factor, Height = height * factor };
+        var picture = new Image { Source = image, Width = canvas.Width, Height = canvas.Height, Stretch = Stretch.Fill };
+        RenderOptions.SetBitmapInterpolationMode(picture, BitmapInterpolationMode.None);
+        canvas.Children.Add(picture);
+        if (grid > 0)
+        {
+            var pen = new SolidColorBrush(Color.FromArgb(110, 255, 0, 255));
+            for (var x = grid; x < width; x += grid)
+            {
+                AddGridLine(canvas, pen, new Point(x * factor, 0), new Point(x * factor, canvas.Height), x, new Point(x * factor + 1, 0));
+            }
+
+            for (var y = grid; y < height; y += grid)
+            {
+                AddGridLine(canvas, pen, new Point(0, y * factor), new Point(canvas.Width, y * factor), y, new Point(1, y * factor + 1));
+            }
+        }
+
+        Save(canvas, new Size(canvas.Width, canvas.Height), 1, output);
+        return 0;
+    }
+
+    private static void AddGridLine(Canvas canvas, IBrush brush, Point start, Point end, int number, Point labelAt)
+    {
+        canvas.Children.Add(new Avalonia.Controls.Shapes.Line { StartPoint = start, EndPoint = end, Stroke = brush, StrokeThickness = 1 });
+        var label = new TextBlock { Text = number.ToString(CultureInfo.InvariantCulture), Foreground = Brushes.Yellow, FontSize = 9 };
+        Canvas.SetLeft(label, labelAt.X);
+        Canvas.SetTop(label, labelAt.Y);
+        canvas.Children.Add(label);
+    }
+
+    private static (byte[] Pixels, int Width, int Height) ReadPixels(string screenshot)
+    {
+        using var image = new Bitmap(screenshot);
+        using var copy = new WriteableBitmap(image.PixelSize, image.Dpi, PixelFormat.Bgra8888, AlphaFormat.Opaque);
+        using var buffer = copy.Lock();
+        image.CopyPixels(buffer, AlphaFormat.Opaque);
+        var pixels = new byte[image.PixelSize.Width * image.PixelSize.Height * 4];
+        for (var row = 0; row < image.PixelSize.Height; row++)
+        {
+            System.Runtime.InteropServices.Marshal.Copy(buffer.Address + row * buffer.RowBytes, pixels, row * image.PixelSize.Width * 4, image.PixelSize.Width * 4);
+        }
+
+        return (pixels, image.PixelSize.Width, image.PixelSize.Height);
     }
 
     private static void StartAvalonia() =>
