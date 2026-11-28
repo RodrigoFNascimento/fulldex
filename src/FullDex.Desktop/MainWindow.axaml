@@ -42,79 +42,81 @@
 		<Border DockPanel.Dock="Top"
 				Classes="bar"
 				BorderThickness="0,0,0,3">
-			<Grid ColumnDefinitions="Auto,Auto,*,Auto">
-				<Rectangle Grid.Column="0"
-						   Width="4"
-						   Height="20"
-						   Margin="0,0,10,0"
-						   Fill="{StaticResource PokedexAccentBrush}" />
-				<StackPanel Grid.Column="1"
+			<!-- The groups wrap onto more rows when the window is too narrow, instead of being clipped. -->
+			<WrapPanel Margin="-18,-4,0,-4">
+				<StackPanel Classes="barGroup"
 							Orientation="Horizontal"
 							Spacing="12">
+					<Rectangle Width="4"
+							   Height="20"
+							   Margin="0,0,-2,0"
+							   Fill="{StaticResource PokedexAccentBrush}" />
 					<TextBlock Text="{x:Static resources:UiText.AppTitle}"
 							   FontSize="18"
 							   FontWeight="SemiBold" />
 					<TextBlock Text="{Binding PlatformText}"
 							   IsVisible="{Binding HasProgress}"
+							   VerticalAlignment="Center"
 							   Foreground="{StaticResource PokedexMutedTextBrush}" />
 				</StackPanel>
-				<StackPanel Grid.Column="3"
+				<Panel Classes="barGroup"
+					   IsVisible="{Binding HasProgress}">
+					<ListBox Classes="filters"
+							 IsVisible="{Binding HasRegionalPokedex}"
+							 ItemsSource="{Binding PokedexViews}"
+							 SelectedItem="{Binding SelectedPokedexView}"
+							 automation:AutomationProperties.Name="{x:Static resources:UiText.PokedexView}">
+						<ListBox.ItemsPanel>
+							<ItemsPanelTemplate>
+								<StackPanel Orientation="Horizontal" Spacing="6" />
+							</ItemsPanelTemplate>
+						</ListBox.ItemsPanel>
+						<ListBox.ItemTemplate>
+							<DataTemplate x:DataType="local:PokedexViewOption">
+								<TextBlock Text="{Binding Label}" FontSize="13" />
+							</DataTemplate>
+						</ListBox.ItemTemplate>
+					</ListBox>
+				</Panel>
+				<CheckBox Classes="barToggle barGroup"
+						  IsVisible="{Binding HasProgress}"
+						  IsChecked="{Binding ShowUnseenSpecies}"
+						  Content="{x:Static resources:UiText.ShowUnseenSpecies}"
+						  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowUnseenSpecies}" />
+				<CheckBox Classes="barToggle barGroup"
+						  IsVisible="{Binding HasProgress}"
+						  IsChecked="{Binding ShowAllSpeciesData}"
+						  Content="{x:Static resources:UiText.ShowAllSpeciesData}"
+						  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowAllSpeciesData}" />
+				<StackPanel Classes="barGroup"
 							Orientation="Horizontal"
-							Spacing="10">
-					<StackPanel Orientation="Horizontal"
-								Spacing="10"
-								IsVisible="{Binding HasProgress}">
-						<ListBox Classes="filters"
-								 IsVisible="{Binding HasRegionalPokedex}"
-								 ItemsSource="{Binding PokedexViews}"
-								 SelectedItem="{Binding SelectedPokedexView}"
-								 Margin="0,0,8,0"
-								 automation:AutomationProperties.Name="{x:Static resources:UiText.PokedexView}">
-							<ListBox.ItemsPanel>
-								<ItemsPanelTemplate>
-									<StackPanel Orientation="Horizontal" Spacing="6" />
-								</ItemsPanelTemplate>
-							</ListBox.ItemsPanel>
-							<ListBox.ItemTemplate>
-								<DataTemplate x:DataType="local:PokedexViewOption">
-									<TextBlock Text="{Binding Label}" FontSize="13" />
-								</DataTemplate>
-							</ListBox.ItemTemplate>
-						</ListBox>
-						<CheckBox Classes="barToggle"
-								  IsChecked="{Binding ShowUnseenSpecies}"
-								  Content="{x:Static resources:UiText.ShowUnseenSpecies}"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowUnseenSpecies}"
-								  Margin="0,0,8,0" />
-						<CheckBox Classes="barToggle"
-								  IsChecked="{Binding ShowAllSpeciesData}"
-								  Content="{x:Static resources:UiText.ShowAllSpeciesData}"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowAllSpeciesData}"
-								  Margin="0,0,8,0" />
-						<Border Classes="chip">
-							<StackPanel Orientation="Horizontal" Spacing="8">
-								<TextBlock Text="{x:Static resources:UiText.Seen}" />
-								<TextBlock Text="{Binding SeenSummary}" FontWeight="SemiBold" />
-								<Border Classes="change"
-										IsVisible="{Binding HasSeenChange}">
-									<TextBlock Text="{Binding SeenChangeText}" />
-								</Border>
-							</StackPanel>
-						</Border>
-						<Border Classes="chip">
-							<StackPanel Orientation="Horizontal" Spacing="8">
-								<TextBlock Text="{x:Static resources:UiText.Caught}" />
-								<TextBlock Text="{Binding CaughtSummary}" FontWeight="SemiBold" />
-								<Border Classes="change"
-										IsVisible="{Binding HasCaughtChange}">
-									<TextBlock Text="{Binding CaughtChangeText}" />
-								</Border>
-							</StackPanel>
-						</Border>
-						<TextBlock Text="{Binding CompletionSummary}"
-								   Foreground="{StaticResource PokedexAccentBrush}"
-								   Margin="4,0" />
-					</StackPanel>
+							Spacing="10"
+							IsVisible="{Binding HasProgress}">
+					<Border Classes="chip">
+						<StackPanel Orientation="Horizontal" Spacing="8">
+							<TextBlock Text="{x:Static resources:UiText.Seen}" />
+							<TextBlock Text="{Binding SeenSummary}" FontWeight="SemiBold" />
+							<Border Classes="change"
+									IsVisible="{Binding HasSeenChange}">
+								<TextBlock Text="{Binding SeenChangeText}" />
+							</Border>
+						</StackPanel>
+					</Border>
+					<Border Classes="chip">
+						<StackPanel Orientation="Horizontal" Spacing="8">
+							<TextBlock Text="{x:Static resources:UiText.Caught}" />
+							<TextBlock Text="{Binding CaughtSummary}" FontWeight="SemiBold" />
+							<Border Classes="change"
+									IsVisible="{Binding HasCaughtChange}">
+								<TextBlock Text="{Binding CaughtChangeText}" />
+							</Border>
+						</StackPanel>
+					</Border>
+					<TextBlock Text="{Binding CompletionSummary}"
+							   Foreground="{StaticResource PokedexAccentBrush}"
+							   Margin="4,0" />
+				</StackPanel>
+				<Panel Classes="barGroup">
 					<SplitButton Classes="barButton"
 								 Content="{x:Static resources:UiText.SelectSaveFile}"
 								 IsVisible="{Binding RecentSaves.HasSaves}"
@@ -130,8 +132,8 @@
 							IsVisible="{Binding !RecentSaves.HasSaves}"
 							automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFile}"
 							Click="SelectFileButton_OnClick" />
-				</StackPanel>
-			</Grid>
+				</Panel>
+			</WrapPanel>
 		</Border>
 
 		<Border DockPanel.Dock="Bottom"
@@ -191,7 +193,8 @@
 					   TextWrapping="Wrap" />
 		</Border>
 
-		<Panel>
+		<!-- Clip, so a detail panel taller than a short window never paints over the top and bottom bars. -->
+		<Panel ClipToBounds="True">
 			<Border Classes="card"
 					IsVisible="{Binding !HasProgress}"
 					HorizontalAlignment="Center"

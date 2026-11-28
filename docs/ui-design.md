@@ -17,7 +17,7 @@ Keep from the game:
 Adapt for the desktop:
 
 - Use a side-by-side layout instead of two stacked DS screens, with no fixed aspect ratio.
-- Put the seen and caught counts, completion, options, and file selection in the top bar. Put the search box, state filters, and status messages in the bottom bar.
+- Put the seen and caught counts, completion, options, and file selection in the top bar. Put the search box, state filters, and status messages in the bottom bar. The top bar's groups (title and platform, Pokédex view, each option, counts, and file selection) wrap onto a second row when the window is too narrow for one, instead of being clipped: one row when maximized, two at the default 1000 pixels and at the 760-pixel minimum.
 - Use the platform's default sans-serif font everywhere. Don't use a pixel font.
 - Support mouse hover and keyboard navigation in the list.
 - Show the number, name, sprite, and seen/caught state for every species, and the Pokédex entry for caught species. Don't show footprints, cries, or forms. Area maps are FullDex's own schematic drawings, not the games' artwork.
@@ -253,8 +253,8 @@ The species' types and the type chart come from the save's generation. Red, Blue
 
 ## Where things live
 
-- Colors, brushes, and control styles: [`src/FullDex.Desktop/Themes/PokedexTheme.axaml`](../src/FullDex.Desktop/Themes/PokedexTheme.axaml). Add new colors here as named resources instead of hard-coding them in views.
-- Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml).
+- Colors, brushes, and control styles: [`src/FullDex.Desktop/Themes/PokedexTheme.axaml`](../src/FullDex.Desktop/Themes/PokedexTheme.axaml). Add new colors here as named resources instead of hard-coding them in views. An Avalonia type selector matches only that exact type, so `Panel.barGroup` doesn't style a `StackPanel` or a `CheckBox` with that class. Use `:is(Control).barGroup` for a class shared by different controls.
+- Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml). The detail column needs about 440 pixels of height, more than a 520-pixel window leaves once the bars take their share, so the content area clips instead of painting over the bars. Anything that makes the bars taller leaves less room for it, so check the window at its 760 × 520 minimum after changing them.
 - Presentation state: `MainWindowViewModel`, `SpeciesStateViewModel`, and `SpeciesInfoViewModel` in `src/FullDex.Desktop`.
 - Detail tab state: `MainWindowViewModel` decides which tabs the selected species has and builds the Stats, Evolution, and Area content. A tab that loads its own data has its own view model: `InfoTabViewModel` holds the Info tab's reference data rows and loads the ability names, and `MovesTabViewModel` loads move power and categories while the Moves tab is open. Give a new tab its own view model when it downloads or caches data.
 - Height and weight formatting: `SpeciesMeasurements` in `src/FullDex.Desktop`.
