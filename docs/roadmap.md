@@ -145,3 +145,49 @@ Each entry reads the family's saves, maps its seen and caught flags, and wires t
 
 - [x] Red, Blue, and Yellow: Kanto, adapted from the FireRed and LeafGreen map without the Sevii Islands.
 - [x] Gold, Silver, and Crystal: Johto and Kanto, adapted from the HeartGold and SoulSilver map without the places that only the remakes have, such as the Safari Zone and Routes 47 and 48.
+
+## Completion tools
+
+Tools that help players finish the Pokédex by answering what to catch next and where, ordered from easier to harder. Each phase builds on the ones before it.
+
+### Quick wins
+
+These items change only the desktop app and use data FullDex already reads.
+
+- [ ] Show the seen or caught marker on each stage in the Evolution tab.
+- [ ] Remember recent saves and reopen the last one on launch. Keep the save's local path when it's opened, because `MainWindow.LoadStorageFileAsync` keeps only a stream today. Store the paths in `preferences.json`.
+- [ ] Reload the save when its file changes, and highlight species that are newly caught. Emulators may write a temporary file and rename it, or write the file in chunks, so wait until the writes settle and retry quietly when the save reads as malformed instead of showing an error.
+- [ ] Export the list of missing species as CSV or plain text.
+- [ ] Show what changed since the last session, for example "+6 caught". The parser returns a save identity, such as the trainer ID and name, so the same save is recognized between launches.
+
+### Planning helpers
+
+These items use reference data FullDex already reads for one species at a time, applied to the whole list.
+
+- [ ] Filter and sort the species list by type and by generation.
+- [ ] List the evolutions the player can do now: species not yet caught whose earlier stage is caught, with the method. Until FullDex reads boxes, say "You've caught Kadabra", not "You have Kadabra", because a caught species may have been traded away.
+- [ ] Show diploma and Shiny Charm progress, with the species still needed. Record for each game which species the reward leaves out, such as mythicals, and whether it counts seen or caught species, because some regional Pokédexes complete on seen species.
+- [ ] Help players find their saves on first launch by detecting the save folders of common emulators on each operating system.
+
+### Catch planner
+
+These items need a view across every species of the save's game.
+
+- [ ] Decide how suggestions treat species the player hasn't seen, so that a suggestion such as "Lapras in Union Cave" doesn't reveal a hidden `?????` name. Record the rule in [UI design](ui-design.md).
+- [ ] Build an index of the locations, encounter methods, and evolutions of every species in the save's game, in the background after a save loads. `PkhexLocations.Create` runs the PKHeX.Core encounter generator for one species and version at a time, so measure the cost of building the index before choosing its design.
+- [ ] Tag each missing species with how to get it in the save's game: wild, evolution, breeding, trade evolution, gift or static encounter, version exclusive, transfer from an earlier game, or event only. Add an "Obtainable in this save" filter.
+  - Many saves don't record which game of the pair created them, so let the player choose the game and remember the choice. Without it, a version exclusive shows as "Only in FireRed".
+  - Check whether PKHeX.Core bundles Mystery Gift encounters for every generation before telling event-only species from unobtainable ones.
+  - Mark methods that need a discontinued online service, such as the Nintendo DS GTS, Wi-Fi events, and the Dream World.
+  - Leave out missable encounters, such as a legendary the player defeated, because detecting them needs each game's event flags.
+- [ ] List the missing species in a location, color the region map by the number of missing species in each place, and select a place on the map to list its species.
+- [ ] Filter the species list by move or by ability.
+- [ ] Show which missing species can be caught now, using the computer's clock for time of day and season. The conditions come from PokéAPI, so this filter needs a connection. The Gold, Silver, and Crystal clock is the cartridge's own and may differ from the computer's, and the save doesn't record today's swarm species.
+
+### Collection model
+
+These items extend what FullDex reads from a save.
+
+- [ ] Track forms, such as Unown letters, Deoxys forms, and Burmy cloaks. This reverses the [UI design](ui-design.md#direction) decision not to show forms, so record the new decision first.
+- [ ] Read the boxes and party, and add a living-dex view of the species the player owns now, breeding suggestions, and evolution suggestions based on owned Pokémon. Extend the parser port with the stored Pokémon, and build synthetic fixtures with Pokémon in their boxes.
+- [ ] Load several saves at once, show one combined National Pokédex, and show which of the player's games has each missing species. `MainWindowViewModel` is built around one save, so add an application-level model of a collection of saves first.
