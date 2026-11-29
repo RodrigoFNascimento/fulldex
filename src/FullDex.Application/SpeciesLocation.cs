@@ -1,3 +1,5 @@
+using FullDex.Domain;
+
 namespace FullDex.Application;
 
 /// <summary>
@@ -12,14 +14,31 @@ namespace FullDex.Application;
 /// regional Pokédex has it.
 /// </param>
 /// <param name="LocationId">The game's location number of the area, which differs between generations.</param>
+/// <param name="Games">
+/// The games that have this encounter, or <see langword="null"/> for every game the locations were read for. It lists
+/// the same games as <paramref name="VersionNames"/>.
+/// </param>
 public sealed record SpeciesLocation(
     string AreaName,
     EncounterMethod Method,
     int LevelMin,
     int LevelMax,
     IReadOnlyList<string> VersionNames,
-    int LocationId)
+    int LocationId,
+    IReadOnlyList<SaveGame>? Games = null)
 {
+    /// <summary>
+    /// Gets the games that have this encounter, or an empty list for every game the locations were read for.
+    /// </summary>
+    public IReadOnlyList<SaveGame> Games { get; init; } = Games ?? [];
+
+    /// <summary>
+    /// Returns a value indicating whether a game has this encounter.
+    /// </summary>
+    /// <param name="game">The game, or <see langword="null"/> for any game the locations were read for.</param>
+    /// <returns><see langword="true"/> when the encounter isn't limited to other games.</returns>
+    public bool IsIn(SaveGame? game) => game is not { } single || Games.Count == 0 || Games.Contains(single);
+
     /// <inheritdoc />
     public bool Equals(SpeciesLocation? other) =>
         other is not null
@@ -28,7 +47,8 @@ public sealed record SpeciesLocation(
         && Method == other.Method
         && LevelMin == other.LevelMin
         && LevelMax == other.LevelMax
-        && VersionNames.SequenceEqual(other.VersionNames);
+        && VersionNames.SequenceEqual(other.VersionNames)
+        && Games.SequenceEqual(other.Games);
 
     /// <inheritdoc />
     public override int GetHashCode() => HashCode.Combine(AreaName, Method, LevelMin, LevelMax);
@@ -98,6 +118,12 @@ public enum EncounterMethod
 
     /// <summary>A gift or a one-time encounter, such as a legendary Pokémon.</summary>
     Special,
+
+    /// <summary>
+    /// A one-time encounter at a place that only an event item opens, such as Lugia at Navel Rock, which the Mystery
+    /// Gift ticket of an event gave.
+    /// </summary>
+    EventItem,
 
     /// <summary>An in-game trade.</summary>
     Trade

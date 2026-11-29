@@ -239,6 +239,18 @@
 	<Style Selector="WrapPanel.listTools">
 		<Setter Property="Margin" Value="0,0,16,4" />
 	</Style>
+	<!-- The catch planner's note on hidden species sits on the red grid too, under the list tools. -->
+	<Style Selector="Border.plannerNote">
+		<Setter Property="Margin" Value="0,0,16,6" />
+		<Setter Property="Padding" Value="10,4" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="Background" Value="{StaticResource PokedexInkBrush}" />
+		<Setter Property="CornerRadius" Value="4" />
+	</Style>
+	<Style Selector="Border.plannerNote TextBlock">
+		<Setter Property="Foreground" Value="White" />
+		<Setter Property="FontSize" Value="12" />
+	</Style>
 	<Style Selector="ComboBox.listTool">
 		<Setter Property="Margin" Value="0,0,8,6" />
 		<Setter Property="MinWidth" Value="120" />

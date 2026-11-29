@@ -57,7 +57,7 @@ internal static class ReadyEvolutions
                 if (stage.Depth == 0
                     || !species.Contains(stage.SpeciesId)
                     || getState(stage.SpeciesId) == SpeciesProgressState.Caught
-                    || FindParent(chain, index) is not { } parent
+                    || chain.FindParent(stage.SpeciesId) is not { } parent
                     || getState(parent.SpeciesId) != SpeciesProgressState.Caught)
                 {
                     continue;
@@ -68,20 +68,5 @@ internal static class ReadyEvolutions
         }
 
         return ready;
-    }
-
-    // A stage's parent is the nearest earlier stage one evolution closer to the first stage.
-    private static EvolutionStage? FindParent(EvolutionChain chain, int index)
-    {
-        var depth = chain.Stages[index].Depth;
-        for (var previous = index - 1; previous >= 0; previous--)
-        {
-            if (chain.Stages[previous].Depth == depth - 1)
-            {
-                return chain.Stages[previous];
-            }
-        }
-
-        return null;
     }
 }

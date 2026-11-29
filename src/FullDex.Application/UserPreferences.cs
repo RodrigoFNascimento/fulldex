@@ -1,3 +1,5 @@
+using FullDex.Domain;
+
 namespace FullDex.Application;
 
 /// <summary>
@@ -6,10 +8,15 @@ namespace FullDex.Application;
 /// <param name="ShowUnseenSpecies">A value indicating whether the names and sprites of unseen species are shown.</param>
 /// <param name="ShowAllSpeciesData">A value indicating whether species that aren't caught show their Pokédex entry and reference data.</param>
 /// <param name="RecentSaves">The local paths of the saves opened most recently, the latest first, or <see langword="null"/> for none.</param>
+/// <param name="SaveGames">
+/// The game the player chose for each save that doesn't record its game, by <see cref="SaveIdentity.Key"/>, or
+/// <see langword="null"/> for none.
+/// </param>
 public sealed record UserPreferences(
     bool ShowUnseenSpecies,
     bool ShowAllSpeciesData = false,
-    IReadOnlyList<string>? RecentSaves = null)
+    IReadOnlyList<string>? RecentSaves = null,
+    IReadOnlyDictionary<string, SaveGame>? SaveGames = null)
 {
     /// <summary>
     /// Gets the preferences used on first launch, or when saved preferences can't be read.
@@ -22,7 +29,13 @@ public sealed record UserPreferences(
     public IReadOnlyList<string> RecentSaves { get; init; } = RecentSaves ?? [];
 
     /// <summary>
-    /// Determines whether two sets of preferences have the same options and the same recent saves in the same order.
+    /// Gets the game the player chose for each save that doesn't record its game, by <see cref="SaveIdentity.Key"/>.
+    /// </summary>
+    public IReadOnlyDictionary<string, SaveGame> SaveGames { get; init; } = SaveGames ?? new Dictionary<string, SaveGame>();
+
+    /// <summary>
+    /// Determines whether two sets of preferences have the same options, the same recent saves in the same order, and
+    /// the same chosen games.
     /// </summary>
     /// <param name="other">The preferences to compare with.</param>
     /// <returns><see langword="true"/> when the preferences are equal.</returns>
@@ -30,7 +43,9 @@ public sealed record UserPreferences(
         other is not null
         && ShowUnseenSpecies == other.ShowUnseenSpecies
         && ShowAllSpeciesData == other.ShowAllSpeciesData
-        && RecentSaves.SequenceEqual(other.RecentSaves, StringComparer.Ordinal);
+        && RecentSaves.SequenceEqual(other.RecentSaves, StringComparer.Ordinal)
+        && SaveGames.Count == other.SaveGames.Count
+        && SaveGames.All(entry => other.SaveGames.TryGetValue(entry.Key, out var game) && game == entry.Value);
 
     /// <summary>
     /// Gets a hash code that agrees with <see cref="Equals(UserPreferences?)"/>.

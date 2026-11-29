@@ -107,7 +107,7 @@ public sealed class SpeciesGameIndexTests
         Assert.Empty(index.LocationIds);
     }
 
-    /// <summary>Verifies that the index reads the game, language, and single game it was built for.</summary>
+    /// <summary>Verifies that the index reads every game's locations and the evolutions of the single game it was built for.</summary>
     [Fact]
     public void Reads_the_data_of_the_saves_game_and_language()
     {
@@ -121,8 +121,26 @@ public sealed class SpeciesGameIndexTests
         Assert.Equal(GameFamily.BlackWhite, index.Game);
         Assert.Equal(SaveGame.White, index.SaveGame);
         Assert.Equal("fr", index.LanguageCode);
-        provider.Received(1).GetLocations(Abra, GameFamily.BlackWhite, "fr", SaveGame.White);
+        provider.Received(1).GetLocations(Abra, GameFamily.BlackWhite, "fr", null);
         provider.Received(1).GetEvolutionChain(Abra, GameFamily.BlackWhite, "fr", SaveGame.White);
+    }
+
+    /// <summary>Verifies that the index lists only the locations of the save's single game.</summary>
+    [Fact]
+    public void Lists_only_the_locations_of_the_saves_game()
+    {
+        // Arrange
+        var provider = Substitute.For<ISpeciesGameDataProvider>();
+        var inBoth = CreateLocation("Cerulean Cave", EncounterMethod.Walking, CeruleanCave);
+        var onlyInFireRed = CreateLocation("Silph Co.", EncounterMethod.Special, SilphCo) with { Games = [SaveGame.FireRed] };
+        provider.GetLocations(Abra, GameFamily.FireRedLeafGreen, "en", null).Returns([inBoth, onlyInFireRed]);
+
+        // Act
+        var index = SpeciesGameIndex.Build(provider, [Abra], GameFamily.FireRedLeafGreen, "en", SaveGame.LeafGreen, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal([inBoth], index.GetLocations(Abra));
+        Assert.Equal([CeruleanCave], index.LocationIds);
     }
 
     /// <summary>Verifies that a canceled build stops before reading the next species.</summary>

@@ -9,7 +9,36 @@ namespace FullDex.Application;
 /// The stages in display order: each stage is followed by the stages it evolves into, so a branching family such as
 /// Eevee's lists every branch under its parent.
 /// </param>
-public sealed record EvolutionChain(IReadOnlyList<EvolutionStage> Stages);
+public sealed record EvolutionChain(IReadOnlyList<EvolutionStage> Stages)
+{
+    /// <summary>
+    /// Finds the stage a species evolves from.
+    /// </summary>
+    /// <param name="speciesId">The stable national species identifier of a stage of the family.</param>
+    /// <returns>
+    /// The nearest earlier stage one evolution closer to the first stage, or <see langword="null"/> for the first stage
+    /// or a species that isn't in the family.
+    /// </returns>
+    public EvolutionStage? FindParent(int speciesId)
+    {
+        var index = Stages.ToList().FindIndex(stage => stage.SpeciesId == speciesId);
+        if (index < 0)
+        {
+            return null;
+        }
+
+        var depth = Stages[index].Depth;
+        for (var previous = index - 1; previous >= 0; previous--)
+        {
+            if (Stages[previous].Depth == depth - 1)
+            {
+                return Stages[previous];
+            }
+        }
+
+        return null;
+    }
+}
 
 /// <summary>
 /// Describes one species of an evolution family.

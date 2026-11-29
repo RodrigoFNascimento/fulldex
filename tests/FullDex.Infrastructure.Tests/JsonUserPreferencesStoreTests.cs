@@ -1,4 +1,5 @@
 using FullDex.Application;
+using FullDex.Domain;
 using Xunit;
 
 namespace FullDex.Infrastructure.Tests;
@@ -98,6 +99,43 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
 
         // Assert
         Assert.Equal(saved, preferences);
+    }
+
+    /// <summary>Verifies that the games chosen for saves load in a new store.</summary>
+    [Fact]
+    public void Chosen_games_load_in_a_new_store()
+    {
+        // Arrange
+        var saved = new UserPreferences(
+            ShowUnseenSpecies: false,
+            SaveGames: new Dictionary<string, SaveGame> { ["GameBoyAdvance/FireRedLeafGreen/1/RED"] = SaveGame.LeafGreen });
+        new JsonUserPreferencesStore(FilePath).Save(saved);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(saved, preferences);
+        Assert.Equal(SaveGame.LeafGreen, preferences.SaveGames["GameBoyAdvance/FireRedLeafGreen/1/RED"]);
+    }
+
+    /// <summary>Verifies that a chosen game that isn't a known game is left out.</summary>
+    [Fact]
+    public void Unknown_chosen_games_are_left_out()
+    {
+        // Arrange
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(FilePath, """{ "saveGames": { "a": "Pearl", "b": "Stadium", "c": "7", "d": null } }""");
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        var entry = Assert.Single(preferences.SaveGames);
+        Assert.Equal("a", entry.Key);
+        Assert.Equal(SaveGame.Pearl, entry.Value);
     }
 
     /// <summary>Verifies that a file saved before recent saves existed, or with empty entries, loads only real paths.</summary>

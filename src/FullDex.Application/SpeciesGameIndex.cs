@@ -8,29 +8,35 @@ namespace FullDex.Application;
 /// </summary>
 /// <remarks>
 /// Reading the locations of every species runs the encounter generator once per species and game, which takes up to a
-/// few hundred milliseconds, so build the index off the UI thread. The index doesn't depend on the save's progress, so
-/// a reloaded save of the same game keeps it.
+/// few hundred milliseconds, so build the index off the UI thread. The locations of every game of the family are read,
+/// so that the index can tell version exclusives apart. The index doesn't depend on the save's progress, so a reloaded
+/// save of the same game keeps it.
 /// </remarks>
 public sealed class SpeciesGameIndex
 {
     private readonly IReadOnlyDictionary<int, IReadOnlyList<SpeciesLocation>> locations;
     private readonly IReadOnlyDictionary<int, EvolutionChain> evolutionChains;
     private readonly IReadOnlyDictionary<int, IReadOnlyList<int>> speciesByLocation;
+    private readonly IReadOnlyDictionary<int, SpeciesAcquisition> acquisitions;
 
     private SpeciesGameIndex(
         GameFamily game,
         SaveGame? saveGame,
         string languageCode,
         IReadOnlyDictionary<int, IReadOnlyList<SpeciesLocation>> locations,
-        IReadOnlyDictionary<int, EvolutionChain> evolutionChains)
+        IReadOnlyDictionary<int, EvolutionChain> evolutionChains,
+        IReadOnlyDictionary<int, SpeciesAcquisition> acquisitions)
     {
         Game = game;
         SaveGame = saveGame;
         LanguageCode = languageCode;
         this.locations = locations;
         this.evolutionChains = evolutionChains;
+        this.acquisitions = acquisitions;
         speciesByLocation = locations
-            .SelectMany(entry => entry.Value.Select(location => (location.LocationId, SpeciesId: entry.Key)))
+            .SelectMany(entry => entry.Value
+                .Where(location => location.IsIn(saveGame))
+                .Select(location => (location.LocationId, SpeciesId: entry.Key)))
             .GroupBy(item => item.LocationId)
             .ToDictionary(
                 group => group.Key,
@@ -43,7 +49,8 @@ public sealed class SpeciesGameIndex
     public GameFamily Game { get; }
 
     /// <summary>
-    /// Gets the single game that created the save, or <see langword="null"/> when the index covers every game of the family.
+    /// Gets the single game that created the save, or <see langword="null"/> when the index covers every game of the family
+    /// that the save may come from.
     /// </summary>
     public SaveGame? SaveGame { get; }
 
@@ -65,8 +72,8 @@ public sealed class SpeciesGameIndex
     /// <param name="game">The family of the save's game.</param>
     /// <param name="languageCode">The two-letter code of the preferred language of area, game, item, and move names.</param>
     /// <param name="saveGame">
-    /// The single game that created the save, which limits the index to that game's encounters and evolutions, or
-    /// <see langword="null"/> for every game of the family.
+    /// The single game that created the save, which limits the locations to that game's encounters and the evolutions to
+    /// that game's, or <see langword="null"/> for every game of the family.
     /// </param>
     /// <param name="cancellationToken">Stops the build between species, for example when another save is opened.</param>
     /// <returns>The index. A species the game doesn't have is left out.</returns>
@@ -89,7 +96,8 @@ public sealed class SpeciesGameIndex
         foreach (var speciesId in species.Order())
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (provider.GetLocations(speciesId, game, languageCode, saveGame) is { } speciesLocations)
+            // Every game's locations are read, so that a species found only in the other game of a pair is known.
+            if (provider.GetLocations(speciesId, game, languageCode) is { } speciesLocations)
             {
                 locations[speciesId] = speciesLocations;
             }
@@ -110,7 +118,15 @@ public sealed class SpeciesGameIndex
             }
         }
 
-        return new SpeciesGameIndex(game, saveGame, languageCode, locations, evolutionChains);
+        cancellationToken.ThrowIfCancellationRequested();
+        var acquisitions = SpeciesAcquisitions.Find(
+            provider,
+            species,
+            game,
+            saveGame,
+            speciesId => locations.GetValueOrDefault(speciesId) ?? [],
+            evolutionChains.GetValueOrDefault);
+        return new SpeciesGameIndex(game, saveGame, languageCode, locations, evolutionChains, acquisitions);
     }
 
     /// <summary>
@@ -119,7 +135,16 @@ public sealed class SpeciesGameIndex
     /// <param name="speciesId">The stable national species identifier.</param>
     /// <returns>The locations, which are empty when the species can't be found in the game or isn't in the index.</returns>
     public IReadOnlyList<SpeciesLocation> GetLocations(int speciesId) =>
-        locations.TryGetValue(speciesId, out var speciesLocations) ? speciesLocations : [];
+        locations.TryGetValue(speciesId, out var speciesLocations)
+            ? [.. speciesLocations.Where(location => location.IsIn(SaveGame))]
+            : [];
+
+    /// <summary>
+    /// Gets how the player can get a species in the save's game, or where else it comes from.
+    /// </summary>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <returns>How to get the species, or <see langword="null"/> when it isn't in the index.</returns>
+    public SpeciesAcquisition? GetAcquisition(int speciesId) => acquisitions.GetValueOrDefault(speciesId);
 
     /// <summary>
     /// Gets the evolution family of a species.

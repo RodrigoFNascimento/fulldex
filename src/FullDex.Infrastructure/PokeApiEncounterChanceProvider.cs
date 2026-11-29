@@ -601,6 +601,18 @@ public sealed class PokeApiEncounterChanceProvider : IEncounterChanceProvider
                 SaveGame.Moon => "moon",
                 SaveGame.UltraSun => "ultra-sun",
                 SaveGame.UltraMoon => "ultra-moon",
+                SaveGame.Red => "red",
+                SaveGame.Blue => "blue",
+                SaveGame.Gold => "gold",
+                SaveGame.Silver => "silver",
+                SaveGame.Ruby => "ruby",
+                SaveGame.Sapphire => "sapphire",
+                SaveGame.FireRed => "firered",
+                SaveGame.LeafGreen => "leafgreen",
+                SaveGame.Diamond => "diamond",
+                SaveGame.Pearl => "pearl",
+                SaveGame.HeartGold => "heartgold",
+                SaveGame.SoulSilver => "soulsilver",
                 _ => throw new ArgumentOutOfRangeException(nameof(saveGame), saveGame, "The game is not supported.")
             };
             if (GetVersionNames(game).Contains(name, StringComparer.Ordinal))

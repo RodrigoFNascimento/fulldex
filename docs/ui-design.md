@@ -100,7 +100,7 @@ Above the species list, a row of drop-downs filters and sorts the list. It wraps
 - **Type**: All types, then each type of the save's generation, so Generation I saves have no Steel, Dark, or Fairy option. A species matches only when the detail panel shows its types: when it's caught, or when its name is shown while "Show all species data" is on.
 - **Generation**: All generations, then each generation up to the save's, by the generation that introduced the species. Saves of one generation, such as Red, Blue, and Yellow, have no generation filter.
 - **Sort**: By number keeps the order of the current Pokédex view. By type groups species by primary type, then secondary type, in type order, with the species whose types aren't shown last. By generation groups them by generation, keeping the view's order inside each one.
-- **Goal**: Every species, Ready to evolve, and the Pokédex rewards of the current view, each with its progress in the label, for example "Diploma: 140/150 caught" or "Shiny Charm: complete".
+- **Goal**: Every species, Ready to evolve, the catch planner goals Obtainable in this save and From other games or events (see [How to get a species](#how-to-get-a-species)), and the Pokédex rewards of the current view, each with its progress in the label, for example "Diploma: 140/150 caught" or "Shiny Charm: complete".
 
 The filters combine with the search and the state filter. Selecting an evolution stage that the filters hide clears them, as it clears the search. A new save resets them, and a reload keeps them.
 
@@ -140,6 +140,27 @@ The [catch planner](roadmap.md#catch-planner) answers what to catch next and whe
 - **What a caught species' panel shows stays available.** A caught species' Evolution tab already shows its evolutions and their methods, so Ready to evolve keeps saying "You've caught Kadabra · Trade" for a missing Alakazam whatever the options, with Alakazam's name following the list.
 
 An export of planner results follows the same rules, as [Exporting missing species](#exporting-missing-species) does.
+
+### How to get a species
+
+The Goal drop-down adds two planner goals once the species index is built in the background: **Obtainable in this save** and **From other games or events**, each with its count. They list the missing species of the current view whose data the detail panel shows, with a line below the name that says how to get the species. When the options hide missing species, a note above the list counts them once for the whole view, for example "148 more with Show all species data", or "with Show unseen Pokémon" when only unseen species are hidden.
+
+`SpeciesGameIndex` works the ways out from the locations of every game of the save's family and the evolution family of the save's game:
+
+| Line | When |
+| --- | --- |
+| Wild, Gift or one-time encounter, In-game trade | The game has an encounter of that kind. |
+| Evolves from Kadabra (Trade) | The game has no encounter, and the previous stage is obtainable. The method follows the Evolution tab. |
+| Bred from Pikachu | The game has none of the above, the species is the first stage of its family, the game is Generation II or later, and a later stage is obtainable and isn't in the Undiscovered egg group. A genderless or male-only parent needs an obtainable Ditto. Incense babies aren't told apart. |
+| Only in LeafGreen | Only another game of the family has the species, by any of the ways above. For a save that doesn't record its game, the line follows an obtainable species, for example "Wild · Only in FireRed". |
+| Event only | A Mythical Pokémon, a species found only at a place an event item opens, such as Navel Rock, or a species a PKHeX.Core event gives. Generation IV and later add "online service ended", because Nintendo Wi-Fi Connection and the Nintendo 3DS online services have closed. |
+| From another game | Anything else: a trade from another game of the generation, or a transfer from an earlier one. |
+
+Missable encounters, such as a legendary the player defeated, still count as obtainable, because detecting them needs each game's event flags. The Dream World and the Pokéwalker aren't listed, because the Area tab leaves them out.
+
+### Choosing the game
+
+Red and Blue, Gold and Silver, Ruby and Sapphire, FireRed and LeafGreen, Diamond and Pearl, and HeartGold and SoulSilver saves don't record which game created them. For these saves, a drop-down in the top bar offers either game, for example "FireRed or LeafGreen", and each game. Choosing a game limits the Area tab, the evolutions, and the planner to that game, so a version exclusive of the other game moves to From other games or events. The choice is stored for each save in `preferences.json`, by the save's identity, and chosen again when the save opens.
 
 ## Finding saves on first launch
 

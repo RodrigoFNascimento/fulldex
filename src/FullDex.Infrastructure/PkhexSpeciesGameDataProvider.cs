@@ -114,6 +114,14 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
     }
 
     /// <inheritdoc />
+    public bool HasEvent(int speciesId, GameFamily game, SaveGame? saveGame = null)
+    {
+        var tables = GetTables(game);
+        return tables.Length > 0
+            && PkhexLocations.HasEvent(speciesId, GetForm(speciesId, game), game, saveGame, tables.Min(table => table.MaxSpeciesID));
+    }
+
+    /// <inheritdoc />
     public RegionalForm? GetRegionalForm(int speciesId, GameFamily game) =>
         GetForm(speciesId, game) == AlolanForm ? RegionalForm.Alolan : null;
 

@@ -102,9 +102,38 @@ internal static class PkhexLocations
                     groupVersions.Length == versions.Length
                         ? []
                         : versions.Where(groupVersions.Contains).Select(version => GetGameName(strings, version)).ToArray(),
-                    group.Key.Location);
+                    group.Key.Location,
+                    groupVersions.Length == versions.Length ? [] : versions.Where(groupVersions.Contains).Select(ToSaveGame).ToArray());
             })
             .ToArray();
+    }
+
+    /// <summary>
+    /// Returns a value indicating whether a Mystery Gift or another event distribution of a species that PKHeX.Core
+    /// bundles can be received in the save's game.
+    /// </summary>
+    /// <remarks>
+    /// PKHeX.Core 25.11.30 bundles the Mew events of Red, Blue, and Yellow, no Gold, Silver, or Crystal events, and the
+    /// event distributions of Generations III to VII.
+    /// </remarks>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="form">The form whose events are wanted, 0 for the regular form.</param>
+    /// <param name="game">The family of the save's game.</param>
+    /// <param name="saveGame">The single game that created the save, or <see langword="null"/> for every game of the family.</param>
+    /// <param name="maxSpeciesId">The highest species identifier the game has.</param>
+    /// <returns><see langword="true"/> when an event distributes the species to the game.</returns>
+    public static bool HasEvent(int speciesId, byte form, GameFamily game, SaveGame? saveGame, int maxSpeciesId)
+    {
+        if (speciesId <= 0 || speciesId > maxSpeciesId)
+        {
+            return false;
+        }
+
+        var generation = GetGeneration(game);
+        return GetVersions(game, saveGame).Any(version => EncounterMovesetGenerator
+            .GenerateEncounters(CreateEntity(generation, (ushort)speciesId, form), ReadOnlyMemory<ushort>.Empty, version)
+            .Any(encounter => encounter.Species == speciesId
+                && encounter is MysteryGift or EncounterGift1 or EncounterGift2 or EncounterGift3 or EncounterGift3Colo or EncounterGift3JPN or EncounterGift3NY));
     }
 
     // PKHeX.Core names international Blue "Blue [INT]/Green [JP]", because it shares a number with Japanese Green.
@@ -136,8 +165,24 @@ internal static class PkhexLocations
         SaveGame.Moon => GameVersion.MN,
         SaveGame.UltraSun => GameVersion.US,
         SaveGame.UltraMoon => GameVersion.UM,
+        SaveGame.Red => GameVersion.RD,
+        SaveGame.Blue => GameVersion.GN,
+        SaveGame.Gold => GameVersion.GD,
+        SaveGame.Silver => GameVersion.SI,
+        SaveGame.Ruby => GameVersion.R,
+        SaveGame.Sapphire => GameVersion.S,
+        SaveGame.FireRed => GameVersion.FR,
+        SaveGame.LeafGreen => GameVersion.LG,
+        SaveGame.Diamond => GameVersion.D,
+        SaveGame.Pearl => GameVersion.P,
+        SaveGame.HeartGold => GameVersion.HG,
+        SaveGame.SoulSilver => GameVersion.SS,
         _ => throw new ArgumentOutOfRangeException(nameof(game), game, "The game is not supported.")
     };
+
+    // Only the games of a family with more than one game are converted, because a single game is never listed apart.
+    private static SaveGame ToSaveGame(GameVersion version) =>
+        Enum.GetValues<SaveGame>().First(game => ToVersion(game) == version);
 
     private static GameVersion[] GetVersions(GameFamily game) => game switch
     {
@@ -259,6 +304,10 @@ internal static class PkhexLocations
 
         // PKHeX.Core lists the Qwilfish and Remoraid that a phone call brings to Routes 32 and 44 as one-time encounters.
         EncounterStatic2 { Species: (ushort)Species.Qwilfish or (ushort)Species.Remoraid } => EncounterMethod.Swarm,
+        // The Generation III to V places that only an event item opens, such as Navel Rock and Flower Paradise, mark their
+        // Pokémon as fateful encounters. Later games also mark Pokémon met in the story, such as Deoxys in Omega Ruby.
+        EncounterStatic3 or EncounterStatic4 or EncounterStatic5 when encounter is IFatefulEncounterReadOnly { FatefulEncounter: true } =>
+            EncounterMethod.EventItem,
         EncounterStatic1 or EncounterStatic2 or EncounterStatic3 or EncounterStatic4 or EncounterStatic5 or EncounterStatic5N or EncounterStatic6 or EncounterStatic7 =>
             EncounterMethod.Special,
         EncounterTrade1 or EncounterTrade2 or EncounterTrade3 or EncounterTrade4PID or EncounterTrade5BW or EncounterTrade5B2W2 or EncounterTrade6 or EncounterTrade7 =>

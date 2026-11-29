@@ -608,6 +608,57 @@ public static class UiText
     /// <summary>Gets the accessible name of the list of found saves.</summary>
     public static string FoundSavesList => Get(nameof(FoundSavesList));
 
+    /// <summary>Gets the accessible name of the choice of the game that created a save.</summary>
+    public static string GameChoice => Get(nameof(GameChoice));
+
+    /// <summary>Gets the choice of either game of a pair, with two game name placeholders.</summary>
+    public static string GameEitherFormat => Get(nameof(GameEitherFormat));
+
+    /// <summary>Gets the completion goal option of the missing species the save's game has, with a count placeholder.</summary>
+    public static string GoalObtainableFormat => Get(nameof(GoalObtainableFormat));
+
+    /// <summary>Gets the completion goal option of the missing species the save's game doesn't have, with a count placeholder.</summary>
+    public static string GoalElsewhereFormat => Get(nameof(GoalElsewhereFormat));
+
+    /// <summary>Gets the way to get a species that is caught in the wild.</summary>
+    public static string SourceWild => Get(nameof(SourceWild));
+
+    /// <summary>Gets the way to get a species that is received as a gift or met once.</summary>
+    public static string SourceGift => Get(nameof(SourceGift));
+
+    /// <summary>Gets the way to get a species that is received in an in-game trade.</summary>
+    public static string SourceInGameTrade => Get(nameof(SourceInGameTrade));
+
+    /// <summary>Gets the way to get a species by evolving it, with a species name placeholder.</summary>
+    public static string SourceEvolutionFormat => Get(nameof(SourceEvolutionFormat));
+
+    /// <summary>Gets an evolution source with its method, with source and method placeholders.</summary>
+    public static string SourceEvolutionMethodFormat => Get(nameof(SourceEvolutionMethodFormat));
+
+    /// <summary>Gets the way to get a species by breeding, with a species name placeholder.</summary>
+    public static string SourceBreedingFormat => Get(nameof(SourceBreedingFormat));
+
+    /// <summary>Gets the note on a species that only some games of the family have, with a game names placeholder.</summary>
+    public static string SourceOnlyInFormat => Get(nameof(SourceOnlyInFormat));
+
+    /// <summary>Gets the note on a species distributed only through events.</summary>
+    public static string SourceEvent => Get(nameof(SourceEvent));
+
+    /// <summary>Gets the note on a species distributed only through events of an online service that has ended.</summary>
+    public static string SourceEventOnlineEnded => Get(nameof(SourceEventOnlineEnded));
+
+    /// <summary>Gets the note on a species that comes from a trade or a transfer from another game.</summary>
+    public static string SourceAnotherGame => Get(nameof(SourceAnotherGame));
+
+    /// <summary>Gets the separator between the parts of a line below a species name.</summary>
+    public static string PlanNoteSeparator => Get(nameof(PlanNoteSeparator));
+
+    /// <summary>Gets the note on missing species the planner hides until species data is shown, with a count placeholder.</summary>
+    public static string PlannerHiddenDataFormat => Get(nameof(PlannerHiddenDataFormat));
+
+    /// <summary>Gets the note on missing species the planner hides until unseen species are shown, with a count placeholder.</summary>
+    public static string PlannerHiddenUnseenFormat => Get(nameof(PlannerHiddenUnseenFormat));
+
     /// <summary>Gets a localized resource value for the current UI culture.</summary>
     /// <param name="key">The resource key.</param>
     /// <returns>The localized resource value, or the key when no value exists.</returns>

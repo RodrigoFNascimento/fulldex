@@ -44,7 +44,13 @@ internal enum SpeciesGoal
     ReadyToEvolve,
 
     /// <summary>Species a Pokédex completion reward still needs.</summary>
-    Reward
+    Reward,
+
+    /// <summary>Species not caught yet that the save's game has, in the wild, by evolving, or otherwise.</summary>
+    Obtainable,
+
+    /// <summary>Species not caught yet that come only from another game or an event.</summary>
+    Elsewhere
 }
 
 /// <summary>

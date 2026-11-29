@@ -120,6 +120,21 @@ public interface ISpeciesGameDataProvider
     IReadOnlyList<SpeciesLocation>? GetLocations(int speciesId, GameFamily game, string languageCode, SaveGame? saveGame = null);
 
     /// <summary>
+    /// Returns a value indicating whether an event distribution, such as a Mystery Gift, gives a species to the save's game.
+    /// </summary>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="game">The family of the save's game.</param>
+    /// <param name="saveGame">
+    /// The single game that created the save, which limits the events to that game's, or <see langword="null"/> for the
+    /// events of every game of the family.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when a known event distributes the species to the game. Events the provider has no record
+    /// of, such as those of Gold, Silver, and Crystal, return <see langword="false"/>.
+    /// </returns>
+    bool HasEvent(int speciesId, GameFamily game, SaveGame? saveGame = null);
+
+    /// <summary>
     /// Gets the regional form the save's game uses for a species, whose data every other method returns.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>

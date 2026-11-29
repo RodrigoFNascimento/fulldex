@@ -237,6 +237,7 @@
   <data name="EncounterIslandScan" xml:space="preserve"><value>Escáner de islas</value></data>
   <data name="EncounterUltraWormhole" xml:space="preserve"><value>Ultraumbral</value></data>
   <data name="EncounterSpecial" xml:space="preserve"><value>Regalo o encuentro especial</value></data>
+  <data name="EncounterEventItem" xml:space="preserve"><value>Encuentro especial con objeto de evento</value></data>
   <data name="EncounterTrade" xml:space="preserve"><value>Intercambio en el juego</value></data>
   <data name="LevelFormat" xml:space="preserve"><value>Nv. {0}</value></data>
   <data name="LevelRangeFormat" xml:space="preserve"><value>Nv. {0}–{1}</value></data>
@@ -309,4 +310,46 @@
   <data name="FoundSaveFormat" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="FoundSaveAccessibleNameFormat" xml:space="preserve"><value>Abrir {0} de {1}, en {2}</value></data>
   <data name="FoundSavesList" xml:space="preserve"><value>Partidas encontradas en este equipo</value></data>
+  <data name="GameChoice" xml:space="preserve"><value>Juego</value></data>
+  <data name="GameEitherFormat" xml:space="preserve"><value>{0} o {1}</value></data>
+  <data name="GoalObtainableFormat" xml:space="preserve"><value>Obtenibles en esta partida ({0})</value></data>
+  <data name="GoalElsewhereFormat" xml:space="preserve"><value>De otros juegos o eventos ({0})</value></data>
+  <data name="SourceWild" xml:space="preserve"><value>Salvaje</value></data>
+  <data name="SourceGift" xml:space="preserve"><value>Regalo o encuentro único</value></data>
+  <data name="SourceInGameTrade" xml:space="preserve"><value>Intercambio en el juego</value></data>
+  <data name="SourceEvolutionFormat" xml:space="preserve"><value>Evoluciona de {0}</value></data>
+  <data name="SourceEvolutionMethodFormat" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="SourceBreedingFormat" xml:space="preserve"><value>Se cría a partir de {0}</value></data>
+  <data name="SourceOnlyInFormat" xml:space="preserve"><value>Solo en {0}</value></data>
+  <data name="SourceEvent" xml:space="preserve"><value>Solo por evento</value></data>
+  <data name="SourceEventOnlineEnded" xml:space="preserve"><value>Solo por evento · servicio en línea cerrado</value></data>
+  <data name="SourceAnotherGame" xml:space="preserve"><value>De otro juego</value></data>
+  <data name="PlanNoteSeparator" xml:space="preserve"><value> · </value></data>
+  <data name="PlannerHiddenDataFormat" xml:space="preserve"><value>{0} más con Mostrar todos los datos</value></data>
+  <data name="PlannerHiddenUnseenFormat" xml:space="preserve"><value>{0} más con Mostrar Pokémon no vistos</value></data>
+  <data name="GameRed" xml:space="preserve"><value>Rojo</value></data>
+  <data name="GameBlue" xml:space="preserve"><value>Azul</value></data>
+  <data name="GameGold" xml:space="preserve"><value>Oro</value></data>
+  <data name="GameSilver" xml:space="preserve"><value>Plata</value></data>
+  <data name="GameRuby" xml:space="preserve"><value>Rubí</value></data>
+  <data name="GameSapphire" xml:space="preserve"><value>Zafiro</value></data>
+  <data name="GameEmerald" xml:space="preserve"><value>Esmeralda</value></data>
+  <data name="GameFireRed" xml:space="preserve"><value>Rojo Fuego</value></data>
+  <data name="GameLeafGreen" xml:space="preserve"><value>Verde Hoja</value></data>
+  <data name="GameDiamond" xml:space="preserve"><value>Diamante</value></data>
+  <data name="GamePearl" xml:space="preserve"><value>Perla</value></data>
+  <data name="GameHeartGold" xml:space="preserve"><value>Oro HeartGold</value></data>
+  <data name="GameSoulSilver" xml:space="preserve"><value>Plata SoulSilver</value></data>
+  <data name="GameBlack" xml:space="preserve"><value>Negro</value></data>
+  <data name="GameWhite" xml:space="preserve"><value>Blanco</value></data>
+  <data name="GameBlack2" xml:space="preserve"><value>Negro 2</value></data>
+  <data name="GameWhite2" xml:space="preserve"><value>Blanco 2</value></data>
+  <data name="GameX" xml:space="preserve"><value>X</value></data>
+  <data name="GameY" xml:space="preserve"><value>Y</value></data>
+  <data name="GameOmegaRuby" xml:space="preserve"><value>Rubí Omega</value></data>
+  <data name="GameAlphaSapphire" xml:space="preserve"><value>Zafiro Alfa</value></data>
+  <data name="GameSun" xml:space="preserve"><value>Sol</value></data>
+  <data name="GameMoon" xml:space="preserve"><value>Luna</value></data>
+  <data name="GameUltraSun" xml:space="preserve"><value>Ultrasol</value></data>
+  <data name="GameUltraMoon" xml:space="preserve"><value>Ultraluna</value></data>
 </root>

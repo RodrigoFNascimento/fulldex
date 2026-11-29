@@ -30,6 +30,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     private string caughtChangeText = string.Empty;
     private string changeSinceLastSession = string.Empty;
     private SaveGame? saveSingleGame;
+    private Dictionary<string, SaveGame> chosenGames;
+    private IReadOnlyList<SpeciesListOption<SaveGame?>> gameChoices = [];
+    private SpeciesListOption<SaveGame?>? selectedGameChoice;
+    private SpeciesGameIndex? gameIndex;
+    private string plannerHiddenNote = string.Empty;
     private SpeciesInfoViewModel selectedSpeciesInfo = SpeciesInfoViewModel.Unknown(CultureInfo.CurrentCulture);
     private SpeciesStatsViewModel? selectedSpeciesStats;
     private SpeciesTypeEffectivenessViewModel? selectedSpeciesTypeEffectiveness;
@@ -121,6 +126,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         showUnseenSpecies = preferences.ShowUnseenSpecies;
         showAllSpeciesData = preferences.ShowAllSpeciesData;
         RecentSaves = new RecentSavesViewModel(preferences.RecentSaves, SavePreferences);
+        chosenGames = new Dictionary<string, SaveGame>(preferences.SaveGames, StringComparer.Ordinal);
         selectedTypeFilter = typeFilters[0];
         selectedGenerationFilter = generationFilters[0];
         selectedSortOrder = sortOrders[0];
@@ -276,6 +282,69 @@ internal sealed class MainWindowViewModel : ObservableObject
             }
         }
     }
+
+    /// <summary>
+    /// Gets the games the player chooses between when the save doesn't record which game of its family created it:
+    /// either game first, then each game.
+    /// </summary>
+    public IReadOnlyList<SpeciesListOption<SaveGame?>> GameChoices
+    {
+        get => gameChoices;
+        private set
+        {
+            if (SetProperty(ref gameChoices, value))
+            {
+                OnPropertyChanged(nameof(HasGameChoices));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the player can choose the save's game.
+    /// </summary>
+    public bool HasGameChoices => GameChoices.Count > 1;
+
+    /// <summary>
+    /// Gets or sets the chosen game of a save that doesn't record its game, which limits the areas, evolutions, and
+    /// catch planner to that game's. The choice is remembered for the save.
+    /// </summary>
+    public SpeciesListOption<SaveGame?>? SelectedGameChoice
+    {
+        get => selectedGameChoice;
+        set
+        {
+            if (value is not null && SetProperty(ref selectedGameChoice, value))
+            {
+                ApplyGameChoice(value.Value);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the note on the missing species of the current view that the display options keep out of the catch planner,
+    /// for example "3 more with Show all species data", or an empty string when none are or no planner goal is selected.
+    /// </summary>
+    public string PlannerHiddenNote
+    {
+        get => plannerHiddenNote;
+        private set
+        {
+            if (SetProperty(ref plannerHiddenNote, value))
+            {
+                OnPropertyChanged(nameof(HasPlannerHiddenNote));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the catch planner hides species because of the display options.
+    /// </summary>
+    public bool HasPlannerHiddenNote => PlannerHiddenNote.Length > 0;
+
+    /// <summary>
+    /// Gets the task that completes when the most recent species index has been applied to the catch planner goals.
+    /// </summary>
+    internal Task GameIndexApplied { get; private set; } = Task.CompletedTask;
 
     /// <summary>
     /// Gets the saves opened most recently, which the recent saves menu lists and the next launch reopens.
@@ -715,7 +784,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         loadedSave = result;
         RecordSessionProgress(result);
         saveFamily = result.Family;
-        saveSingleGame = result.Game;
+        UpdateGameChoices(result);
         SetDiagnosticSummary(string.Empty);
         HasProgress = true;
         PlatformText = string.Format(UiText.PlatformPokedexFormat, PlatformDisplayNames.Get(result.Kind));
@@ -739,6 +808,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         PokedexViewChange = Task.CompletedTask;
         viewSpecies = rows;
         viewPokedex = null;
+        gameIndex = null;
         FindReadyEvolutions();
         BuildGameIndex();
         UpdateSummaries();
@@ -1195,7 +1265,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             : null;
 
     private void SavePreferences() =>
-        preferencesStore?.Save(new UserPreferences(ShowUnseenSpecies, ShowAllSpeciesData, RecentSaves.Paths));
+        preferencesStore?.Save(new UserPreferences(ShowUnseenSpecies, ShowAllSpeciesData, RecentSaves.Paths, chosenGames));
 
     private void CancelPokedexViewLoad()
     {
@@ -1231,7 +1301,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private void ResetListTools(PokedexProgress progress, SaveFileReadResult result)
     {
-        rewards = result.Family is { } family ? PokedexRewards.For(family, result.Game) : [];
+        rewards = result.Family is { } family ? PokedexRewards.For(family, saveSingleGame) : [];
         TypeFilters = result.Family is { } typeFamily && gameDataProvider is not null
             ? [new(null, UiText.AllTypes), .. TypeChart.ForGame(typeFamily).Types.Select(type => new SpeciesListOption<PokemonType?>(type, UiText.Get($"Type{type}")))]
             : [new(null, UiText.AllTypes)];
@@ -1284,7 +1354,83 @@ internal sealed class MainWindowViewModel : ObservableObject
         GameIndex = Task.Run<SpeciesGameIndex?>(
             () => SpeciesGameIndex.Build(provider, speciesIds, game, language, saveGame, token),
             token);
+        GameIndexApplied = ApplyGameIndexAsync(GameIndex);
     }
+
+    // The planner goals appear once the index is built. Until a newer index is built, the previous one stays in use.
+    private async Task ApplyGameIndexAsync(Task<SpeciesGameIndex?> build)
+    {
+        SpeciesGameIndex? index;
+        try
+        {
+            index = await build;
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        if (!ReferenceEquals(build, GameIndex))
+        {
+            return;
+        }
+
+        gameIndex = index;
+        ApplySearch();
+    }
+
+    private void UpdateGameChoices(SaveFileReadResult result)
+    {
+        var games = result.Game is null && result.Family is { } family ? family.GetUnrecordedGames() : [];
+        var choices = games.Count == 2
+            ? new List<SpeciesListOption<SaveGame?>>
+            {
+                new(null, string.Format(CultureInfo.CurrentCulture, UiText.GameEitherFormat, GetGameName(games[0]), GetGameName(games[1])))
+            }
+            : [];
+        if (choices.Count > 0)
+        {
+            choices.AddRange(games.Select(game => new SpeciesListOption<SaveGame?>(game, GetGameName(game))));
+        }
+
+        GameChoices = choices;
+        var chosen = result.Identity is { } identity && chosenGames.TryGetValue(identity.Key, out var game) ? game : (SaveGame?)null;
+        selectedGameChoice = choices.FirstOrDefault(choice => choice.Value == chosen) ?? choices.FirstOrDefault();
+        OnPropertyChanged(nameof(SelectedGameChoice));
+        saveSingleGame = result.Game ?? selectedGameChoice?.Value;
+    }
+
+    private void ApplyGameChoice(SaveGame? game)
+    {
+        if (loadedSave is not { } save || save.Game is not null || saveSingleGame == game)
+        {
+            return;
+        }
+
+        saveSingleGame = game;
+        if (save.Identity is { } identity)
+        {
+            if (game is { } chosen)
+            {
+                chosenGames[identity.Key] = chosen;
+            }
+            else
+            {
+                chosenGames.Remove(identity.Key);
+            }
+
+            SavePreferences();
+        }
+
+        rewards = save.Family is { } family ? PokedexRewards.For(family, saveSingleGame) : [];
+        FindReadyEvolutions();
+        BuildGameIndex();
+        UpdateSummaries();
+        ApplySearch();
+        RefreshSelectedSpeciesInfo();
+    }
+
+    private static string GetGameName(SaveGame game) => UiText.Get($"Game{game}");
 
     private void FindReadyEvolutions()
     {
@@ -1312,6 +1458,12 @@ internal sealed class MainWindowViewModel : ObservableObject
             options.Add(new(SpeciesGoal.ReadyToEvolve, null, string.Format(culture, UiText.GoalReadyToEvolveFormat, ready)));
         }
 
+        if (gameIndex is not null)
+        {
+            options.Add(new(SpeciesGoal.Obtainable, null, string.Format(culture, UiText.GoalObtainableFormat, GetPlannerSpecies(SpeciesGoal.Obtainable).Count)));
+            options.Add(new(SpeciesGoal.Elsewhere, null, string.Format(culture, UiText.GoalElsewhereFormat, GetPlannerSpecies(SpeciesGoal.Elsewhere).Count)));
+        }
+
         var needs = new Dictionary<PokedexReward, IReadOnlySet<int>>();
         if (loadedSave is { } save)
         {
@@ -1325,10 +1477,45 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         rewardNeeds = needs;
+        if (options.SequenceEqual(Goals))
+        {
+            return;
+        }
+
         var previous = selectedGoal;
         Goals = options;
         selectedGoal = options.FirstOrDefault(option => option.IsSameGoal(previous)) ?? options[0];
         OnPropertyChanged(nameof(SelectedGoal));
+    }
+
+    // The planner places only the missing species whose detail panel shows their data, as the Area tab does.
+    private HashSet<int> GetPlannerSpecies(SpeciesGoal goal) =>
+        gameIndex is not { } index
+            ? []
+            : viewSpecies
+                .Where(row => !row.IsCaught
+                    && ShowsSpeciesData(row)
+                    && index.GetAcquisition(row.SpeciesId) is { } acquisition
+                    && acquisition.IsObtainable == (goal == SpeciesGoal.Obtainable))
+                .Select(row => row.SpeciesId)
+                .ToHashSet();
+
+    private void UpdatePlannerHiddenNote()
+    {
+        if (selectedGoal?.Goal is not (SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere))
+        {
+            PlannerHiddenNote = string.Empty;
+            return;
+        }
+
+        // Hidden species are counted once for the whole view, never by goal or place.
+        var hidden = viewSpecies.Count(row => !row.IsCaught && !ShowsSpeciesData(row));
+        PlannerHiddenNote = hidden == 0
+            ? string.Empty
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                ShowAllSpeciesData ? UiText.PlannerHiddenUnseenFormat : UiText.PlannerHiddenDataFormat,
+                hidden);
     }
 
     private static string FormatRewardProgress(PokedexReward reward, PokedexRewardProgress progress, CultureInfo culture)
@@ -1349,20 +1536,67 @@ internal sealed class MainWindowViewModel : ObservableObject
     {
         { Goal: SpeciesGoal.ReadyToEvolve } => readyEvolutions.Keys.ToHashSet(),
         { Goal: SpeciesGoal.Reward, Reward: { } reward } => rewardNeeds.GetValueOrDefault(reward) ?? new HashSet<int>(),
+        { Goal: SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere } => GetPlannerSpecies(selectedGoal.Goal),
         _ => null
     };
 
     private void UpdatePlanNotes()
     {
-        var showsEvolutions = selectedGoal?.Goal == SpeciesGoal.ReadyToEvolve;
+        var goal = selectedGoal?.Goal;
         var culture = CultureInfo.CurrentCulture;
         foreach (var row in Species)
         {
-            row.SetPlanNote(showsEvolutions && readyEvolutions.TryGetValue(row.SpeciesId, out var evolution)
-                ? FormatReadyEvolution(evolution, culture)
-                : string.Empty);
+            row.SetPlanNote(goal switch
+            {
+                SpeciesGoal.ReadyToEvolve when readyEvolutions.TryGetValue(row.SpeciesId, out var evolution) =>
+                    FormatReadyEvolution(evolution, culture),
+                SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere when !row.IsCaught
+                    && ShowsSpeciesData(row)
+                    && gameIndex?.GetAcquisition(row.SpeciesId) is { } acquisition =>
+                    FormatAcquisition(acquisition, culture),
+                _ => string.Empty
+            });
         }
     }
+
+    private string FormatAcquisition(SpeciesAcquisition acquisition, CultureInfo culture)
+    {
+        var parts = new List<string>();
+        foreach (var source in acquisition.Sources)
+        {
+            parts.Add(source switch
+            {
+                SpeciesSource.Wild => UiText.SourceWild,
+                SpeciesSource.Gift => UiText.SourceGift,
+                SpeciesSource.InGameTrade => UiText.SourceInGameTrade,
+                SpeciesSource.Evolution or SpeciesSource.TradeEvolution => FormatEvolutionSource(acquisition, culture),
+                SpeciesSource.Breeding => string.Format(culture, UiText.SourceBreedingFormat, GetListedSpeciesName(acquisition.FromSpeciesId ?? 0)),
+                SpeciesSource.VersionExclusive => string.Format(culture, UiText.SourceOnlyInFormat, FormatGames(acquisition.OnlyIn, culture)),
+                SpeciesSource.Event => acquisition.NeedsEndedOnlineService ? UiText.SourceEventOnlineEnded : UiText.SourceEvent,
+                _ => UiText.SourceAnotherGame
+            });
+        }
+
+        if (acquisition.IsObtainable && acquisition.OnlyIn.Count > 0)
+        {
+            parts.Add(string.Format(culture, UiText.SourceOnlyInFormat, FormatGames(acquisition.OnlyIn, culture)));
+        }
+
+        return string.Join(UiText.PlanNoteSeparator, parts);
+    }
+
+    private string FormatEvolutionSource(SpeciesAcquisition acquisition, CultureInfo culture)
+    {
+        var source = string.Format(culture, UiText.SourceEvolutionFormat, GetListedSpeciesName(acquisition.FromSpeciesId ?? 0));
+        var methods = string.Join(
+            UiText.EvolutionConditionSeparator,
+            acquisition.EvolutionConditions.Select(condition => SpeciesEvolutionViewModel.FormatCondition(condition, GetListedSpeciesName, culture)));
+        return methods.Length > 0 ? string.Format(culture, UiText.SourceEvolutionMethodFormat, source, methods) : source;
+    }
+
+    private static string FormatGames(IReadOnlyList<SaveGame> games, CultureInfo culture) => games.Count == 2
+        ? string.Format(culture, UiText.GameEitherFormat, GetGameName(games[0]), GetGameName(games[1]))
+        : string.Join(UiText.ListSeparator, games.Select(GetGameName));
 
     private string FormatReadyEvolution(ReadyEvolution evolution, CultureInfo culture)
     {
@@ -1389,6 +1623,8 @@ internal sealed class MainWindowViewModel : ObservableObject
     private void ApplySearch()
     {
         var previousSelection = SelectedSpecies;
+        UpdateGoals();
+        UpdatePlannerHiddenNote();
         UpdatePlanNotes();
         var matches = SpeciesSearch.Filter(viewSpecies, new SpeciesListFilter(
             SearchText,

@@ -55,6 +55,63 @@ public sealed class PkhexLocationTests
         // Assert
         Assert.NotEmpty(ekans);
         Assert.All(ekans, location => Assert.Equal(["FireRed"], location.VersionNames));
+        Assert.All(ekans, location => Assert.Equal([SaveGame.FireRed], location.Games));
+    }
+
+    /// <summary>Verifies that a game the player chose for a save that doesn't record it limits the locations to that game.</summary>
+    [Fact]
+    public void A_chosen_game_keeps_only_its_own_encounters()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var ekansInLeafGreen = provider.GetLocations(23, GameFamily.FireRedLeafGreen, "en", SaveGame.LeafGreen)!;
+        var ekansInFireRed = provider.GetLocations(23, GameFamily.FireRedLeafGreen, "en", SaveGame.FireRed)!;
+        var lugiaInSoulSilver = provider.GetLocations(249, GameFamily.HeartGoldSoulSilver, "en", SaveGame.SoulSilver)!;
+
+        // Assert
+        Assert.Empty(ekansInLeafGreen);
+        Assert.NotEmpty(ekansInFireRed);
+        Assert.All(ekansInFireRed, location => Assert.Empty(location.Games));
+        Assert.Contains(lugiaInSoulSilver, location => location.Method == EncounterMethod.Special);
+    }
+
+    /// <summary>Verifies that a place only an event item opens is told apart from a gift, unlike a story encounter.</summary>
+    [Fact]
+    public void Places_that_only_an_event_item_opens_are_told_apart()
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var lugia = provider.GetLocations(249, GameFamily.FireRedLeafGreen, "en")!;
+        var mewtwo = provider.GetLocations(150, GameFamily.FireRedLeafGreen, "en")!;
+        var deoxys = provider.GetLocations(386, GameFamily.OmegaRubyAlphaSapphire, "en")!;
+
+        // Assert
+        Assert.Contains(lugia, location => location.LocationId == 174 && location.Method == EncounterMethod.EventItem);
+        Assert.Contains(mewtwo, location => location.AreaName == "Cerulean Cave" && location.Method == EncounterMethod.Special);
+        Assert.Contains(deoxys, location => location.AreaName == "Sky Pillar" && location.Method == EncounterMethod.Special);
+    }
+
+    /// <summary>Verifies which species the bundled event distributions give to each generation's games.</summary>
+    [Theory]
+    [InlineData(151, GameFamily.RedBlue, true)]
+    [InlineData(251, GameFamily.Crystal, false)]
+    [InlineData(490, GameFamily.DiamondPearl, true)]
+    [InlineData(399, GameFamily.DiamondPearl, false)]
+    [InlineData(720, GameFamily.UltraSunUltraMoon, true)]
+    public void Events_follow_the_bundled_distributions(int speciesId, GameFamily game, bool expected)
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var hasEvent = provider.HasEvent(speciesId, game);
+
+        // Assert
+        Assert.Equal(expected, hasEvent);
     }
 
     /// <summary>Verifies that the save's single game limits the locations to that game's encounters.</summary>

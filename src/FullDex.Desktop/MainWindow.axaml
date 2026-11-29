@@ -78,6 +78,11 @@
 						</ListBox.ItemTemplate>
 					</ListBox>
 				</Panel>
+				<ComboBox Classes="listTool barGroup"
+						  IsVisible="{Binding HasGameChoices}"
+						  ItemsSource="{Binding GameChoices}"
+						  SelectedItem="{Binding SelectedGameChoice}"
+						  automation:AutomationProperties.Name="{x:Static resources:UiText.GameChoice}" />
 				<CheckBox Classes="barToggle barGroup"
 						  IsVisible="{Binding HasProgress}"
 						  IsChecked="{Binding ShowUnseenSpecies}"
@@ -277,6 +282,12 @@
 								  SelectedItem="{Binding SelectedGoal}"
 								  automation:AutomationProperties.Name="{x:Static resources:UiText.CompletionGoal}" />
 					</WrapPanel>
+					<Border DockPanel.Dock="Top"
+							Classes="plannerNote"
+							IsVisible="{Binding HasPlannerHiddenNote}">
+						<TextBlock Text="{Binding PlannerHiddenNote}"
+								   TextWrapping="Wrap" />
+					</Border>
 					<Panel>
 						<Border Classes="card"
 								IsVisible="{Binding HasNoMatches}"

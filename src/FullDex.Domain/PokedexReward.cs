@@ -95,13 +95,6 @@ public static class PokedexRewards
     private const int Deoxys = 386;
     private const int Manaphy = 490;
 
-    private static readonly int[] GenerationOneTwoMythicals = [Mew, Celebi];
-    private static readonly int[] GenerationThreeMythicals = [Jirachi, Deoxys];
-    private static readonly int[] GenerationFourMythicals = [489, Manaphy, 491, 492, 493];
-    private static readonly int[] GenerationFiveMythicals = [494, 647, 648, 649];
-    private static readonly int[] GenerationSixMythicals = [719, 720, 721];
-    private static readonly int[] GenerationSevenMythicals = [801, 802, 807, 808, 809];
-
     /// <summary>
     /// Gets the Pokédex completion rewards of the save's game.
     /// </summary>
@@ -145,18 +138,18 @@ public static class PokedexRewards
         ],
         GameFamily.BlackWhite =>
         [
-            Regional(RegionalPokedex.OriginalUnova, PokedexRewardCount.Caught, GenerationFiveMythicals),
+            Regional(RegionalPokedex.OriginalUnova, PokedexRewardCount.Caught, [.. MythicalPokemon.OfGenerationFive]),
             National(PokedexRewardKind.Diploma, Mythicals(5))
         ],
         GameFamily.Black2White2 =>
         [
-            Regional(RegionalPokedex.UpdatedUnova, PokedexRewardCount.Caught, GenerationFiveMythicals),
+            Regional(RegionalPokedex.UpdatedUnova, PokedexRewardCount.Caught, [.. MythicalPokemon.OfGenerationFive]),
             National(PokedexRewardKind.Diploma, Mythicals(5)),
             National(PokedexRewardKind.ShinyCharm, Mythicals(5))
         ],
         GameFamily.XY =>
         [
-            Regional(RegionalPokedex.CentralKalos, PokedexRewardCount.Caught, GenerationSixMythicals),
+            Regional(RegionalPokedex.CentralKalos, PokedexRewardCount.Caught, [.. MythicalPokemon.OfGenerationSix]),
             Regional(RegionalPokedex.CoastalKalos, PokedexRewardCount.Caught, 144, 145, 146),
             Regional(RegionalPokedex.MountainKalos, PokedexRewardCount.Caught, 150),
             National(PokedexRewardKind.Diploma, Mythicals(6)),
@@ -183,13 +176,5 @@ public static class PokedexRewards
         new(PokedexRewardKind.ShinyCharm, pokedex, PokedexRewardCount.Caught, Mythicals(7).ToHashSet());
 
     // The Mythical Pokémon of every generation up to the given one.
-    private static int[] Mythicals(int generation) =>
-    [
-        .. GenerationOneTwoMythicals,
-        .. GenerationThreeMythicals,
-        .. generation >= 4 ? GenerationFourMythicals : [],
-        .. generation >= 5 ? GenerationFiveMythicals : [],
-        .. generation >= 6 ? GenerationSixMythicals : [],
-        .. generation >= 7 ? GenerationSevenMythicals : []
-    ];
+    private static int[] Mythicals(int generation) => [.. MythicalPokemon.UpTo(generation)];
 }
