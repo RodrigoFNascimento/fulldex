@@ -171,6 +171,13 @@
 		<Setter Property="Foreground" Value="{StaticResource PokedexSelectedTextBrush}" />
 		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
 	</Style>
+	<!-- The save file button in the top bar matches the height and text size of the Pokédex view pills and the game choice.
+	     SplitButton isn't a Button, so it needs its own selector. -->
+	<Style Selector=":is(Control).barGroup > Button.barButton, :is(Control).barGroup > SplitButton.barButton">
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="Padding" Value="12,5" />
+		<Setter Property="MinHeight" Value="0" />
+	</Style>
 	<Style Selector="Border.card Button.barButton">
 		<Setter Property="Background" Value="{StaticResource PokedexInkBrush}" />
 	</Style>
@@ -270,6 +277,13 @@
 		<Setter Property="BorderBrush" Value="{StaticResource PokedexAccentBrush}" />
 		<Setter Property="BorderThickness" Value="1" />
 		<Setter Property="CornerRadius" Value="4" />
+	</Style>
+	<!-- The game choice in the top bar matches the height of the Pokédex view pills beside it
+	     and keeps the bar's spacing, which the list tool margin above would otherwise replace. -->
+	<Style Selector="ComboBox.listTool.barGroup">
+		<Setter Property="Margin" Value="18,4,0,4" />
+		<Setter Property="MinHeight" Value="0" />
+		<Setter Property="Padding" Value="12,5" />
 	</Style>
 	<Style Selector="ComboBox.listTool:pointerover /template/ Border#Background">
 		<Setter Property="Background" Value="{StaticResource PokedexHoverBrush}" />
