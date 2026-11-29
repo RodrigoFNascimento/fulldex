@@ -6,6 +6,8 @@ This page records the design direction for the FullDex desktop interface, so tha
 
 The interface takes its overall look from the Pokédex in Pokémon Black 2 and White 2 and adapts it to a modern, resizable desktop app. It doesn't copy the game's screens.
 
+An approved [redesign](#redesign) replaces this look with a pixel-art device: a red shell around calm screens, light and dark themes, navigation between a Pokédex and a Planner screen, and a grid view. The [roadmap](roadmap.md#interface-redesign) builds it in steps. Until a step is done, the rest of this page describes the app as it is, and each step updates the sections it changes.
+
 Keep from the game:
 
 - A red grid background, black bars with a yellow edge, and a short yellow accent before the title.
@@ -376,6 +378,103 @@ Below the base stats, the Stats tab shows the damage the species takes from each
 
 The species' types and the type chart come from the save's generation. Red, Blue, and Yellow use the Generation I chart, which has no Steel or Dark types; in it Bug and Poison are super effective against each other, Ghost has no effect on Psychic, and Ice deals regular damage to Fire. Gold, Silver, and Crystal and the Game Boy Advance and Nintendo DS games use the Generation II to V chart, so there's no Fairy type, and Steel resists Ghost and Dark. The Generation VI games use the Generation VI chart, which adds the Fairy type and drops Steel's resistance to Ghost and Dark; Generation VII keeps it. The chart covers types only, not abilities such as Levitate. `TypeChart` in `src/FullDex.Domain` holds the chart.
 
+## Redesign
+
+This section records the approved redesign, so that the [interface redesign](roadmap.md#interface-redesign) items can be built one at a time without re-deciding it. The players' feedback that shaped it: the app should feel modern and have personality, keep a clear sense of being a Pokédex, run well on low-end PCs, and look like neither a stock Android app, a built-in Windows app, nor a generic AI-generated page.
+
+The mockup is `design-references/mockups/redesign-01.html`. Like the rest of `design-references/`, it isn't committed, so this section is the record. The mockup's species, moves, places, and rates are illustrative.
+
+### Principles
+
+- **The pixel art is the star.** Sprites are always PokéSprite pixel art, never 3D models or official artwork, scaled by whole numbers (1× in rows, 2× in grid tiles and compact cards, 3× in the detail panel) with nearest-neighbor filtering.
+- **A device, not a document.** A red shell surrounds the screens: the window background, the top bar, and the gaps between panels. Content sits on calm, flat screen surfaces.
+- **Diagonals instead of round shapes everywhere.** The title tab, the navigation and segmented buttons, the selected row, the type badges, the tab marker, and the grid tiles' cut corner share one slant. Corners elsewhere have a moderate radius of about 8 pixels.
+- **No gradients anywhere.** Every surface is a flat color.
+- **Few shadows.** A slight shadow marks only what's raised above the screen: the detail card, the active navigation button, the selected grid tile, the Open save file button, and menus. List rows have none, which also keeps scrolling cheap.
+- **Pixel details, used sparingly.** The seen and caught markers, the "NEW" star, and icons made of straight lines (list view, grid view, settings, more actions) are drawn on a pixel grid with square ends. An icon with curves or diagonals that would show pixel steps, such as the search magnifier, is a smooth vector icon instead. Completion, rewards, and base stats use segmented bars, like a game's HP bar.
+- **The platform's default font**, with no display font. Chakra Petch and Oxanium were tried for numbers and headings; the system font fit the design better.
+
+### Colors and themes
+
+The settings menu offers System, Light, and Dark, and System, which follows the operating system, is the default. Every color is a named token with a light and a dark value, defined once in the theme, so views use `DynamicResource` and switch while the app runs. Text meets a 4.5:1 contrast ratio on its surface, and white text meets it on the red accent and on every type badge.
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| Shell | `#D7363E` | `#B22B33` | Window background, top bar, gaps between panels. |
+| Screen | `#EBE8E3` | `#1F2228` | Panel backgrounds. |
+| Surface | `#FFFFFF` | `#2B2F36` | Cards, inputs, menus, map boxes. |
+| Row | `#F7F5F2` | `#272A31` | List rows and grid tiles. |
+| Hover | `#FBEEEE` | `#322B30` | Hover background. |
+| Line | `#DDD8D1` | `#373C44` | Separators and input borders. |
+| Track | `#D3CEC6` | `#3E434C` | Empty segments, map lines, places without species. |
+| Text | `#1D1F24` | `#ECEDEF` | Main text. |
+| Text 2 | `#55585F` | `#B0B4BB` | Secondary text. |
+| Text 3 | `#6F737A` | `#9499A1` | Labels, hints, placeholders, markers. |
+| Ink | `#1B1C20` | `#0E0F12` | Title tab, selected row, active buttons. |
+| Accent | `#D7363E` | `#D4373F` | Selected row's number area, tab marker, primary button, map places with 2 to 4 species. |
+| Gold | `#8F6200` | `#E2B04A` | Progress and status only: the "NEW" tag, reward bars, notes. |
+| Focus | `#1D1F24` | `#FFFFFF` | Keyboard focus ring. |
+
+Type badges keep one color per type with white text, darkened where needed: Grass `#357A32`, Poison `#8E44AD`, Fire `#B84A20`, Flying `#5867B5`, Water `#3471C9`, Bug `#5F7415`, Normal `#6B6B58`, Ground `#876527`, Electric `#8F6D00`, and Psychic `#B83D6B`. The other types get colors checked the same way.
+
+### Shell and navigation
+
+- The top bar holds, from left to right: the "FullDex" title on a black tab with a slanted edge, the navigation, the progress readout, the save button, and the settings button.
+- The navigation lists only the screens that exist: Pokédex and Planner. Boxes and Saves are added with the [collection model](roadmap.md#collection-model) items that need them.
+- The progress readout shows the caught count with a Poké Ball marker, the seen count with a seen marker, a segmented bar with caught and seen segments, and the completion percentage of the current Pokédex view.
+- The save button shows the loaded save: the trainer name, and below it the game and trainer ID. Its menu shows the save's path, the game choice for saves that don't record their game (see [Choosing the game](#choosing-the-game)), the recent saves, and **Open another save…**.
+- The settings button opens a menu with the theme, the two spoiler options as switches with a one-line explanation each, and **About FullDex and credits**, which lists the [third-party credits](legal-and-data.md#third-party-credits).
+
+### Pokédex screen
+
+- **Detail panel** on the left: the sprite at 3× overlaps the top edge of a raised card, with nothing drawn behind it. The card holds the number, the name, the category, the type badges, and a three-column row of height, weight, and state. The tabs below it are underlined, with a slanted accent marker under the open tab.
+- **Stats tab:** each base stat as a segmented bar, colored by value, with a full bar at 255.
+- **Moves tab:** one table per learn method, with the level or machine number, the move, a small type badge, the category, and the power.
+- **Area tab:** a small region map with the species' places in the accent color, then one card per place with the method, the rate, the game when only one of the pair has it, and the level range on the right.
+- **List** on the right, with a toolbar on top: the Pokédex view drop-down (for example National or Kanto), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button that adds type, generation, move, and ability filters as removable chips, the list and grid view switch, and a **⋯** menu with **Export missing species…**. The mockup doesn't place the Sort drop-down; decide its place when building the toolbar.
+- **Rows** keep the angled shape: sprite, marker, number, name, and the type badges of species whose data is shown. Species not seen are dimmed. The selected row is black, with its sprite, marker, and number on an accent block that ends in a slant, and no shadow.
+- **Markers:** a pixel Poké Ball for caught, a filled dot for seen, and a ring for not seen, so they differ by shape, not only by color.
+- **Grid view:** tiles with a cut corner, the sprite at 2×, the number, and the name, with the marker in the top-left corner. The selected tile is black with an accent bar at the bottom.
+- **"NEW"** is gold text with a pixel star after the name, not a badge, so it can't be mistaken for a type. It keeps its current meaning: caught since the save was opened.
+- Species not seen stay hidden as `?????` with no sprite. Silhouettes were tried and left out, because the list looks cleaner without them.
+- A status line at the bottom of the list replaces the bottom bar, for example "Reloaded the save after it changed · 2 newly caught", with "Watching the save for changes" on the right.
+
+### Planner screen
+
+- The left column lists the goals in three groups, each with its count: **Where to catch** (Catchable now, Missing by place), **How to get them** (Ready to evolve, Obtainable in this save, From other games or events), and **Rewards** (each diploma and Shiny Charm of the save's game, with a segmented progress bar). They replace the Goal drop-down; Every species isn't a goal, because that's the Pokédex screen.
+- Catchable now and Missing by place show the region map, the list of places with their counts, and the species of the chosen place. The other goals show one full-width list. Each species has a line below its name, as the goals have today.
+- Selecting a species opens it in the Pokédex screen.
+- When the options hide missing species, the note above the list counts them, as today, and adds a **Turn on** button for the option. A player who never turned on "Show all species data" sees that note instead of placed species, which is intended.
+
+### Welcome screen
+
+When no save is open, the top bar shows only the title and the settings button, and the screen shows a large pixel Poké Ball, "Open a save to see your Pokédex", an **Open save file…** button, and the hint to drop a save anywhere in the window. Below it, the saves found on the computer show as cards with a cartridge-shaped label for the platform (GB, GBC, GBA, NDS, or 3DS), the game, the file name, the emulator, and when the save was last written. While a file is dragged over the window, a dark overlay with a dashed frame says "Drop the save file to open it".
+
+### Messages
+
+Notes, loading messages, and errors share one style: a surface with a colored left edge.
+
+- **Notes** (gold edge), such as the count of hidden species.
+- **Loading** (gray edge), with a small segmented bar, for example "Loading encounter rates: 12 of 80 species…". Values that are still loading show `…`.
+- **Errors** (accent edge) with a pixel "!" icon, the problem, what to do, and a **Try again** button where one helps. A save that can't be opened shows as a banner below the top bar, which says that the save already open stays open.
+
+There are no status lights in the top bar: they could only be explained in a tooltip. Whether FullDex is watching the save or offline appears in the status line.
+
+### Small windows
+
+At widths up to 1,000 pixels, the top bar hides the "caught" and "seen" labels, the progress bar, and the save button's second line; the detail panel narrows to 310 pixels; the state buttons become a drop-down; the rows hide their type badges; and the Planner puts the map above the place list and the species list. At heights up to 640 pixels, the sprite moves into the card at 2×, beside the number, name, and category, with the type badges on a full-width row below. At the 760 × 520 minimum, the toolbar takes two rows and the tab content keeps about 190 pixels.
+
+### Keyboard
+
+The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the control, and follows the slant of slanted controls. The rows, tiles, evolution stages, goals, places, and menu items can all take focus. The grid view needs Up, Down, Left, and Right, and the navigation needs shortcuts, such as Ctrl+1 for the Pokédex and Ctrl+2 for the Planner; record both in [Keyboard navigation](#keyboard-navigation) when they're built.
+
+### Rendering in Avalonia
+
+- A shadow that follows a rectangle is a `BoxShadow` on a `Border`, which is cheap. A shadow that follows a slanted shape needs an effect, so use one only on single elements, never on every row.
+- Slanted shapes are `Path` or clipped geometry, and the slanted buttons are a `SkewTransform` with the text skewed back.
+- Menus and drop-downs open in Avalonia's popup layer, so a panel can't clip them.
+- Keep the species list and the grid virtualized.
+
 ## Where things live
 
 - Colors, brushes, and control styles: [`src/FullDex.Desktop/Themes/PokedexTheme.axaml`](../src/FullDex.Desktop/Themes/PokedexTheme.axaml). Add new colors here as named resources instead of hard-coding them in views. An Avalonia type selector matches only that exact type, so `Panel.barGroup` doesn't style a `StackPanel` or a `CheckBox` with that class. Use `:is(Control).barGroup` for a class shared by different controls.
@@ -390,5 +489,11 @@ The species' types and the type chart come from the save's generation. Red, Blue
 Reference captures of the game live in `design-references/`, which is excluded by `.gitignore`. They are copyrighted game content, so never commit them, attach them to issues, or copy assets from them. Draw shapes and colors in XAML instead.
 
 The current set in `design-references/bw2/` covers the Unova and National lists, the Info screen for caught and seen-only species, the Area and Forms screens, and the search flow. The captures are about 2.55× scale with uneven cropping, so measurements taken from them are approximate. Recapture a screen at an exact integer scale when precise spacing matters.
+
+The [redesign](#redesign) drew on these folders, organized by source:
+
+- `sv/`, `ss/`, `home/`, and `go/`: the Pokédex, map, bag, and box screens of Scarlet and Violet, Sword and Shield, Pokémon HOME, and Pokémon GO.
+- `apps/`: other apps whose feel the redesign aims for, such as Spotify.
+- `mockups/`: the redesign's HTML mockup.
 
 For animation work, record one short video per animation and name it after what it shows, for example `anim-list-scroll.mp4`.

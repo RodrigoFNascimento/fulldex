@@ -34,7 +34,7 @@ This roadmap records implementation order, not a promise of feature completeness
 
 ## Pokédex-style interface
 
-The desktop interface takes its look from the Black 2 and White 2 Pokédex and adapts it to a modern desktop app. See [UI design](ui-design.md) for the design direction and decisions.
+The desktop interface takes its look from the Black 2 and White 2 Pokédex and adapts it to a modern desktop app. See [UI design](ui-design.md) for the design direction and decisions. The [interface redesign](#interface-redesign) replaces this look.
 
 - [x] Apply a Pokédex-inspired theme to the species list, with a selected-species detail panel.
 - [x] Add an option to show or hide unseen species, hidden by default.
@@ -146,6 +146,18 @@ Each entry reads the family's saves, maps its seen and caught flags, and wires t
 - [x] Red, Blue, and Yellow: Kanto, adapted from the FireRed and LeafGreen map without the Sevii Islands.
 - [x] Gold, Silver, and Crystal: Johto and Kanto, adapted from the HeartGold and SoulSilver map without the places that only the remakes have, such as the Safari Zone and Routes 47 and 48.
 
+## Interface redesign
+
+Each item builds part of the approved [redesign](ui-design.md#redesign) and updates the sections of [UI design](ui-design.md) it changes. Each one works in the light and dark themes and at the 760 × 520 minimum window size.
+
+- [ ] Move every color to a named token with a light and a dark value, and switch the views to `DynamicResource`. Add a settings menu to the top bar with the theme (System, Light, or Dark, with System by default) and the two spoiler options, which leave the top bar. Remember the theme in `preferences.json`.
+- [ ] Restyle the Pokédex screen: the red shell and black title tab, the detail card with the overlapping sprite, the underlined detail tabs, the segmented stat bars, the angled rows with pixel markers and the new selection, the "NEW" tag, the type badge colors, the shared message style, and the focus ring.
+- [ ] Rework the top bar and the list toolbar: the progress readout, the save button and its menu with the path, game choice, recent saves, and Open another save, the Pokédex view drop-down, the search box and state buttons above the list, filter chips in place of the filter drop-downs, a menu with Export missing species, and a status line in place of the bottom bar. Decide where the Sort drop-down goes.
+- [ ] Add a grid view, with a switch between list and grid, arrow keys in all four directions, and a virtualized grid.
+- [ ] Add navigation between the Pokédex and a new Planner screen. Move the planner goals and rewards from the Goal drop-down to the Planner, with the region map, the place list, and the species list side by side, and a Turn on button in the hidden-species note.
+- [ ] Redesign the welcome screen, with the found saves as cards, and add an overlay while a file is dragged over the window.
+- [ ] Adapt the layout to small windows: the compact top bar, the narrower detail panel, the sprite inside the card in short windows, the state drop-down, and the Planner's stacked map.
+
 ## Completion tools
 
 Tools that help players finish the Pokédex by answering what to catch next and where, ordered from easier to harder. Each phase builds on the ones before it.
@@ -189,7 +201,7 @@ These items need a view across every species of the save's game.
 
 ### Collection model
 
-These items extend what FullDex reads from a save.
+These items extend what FullDex reads from a save. Build them after the [interface redesign](#interface-redesign), which gives the living-dex view and the collection of saves their screens.
 
 - [ ] Track forms, such as Unown letters, Deoxys forms, and Burmy cloaks. This reverses the [UI design](ui-design.md#direction) decision not to show forms, so record the new decision first.
 - [ ] Read the boxes and party, and add a living-dex view of the species the player owns now, breeding suggestions, and evolution suggestions based on owned Pokémon. Extend the parser port with the stored Pokémon, and build synthetic fixtures with Pokémon in their boxes.
