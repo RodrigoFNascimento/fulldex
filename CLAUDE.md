@@ -9,3 +9,5 @@ All project instructions are shared with other agents and live in AGENTS.md. Edi
 - Project skills are in `.claude/skills/` and load automatically; invoke the matching one when a task falls within its scope.
 - Before editing files matched by an instruction file in `.github/instructions/`, read that file and follow it.
 - A Bash heredoc that holds an edit script with apostrophes, such as C# strings or English text, can fail with "unexpected EOF while looking for matching `''". Write the script to a file in the scratchpad and run that file instead.
+- The working tree uses LF line endings. A Python edit script on Windows turns them into CRLF unless it opens files with `newline=''`, as in `open(path, encoding='utf-8', newline='')`, for both reading and writing.
+- Computer use can't control a FullDex build started with `dotnet run`: `request_access` doesn't find the app by "FullDex" or "FullDex.Desktop", even while its window is open. Ask the user to check UI changes in the running app.
