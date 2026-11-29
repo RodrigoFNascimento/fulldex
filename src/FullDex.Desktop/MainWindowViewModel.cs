@@ -2132,30 +2132,43 @@ internal sealed class MainWindowViewModel : ObservableObject
     {
         // Rates already in memory load at once, so yield first to finish the list update that started the load.
         await Task.Yield();
-        try
-        {
-            await loader.LoadAsync(
-                pending,
-                index.Game,
-                index.SaveGame,
-                done =>
-                {
-                    if (ReferenceEquals(cancellation, ratesCancellation))
-                    {
-                        ratesProgress = (done, pending.Count);
-                        UpdatePlannerClockNote(index, loader);
-                    }
-                },
-                cancellation.Token);
-        }
-        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
-        {
-            return;
-        }
 
-        if (!ReferenceEquals(cancellation, ratesCancellation))
+        // A place chosen while a load runs adds species that this load didn't list, so load those before finishing.
+        while (pending.Count > 0)
         {
-            return;
+            var batch = pending;
+            try
+            {
+                await loader.LoadAsync(
+                    batch,
+                    index.Game,
+                    index.SaveGame,
+                    done =>
+                    {
+                        if (ReferenceEquals(cancellation, ratesCancellation))
+                        {
+                            ratesProgress = (done, batch.Count);
+                            UpdatePlannerClockNote(index, loader);
+                        }
+                    },
+                    cancellation.Token);
+            }
+            catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+            {
+                return;
+            }
+
+            if (!ReferenceEquals(cancellation, ratesCancellation))
+            {
+                return;
+            }
+
+            pending = !ReferenceEquals(index, gameIndex) ? [] : GetRateCandidates().Where(item => !loader.IsKnown(item.SpeciesId, index.Game, index.SaveGame)).ToList();
+            if (pending.Count > 0)
+            {
+                ratesProgress = (0, pending.Count);
+                UpdatePlannerClockNote(index, loader);
+            }
         }
 
         ratesCancellation = null;

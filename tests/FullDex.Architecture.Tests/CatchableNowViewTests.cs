@@ -185,6 +185,51 @@ public sealed class CatchableNowViewTests
         Assert.StartsWith(string.Format(culture, UiText.CatchableNowClockFormat, UiText.Get("EncounterConditionNight")), viewModel.PlannerClockNote, StringComparison.Ordinal);
     }
 
+    /// <summary>Verifies that a place chosen while the rates of another place load gets its rates from the same load.</summary>
+    [Fact]
+    public async Task Place_chosen_during_a_load_gets_its_rates()
+    {
+        // Arrange
+        var gate = new TaskCompletionSource();
+        var chances = CreateChances();
+        chances.GetChancesAsync(Hoothoot, Arg.Any<GameFamily>(), Arg.Any<SaveGame?>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
+            .Returns(_ => new ValueTask<IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>>(
+                gate.Task.ContinueWith(
+                    IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>> (_) =>
+                        new Dictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>
+                        {
+                            [(Route30, EncounterMethod.Walking)] = [new EncounterChance(50, 50, [EncounterCondition.Night])]
+                        },
+                    TaskScheduler.Default)));
+        // A slow Ledyba load finishes after any task that doesn't wait for it.
+        chances.GetChancesAsync(Ledyba, Arg.Any<GameFamily>(), Arg.Any<SaveGame?>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
+            .Returns(_ => new ValueTask<IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>>(
+                Task.Delay(TimeSpan.FromMilliseconds(200), TestContext.Current.CancellationToken).ContinueWith(
+                    IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>> (_) =>
+                        new Dictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>
+                        {
+                            [(Route30, EncounterMethod.Walking)] = [new EncounterChance(30, 30, [EncounterCondition.Morning])]
+                        },
+                    TaskScheduler.Default)));
+        var clock = new FixedClock(new DateTimeOffset(2026, 11, 30, 22, 0, 0, TimeSpan.Zero));
+        var viewModel = CreateViewModel(chances, clock, showAllSpeciesData: true);
+        viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
+        await viewModel.GameIndexApplied;
+        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Place);
+        viewModel.SelectedPlace = viewModel.Places.Single(place => place.Place.Name == "Route 29");
+
+        // Act
+        viewModel.SelectedPlace = viewModel.Places.Single(place => place.Place.Name == "Route 30");
+        gate.SetResult();
+        await viewModel.PlannerRatesLoaded;
+
+        // Assert
+        var culture = CultureInfo.CurrentCulture;
+        Assert.Equal(
+            string.Format(culture, UiText.PlaceEncounterVersionsFormat, UiText.Get("EncounterWalking"), UiText.EncounterNotNow),
+            viewModel.VisibleSpecies.Single(row => row.SpeciesId == Ledyba).PlanNote);
+    }
+
     private static IEncounterChanceProvider CreateChances()
     {
         var chances = Substitute.For<IEncounterChanceProvider>();
