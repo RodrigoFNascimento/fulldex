@@ -53,7 +53,10 @@ internal enum SpeciesGoal
     Elsewhere,
 
     /// <summary>Species not caught yet that are found in one place of the save's game.</summary>
-    Place
+    Place,
+
+    /// <summary>Species not caught yet with a wild encounter that happens at the computer's current time and season.</summary>
+    CatchableNow
 }
 
 /// <summary>

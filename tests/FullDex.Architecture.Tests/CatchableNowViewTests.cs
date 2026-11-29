@@ -1,0 +1,191 @@
+using System.Globalization;
+using FullDex.Application;
+using FullDex.Desktop;
+using FullDex.Desktop.Resources;
+using FullDex.Domain;
+using NSubstitute;
+using Xunit;
+
+namespace FullDex.Architecture.Tests;
+
+/// <summary>
+/// Verifies the Catchable now goal, which lists the missing species with a wild encounter at the computer's time.
+/// </summary>
+public sealed class CatchableNowViewTests
+{
+    private const int Sentret = 161;
+    private const int Hoothoot = 163;
+    private const int Ledyba = 165;
+    private const int Route29 = 29;
+    private const int Route30 = 30;
+
+    private static readonly SaveIdentity Identity = new(SaveFileKind.GameBoyColor, GameFamily.GoldSilver, "GOLD", 1);
+
+    /// <summary>Verifies that the goal lists the species that can be caught at night, with where and how.</summary>
+    [Fact]
+    public async Task Catchable_now_goal_lists_the_species_with_an_encounter_now()
+    {
+        // Arrange
+        var clock = new FixedClock(new DateTimeOffset(2026, 11, 30, 22, 0, 0, TimeSpan.Zero));
+        var viewModel = CreateViewModel(CreateChances(), clock, showAllSpeciesData: true);
+        viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
+        await viewModel.GameIndexApplied;
+
+        // Act
+        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
+        await viewModel.CatchableNowLoaded;
+
+        // Assert
+        var culture = CultureInfo.CurrentCulture;
+        Assert.Equal([Sentret, Hoothoot], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
+        Assert.Equal(
+            string.Join(
+                UiText.PlanNoteSeparator,
+                "Route 29",
+                UiText.Get("EncounterWalking"),
+                string.Format(culture, UiText.ConditionChanceFormat, UiText.Get("EncounterConditionNight"), string.Format(culture, UiText.PercentFormat, 85)),
+                UiText.CatchableNowOneMorePlace),
+            viewModel.VisibleSpecies[1].PlanNote);
+        Assert.Equal(string.Format(culture, UiText.GoalCatchableNowFormat, 2), viewModel.SelectedGoal?.Label);
+        Assert.Equal(
+            string.Join(
+                " ",
+                string.Format(culture, UiText.CatchableNowClockFormat, UiText.Get("EncounterConditionNight")),
+                UiText.CatchableNowOwnClock),
+            viewModel.CatchableNowNote);
+    }
+
+    /// <summary>Verifies that the list follows the clock when the time of day changes.</summary>
+    [Fact]
+    public async Task Catchable_now_goal_follows_the_clock()
+    {
+        // Arrange
+        var clock = new FixedClock(new DateTimeOffset(2026, 11, 30, 22, 0, 0, TimeSpan.Zero));
+        var viewModel = CreateViewModel(CreateChances(), clock, showAllSpeciesData: true);
+        viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
+        await viewModel.GameIndexApplied;
+        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
+        await viewModel.CatchableNowLoaded;
+
+        // Act
+        clock.Now = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
+        viewModel.RefreshCatchableNow();
+
+        // Assert
+        Assert.Equal([Sentret, Ledyba], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
+    }
+
+    /// <summary>Verifies that species whose rates couldn't be loaded are counted in the note.</summary>
+    [Fact]
+    public async Task Catchable_now_goal_counts_the_species_whose_rates_failed()
+    {
+        // Arrange
+        var chances = CreateChances();
+        chances.GetChancesAsync(Ledyba, Arg.Any<GameFamily>(), Arg.Any<SaveGame?>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
+            .Returns<ValueTask<IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>>>(
+                _ => throw new EncounterChanceUnavailableException("offline"));
+        var clock = new FixedClock(new DateTimeOffset(2026, 11, 30, 8, 0, 0, TimeSpan.Zero));
+        var viewModel = CreateViewModel(chances, clock, showAllSpeciesData: true);
+        viewModel.ShowProgress(CreateResult(seen: [Sentret, Ledyba]));
+        await viewModel.GameIndexApplied;
+
+        // Act
+        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
+        await viewModel.CatchableNowLoaded;
+
+        // Assert
+        var row = Assert.Single(viewModel.VisibleSpecies);
+        Assert.Equal(Sentret, row.SpeciesId);
+        Assert.EndsWith(string.Format(CultureInfo.CurrentCulture, UiText.CatchableNowFailedFormat, 1), viewModel.CatchableNowNote, StringComparison.Ordinal);
+    }
+
+    /// <summary>Verifies that the goal neither loads nor lists missing species whose data is hidden.</summary>
+    [Fact]
+    public async Task Catchable_now_goal_does_not_place_hidden_species()
+    {
+        // Arrange
+        var chances = CreateChances();
+        var clock = new FixedClock(new DateTimeOffset(2026, 11, 30, 22, 0, 0, TimeSpan.Zero));
+        var viewModel = CreateViewModel(chances, clock, showAllSpeciesData: false);
+        viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot]));
+        await viewModel.GameIndexApplied;
+
+        // Act
+        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
+        await viewModel.CatchableNowLoaded;
+
+        // Assert
+        Assert.Empty(viewModel.VisibleSpecies);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenDataFormat, 251), viewModel.PlannerHiddenNote);
+        await chances.DidNotReceiveWithAnyArgs().GetChancesAsync(default, default, default, default, default);
+    }
+
+    private static IEncounterChanceProvider CreateChances()
+    {
+        var chances = Substitute.For<IEncounterChanceProvider>();
+        chances.GetChancesAsync(Sentret, Arg.Any<GameFamily>(), Arg.Any<SaveGame?>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
+            .Returns(Chances((Route29, EncounterMethod.Walking, [new EncounterChance(40, 40, [])])));
+        chances.GetChancesAsync(Hoothoot, Arg.Any<GameFamily>(), Arg.Any<SaveGame?>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
+            .Returns(Chances(
+                (Route29, EncounterMethod.Walking, [new EncounterChance(85, 85, [EncounterCondition.Night])]),
+                (Route30, EncounterMethod.Walking, [new EncounterChance(50, 50, [EncounterCondition.Night])])));
+        chances.GetChancesAsync(Ledyba, Arg.Any<GameFamily>(), Arg.Any<SaveGame?>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
+            .Returns(Chances((Route30, EncounterMethod.Walking, [new EncounterChance(30, 30, [EncounterCondition.Morning])])));
+        return chances;
+    }
+
+    private static ValueTask<IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>> Chances(
+        params (int LocationId, EncounterMethod Method, IReadOnlyList<EncounterChance> Chances)[] entries) =>
+        ValueTask.FromResult<IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>>(
+            entries.ToDictionary(entry => (entry.LocationId, entry.Method), entry => entry.Chances));
+
+    private static ISpeciesGameDataProvider CreateProvider()
+    {
+        var provider = Substitute.For<ISpeciesGameDataProvider>();
+        provider.GetLocations(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<string>(), Arg.Any<SaveGame?>())
+            .Returns((IReadOnlyList<SpeciesLocation>?)[]);
+        provider.GetLocations(Sentret, GameFamily.GoldSilver, Arg.Any<string>(), Arg.Any<SaveGame?>())
+            .Returns([new SpeciesLocation("Route 29", EncounterMethod.Walking, 2, 4, [], Route29)]);
+        provider.GetLocations(Hoothoot, GameFamily.GoldSilver, Arg.Any<string>(), Arg.Any<SaveGame?>())
+            .Returns(
+            [
+                new SpeciesLocation("Route 29", EncounterMethod.Walking, 2, 4, [], Route29),
+                new SpeciesLocation("Route 30", EncounterMethod.Walking, 3, 5, [], Route30)
+            ]);
+        provider.GetLocations(Ledyba, GameFamily.GoldSilver, Arg.Any<string>(), Arg.Any<SaveGame?>())
+            .Returns([new SpeciesLocation("Route 30", EncounterMethod.Walking, 3, 5, [], Route30)]);
+        provider.GetEvolutionChain(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<string>(), Arg.Any<SaveGame?>())
+            .Returns((EvolutionChain?)null);
+        return provider;
+    }
+
+    private static MainWindowViewModel CreateViewModel(IEncounterChanceProvider chances, TimeProvider clock, bool showAllSpeciesData)
+    {
+        var store = Substitute.For<IUserPreferencesStore>();
+        store.Load().Returns(new UserPreferences(ShowUnseenSpecies: false, ShowAllSpeciesData: showAllSpeciesData));
+        var names = Substitute.For<ISpeciesNameProvider>();
+        names.GetName(Arg.Any<int>()).Returns(callInfo => $"Species {callInfo.Arg<int>()}");
+        return new MainWindowViewModel(
+            names,
+            preferencesStore: store,
+            gameDataProvider: CreateProvider(),
+            encounterChanceProvider: chances,
+            timeProvider: clock);
+    }
+
+    private static SaveFileReadResult CreateResult(int[] seen) => new(
+        SaveFileKind.GameBoyColor,
+        new PokedexProgress(seen.Length, 0, 251, seen.ToHashSet(), new HashSet<int>()),
+        GameFamily.GoldSilver,
+        Identity: Identity);
+
+    // A clock in UTC that stays where the test sets it.
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = now;
+
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+}

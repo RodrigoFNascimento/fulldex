@@ -635,6 +635,30 @@ public static class UiText
     /// <summary>Gets the completion goal option of the missing species listed by place, with a count placeholder.</summary>
     public static string GoalPlaceFormat => Get(nameof(GoalPlaceFormat));
 
+    /// <summary>Gets the completion goal option of the missing species catchable now, while their encounter rates load.</summary>
+    public static string GoalCatchableNow => Get(nameof(GoalCatchableNow));
+
+    /// <summary>Gets the completion goal option of the missing species catchable now, with a count placeholder.</summary>
+    public static string GoalCatchableNowFormat => Get(nameof(GoalCatchableNowFormat));
+
+    /// <summary>Gets the note shown while the Catchable now goal loads encounter rates, with done and total placeholders.</summary>
+    public static string CatchableNowLoadingFormat => Get(nameof(CatchableNowLoadingFormat));
+
+    /// <summary>Gets the note naming the game's time of day or season by the computer's clock, with a conditions placeholder.</summary>
+    public static string CatchableNowClockFormat => Get(nameof(CatchableNowClockFormat));
+
+    /// <summary>Gets the note that the game keeps a clock of its own.</summary>
+    public static string CatchableNowOwnClock => Get(nameof(CatchableNowOwnClock));
+
+    /// <summary>Gets the note shown when the encounter rates of some species couldn't be loaded, with a count placeholder.</summary>
+    public static string CatchableNowFailedFormat => Get(nameof(CatchableNowFailedFormat));
+
+    /// <summary>Gets the plan note part saying that one more place has the species now.</summary>
+    public static string CatchableNowOneMorePlace => Get(nameof(CatchableNowOneMorePlace));
+
+    /// <summary>Gets the plan note part saying how many more places have the species now, with a count placeholder.</summary>
+    public static string CatchableNowMorePlacesFormat => Get(nameof(CatchableNowMorePlacesFormat));
+
     /// <summary>Gets the accessible name of the drop-down that chooses the place of the Missing by place goal.</summary>
     public static string PlaceFilter => Get(nameof(PlaceFilter));
 

@@ -101,7 +101,7 @@ Above the species list, a row of drop-downs filters and sorts the list. It wraps
 - **Generation**: All generations, then each generation up to the save's, by the generation that introduced the species. Saves of one generation, such as Red, Blue, and Yellow, have no generation filter.
 - **Move** and **Ability**: All moves or All abilities, then each move a species learns or each ability a species can have in the save's game, by name. They appear once the species index is built in the background, and Red, Blue, Yellow, Gold, Silver, and Crystal saves have no ability filter, because those games have no abilities. A move matches by every learn method the Moves tab shows, and an ability matches as a regular or hidden ability. Typing while the drop-down has focus jumps to the first name that starts with the typed letters, because a game has hundreds of moves. As with the type filter, a species matches only when the detail panel shows its data.
 - **Sort**: By number keeps the order of the current Pokédex view. By type groups species by primary type, then secondary type, in type order, with the species whose types aren't shown last. By generation groups them by generation, keeping the view's order inside each one.
-- **Goal**: Every species, Ready to evolve, the catch planner goals Obtainable in this save, From other games or events (see [How to get a species](#how-to-get-a-species)), and Missing by place (see [Missing species by place](#missing-species-by-place)), and the Pokédex rewards of the current view, each with its progress in the label, for example "Diploma: 140/150 caught" or "Shiny Charm: complete".
+- **Goal**: Every species, Ready to evolve, the catch planner goals Obtainable in this save, From other games or events (see [How to get a species](#how-to-get-a-species)), Missing by place (see [Missing species by place](#missing-species-by-place)), and Catchable now (see [Catchable now](#catchable-now)), and the Pokédex rewards of the current view, each with its progress in the label, for example "Diploma: 140/150 caught" or "Shiny Charm: complete".
 
 The filters combine with the search and the state filter. Selecting an evolution stage that the filters hide clears them, as it clears the search. A new save resets them, and a reload keeps them. Choosing the save's game rebuilds the species index and keeps the chosen move and ability.
 
@@ -168,6 +168,29 @@ The Goal drop-down adds **Missing by place** once the species index is built, wi
 When the save's region has a [region map](#region-map), the map appears above the list. Each place is colored by the number of missing species it can show: dark gold for one, the accent color for two to four, and pale gold for five or more; places without any stay gray. The chosen place has a red outline. Clicking a line or a stop chooses its place; when places share one, such as a town and a building inside it, the one with the most missing species is chosen. The map repeats the Place drop-down for the mouse, so keyboard and screen reader users choose the place in the drop-down, and the counts are in its labels. A legend below the map explains the colors.
 
 `SpeciesGameIndex.Places` groups the locations by area name, and `MissingSpeciesMap` in `src/FullDex.Desktop` colors the map, which `RegionMapView` draws.
+
+### Catchable now
+
+The Goal drop-down adds **Catchable now** once the species index is built. It lists the missing species of the current view whose data the detail panel shows and that have a wild encounter whose rate applies at the computer's current time, with a line below the name that names the encounter with the best rate now, its method, and that rate, followed by how many other places have the species now, for example "Route 29 · Walking · Night 85% · 1 more place". The goal's label shows the count once the rates are loaded, for example "Catchable now (12)".
+
+The rates and their conditions come from PokéAPI, as in the Area tab, so the goal needs a connection the first time. Choosing the goal loads the rates of the species it can show, one species at a time, and a note above the list counts them, for example "Loading encounter rates: 12 of 80 species." Rates already loaded for the Area tab or an earlier choice aren't requested again. When some can't be loaded, the note counts them and says to check the connection and choose the goal again, which retries them.
+
+`EncounterClock` in `src/FullDex.Application` applies each game's clock rules:
+
+| Games | Rule |
+| --- | --- |
+| Gold, Silver, Crystal | Morning from 4:00, day from 10:00, night from 18:00. |
+| Diamond, Pearl, Platinum, HeartGold, SoulSilver | Morning from 4:00, day from 10:00, night from 20:00. |
+| Sun, Moon, Ultra Sun, Ultra Moon | Day from 6:00, night from 18:00. Moon and Ultra Moon run 12 hours apart from the clock. |
+| Black, White, Black 2, White 2 | A new season each month: spring in January, May, and September, summer in February, June, and October, autumn in March, July, and November, and winter in April, August, and December. |
+| The other games | Their encounters don't depend on the clock. |
+
+The note names the time of day or season, for example "Now: Night, by the computer's clock." Gold, Silver, and Crystal keep the cartridge's own clock, so their note adds that the game's clock may differ. The list follows the clock: it's checked each minute while the goal is chosen.
+
+- Encounters that need a swarm are left out, because the save doesn't record today's swarm species. So are the Gold, Silver, and Crystal phone swarms and the Island Scan, whose species change by weekday.
+- The Bug-Catching Contest counts only on Tuesdays, Thursdays, and Saturdays.
+- Conditions the player controls, such as the Poké Radar, a GBA cartridge in the DS slot, the radio, or a Generation V spot, don't keep an encounter out. The line names them, as the Area tab does.
+- Gifts, one-time encounters, in-game trades, Hidden Grottoes, and DexNav encounters have no rate, so they aren't listed. "Obtainable in this save" lists them.
 
 ### Choosing the game
 

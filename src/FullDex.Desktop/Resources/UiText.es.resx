@@ -319,6 +319,14 @@
   <data name="GoalObtainableFormat" xml:space="preserve"><value>Obtenibles en esta partida ({0})</value></data>
   <data name="GoalElsewhereFormat" xml:space="preserve"><value>De otros juegos o eventos ({0})</value></data>
   <data name="GoalPlaceFormat" xml:space="preserve"><value>Faltantes por lugar ({0})</value></data>
+  <data name="GoalCatchableNow" xml:space="preserve"><value>Capturables ahora</value></data>
+  <data name="GoalCatchableNowFormat" xml:space="preserve"><value>Capturables ahora ({0})</value></data>
+  <data name="CatchableNowLoadingFormat" xml:space="preserve"><value>Cargando probabilidades de encuentro: {0} de {1} especies.</value></data>
+  <data name="CatchableNowClockFormat" xml:space="preserve"><value>Ahora: {0}, según el reloj del equipo.</value></data>
+  <data name="CatchableNowOwnClock" xml:space="preserve"><value>El reloj del juego puede ser distinto.</value></data>
+  <data name="CatchableNowFailedFormat" xml:space="preserve"><value>No se pudieron cargar las probabilidades de {0} especies. Comprueba tu conexión a internet y vuelve a elegir el objetivo.</value></data>
+  <data name="CatchableNowOneMorePlace" xml:space="preserve"><value>1 lugar más</value></data>
+  <data name="CatchableNowMorePlacesFormat" xml:space="preserve"><value>{0} lugares más</value></data>
   <data name="PlaceFilter" xml:space="preserve"><value>Lugar</value></data>
   <data name="PlaceOptionFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="PlaceEncounterVersionsFormat" xml:space="preserve"><value>{0} ({1})</value></data>

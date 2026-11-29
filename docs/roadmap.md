@@ -182,7 +182,7 @@ These items need a view across every species of the save's game.
   - Leave out missable encounters, such as a legendary the player defeated, because detecting them needs each game's event flags.
 - [x] List the missing species in a location, color the region map by the number of missing species in each place, and select a place on the map to list its species.
 - [x] Filter the species list by move or by ability. See [UI design](ui-design.md#list-tools).
-- [ ] Show which missing species can be caught now, using the computer's clock for time of day and season. The conditions come from PokéAPI, so this filter needs a connection. The Gold, Silver, and Crystal clock is the cartridge's own and may differ from the computer's, and the save doesn't record today's swarm species.
+- [x] Show which missing species can be caught now, using the computer's clock for time of day and season. The conditions come from PokéAPI, so this filter needs a connection. The Gold, Silver, and Crystal clock is the cartridge's own and may differ from the computer's, and the save doesn't record today's swarm species.
 
 ### Collection model
 

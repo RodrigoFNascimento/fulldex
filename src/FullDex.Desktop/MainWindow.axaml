@@ -306,6 +306,12 @@
 						<TextBlock Text="{Binding PlannerHiddenNote}"
 								   TextWrapping="Wrap" />
 					</Border>
+					<Border DockPanel.Dock="Top"
+							Classes="plannerNote"
+							IsVisible="{Binding HasCatchableNowNote}">
+						<TextBlock Text="{Binding CatchableNowNote}"
+								   TextWrapping="Wrap" />
+					</Border>
 					<!-- The map repeats the Place drop-down for the mouse; keyboard users choose the place there. -->
 					<Border DockPanel.Dock="Top"
 							Classes="statsBox plannerMap"
