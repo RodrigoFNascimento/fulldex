@@ -41,8 +41,8 @@ internal static class SpeciesSearch
     /// Returns the rows that match every criterion of a list filter, in the requested order.
     /// </summary>
     /// <remarks>
-    /// The type filter matches only rows whose types the detail panel shows, so it can't reveal the types of a species
-    /// the player hasn't caught. Sorting by type puts those rows last, in their original order.
+    /// The type, move, and ability filters match only rows whose data the detail panel shows, so they can't reveal the
+    /// data of a species the player hasn't caught. Sorting by type puts those rows last, in their original order.
     /// </remarks>
     /// <param name="rows">The rows to search.</param>
     /// <param name="filter">The criteria and order.</param>
@@ -54,7 +54,9 @@ internal static class SpeciesSearch
         var matches = Filter(rows, filter.Query, filter.State)
             .Where(row => (filter.Type is not { } type || (ShowsData(row, filter.ShowAllSpeciesData) && row.Types?.All.Contains(type) == true))
                 && (filter.Generation is not { } generation || SpeciesGenerations.GetGeneration(row.SpeciesId) == generation)
-                && (filter.Species is not { } allowed || allowed.Contains(row.SpeciesId)));
+                && (filter.Species is not { } allowed || allowed.Contains(row.SpeciesId))
+                && MatchesShownData(row, filter.MoveSpecies, filter.ShowAllSpeciesData)
+                && MatchesShownData(row, filter.AbilitySpecies, filter.ShowAllSpeciesData));
         return (filter.Order switch
         {
             SpeciesSortOrder.Type => matches
@@ -76,6 +78,9 @@ internal static class SpeciesSearch
         ArgumentNullException.ThrowIfNull(row);
         return row.IsCaught || (showAllSpeciesData && row.ShowsIdentity);
     }
+
+    private static bool MatchesShownData(SpeciesStateViewModel row, IReadOnlySet<int>? species, bool showAllSpeciesData) =>
+        species is null || (ShowsData(row, showAllSpeciesData) && species.Contains(row.SpeciesId));
 
     private static bool MatchesState(SpeciesProgressState state, SpeciesStateFilter filter) => filter switch
     {
@@ -121,7 +126,9 @@ internal static class SpeciesSearch
 /// <param name="Generation">The generation that introduced the rows' species, or <see langword="null"/> for any.</param>
 /// <param name="Species">The only species to list, such as the ones a completion goal needs, or <see langword="null"/> for every species.</param>
 /// <param name="Order">The order of the rows.</param>
-/// <param name="ShowAllSpeciesData">The "Show all species data" option, which decides whose types the filter can match.</param>
+/// <param name="ShowAllSpeciesData">The "Show all species data" option, which decides whose types, moves, and abilities the filters can match.</param>
+/// <param name="MoveSpecies">The species that learn the chosen move, or <see langword="null"/> for any move.</param>
+/// <param name="AbilitySpecies">The species that can have the chosen ability, or <see langword="null"/> for any ability.</param>
 internal sealed record SpeciesListFilter(
     string? Query = null,
     SpeciesStateFilter State = SpeciesStateFilter.All,
@@ -129,4 +136,6 @@ internal sealed record SpeciesListFilter(
     int? Generation = null,
     IReadOnlySet<int>? Species = null,
     SpeciesSortOrder Order = SpeciesSortOrder.Number,
-    bool ShowAllSpeciesData = false);
+    bool ShowAllSpeciesData = false,
+    IReadOnlySet<int>? MoveSpecies = null,
+    IReadOnlySet<int>? AbilitySpecies = null);

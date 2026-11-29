@@ -99,10 +99,13 @@ Above the species list, a row of drop-downs filters and sorts the list. It wraps
 
 - **Type**: All types, then each type of the save's generation, so Generation I saves have no Steel, Dark, or Fairy option. A species matches only when the detail panel shows its types: when it's caught, or when its name is shown while "Show all species data" is on.
 - **Generation**: All generations, then each generation up to the save's, by the generation that introduced the species. Saves of one generation, such as Red, Blue, and Yellow, have no generation filter.
+- **Move** and **Ability**: All moves or All abilities, then each move a species learns or each ability a species can have in the save's game, by name. They appear once the species index is built in the background, and Red, Blue, Yellow, Gold, Silver, and Crystal saves have no ability filter, because those games have no abilities. A move matches by every learn method the Moves tab shows, and an ability matches as a regular or hidden ability. Typing while the drop-down has focus jumps to the first name that starts with the typed letters, because a game has hundreds of moves. As with the type filter, a species matches only when the detail panel shows its data.
 - **Sort**: By number keeps the order of the current Pokédex view. By type groups species by primary type, then secondary type, in type order, with the species whose types aren't shown last. By generation groups them by generation, keeping the view's order inside each one.
 - **Goal**: Every species, Ready to evolve, the catch planner goals Obtainable in this save, From other games or events (see [How to get a species](#how-to-get-a-species)), and Missing by place (see [Missing species by place](#missing-species-by-place)), and the Pokédex rewards of the current view, each with its progress in the label, for example "Diploma: 140/150 caught" or "Shiny Charm: complete".
 
-The filters combine with the search and the state filter. Selecting an evolution stage that the filters hide clears them, as it clears the search. A new save resets them, and a reload keeps them.
+The filters combine with the search and the state filter. Selecting an evolution stage that the filters hide clears them, as it clears the search. A new save resets them, and a reload keeps them. Choosing the save's game rebuilds the species index and keeps the chosen move and ability.
+
+The move list comes from the learnsets in PKHeX.Core, so its names match the Moves tab. The ability names come from the PKHeX.Core text in the app's language, not from PokéAPI as in the Info tab, so that the list appears at once without a request for each of a game's 160 to 230 abilities. `SpeciesGameIndex` reads the moves and abilities of every species with its locations.
 
 ### Ready to evolve
 

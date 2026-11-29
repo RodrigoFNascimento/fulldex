@@ -46,6 +46,14 @@ public interface ISpeciesGameDataProvider
     SpeciesAbilities? GetAbilities(int speciesId, GameFamily game);
 
     /// <summary>
+    /// Gets the localized name of an ability from the text bundled with the provider, without a network request.
+    /// </summary>
+    /// <param name="abilityId">The ability identifier in the games' internal numbering.</param>
+    /// <param name="languageCode">The two-letter code of the preferred language. English is used when the language has no text.</param>
+    /// <returns>The ability name, or <see langword="null"/> when the provider has no ability with that identifier.</returns>
+    string? GetAbilityName(int abilityId, string languageCode);
+
+    /// <summary>
     /// Gets the catching and training values of a species in the save's game.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>

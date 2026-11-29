@@ -271,6 +271,19 @@
 								  ItemsSource="{Binding GenerationFilters}"
 								  SelectedItem="{Binding SelectedGenerationFilter}"
 								  automation:AutomationProperties.Name="{x:Static resources:UiText.GenerationFilter}" />
+						<!-- Typing a move or ability name jumps to it, because the game can have hundreds. -->
+						<ComboBox Classes="listTool"
+								  IsVisible="{Binding HasMoveFilter}"
+								  IsTextSearchEnabled="True"
+								  ItemsSource="{Binding MoveFilters}"
+								  SelectedItem="{Binding SelectedMoveFilter}"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.MoveFilter}" />
+						<ComboBox Classes="listTool"
+								  IsVisible="{Binding HasAbilityFilter}"
+								  IsTextSearchEnabled="True"
+								  ItemsSource="{Binding AbilityFilters}"
+								  SelectedItem="{Binding SelectedAbilityFilter}"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.AbilityFilter}" />
 						<ComboBox Classes="listTool"
 								  IsVisible="{Binding HasSortOrders}"
 								  ItemsSource="{Binding SortOrders}"

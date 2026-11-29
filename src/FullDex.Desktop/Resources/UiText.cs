@@ -545,6 +545,12 @@ public static class UiText
     /// <summary>Gets the generation filter option format, with a Roman numeral placeholder.</summary>
     public static string GenerationFormat => Get(nameof(GenerationFormat));
 
+    /// <summary>Gets the move filter option that lists species with any move.</summary>
+    public static string AllMoves => Get(nameof(AllMoves));
+
+    /// <summary>Gets the ability filter option that lists species with any ability.</summary>
+    public static string AllAbilities => Get(nameof(AllAbilities));
+
     /// <summary>Gets the sort option that keeps the Pokédex order.</summary>
     public static string SortByNumber => Get(nameof(SortByNumber));
 
@@ -589,6 +595,12 @@ public static class UiText
 
     /// <summary>Gets the accessible name of the generation filter.</summary>
     public static string GenerationFilter => Get(nameof(GenerationFilter));
+
+    /// <summary>Gets the accessible name of the move filter.</summary>
+    public static string MoveFilter => Get(nameof(MoveFilter));
+
+    /// <summary>Gets the accessible name of the ability filter.</summary>
+    public static string AbilityFilter => Get(nameof(AbilityFilter));
 
     /// <summary>Gets the accessible name of the sort order.</summary>
     public static string SortOrder => Get(nameof(SortOrder));

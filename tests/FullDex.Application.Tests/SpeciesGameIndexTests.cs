@@ -210,6 +210,81 @@ public sealed class SpeciesGameIndexTests
         provider.DidNotReceive().GetLocations(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<string>(), Arg.Any<SaveGame?>());
     }
 
+    /// <summary>Verifies that the index lists each move's learners by every learn method the games agree on.</summary>
+    [Fact]
+    public void Lists_the_species_that_learn_each_move()
+    {
+        // Arrange
+        const int Teleport = 100;
+        const int Psychic = 94;
+        const int FirePunch = 7;
+        var provider = Substitute.For<ISpeciesGameDataProvider>();
+        provider.GetLearnset(Abra, GameFamily.FireRedLeafGreen, "en").Returns(new SpeciesLearnset(
+            [new LearnableMove(Teleport, "Teleport", PokemonType.Psychic, Level: 1)],
+            [new LearnableMove(Psychic, "Psychic", PokemonType.Psychic, Machine: "TM29")],
+            [],
+            null));
+        provider.GetLearnset(Kadabra, GameFamily.FireRedLeafGreen, "en").Returns(new SpeciesLearnset(
+            [new LearnableMove(Teleport, "Teleport", PokemonType.Psychic, Level: 1)],
+            null,
+            [],
+            [new LearnableMove(FirePunch, "Fire Punch", PokemonType.Fire)]));
+
+        // Act
+        var index = SpeciesGameIndex.Build(provider, [Abra, Kadabra, Lapras], GameFamily.FireRedLeafGreen, "en", cancellationToken: TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(
+            [new GameObjectName(FirePunch, "Fire Punch"), new GameObjectName(Psychic, "Psychic"), new GameObjectName(Teleport, "Teleport")],
+            index.Moves);
+        Assert.Equal([Abra, Kadabra], index.GetSpeciesWithMove(Teleport).Order());
+        Assert.Equal([Abra], index.GetSpeciesWithMove(Psychic));
+        Assert.Equal([Kadabra], index.GetSpeciesWithMove(FirePunch));
+        Assert.Empty(index.GetSpeciesWithMove(1));
+    }
+
+    /// <summary>Verifies that the index lists each ability's species, hidden abilities included, with its name.</summary>
+    [Fact]
+    public void Lists_the_species_that_have_each_ability()
+    {
+        // Arrange
+        const int Synchronize = 28;
+        const int InnerFocus = 39;
+        const int MagicGuard = 98;
+        var provider = Substitute.For<ISpeciesGameDataProvider>();
+        provider.GetAbilities(Abra, GameFamily.BlackWhite).Returns(new SpeciesAbilities([Synchronize, InnerFocus], MagicGuard));
+        provider.GetAbilities(Kadabra, GameFamily.BlackWhite).Returns(new SpeciesAbilities([Synchronize, InnerFocus], null));
+        provider.GetAbilityName(Synchronize, "en").Returns("Synchronize");
+        provider.GetAbilityName(InnerFocus, "en").Returns("Inner Focus");
+        provider.GetAbilityName(MagicGuard, "en").Returns("Magic Guard");
+
+        // Act
+        var index = SpeciesGameIndex.Build(provider, [Abra, Kadabra, Lapras], GameFamily.BlackWhite, "en", cancellationToken: TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(
+            [new GameObjectName(Synchronize, "Synchronize"), new GameObjectName(InnerFocus, "Inner Focus"), new GameObjectName(MagicGuard, "Magic Guard")],
+            index.Abilities);
+        Assert.Equal([Abra, Kadabra], index.GetSpeciesWithAbility(Synchronize).Order());
+        Assert.Equal([Abra], index.GetSpeciesWithAbility(MagicGuard));
+    }
+
+    /// <summary>Verifies that a game without abilities has no abilities to filter by.</summary>
+    [Fact]
+    public void Game_without_abilities_lists_none()
+    {
+        // Arrange
+        var provider = Substitute.For<ISpeciesGameDataProvider>();
+        provider.GetAbilities(Arg.Any<int>(), GameFamily.RedBlue).Returns((SpeciesAbilities?)null);
+
+        // Act
+        var index = SpeciesGameIndex.Build(provider, [Abra, Kadabra], GameFamily.RedBlue, "en", cancellationToken: TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Empty(index.Abilities);
+        Assert.Empty(index.GetSpeciesWithAbility(28));
+    }
+
     private static SpeciesLocation CreateLocation(string areaName, EncounterMethod method, int locationId) =>
         new(areaName, method, 5, 10, [], locationId);
 }

@@ -73,6 +73,10 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SpeciesListOption<PokemonType?>? selectedTypeFilter;
     private IReadOnlyList<SpeciesListOption<int?>> generationFilters = [new(null, UiText.AllGenerations)];
     private SpeciesListOption<int?>? selectedGenerationFilter;
+    private IReadOnlyList<SpeciesListOption<int?>> moveFilters = [new(null, UiText.AllMoves)];
+    private SpeciesListOption<int?>? selectedMoveFilter;
+    private IReadOnlyList<SpeciesListOption<int?>> abilityFilters = [new(null, UiText.AllAbilities)];
+    private SpeciesListOption<int?>? selectedAbilityFilter;
     private IReadOnlyList<SpeciesListOption<SpeciesSortOrder>> sortOrders = [new(SpeciesSortOrder.Number, UiText.SortByNumber)];
     private SpeciesListOption<SpeciesSortOrder>? selectedSortOrder;
     private IReadOnlyList<SpeciesGoalOption> goals = [new(SpeciesGoal.None, null, UiText.GoalNone)];
@@ -133,6 +137,8 @@ internal sealed class MainWindowViewModel : ObservableObject
         chosenGames = new Dictionary<string, SaveGame>(preferences.SaveGames, StringComparer.Ordinal);
         selectedTypeFilter = typeFilters[0];
         selectedGenerationFilter = generationFilters[0];
+        selectedMoveFilter = moveFilters[0];
+        selectedAbilityFilter = abilityFilters[0];
         selectedSortOrder = sortOrders[0];
         selectedGoal = goals[0];
     }
@@ -210,6 +216,80 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets the move filters offered above the species list once the species index is built: every move, then each
+    /// move a species learns in the save's game, by name.
+    /// </summary>
+    public IReadOnlyList<SpeciesListOption<int?>> MoveFilters
+    {
+        get => moveFilters;
+        private set
+        {
+            if (SetProperty(ref moveFilters, value))
+            {
+                OnPropertyChanged(nameof(HasMoveFilter));
+                OnPropertyChanged(nameof(HasListTools));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the list can be filtered by move, which needs the species index.
+    /// </summary>
+    public bool HasMoveFilter => MoveFilters.Count > 1;
+
+    /// <summary>
+    /// Gets or sets the move the listed species must learn.
+    /// </summary>
+    public SpeciesListOption<int?>? SelectedMoveFilter
+    {
+        get => selectedMoveFilter;
+        set
+        {
+            if (value is not null && SetProperty(ref selectedMoveFilter, value))
+            {
+                ApplySearch();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the ability filters offered above the species list once the species index is built: every ability, then
+    /// each ability a species has in the save's game, by name. Games without abilities have none.
+    /// </summary>
+    public IReadOnlyList<SpeciesListOption<int?>> AbilityFilters
+    {
+        get => abilityFilters;
+        private set
+        {
+            if (SetProperty(ref abilityFilters, value))
+            {
+                OnPropertyChanged(nameof(HasAbilityFilter));
+                OnPropertyChanged(nameof(HasListTools));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the list can be filtered by ability, which needs the species index and a game with abilities.
+    /// </summary>
+    public bool HasAbilityFilter => AbilityFilters.Count > 1;
+
+    /// <summary>
+    /// Gets or sets the ability the listed species must be able to have.
+    /// </summary>
+    public SpeciesListOption<int?>? SelectedAbilityFilter
+    {
+        get => selectedAbilityFilter;
+        set
+        {
+            if (value is not null && SetProperty(ref selectedAbilityFilter, value))
+            {
+                ApplySearch();
+            }
+        }
+    }
+
+    /// <summary>
     /// Gets the orders the species list can be sorted in.
     /// </summary>
     public IReadOnlyList<SpeciesListOption<SpeciesSortOrder>> SortOrders
@@ -270,7 +350,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <summary>
     /// Gets a value indicating whether the row of list filters above the species list has anything to show.
     /// </summary>
-    public bool HasListTools => HasTypeFilter || HasGenerationFilter || HasSortOrders || HasGoals;
+    public bool HasListTools => HasTypeFilter || HasGenerationFilter || HasMoveFilter || HasAbilityFilter || HasSortOrders || HasGoals;
 
     /// <summary>
     /// Gets or sets the completion goal that limits the species list.
@@ -845,6 +925,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             SelectedStateFilter = StateFilters[0];
             SelectedTypeFilter = TypeFilters[0];
             SelectedGenerationFilter = GenerationFilters[0];
+            SelectedMoveFilter = MoveFilters[0];
+            SelectedAbilityFilter = AbilityFilters[0];
             SelectedGoal = Goals[0];
         }
 
@@ -1405,13 +1487,20 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         SortOrders = orders;
+        // The move and ability filters appear once the species index of the new save is built.
+        MoveFilters = [new(null, UiText.AllMoves)];
+        AbilityFilters = [new(null, UiText.AllAbilities)];
         selectedTypeFilter = TypeFilters[0];
         selectedGenerationFilter = GenerationFilters[0];
+        selectedMoveFilter = MoveFilters[0];
+        selectedAbilityFilter = AbilityFilters[0];
         selectedSortOrder = SortOrders[0];
         selectedGoal = Goals[0];
         selectedPlace = null;
         OnPropertyChanged(nameof(SelectedTypeFilter));
         OnPropertyChanged(nameof(SelectedGenerationFilter));
+        OnPropertyChanged(nameof(SelectedMoveFilter));
+        OnPropertyChanged(nameof(SelectedAbilityFilter));
         OnPropertyChanged(nameof(SelectedSortOrder));
         OnPropertyChanged(nameof(SelectedGoal));
     }
@@ -1457,8 +1546,24 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         gameIndex = index;
+        UpdateMoveAndAbilityFilters(index);
         ApplySearch();
     }
+
+    // A rebuilt index, for example after choosing the save's game, keeps the chosen move and ability when it still has them.
+    private void UpdateMoveAndAbilityFilters(SpeciesGameIndex? index)
+    {
+        var comparer = StringComparer.Create(CultureInfo.CurrentCulture, ignoreCase: true);
+        MoveFilters = CreateNameFilters(UiText.AllMoves, index?.Moves ?? [], comparer);
+        AbilityFilters = CreateNameFilters(UiText.AllAbilities, index?.Abilities ?? [], comparer);
+        selectedMoveFilter = MoveFilters.FirstOrDefault(option => option.Value == selectedMoveFilter?.Value) ?? MoveFilters[0];
+        selectedAbilityFilter = AbilityFilters.FirstOrDefault(option => option.Value == selectedAbilityFilter?.Value) ?? AbilityFilters[0];
+        OnPropertyChanged(nameof(SelectedMoveFilter));
+        OnPropertyChanged(nameof(SelectedAbilityFilter));
+    }
+
+    private static IReadOnlyList<SpeciesListOption<int?>> CreateNameFilters(string allLabel, IReadOnlyList<GameObjectName> names, StringComparer comparer) =>
+        [new(null, allLabel), .. names.OrderBy(name => name.Name, comparer).Select(name => new SpeciesListOption<int?>(name.Id, name.Name))];
 
     private void UpdateGameChoices(SaveFileReadResult result)
     {
@@ -1789,7 +1894,9 @@ internal sealed class MainWindowViewModel : ObservableObject
             selectedGenerationFilter?.Value,
             GetGoalSpecies(),
             selectedSortOrder?.Value ?? SpeciesSortOrder.Number,
-            ShowAllSpeciesData));
+            ShowAllSpeciesData,
+            selectedMoveFilter?.Value is { } moveId ? gameIndex?.GetSpeciesWithMove(moveId) : null,
+            selectedAbilityFilter?.Value is { } abilityId ? gameIndex?.GetSpeciesWithAbility(abilityId) : null));
         VisibleSpecies = matches;
         SelectedSpecies = previousSelection is not null && matches.Contains(previousSelection)
             ? previousSelection

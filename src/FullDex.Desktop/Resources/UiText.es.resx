@@ -289,6 +289,8 @@
   <data name="AllTypes" xml:space="preserve"><value>Todos los tipos</value></data>
   <data name="AllGenerations" xml:space="preserve"><value>Todas las generaciones</value></data>
   <data name="GenerationFormat" xml:space="preserve"><value>Generación {0}</value></data>
+  <data name="AllMoves" xml:space="preserve"><value>Todos los movimientos</value></data>
+  <data name="AllAbilities" xml:space="preserve"><value>Todas las habilidades</value></data>
   <data name="SortByNumber" xml:space="preserve"><value>Por número</value></data>
   <data name="SortByType" xml:space="preserve"><value>Por tipo</value></data>
   <data name="SortByGeneration" xml:space="preserve"><value>Por generación</value></data>
@@ -304,6 +306,8 @@
   <data name="ReadyToEvolveNoteFormat" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="TypeFilter" xml:space="preserve"><value>Filtrar por tipo</value></data>
   <data name="GenerationFilter" xml:space="preserve"><value>Filtrar por generación</value></data>
+  <data name="MoveFilter" xml:space="preserve"><value>Filtrar por movimiento</value></data>
+  <data name="AbilityFilter" xml:space="preserve"><value>Filtrar por habilidad</value></data>
   <data name="SortOrder" xml:space="preserve"><value>Orden</value></data>
   <data name="CompletionGoal" xml:space="preserve"><value>Objetivo</value></data>
   <data name="FoundSavesHeading" xml:space="preserve"><value>Partidas encontradas en este equipo</value></data>

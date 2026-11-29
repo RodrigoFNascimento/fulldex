@@ -138,6 +138,38 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesAbilities([65], 171), abilities);
     }
 
+    /// <summary>Verifies that ability names come from the bundled text of the requested language.</summary>
+    [Theory]
+    [InlineData("en", "Static")]
+    [InlineData("es", "Elec. Estática")]
+    public void Names_abilities_in_the_requested_language(string languageCode, string expected)
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var name = provider.GetAbilityName(9, languageCode);
+
+        // Assert
+        Assert.Equal(expected, name);
+    }
+
+    /// <summary>Verifies that an identifier without an ability has no name.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(10_000)]
+    public void Unknown_ability_has_no_name(int abilityId)
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var name = provider.GetAbilityName(abilityId, "en");
+
+        // Assert
+        Assert.Null(name);
+    }
+
     /// <summary>Verifies that the Alola games use the Alolan form of the species native to Alola, and only those games do.</summary>
     [Fact]
     public void Sun_and_moon_use_alolan_forms()

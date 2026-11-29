@@ -35,6 +35,14 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
         IsGameBoy(game) ? null : GetAgreedValue(speciesId, game, ToAbilities);
 
     /// <inheritdoc />
+    public string? GetAbilityName(int abilityId, string languageCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(languageCode);
+        var names = GameInfo.GetStrings(languageCode.ToLowerInvariant()).abilitylist;
+        return abilityId > 0 && abilityId < names.Length && !string.IsNullOrWhiteSpace(names[abilityId]) ? names[abilityId] : null;
+    }
+
+    /// <inheritdoc />
     public SpeciesTrainingData? GetTrainingData(int speciesId, GameFamily game) =>
         HasSpecies(speciesId, game)
             ? new SpeciesTrainingData(
