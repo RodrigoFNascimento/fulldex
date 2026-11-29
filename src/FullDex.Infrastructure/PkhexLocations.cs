@@ -306,7 +306,9 @@ internal static class PkhexLocations
         EncounterStatic2 { Species: (ushort)Species.Qwilfish or (ushort)Species.Remoraid } => EncounterMethod.Swarm,
         // The Generation III to V places that only an event item opens, such as Navel Rock and Flower Paradise, mark their
         // Pokémon as fateful encounters. Later games also mark Pokémon met in the story, such as Deoxys in Omega Ruby.
-        EncounterStatic3 or EncounterStatic4 or EncounterStatic5 when encounter is IFatefulEncounterReadOnly { FatefulEncounter: true } =>
+        // Liberty Garden isn't marked, but these games met a Mythical Pokémon only with an event item, such as the Liberty Pass.
+        EncounterStatic3 or EncounterStatic4 or EncounterStatic5
+            when encounter is IFatefulEncounterReadOnly { FatefulEncounter: true } || MythicalPokemon.Contains(encounter.Species) =>
             EncounterMethod.EventItem,
         EncounterStatic1 or EncounterStatic2 or EncounterStatic3 or EncounterStatic4 or EncounterStatic5 or EncounterStatic5N or EncounterStatic6 or EncounterStatic7 =>
             EncounterMethod.Special,

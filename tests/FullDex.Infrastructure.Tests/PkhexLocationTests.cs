@@ -88,11 +88,13 @@ public sealed class PkhexLocationTests
         var lugia = provider.GetLocations(249, GameFamily.FireRedLeafGreen, "en")!;
         var mewtwo = provider.GetLocations(150, GameFamily.FireRedLeafGreen, "en")!;
         var deoxys = provider.GetLocations(386, GameFamily.OmegaRubyAlphaSapphire, "en")!;
+        var victini = provider.GetLocations(494, GameFamily.BlackWhite, "en")!;
 
         // Assert
         Assert.Contains(lugia, location => location.LocationId == 174 && location.Method == EncounterMethod.EventItem);
         Assert.Contains(mewtwo, location => location.AreaName == "Cerulean Cave" && location.Method == EncounterMethod.Special);
         Assert.Contains(deoxys, location => location.AreaName == "Sky Pillar" && location.Method == EncounterMethod.Special);
+        Assert.All(victini, location => Assert.Equal(EncounterMethod.EventItem, location.Method));
     }
 
     /// <summary>Verifies which species the bundled event distributions give to each generation's games.</summary>

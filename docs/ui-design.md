@@ -153,7 +153,7 @@ The Goal drop-down adds two planner goals once the species index is built in the
 | Evolves from Kadabra (Trade) | The game has no encounter, and the previous stage is obtainable. The method follows the Evolution tab. |
 | Bred from Pikachu | The game has none of the above, the species is the first stage of its family, the game is Generation II or later, and a later stage is obtainable and isn't in the Undiscovered egg group. A genderless or male-only parent needs an obtainable Ditto. Incense babies aren't told apart. |
 | Only in LeafGreen | Only another game of the family has the species, by any of the ways above. For a save that doesn't record its game, the line follows an obtainable species, for example "Wild · Only in FireRed". |
-| Event only | A Mythical Pokémon, a species found only at a place an event item opens, such as Navel Rock, or a species a PKHeX.Core event gives. Generation IV and later add "online service ended", because Nintendo Wi-Fi Connection and the Nintendo 3DS online services have closed. |
+| Event only | A Mythical Pokémon, a species found only at a place an event item opens, such as Navel Rock or Liberty Garden, or a species a PKHeX.Core event gives. Generation IV and later add "online service ended", because Nintendo Wi-Fi Connection and the Nintendo 3DS online services have closed. |
 | From another game | Anything else: a trade from another game of the generation, or a transfer from an earlier one. |
 
 Missable encounters, such as a legendary the player defeated, still count as obtainable, because detecting them needs each game's event flags. The Dream World and the Pokéwalker aren't listed, because the Area tab leaves them out.
