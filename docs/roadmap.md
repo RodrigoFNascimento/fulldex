@@ -173,7 +173,7 @@ These items use reference data FullDex already reads for one species at a time, 
 
 These items need a view across every species of the save's game.
 
-- [ ] Decide how suggestions treat species the player hasn't seen, so that a suggestion such as "Lapras in Union Cave" doesn't reveal a hidden `?????` name. Record the rule in [UI design](ui-design.md).
+- [x] Decide how suggestions treat species the player hasn't seen, so that a suggestion such as "Lapras in Union Cave" doesn't reveal a hidden `?????` name. Record the rule in [UI design](ui-design.md). See [UI design](ui-design.md#catch-planner).
 - [ ] Build an index of the locations, encounter methods, and evolutions of every species in the save's game, in the background after a save loads. `PkhexLocations.Create` runs the PKHeX.Core encounter generator for one species and version at a time, so measure the cost of building the index before choosing its design. For comparison, reading the evolution family and types of all 807 species of Ultra Sun and Ultra Moon through `PkhexSpeciesGameDataProvider` takes about 14 ms, so evolutions alone don't need a background index.
 - [ ] Tag each missing species with how to get it in the save's game: wild, evolution, breeding, trade evolution, gift or static encounter, version exclusive, transfer from an earlier game, or event only. Add an "Obtainable in this save" filter.
   - Many saves don't record which game of the pair created them, so let the player choose the game and remember the choice. Without it, a version exclusive shows as "Only in FireRed".

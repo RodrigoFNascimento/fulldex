@@ -44,6 +44,7 @@ Adapt for the desktop:
 | No information appears only on hover or in a tooltip. Hover changes only a background, and everything it highlights is also shown by selection or keyboard focus. | Keyboard, controller, and touch users can't hover. The architecture tests reject tooltips in `MainWindow.axaml`. |
 | The type filter matches only species whose types the detail panel shows, and sorting by type puts the others last. | Types are part of the Pokédex entry, so a filter must not reveal them for a species the player hasn't caught. Turn on "Show all species data" to filter every named species. |
 | A completion goal limits the list to the species it needs, and combines with the search and the other filters. Names follow the list, so a needed species the player hasn't seen stays `?????`. | A goal answers what to catch next without a separate screen, and never reveals more than the list. |
+| Catch planner suggestions show a species only as much as its detail panel does: the name as the list shows it, and where or how to get it only when the Area tab would show it. Species the options hide are counted, not placed. | A planner that names or places a species the player hasn't seen would spoil more than the list. See [Catch planner](#catch-planner). |
 | Display options are remembered between launches, and a missing or unreadable preferences file falls back to the defaults without an error. | A preference is a convenience, so failing to read or save it shouldn't interrupt the user. See [Preferences](#preferences). |
 
 ## Keyboard navigation
@@ -127,6 +128,18 @@ Each reward goal lists the species it still needs. The rewards of a regional Pok
 | Sun, Moon, Ultra Sun, Ultra Moon | No diploma. The Shiny Charm for the Alola Pokédex, without its Mythical Pokémon. |
 
 Every diploma counts caught species except the Sinnoh diplomas, which count seen ones; a caught species counts as seen. X and Y also give a diploma for completing all three Kalos Pokédexes, which isn't listed because it follows from the three regional ones. The Shiny Charm of Black 2 and White 2, X and Y, and Omega Ruby and Alpha Sapphire is assumed to use the same species as the National diploma, so Omega Ruby and Alpha Sapphire need Deoxys for it too.
+
+## Catch planner
+
+The [catch planner](roadmap.md#catch-planner) answers what to catch next and where: the missing species of a location, the region map colored by missing species, how to get each missing species, the move and ability filters, and what can be caught now. Every suggestion follows the same two options as the list and the detail panel, so the planner never reveals more than selecting the species would.
+
+- **Names follow the list.** A species the list shows as `?????` stays `?????` in every suggestion, unless "Show unseen Pokémon" is on.
+- **Places and methods follow the Area tab.** A suggestion says where a species is found, how to get it, or when it can be caught only when the species' detail panel shows its reference data: when it's caught, or when its name is shown while "Show all species data" is on. `SpeciesSearch.ShowsData` already makes this check for the type filter. Missing species aren't caught, so with "Show all species data" off the planner places none of them.
+- **Hidden species are counted, not placed.** The planner says how many missing species the options hide, for example "3 more with Show all species data", once for the whole view. It doesn't count them per place, because a count on Union Cave would say that something missing lives there. The region map colors each place by the species it can show.
+- **Filters match only species whose data is shown**, as the type filter does. The move, ability, "Obtainable in this save", and catchable-now filters leave the other species out, instead of listing them as `?????`.
+- **What a caught species' panel shows stays available.** A caught species' Evolution tab already shows its evolutions and their methods, so Ready to evolve keeps saying "You've caught Kadabra · Trade" for a missing Alakazam whatever the options, with Alakazam's name following the list.
+
+An export of planner results follows the same rules, as [Exporting missing species](#exporting-missing-species) does.
 
 ## Finding saves on first launch
 
