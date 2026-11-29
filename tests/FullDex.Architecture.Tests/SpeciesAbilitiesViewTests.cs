@@ -27,6 +27,7 @@ public sealed class SpeciesAbilitiesViewTests
 
         // Act
         viewModel.ShowProgress(CreateResult(caught: true));
+        await viewModel.GameIndexApplied;
         await viewModel.SpeciesInfoChange;
 
         // Assert
@@ -48,6 +49,7 @@ public sealed class SpeciesAbilitiesViewTests
 
         // Act
         viewModel.ShowProgress(CreateResult(caught: true));
+        await viewModel.GameIndexApplied;
         await viewModel.SpeciesInfoChange;
 
         // Assert
@@ -64,6 +66,7 @@ public sealed class SpeciesAbilitiesViewTests
 
         // Act
         viewModel.ShowProgress(CreateResult(caught: false));
+        await viewModel.GameIndexApplied;
         await viewModel.SpeciesInfoChange;
 
         // Assert
@@ -84,6 +87,7 @@ public sealed class SpeciesAbilitiesViewTests
 
         // Act
         viewModel.ShowProgress(CreateResult(caught: true));
+        await viewModel.GameIndexApplied;
         await viewModel.SpeciesInfoChange;
 
         // Assert

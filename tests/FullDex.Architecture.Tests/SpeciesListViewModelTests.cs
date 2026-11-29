@@ -49,7 +49,7 @@ public sealed class SpeciesListViewModelTests
 
     /// <summary>Verifies that unseen species stay hidden until the window option shows them.</summary>
     [Fact]
-    public void Unseen_species_are_hidden_by_default()
+    public async Task Unseen_species_are_hidden_by_default()
     {
         // Arrange
         var nameProvider = Substitute.For<ISpeciesNameProvider>();
@@ -59,6 +59,7 @@ public sealed class SpeciesListViewModelTests
 
         // Act
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress));
+        await viewModel.GameIndexApplied;
 
         // Assert
         Assert.False(viewModel.ShowUnseenSpecies);
@@ -67,7 +68,7 @@ public sealed class SpeciesListViewModelTests
 
     /// <summary>Verifies that unseen species are shown when the saved preferences say so.</summary>
     [Fact]
-    public void Saved_preference_shows_unseen_species()
+    public async Task Saved_preference_shows_unseen_species()
     {
         // Arrange
         var nameProvider = Substitute.For<ISpeciesNameProvider>();
@@ -79,6 +80,7 @@ public sealed class SpeciesListViewModelTests
 
         // Act
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress));
+        await viewModel.GameIndexApplied;
 
         // Assert
         Assert.True(viewModel.ShowUnseenSpecies);
@@ -140,7 +142,7 @@ public sealed class SpeciesListViewModelTests
 
     /// <summary>Verifies that selecting a species shows the Info tab.</summary>
     [Fact]
-    public void Selected_species_shows_info_tab()
+    public async Task Selected_species_shows_info_tab()
     {
         // Arrange
         var nameProvider = Substitute.For<ISpeciesNameProvider>();
@@ -149,6 +151,7 @@ public sealed class SpeciesListViewModelTests
 
         // Act
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress));
+        await viewModel.GameIndexApplied;
 
         // Assert
         Assert.Equal([SpeciesDetailTab.Info], viewModel.DetailTabs.Select(option => option.Tab));
@@ -158,7 +161,7 @@ public sealed class SpeciesListViewModelTests
 
     /// <summary>Verifies that a caught species with base stats for the save's game shows the Stats tab.</summary>
     [Fact]
-    public void Caught_species_with_base_stats_shows_stats_tab()
+    public async Task Caught_species_with_base_stats_shows_stats_tab()
     {
         // Arrange
         var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
@@ -169,6 +172,7 @@ public sealed class SpeciesListViewModelTests
 
         // Act
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
+        await viewModel.GameIndexApplied;
 
         // Assert
         Assert.Equal([SpeciesDetailTab.Info, SpeciesDetailTab.Stats], viewModel.DetailTabs.Select(option => option.Tab));
@@ -178,7 +182,7 @@ public sealed class SpeciesListViewModelTests
 
     /// <summary>Verifies that a seen species hides its base stats until "Show all species data" is on.</summary>
     [Fact]
-    public void Seen_species_shows_stats_tab_only_with_all_species_data()
+    public async Task Seen_species_shows_stats_tab_only_with_all_species_data()
     {
         // Arrange
         var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
@@ -187,6 +191,7 @@ public sealed class SpeciesListViewModelTests
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: statsProvider);
         var progress = new PokedexProgress(1, 0, 3, new HashSet<int> { 1 }, new HashSet<int>());
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
+        await viewModel.GameIndexApplied;
         var tabsWithOptionOff = viewModel.DetailTabs.Select(option => option.Tab).ToArray();
 
         // Act
@@ -200,7 +205,7 @@ public sealed class SpeciesListViewModelTests
 
     /// <summary>Verifies that the Stats tab stays selected for the next species that has stats.</summary>
     [Fact]
-    public void Stats_tab_stays_selected_when_species_changes()
+    public async Task Stats_tab_stays_selected_when_species_changes()
     {
         // Arrange
         var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
@@ -208,6 +213,7 @@ public sealed class SpeciesListViewModelTests
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: statsProvider);
         var progress = new PokedexProgress(2, 2, 3, new HashSet<int> { 1, 2 }, new HashSet<int> { 1, 2 });
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
+        await viewModel.GameIndexApplied;
         viewModel.SelectedDetailTab = viewModel.DetailTabs.Single(option => option.Tab == SpeciesDetailTab.Stats);
 
         // Act
@@ -220,7 +226,7 @@ public sealed class SpeciesListViewModelTests
 
     /// <summary>Verifies that a species without stats for the save's game doesn't show the Stats tab.</summary>
     [Fact]
-    public void Species_without_base_stats_hides_stats_tab()
+    public async Task Species_without_base_stats_hides_stats_tab()
     {
         // Arrange
         var statsProvider = Substitute.For<ISpeciesGameDataProvider>();
@@ -231,6 +237,7 @@ public sealed class SpeciesListViewModelTests
 
         // Act
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.GameBoyAdvance, progress, GameFamily.FireRedLeafGreen));
+        await viewModel.GameIndexApplied;
 
         // Assert
         Assert.Equal([SpeciesDetailTab.Info], viewModel.DetailTabs.Select(option => option.Tab));
@@ -294,7 +301,7 @@ public sealed class SpeciesListViewModelTests
 
     /// <summary>Verifies that a species with types but no base stats for the save's game still shows the Stats tab.</summary>
     [Fact]
-    public void Species_with_types_and_no_base_stats_shows_stats_tab()
+    public async Task Species_with_types_and_no_base_stats_shows_stats_tab()
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
@@ -305,6 +312,7 @@ public sealed class SpeciesListViewModelTests
 
         // Act
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.GameBoyAdvance, progress, GameFamily.FireRedLeafGreen));
+        await viewModel.GameIndexApplied;
         viewModel.SelectedSpecies = viewModel.VisibleSpecies.Single(row => row.SpeciesId == 386);
 
         // Assert
@@ -315,7 +323,7 @@ public sealed class SpeciesListViewModelTests
 
     /// <summary>Verifies that a seen species hides its type effectiveness until "Show all species data" is on.</summary>
     [Fact]
-    public void Seen_species_hides_type_effectiveness_without_all_species_data()
+    public async Task Seen_species_hides_type_effectiveness_without_all_species_data()
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
@@ -323,6 +331,7 @@ public sealed class SpeciesListViewModelTests
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
         var progress = new PokedexProgress(1, 0, 3, new HashSet<int> { 1 }, new HashSet<int>());
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
+        await viewModel.GameIndexApplied;
         var effectivenessWithOptionOff = viewModel.SelectedSpeciesTypeEffectiveness;
 
         // Act
@@ -391,7 +400,7 @@ public sealed class SpeciesListViewModelTests
 
     /// <summary>Verifies that a caught species shows its training rows in the Info tab.</summary>
     [Fact]
-    public void Caught_species_shows_training_rows()
+    public async Task Caught_species_shows_training_rows()
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
@@ -402,6 +411,7 @@ public sealed class SpeciesListViewModelTests
 
         // Act
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
+        await viewModel.GameIndexApplied;
 
         // Assert
         Assert.Equal(5, viewModel.InfoTab.DataRows.Count);
@@ -468,7 +478,7 @@ public sealed class SpeciesListViewModelTests
 
     /// <summary>Verifies that loading progress selects the first species for the detail panel.</summary>
     [Fact]
-    public void Showing_progress_selects_first_species()
+    public async Task Showing_progress_selects_first_species()
     {
         // Arrange
         var nameProvider = Substitute.For<ISpeciesNameProvider>();
@@ -478,6 +488,7 @@ public sealed class SpeciesListViewModelTests
 
         // Act
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress));
+        await viewModel.GameIndexApplied;
 
         // Assert
         Assert.Equal(3, viewModel.Species.Count);

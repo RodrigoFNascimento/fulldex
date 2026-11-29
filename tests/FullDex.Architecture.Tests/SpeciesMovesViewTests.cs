@@ -67,6 +67,7 @@ public sealed class SpeciesMovesViewTests
             .Returns(new ValueTask<MoveBattleData>(new MoveBattleData(40, MoveCategory.Special)));
         var viewModel = CreateViewModel(moveData);
         viewModel.ShowProgress(CreateResult());
+        await viewModel.GameIndexApplied;
         var requestsBeforeSelecting = moveData.ReceivedCalls().Count();
 
         // Act
@@ -90,6 +91,7 @@ public sealed class SpeciesMovesViewTests
             .ThrowsAsync(new MoveDataUnavailableException("offline"));
         var viewModel = CreateViewModel(moveData);
         viewModel.ShowProgress(CreateResult());
+        await viewModel.GameIndexApplied;
 
         // Act
         viewModel.SelectedDetailTab = viewModel.DetailTabs.Single(option => option.Tab == SpeciesDetailTab.Moves);

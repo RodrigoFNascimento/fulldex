@@ -30,11 +30,12 @@ public sealed class PlanningHelpersViewTests
 
     /// <summary>Verifies that the ready-to-evolve goal lists species whose previous stage is caught, with the method.</summary>
     [Fact]
-    public void Ready_to_evolve_goal_lists_evolutions_with_their_method()
+    public async Task Ready_to_evolve_goal_lists_evolutions_with_their_method()
     {
         // Arrange
         var viewModel = CreateViewModel();
         viewModel.ShowProgress(CreateResult(caught: [Abra, Kadabra], seen: [Abra, Kadabra]));
+        await viewModel.GameIndexApplied;
         var goal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
 
         // Act
@@ -56,11 +57,12 @@ public sealed class PlanningHelpersViewTests
 
     /// <summary>Verifies that the evolution note disappears when the goal is cleared.</summary>
     [Fact]
-    public void Clearing_the_goal_hides_the_evolution_note()
+    public async Task Clearing_the_goal_hides_the_evolution_note()
     {
         // Arrange
         var viewModel = CreateViewModel();
         viewModel.ShowProgress(CreateResult(caught: [Abra, Kadabra], seen: [Abra, Kadabra]));
+        await viewModel.GameIndexApplied;
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
 
         // Act
@@ -73,12 +75,13 @@ public sealed class PlanningHelpersViewTests
 
     /// <summary>Verifies that a diploma goal shows its progress and lists the species it still needs.</summary>
     [Fact]
-    public void Diploma_goal_lists_the_species_still_needed()
+    public async Task Diploma_goal_lists_the_species_still_needed()
     {
         // Arrange
         var viewModel = CreateViewModel();
         var caught = Enumerable.Range(1, 150).Where(speciesId => speciesId != Ivysaur).ToArray();
         viewModel.ShowProgress(CreateResult(caught, caught));
+        await viewModel.GameIndexApplied;
 
         // Act
         var goal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Reward);
@@ -93,12 +96,13 @@ public sealed class PlanningHelpersViewTests
 
     /// <summary>Verifies that the goal stays selected and its progress updates when the save is read again.</summary>
     [Fact]
-    public void Diploma_goal_updates_when_the_save_is_reloaded()
+    public async Task Diploma_goal_updates_when_the_save_is_reloaded()
     {
         // Arrange
         var viewModel = CreateViewModel();
         var caught = Enumerable.Range(1, 150).Where(speciesId => speciesId != Ivysaur).ToArray();
         viewModel.ShowProgress(CreateResult(caught, caught));
+        await viewModel.GameIndexApplied;
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Reward);
         var all = Enumerable.Range(1, 150).ToArray();
 
@@ -113,11 +117,12 @@ public sealed class PlanningHelpersViewTests
 
     /// <summary>Verifies that the type filter matches only species whose types the detail panel shows.</summary>
     [Fact]
-    public void Type_filter_does_not_reveal_types_of_species_not_caught()
+    public async Task Type_filter_does_not_reveal_types_of_species_not_caught()
     {
         // Arrange
         var viewModel = CreateViewModel();
         viewModel.ShowProgress(CreateResult(caught: [Charmander], seen: [Charmander, Squirtle]));
+        await viewModel.GameIndexApplied;
         var water = viewModel.TypeFilters.Single(option => option.Value == PokemonType.Water);
 
         // Act
@@ -134,11 +139,12 @@ public sealed class PlanningHelpersViewTests
 
     /// <summary>Verifies that sorting by type groups species by primary type and puts unknown types last.</summary>
     [Fact]
-    public void Sorting_by_type_groups_species_by_primary_type()
+    public async Task Sorting_by_type_groups_species_by_primary_type()
     {
         // Arrange
         var viewModel = CreateViewModel();
         viewModel.ShowProgress(CreateResult(caught: [Bulbasaur, Charmander, Squirtle], seen: [Bulbasaur, Charmander, Squirtle]));
+        await viewModel.GameIndexApplied;
 
         // Act
         viewModel.SelectedSortOrder = viewModel.SortOrders.Single(option => option.Value == SpeciesSortOrder.Type);
@@ -149,11 +155,12 @@ public sealed class PlanningHelpersViewTests
 
     /// <summary>Verifies that the generation filter lists the species a generation introduced.</summary>
     [Fact]
-    public void Generation_filter_lists_one_generation()
+    public async Task Generation_filter_lists_one_generation()
     {
         // Arrange
         var viewModel = CreateViewModel();
         viewModel.ShowProgress(CreateResult(caught: [], seen: [], total: 251));
+        await viewModel.GameIndexApplied;
 
         // Act
         viewModel.SelectedGenerationFilter = viewModel.GenerationFilters.Single(option => option.Value == 2);
@@ -166,13 +173,14 @@ public sealed class PlanningHelpersViewTests
 
     /// <summary>Verifies that a save of one generation has no generation filter.</summary>
     [Fact]
-    public void Single_generation_save_has_no_generation_filter()
+    public async Task Single_generation_save_has_no_generation_filter()
     {
         // Arrange
         var viewModel = CreateViewModel();
 
         // Act
         viewModel.ShowProgress(CreateResult(caught: [], seen: []));
+        await viewModel.GameIndexApplied;
 
         // Assert
         Assert.False(viewModel.HasGenerationFilter);

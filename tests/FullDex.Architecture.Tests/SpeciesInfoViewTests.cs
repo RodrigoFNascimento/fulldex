@@ -28,6 +28,7 @@ public sealed class SpeciesInfoViewTests
             .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult());
+        await viewModel.GameIndexApplied;
 
         // Act
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == CaughtSpeciesId);
@@ -58,6 +59,7 @@ public sealed class SpeciesInfoViewTests
             SpeciesInfoDownloadDelay = TimeSpan.Zero
         };
         viewModel.ShowProgress(CreateResult() with { Kind = SaveFileKind.Nintendo3ds, Family = GameFamily.SunMoon });
+        await viewModel.GameIndexApplied;
 
         // Act
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == CaughtSpeciesId);
@@ -77,6 +79,7 @@ public sealed class SpeciesInfoViewTests
         var provider = Substitute.For<ISpeciesDetailsProvider>();
         var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult());
+        await viewModel.GameIndexApplied;
 
         // Act
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == SeenSpeciesId);
@@ -99,6 +102,7 @@ public sealed class SpeciesInfoViewTests
             .ThrowsAsync(new SpeciesDetailsUnavailableException("offline"));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult());
+        await viewModel.GameIndexApplied;
 
         // Act
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == CaughtSpeciesId);
@@ -119,6 +123,7 @@ public sealed class SpeciesInfoViewTests
             .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult());
+        await viewModel.GameIndexApplied;
         var caught = viewModel.Species.Single(row => row.SpeciesId == CaughtSpeciesId);
         viewModel.SelectedSpecies = caught;
         await viewModel.SpeciesInfoChange;
@@ -150,6 +155,7 @@ public sealed class SpeciesInfoViewTests
         var viewModel = CreateViewModel(provider);
         viewModel.ShowAllSpeciesData = true;
         viewModel.ShowProgress(CreateResult());
+        await viewModel.GameIndexApplied;
 
         // Act
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == SeenSpeciesId);
@@ -169,6 +175,7 @@ public sealed class SpeciesInfoViewTests
             .Returns(new ValueTask<SpeciesDetails>(CreateDetails()));
         var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult());
+        await viewModel.GameIndexApplied;
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == SeenSpeciesId);
         await viewModel.SpeciesInfoChange;
 
@@ -189,6 +196,7 @@ public sealed class SpeciesInfoViewTests
         var viewModel = CreateViewModel(provider);
         viewModel.ShowAllSpeciesData = true;
         viewModel.ShowProgress(CreateResult());
+        await viewModel.GameIndexApplied;
 
         // Act
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == NotSeenSpeciesId);
@@ -215,6 +223,7 @@ public sealed class SpeciesInfoViewTests
         var viewModel = CreateViewModel(provider);
         viewModel.ShowAllSpeciesData = true;
         viewModel.ShowProgress(CreateResult());
+        await viewModel.GameIndexApplied;
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == NotSeenSpeciesId);
         await viewModel.SpeciesInfoChange;
 

@@ -44,7 +44,7 @@ public sealed class SpeciesGenderRowTests
 
     /// <summary>Verifies that the gender ratio row comes before the training rows in the Info tab.</summary>
     [Fact]
-    public void Gender_ratio_row_precedes_training_rows()
+    public async Task Gender_ratio_row_precedes_training_rows()
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
@@ -56,6 +56,7 @@ public sealed class SpeciesGenderRowTests
 
         // Act
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
+        await viewModel.GameIndexApplied;
 
         // Assert
         Assert.Equal([UiText.GenderRatioLabel, UiText.CatchRateLabel], viewModel.InfoTab.DataRows.Select(row => row.Label));

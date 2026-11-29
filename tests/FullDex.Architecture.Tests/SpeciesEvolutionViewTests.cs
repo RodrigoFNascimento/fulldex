@@ -22,13 +22,14 @@ public sealed class SpeciesEvolutionViewTests
 
     /// <summary>Verifies that a caught species shows the Evolution tab with its family, highlighting the selected stage.</summary>
     [Fact]
-    public void Caught_species_shows_evolution_tab()
+    public async Task Caught_species_shows_evolution_tab()
     {
         // Arrange
         var viewModel = CreateViewModel();
 
         // Act
         viewModel.ShowProgress(CreateResult(caught: [2], seen: [1, 2]));
+        await viewModel.GameIndexApplied;
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 2);
 
         // Assert
@@ -42,13 +43,14 @@ public sealed class SpeciesEvolutionViewTests
 
     /// <summary>Verifies that each stage shows the seen or caught marker of its species, and announces it.</summary>
     [Fact]
-    public void Stages_show_their_progress_state()
+    public async Task Stages_show_their_progress_state()
     {
         // Arrange
         var viewModel = CreateViewModel();
 
         // Act
         viewModel.ShowProgress(CreateResult(caught: [2], seen: [1, 2]));
+        await viewModel.GameIndexApplied;
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 2);
 
         // Assert
@@ -70,13 +72,14 @@ public sealed class SpeciesEvolutionViewTests
 
     /// <summary>Verifies that a stage the save hasn't seen keeps its name hidden.</summary>
     [Fact]
-    public void Unseen_stage_keeps_its_name_hidden()
+    public async Task Unseen_stage_keeps_its_name_hidden()
     {
         // Arrange
         var viewModel = CreateViewModel();
 
         // Act
         viewModel.ShowProgress(CreateResult(caught: [1], seen: [1]));
+        await viewModel.GameIndexApplied;
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 1);
 
         // Assert
@@ -85,11 +88,12 @@ public sealed class SpeciesEvolutionViewTests
 
     /// <summary>Verifies that selecting a stage hidden by the search clears the search and selects the species.</summary>
     [Fact]
-    public void Selecting_hidden_stage_clears_search()
+    public async Task Selecting_hidden_stage_clears_search()
     {
         // Arrange
         var viewModel = CreateViewModel();
         viewModel.ShowProgress(CreateResult(caught: [1, 2, 3], seen: [1, 2, 3]));
+        await viewModel.GameIndexApplied;
         viewModel.SearchText = "Ivysaur";
         viewModel.SelectedSpecies = viewModel.VisibleSpecies.Single();
 
@@ -105,13 +109,14 @@ public sealed class SpeciesEvolutionViewTests
 
     /// <summary>Verifies that a seen species hides the Evolution tab until "Show all species data" is on.</summary>
     [Fact]
-    public void Seen_species_hides_evolution_tab()
+    public async Task Seen_species_hides_evolution_tab()
     {
         // Arrange
         var viewModel = CreateViewModel();
 
         // Act
         viewModel.ShowProgress(CreateResult(caught: [], seen: [1]));
+        await viewModel.GameIndexApplied;
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 1);
 
         // Assert

@@ -59,7 +59,7 @@ public sealed class SpeciesLocationsViewTests
 
     /// <summary>Verifies that a caught species shows the Area tab, with a note when it can't be found in the game.</summary>
     [Fact]
-    public void Species_not_found_shows_area_tab_with_note()
+    public async Task Species_not_found_shows_area_tab_with_note()
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
@@ -67,6 +67,7 @@ public sealed class SpeciesLocationsViewTests
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 2 }, new HashSet<int> { 2 });
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
+        await viewModel.GameIndexApplied;
 
         // Act
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 2);
@@ -141,7 +142,7 @@ public sealed class SpeciesLocationsViewTests
             };
         chanceProvider.GetChancesAsync(2, GameFamily.Black2White2, SaveGame.White2, Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
             .Returns(new ValueTask<IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>>(chances));
-        var viewModel = CreateAreaViewModel(chanceProvider);
+        var viewModel = await CreateAreaViewModel(chanceProvider);
         var requestsBeforeSelecting = chanceProvider.ReceivedCalls().Count();
 
         // Act
@@ -161,7 +162,7 @@ public sealed class SpeciesLocationsViewTests
         var chanceProvider = Substitute.For<IEncounterChanceProvider>();
         chanceProvider.GetChancesAsync(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<SaveGame?>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
             .ThrowsAsync(new EncounterChanceUnavailableException("offline"));
-        var viewModel = CreateAreaViewModel(chanceProvider);
+        var viewModel = await CreateAreaViewModel(chanceProvider);
 
         // Act
         viewModel.SelectedDetailTab = viewModel.DetailTabs.Single(option => option.Tab == SpeciesDetailTab.Area);
@@ -175,7 +176,7 @@ public sealed class SpeciesLocationsViewTests
 
     /// <summary>Verifies that the Area tab asks for the encounters of the save's single game when the save records it.</summary>
     [Fact]
-    public void Area_tab_uses_the_save_game()
+    public async Task Area_tab_uses_the_save_game()
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
@@ -183,6 +184,7 @@ public sealed class SpeciesLocationsViewTests
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 2 }, new HashSet<int> { 2 });
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.Black2White2, SaveGame.White2));
+        await viewModel.GameIndexApplied;
 
         // Act
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 2);
@@ -193,7 +195,7 @@ public sealed class SpeciesLocationsViewTests
 
     /// <summary>Verifies that a seen species hides the Area tab until "Show all species data" is on.</summary>
     [Fact]
-    public void Seen_species_hides_area_tab()
+    public async Task Seen_species_hides_area_tab()
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
@@ -201,6 +203,7 @@ public sealed class SpeciesLocationsViewTests
         var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), gameDataProvider: gameDataProvider);
         var progress = new PokedexProgress(1, 0, 3, new HashSet<int> { 1 }, new HashSet<int>());
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.BlackWhite));
+        await viewModel.GameIndexApplied;
         var tabsWithOptionOff = viewModel.DetailTabs.Select(option => option.Tab).ToArray();
 
         // Act
@@ -211,7 +214,7 @@ public sealed class SpeciesLocationsViewTests
         Assert.Contains(viewModel.DetailTabs, option => option.Tab == SpeciesDetailTab.Area);
     }
 
-    private static MainWindowViewModel CreateAreaViewModel(IEncounterChanceProvider chanceProvider)
+    private static async Task<MainWindowViewModel> CreateAreaViewModel(IEncounterChanceProvider chanceProvider)
     {
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
         gameDataProvider.GetLocations(2, GameFamily.Black2White2, Arg.Any<string>(), SaveGame.White2)
@@ -225,6 +228,7 @@ public sealed class SpeciesLocationsViewTests
         };
         var progress = new PokedexProgress(1, 1, 3, new HashSet<int> { 2 }, new HashSet<int> { 2 });
         viewModel.ShowProgress(new SaveFileReadResult(SaveFileKind.NintendoDs, progress, GameFamily.Black2White2, SaveGame.White2));
+        await viewModel.GameIndexApplied;
         viewModel.SelectedSpecies = viewModel.Species.Single(row => row.SpeciesId == 2);
         return viewModel;
     }
