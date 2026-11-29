@@ -105,7 +105,7 @@ Above the species list, a row of drop-downs filters and sorts the list. It wraps
 
 The filters combine with the search and the state filter. Selecting an evolution stage that the filters hide clears them, as it clears the search. A new save resets them, and a reload keeps them. Choosing the save's game rebuilds the species index and keeps the chosen move and ability.
 
-The move list comes from the learnsets in PKHeX.Core, so its names match the Moves tab. The ability names come from the PKHeX.Core text in the app's language, not from PokéAPI as in the Info tab, so that the list appears at once without a request for each of a game's 160 to 230 abilities. `SpeciesGameIndex` reads the moves and abilities of every species with its locations.
+The move list comes from the learnsets in PKHeX.Core, so its names match the Moves tab. The ability names come from the PKHeX.Core text in the app's language, not from PokéAPI as in the Info tab, so that the list appears at once without a request for each of a game's 160 to 230 abilities. The PKHeX.Core text uses the games' short names, so a few names can differ from the Info tab's: in Spanish, Static is "Elec. Estática" in the filter. `SpeciesGameIndex` reads the moves and abilities of every species with its locations.
 
 ### Ready to evolve
 
