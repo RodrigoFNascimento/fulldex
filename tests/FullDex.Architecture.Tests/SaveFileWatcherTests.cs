@@ -68,6 +68,24 @@ public sealed class SaveFileWatcherTests : IDisposable
         await reported.Task.WaitAsync(Timeout, TestContext.Current.CancellationToken);
     }
 
+    /// <summary>Verifies that an event that leaves the save's size and last write time as they were isn't reported.</summary>
+    [Fact]
+    public async Task Unchanged_save_is_not_reported()
+    {
+        // Arrange
+        var changes = 0;
+        var lastWrite = File.GetLastWriteTimeUtc(SavePath);
+        using var watcher = new SaveFileWatcher(SavePath, SettleDelay, () => Interlocked.Increment(ref changes));
+
+        // Act
+        await File.WriteAllBytesAsync(SavePath, [0], TestContext.Current.CancellationToken);
+        File.SetLastWriteTimeUtc(SavePath, lastWrite);
+        await Task.Delay(SettleDelay * 3, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(0, Volatile.Read(ref changes));
+    }
+
     /// <summary>Verifies that changes to other files in the folder aren't reported.</summary>
     [Fact]
     public async Task Other_files_are_ignored()
