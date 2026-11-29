@@ -35,6 +35,8 @@ Static data does not belong in parser classes or view models. The first schema u
 
 External wiki-style data crosses the boundary through `IExternalReferenceDataMapper` in the Application layer. `ExternalReferenceDataMapper` in Infrastructure validates provider-neutral source keys and stable species identifiers, then returns `ReferenceDataEntry` values. Provider-specific retrieval, transport models, URLs, and SDKs remain in Infrastructure; no concrete provider is required by the application.
 
+Per-game species data comes from `ISpeciesGameDataProvider`, one species at a time. `SpeciesGameIndex` in the Application layer reads it for every species of the save's game, so the catch planner can ask which species are found in a location. Building the index runs the PKHeX.Core encounter generator for each species and takes up to a few hundred milliseconds, so `MainWindowViewModel` builds it on a background task after a save is shown, cancels the build when another save is opened, and keeps the index when the same save is read again. The index lives in memory only; a file cache isn't needed at this cost.
+
 ## Extension points
 
 - Add a format-specific parser behind `ISaveFileParser` or a format registry.

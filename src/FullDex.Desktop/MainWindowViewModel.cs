@@ -37,6 +37,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SpeciesAreaSource? selectedSpeciesArea;
     private CancellationTokenSource? spriteLoadCancellation;
     private CancellationTokenSource? pokedexViewCancellation;
+    private CancellationTokenSource? gameIndexCancellation;
     private string statusMessage = UiText.InitialStatus;
     private bool hasProgress;
     private string platformText = string.Empty;
@@ -411,6 +412,16 @@ internal sealed class MainWindowViewModel : ObservableObject
     internal Task PokedexViewChange { get; private set; } = Task.CompletedTask;
 
     /// <summary>
+    /// Gets the task that builds the index of every species' locations and evolutions in the loaded save's game, in the
+    /// background after the save is shown.
+    /// </summary>
+    /// <remarks>
+    /// The task returns <see langword="null"/> when no save is loaded, the save has no game family, or no game data
+    /// provider is available. Opening another save cancels the build, and its task is then canceled.
+    /// </remarks>
+    internal Task<SpeciesGameIndex?> GameIndex { get; private set; } = Task.FromResult<SpeciesGameIndex?>(null);
+
+    /// <summary>
     /// Gets the species rows that match the search text and the state filter.
     /// </summary>
     public IReadOnlyList<SpeciesStateViewModel> VisibleSpecies
@@ -729,6 +740,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         viewSpecies = rows;
         viewPokedex = null;
         FindReadyEvolutions();
+        BuildGameIndex();
         UpdateSummaries();
         spriteLoadCancellation?.Cancel();
         spriteLoadCancellation?.Dispose();
@@ -1251,6 +1263,27 @@ internal sealed class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedGenerationFilter));
         OnPropertyChanged(nameof(SelectedSortOrder));
         OnPropertyChanged(nameof(SelectedGoal));
+    }
+
+    private void BuildGameIndex()
+    {
+        gameIndexCancellation?.Cancel();
+        gameIndexCancellation?.Dispose();
+        gameIndexCancellation = null;
+        if (saveFamily is not { } game || gameDataProvider is not { } provider)
+        {
+            GameIndex = Task.FromResult<SpeciesGameIndex?>(null);
+            return;
+        }
+
+        gameIndexCancellation = new CancellationTokenSource();
+        var token = gameIndexCancellation.Token;
+        var speciesIds = Species.Select(row => row.SpeciesId).ToArray();
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var saveGame = saveSingleGame;
+        GameIndex = Task.Run<SpeciesGameIndex?>(
+            () => SpeciesGameIndex.Build(provider, speciesIds, game, language, saveGame, token),
+            token);
     }
 
     private void FindReadyEvolutions()
