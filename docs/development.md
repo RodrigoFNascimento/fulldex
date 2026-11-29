@@ -81,6 +81,11 @@ docs: update development guide
 
 To measure the cost of reading reference data before choosing a design, such as reading one value for every species of each game, write a throwaway console project outside the repository that references `src/FullDex.Infrastructure/FullDex.Infrastructure.csproj`, and run it with `dotnet run -c Release`. Time a first and a second pass over the data: the first pass includes loading the PKHeX.Core tables and can take about twice as long. Record the numbers in the roadmap item or the architecture guide, not the project.
 
+Check counts from the PKHeX.Core encounter tables against the game before treating them as a bug:
+
+- PKHeX.Core lists every Pokémon that White Forest can have, so about 118 species are White exclusives in the Black and White tables. That count is right.
+- PKHeX.Core marks the Pokémon of the Generation III to V places that only an event item opens, such as Navel Rock, Birth Island, and Flower Paradise, as fateful encounters. Later games also mark Pokémon met in the story, such as Deoxys at Sky Pillar in Omega Ruby and Alpha Sapphire, so the flag means an event item only up to Generation V.
+
 ## Parser fixture policy
 
 Use synthetic byte arrays for unit tests when they cover a block or bitfield rule. If a real save fixture is essential, keep it outside the repository, document how a contributor can provide it locally, and remove identifying or unrelated data where legally and technically appropriate.
