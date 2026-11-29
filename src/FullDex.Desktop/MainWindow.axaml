@@ -281,12 +281,32 @@
 								  ItemsSource="{Binding Goals}"
 								  SelectedItem="{Binding SelectedGoal}"
 								  automation:AutomationProperties.Name="{x:Static resources:UiText.CompletionGoal}" />
+						<ComboBox Classes="listTool"
+								  IsVisible="{Binding HasPlaces}"
+								  ItemsSource="{Binding Places}"
+								  SelectedItem="{Binding SelectedPlace}"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.PlaceFilter}" />
 					</WrapPanel>
 					<Border DockPanel.Dock="Top"
 							Classes="plannerNote"
 							IsVisible="{Binding HasPlannerHiddenNote}">
 						<TextBlock Text="{Binding PlannerHiddenNote}"
 								   TextWrapping="Wrap" />
+					</Border>
+					<!-- The map repeats the Place drop-down for the mouse; keyboard users choose the place there. -->
+					<Border DockPanel.Dock="Top"
+							Classes="statsBox plannerMap"
+							IsVisible="{Binding HasPlannerMap}">
+						<StackPanel Spacing="6">
+							<local:RegionMapView Map="{Binding PlannerMap}"
+												 MaxHeight="180"
+												 Cursor="Hand"
+												 PlaceClicked="PlannerMap_OnPlaceClicked"
+												 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerMap}" />
+							<TextBlock Classes="stageCondition"
+									   Text="{x:Static resources:UiText.PlannerMapLegend}"
+									   TextWrapping="Wrap" />
+						</StackPanel>
 					</Border>
 					<Panel>
 						<Border Classes="card"

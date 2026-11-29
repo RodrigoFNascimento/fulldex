@@ -100,7 +100,7 @@ Above the species list, a row of drop-downs filters and sorts the list. It wraps
 - **Type**: All types, then each type of the save's generation, so Generation I saves have no Steel, Dark, or Fairy option. A species matches only when the detail panel shows its types: when it's caught, or when its name is shown while "Show all species data" is on.
 - **Generation**: All generations, then each generation up to the save's, by the generation that introduced the species. Saves of one generation, such as Red, Blue, and Yellow, have no generation filter.
 - **Sort**: By number keeps the order of the current Pokédex view. By type groups species by primary type, then secondary type, in type order, with the species whose types aren't shown last. By generation groups them by generation, keeping the view's order inside each one.
-- **Goal**: Every species, Ready to evolve, the catch planner goals Obtainable in this save and From other games or events (see [How to get a species](#how-to-get-a-species)), and the Pokédex rewards of the current view, each with its progress in the label, for example "Diploma: 140/150 caught" or "Shiny Charm: complete".
+- **Goal**: Every species, Ready to evolve, the catch planner goals Obtainable in this save, From other games or events (see [How to get a species](#how-to-get-a-species)), and Missing by place (see [Missing species by place](#missing-species-by-place)), and the Pokédex rewards of the current view, each with its progress in the label, for example "Diploma: 140/150 caught" or "Shiny Charm: complete".
 
 The filters combine with the search and the state filter. Selecting an evolution stage that the filters hide clears them, as it clears the search. A new save resets them, and a reload keeps them.
 
@@ -157,6 +157,14 @@ The Goal drop-down adds two planner goals once the species index is built in the
 | From another game | Anything else: a trade from another game of the generation, or a transfer from an earlier one. |
 
 Missable encounters, such as a legendary the player defeated, still count as obtainable, because detecting them needs each game's event flags. The Dream World and the Pokéwalker aren't listed, because the Area tab leaves them out.
+
+### Missing species by place
+
+The Goal drop-down adds **Missing by place** once the species index is built, with the number of missing species it can place. Choosing it shows a **Place** drop-down next to the goal, which lists each place of the save's game with missing species, in the game's order of its locations, with its count, for example "Mt. Moon (3)". The list shows the missing species of the chosen place, with a line below each name that names the encounter methods there, for example "Walking, Surfing", or "Walking (FireRed)" when only one game of the pair has it. Places whose missing species the options all hide aren't listed, and the note above the list counts the hidden species once for the whole view, as the other planner goals do.
+
+When the save's region has a [region map](#region-map), the map appears above the list. Each place is colored by the number of missing species it can show: dark gold for one, the accent color for two to four, and pale gold for five or more; places without any stay gray. The chosen place has a red outline. Clicking a line or a stop chooses its place; when places share one, such as a town and a building inside it, the one with the most missing species is chosen. The map repeats the Place drop-down for the mouse, so keyboard and screen reader users choose the place in the drop-down, and the counts are in its labels. A legend below the map explains the colors.
+
+`SpeciesGameIndex.Places` groups the locations by area name, and `MissingSpeciesMap` in `src/FullDex.Desktop` colors the map, which `RegionMapView` draws.
 
 ### Choosing the game
 

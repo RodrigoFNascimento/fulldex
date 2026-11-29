@@ -314,6 +314,12 @@
   <data name="GameEitherFormat" xml:space="preserve"><value>{0} or {1}</value></data>
   <data name="GoalObtainableFormat" xml:space="preserve"><value>Obtainable in this save ({0})</value></data>
   <data name="GoalElsewhereFormat" xml:space="preserve"><value>From other games or events ({0})</value></data>
+  <data name="GoalPlaceFormat" xml:space="preserve"><value>Missing by place ({0})</value></data>
+  <data name="PlaceFilter" xml:space="preserve"><value>Place</value></data>
+  <data name="PlaceOptionFormat" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="PlaceEncounterVersionsFormat" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="PlannerMap" xml:space="preserve"><value>Map of the places with missing species</value></data>
+  <data name="PlannerMapLegend" xml:space="preserve"><value>Brighter places have more missing species. Select one on the map or in the Place list.</value></data>
   <data name="SourceWild" xml:space="preserve"><value>Wild</value></data>
   <data name="SourceGift" xml:space="preserve"><value>Gift or one-time encounter</value></data>
   <data name="SourceInGameTrade" xml:space="preserve"><value>In-game trade</value></data>

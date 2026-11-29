@@ -50,7 +50,10 @@ internal enum SpeciesGoal
     Obtainable,
 
     /// <summary>Species not caught yet that come only from another game or an event.</summary>
-    Elsewhere
+    Elsewhere,
+
+    /// <summary>Species not caught yet that are found in one place of the save's game.</summary>
+    Place
 }
 
 /// <summary>

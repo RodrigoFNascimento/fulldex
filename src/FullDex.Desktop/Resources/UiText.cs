@@ -620,6 +620,24 @@ public static class UiText
     /// <summary>Gets the completion goal option of the missing species the save's game doesn't have, with a count placeholder.</summary>
     public static string GoalElsewhereFormat => Get(nameof(GoalElsewhereFormat));
 
+    /// <summary>Gets the completion goal option of the missing species listed by place, with a count placeholder.</summary>
+    public static string GoalPlaceFormat => Get(nameof(GoalPlaceFormat));
+
+    /// <summary>Gets the accessible name of the drop-down that chooses the place of the Missing by place goal.</summary>
+    public static string PlaceFilter => Get(nameof(PlaceFilter));
+
+    /// <summary>Gets the place drop-down option format, with area name and missing species count placeholders.</summary>
+    public static string PlaceOptionFormat => Get(nameof(PlaceOptionFormat));
+
+    /// <summary>Gets the format of an encounter method that only some games have, with method and game name placeholders.</summary>
+    public static string PlaceEncounterVersionsFormat => Get(nameof(PlaceEncounterVersionsFormat));
+
+    /// <summary>Gets the accessible name of the catch planner's region map.</summary>
+    public static string PlannerMap => Get(nameof(PlannerMap));
+
+    /// <summary>Gets the legend of the catch planner's region map.</summary>
+    public static string PlannerMapLegend => Get(nameof(PlannerMapLegend));
+
     /// <summary>Gets the way to get a species that is caught in the wild.</summary>
     public static string SourceWild => Get(nameof(SourceWild));
 

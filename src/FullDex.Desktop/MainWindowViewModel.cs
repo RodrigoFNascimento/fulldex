@@ -77,6 +77,10 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SpeciesListOption<SpeciesSortOrder>? selectedSortOrder;
     private IReadOnlyList<SpeciesGoalOption> goals = [new(SpeciesGoal.None, null, UiText.GoalNone)];
     private SpeciesGoalOption? selectedGoal;
+    private IReadOnlyList<MissingPlaceOption> missingPlaces = [];
+    private MissingPlaceOption? selectedPlace;
+    private MissingSpeciesMap? plannerMap;
+    private (GameFamily Game, RegionMap? Map)? plannerRegionMap;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
@@ -281,6 +285,82 @@ internal sealed class MainWindowViewModel : ObservableObject
                 ApplySearch();
             }
         }
+    }
+
+    /// <summary>
+    /// Gets the places of the save's game with missing species that the catch planner can show, each with its count,
+    /// in the game's order of its locations. The list is empty unless the Missing by place goal is selected.
+    /// </summary>
+    public IReadOnlyList<MissingPlaceOption> Places
+    {
+        get => missingPlaces;
+        private set
+        {
+            if (SetProperty(ref missingPlaces, value))
+            {
+                OnPropertyChanged(nameof(HasPlaces));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether there is a place to choose.
+    /// </summary>
+    public bool HasPlaces => Places.Count > 0;
+
+    /// <summary>
+    /// Gets or sets the place whose missing species the Missing by place goal lists.
+    /// </summary>
+    public MissingPlaceOption? SelectedPlace
+    {
+        get => selectedPlace;
+        set
+        {
+            if (value is not null && SetProperty(ref selectedPlace, value))
+            {
+                ApplySearch();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the region map that the Missing by place goal shows above the list, colored by the number of missing species
+    /// in each place, or <see langword="null"/> when the goal isn't selected or the save's region has no map.
+    /// </summary>
+    public MissingSpeciesMap? PlannerMap
+    {
+        get => plannerMap;
+        private set
+        {
+            if (SetProperty(ref plannerMap, value))
+            {
+                OnPropertyChanged(nameof(HasPlannerMap));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the catch planner's region map is shown.
+    /// </summary>
+    public bool HasPlannerMap => PlannerMap is not null;
+
+    /// <summary>
+    /// Selects the place of a line or stop clicked on the catch planner's region map. When several places share it, the
+    /// one with the most missing species is selected.
+    /// </summary>
+    /// <param name="locationIds">The location numbers of the line or stop.</param>
+    /// <returns><see langword="true"/> when one of the locations has missing species.</returns>
+    public bool SelectPlaceOnMap(IReadOnlyList<int> locationIds)
+    {
+        ArgumentNullException.ThrowIfNull(locationIds);
+
+        if (PlannerMap?.FindPlace(locationIds) is not { } place)
+        {
+            return false;
+        }
+
+        SelectedPlace = place;
+        return true;
     }
 
     /// <summary>
@@ -1329,6 +1409,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         selectedGenerationFilter = GenerationFilters[0];
         selectedSortOrder = SortOrders[0];
         selectedGoal = Goals[0];
+        selectedPlace = null;
         OnPropertyChanged(nameof(SelectedTypeFilter));
         OnPropertyChanged(nameof(SelectedGenerationFilter));
         OnPropertyChanged(nameof(SelectedSortOrder));
@@ -1462,6 +1543,11 @@ internal sealed class MainWindowViewModel : ObservableObject
         {
             options.Add(new(SpeciesGoal.Obtainable, null, string.Format(culture, UiText.GoalObtainableFormat, GetPlannerSpecies(SpeciesGoal.Obtainable).Count)));
             options.Add(new(SpeciesGoal.Elsewhere, null, string.Format(culture, UiText.GoalElsewhereFormat, GetPlannerSpecies(SpeciesGoal.Elsewhere).Count)));
+            if (gameIndex.Places.Count > 0)
+            {
+                var placed = FindMissingPlaces(culture).SelectMany(place => place.MissingSpeciesIds).Distinct().Count();
+                options.Add(new(SpeciesGoal.Place, null, string.Format(culture, UiText.GoalPlaceFormat, placed)));
+            }
         }
 
         var needs = new Dictionary<PokedexReward, IReadOnlySet<int>>();
@@ -1500,9 +1586,61 @@ internal sealed class MainWindowViewModel : ObservableObject
                 .Select(row => row.SpeciesId)
                 .ToHashSet();
 
+    // The places list only the missing species the planner can show, so a place with only hidden species isn't listed.
+    private List<MissingPlaceOption> FindMissingPlaces(CultureInfo culture)
+    {
+        if (gameIndex is not { } index)
+        {
+            return [];
+        }
+
+        var shown = viewSpecies.Where(row => !row.IsCaught && ShowsSpeciesData(row)).Select(row => row.SpeciesId).ToHashSet();
+        return index.Places
+            .Select(place => (Place: place, Missing: place.SpeciesIds.Where(shown.Contains).ToArray()))
+            .Where(item => item.Missing.Length > 0)
+            .Select(item => new MissingPlaceOption(
+                item.Place,
+                item.Missing,
+                string.Format(culture, UiText.PlaceOptionFormat, item.Place.Name, item.Missing.Length)))
+            .ToList();
+    }
+
+    private void UpdatePlaces()
+    {
+        IReadOnlyList<MissingPlaceOption> places = selectedGoal?.Goal == SpeciesGoal.Place ? FindMissingPlaces(CultureInfo.CurrentCulture) : [];
+        // Keeping the same options when nothing changed keeps the drop-down's selection steady while the list refreshes.
+        if (places.SequenceEqual(Places, MissingPlaceOption.SameContent))
+        {
+            places = Places;
+        }
+
+        var previous = selectedPlace;
+        Places = places;
+        selectedPlace = places.FirstOrDefault(place => place.Place.Name == previous?.Place.Name) ?? places.FirstOrDefault();
+        OnPropertyChanged(nameof(SelectedPlace));
+        PlannerMap = places.Count > 0 && GetPlannerRegionMap() is { } map
+            ? new MissingSpeciesMap(map, places, selectedPlace)
+            : null;
+    }
+
+    private RegionMap? GetPlannerRegionMap()
+    {
+        if (saveFamily is not { } game || gameDataProvider is null)
+        {
+            return null;
+        }
+
+        if (plannerRegionMap is not { } cached || cached.Game != game)
+        {
+            plannerRegionMap = (game, gameDataProvider.GetRegionMap(game));
+        }
+
+        return plannerRegionMap.Value.Map;
+    }
+
     private void UpdatePlannerHiddenNote()
     {
-        if (selectedGoal?.Goal is not (SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere))
+        if (selectedGoal?.Goal is not (SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere or SpeciesGoal.Place))
         {
             PlannerHiddenNote = string.Empty;
             return;
@@ -1537,6 +1675,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         { Goal: SpeciesGoal.ReadyToEvolve } => readyEvolutions.Keys.ToHashSet(),
         { Goal: SpeciesGoal.Reward, Reward: { } reward } => rewardNeeds.GetValueOrDefault(reward) ?? new HashSet<int>(),
         { Goal: SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere } => GetPlannerSpecies(selectedGoal.Goal),
+        { Goal: SpeciesGoal.Place } => selectedPlace?.MissingSpeciesIds.ToHashSet() ?? [],
         _ => null
     };
 
@@ -1554,10 +1693,26 @@ internal sealed class MainWindowViewModel : ObservableObject
                     && ShowsSpeciesData(row)
                     && gameIndex?.GetAcquisition(row.SpeciesId) is { } acquisition =>
                     FormatAcquisition(acquisition, culture),
+                SpeciesGoal.Place when selectedPlace is { } place && place.MissingSpeciesIds.Contains(row.SpeciesId) =>
+                    FormatPlaceEncounters(place.Place, row.SpeciesId, culture),
                 _ => string.Empty
             });
         }
     }
+
+    // For example "Walking, Surfing" or "Walking (FireRed)", in the order the Area tab lists them.
+    private string FormatPlaceEncounters(SpeciesPlace place, int speciesId, CultureInfo culture) => string.Join(
+        UiText.ListSeparator,
+        (gameIndex?.GetLocations(speciesId) ?? [])
+            .Where(location => place.LocationIds.Contains(location.LocationId))
+            .Select(location => location.VersionNames.Count == 0
+                ? UiText.Get($"Encounter{location.Method}")
+                : string.Format(
+                    culture,
+                    UiText.PlaceEncounterVersionsFormat,
+                    UiText.Get($"Encounter{location.Method}"),
+                    string.Join(UiText.ListSeparator, location.VersionNames)))
+            .Distinct());
 
     private string FormatAcquisition(SpeciesAcquisition acquisition, CultureInfo culture)
     {
@@ -1624,6 +1779,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     {
         var previousSelection = SelectedSpecies;
         UpdateGoals();
+        UpdatePlaces();
         UpdatePlannerHiddenNote();
         UpdatePlanNotes();
         var matches = SpeciesSearch.Filter(viewSpecies, new SpeciesListFilter(

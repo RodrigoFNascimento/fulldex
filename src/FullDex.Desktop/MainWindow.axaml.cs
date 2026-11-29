@@ -355,6 +355,11 @@ public partial class MainWindow : Window
         }
     }
 
+    private void PlannerMap_OnPlaceClicked(object? sender, RegionMapPlaceClickedEventArgs e)
+    {
+        e.Handled = ViewModel.SelectPlaceOnMap(e.LocationIds);
+    }
+
     private void Window_OnDragOver(object? sender, DragEventArgs e)
     {
         var files = e.DataTransfer.TryGetFiles();

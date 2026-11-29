@@ -26,6 +26,9 @@
 		<SolidColorBrush x:Key="PokedexDiagnosticBrush" Color="#F7E3E1" />
 		<SolidColorBrush x:Key="PokedexDiagnosticTextBrush" Color="#5A1410" />
 		<SolidColorBrush x:Key="PokedexRuleBrush" Color="#C8C8C8" />
+		<!-- The catch planner's map: places with one missing species, and with five or more. Two to four use the accent. -->
+		<SolidColorBrush x:Key="PokedexMapFewBrush" Color="#A07A10" />
+		<SolidColorBrush x:Key="PokedexMapManyBrush" Color="#FFF1B0" />
 
 		<!-- Type badge colors, darkened from the usual type colors so white text stays readable. -->
 		<SolidColorBrush x:Key="PokedexTypeNormalBrush" Color="#7A7A52" />
@@ -250,6 +253,11 @@
 	<Style Selector="Border.plannerNote TextBlock">
 		<Setter Property="Foreground" Value="White" />
 		<Setter Property="FontSize" Value="12" />
+	</Style>
+	<!-- The catch planner's map sits above the species list, aligned with it. -->
+	<Style Selector="Border.plannerMap">
+		<Setter Property="Margin" Value="0,0,16,6" />
+		<Setter Property="MinHeight" Value="0" />
 	</Style>
 	<Style Selector="ComboBox.listTool">
 		<Setter Property="Margin" Value="0,0,8,6" />

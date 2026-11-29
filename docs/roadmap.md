@@ -180,7 +180,7 @@ These items need a view across every species of the save's game.
   - Check whether PKHeX.Core bundles Mystery Gift encounters for every generation before telling event-only species from unobtainable ones. PKHeX.Core 25.11.30 bundles the Mew events of Red, Blue, and Yellow, no Gold, Silver, or Crystal events, and the events of Generations III to VII, so Mythical Pokémon also count as event only.
   - Mark methods that need a discontinued online service, such as the Nintendo DS GTS, Wi-Fi events, and the Dream World.
   - Leave out missable encounters, such as a legendary the player defeated, because detecting them needs each game's event flags.
-- [ ] List the missing species in a location, color the region map by the number of missing species in each place, and select a place on the map to list its species.
+- [x] List the missing species in a location, color the region map by the number of missing species in each place, and select a place on the map to list its species.
 - [ ] Filter the species list by move or by ability.
 - [ ] Show which missing species can be caught now, using the computer's clock for time of day and season. The conditions come from PokéAPI, so this filter needs a connection. The Gold, Silver, and Crystal clock is the cartridge's own and may differ from the computer's, and the save doesn't record today's swarm species.
 

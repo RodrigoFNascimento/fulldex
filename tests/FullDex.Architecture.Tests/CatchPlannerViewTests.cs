@@ -18,6 +18,14 @@ public sealed class CatchPlannerViewTests
     private const int Kadabra = 64;
     private const int Mew = 151;
     private const int Route4 = 4;
+    private const int Route24 = 24;
+    private const int Route25 = 25;
+
+    private static readonly RegionMap Kanto = new(
+        100,
+        50,
+        [new RegionMapLine([Route24], [new MapPoint(10, 10), new MapPoint(40, 10)], IsPassage: false)],
+        [new RegionMapStop([Route4], new MapPoint(60, 30), IsTown: false), new RegionMapStop([Route25], new MapPoint(80, 30), IsTown: false)]);
 
     private static readonly SaveIdentity Identity = new(SaveFileKind.GameBoyAdvance, GameFamily.FireRedLeafGreen, "RED", 1);
 
@@ -88,6 +96,78 @@ public sealed class CatchPlannerViewTests
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenDataFormat, 150), viewModel.PlannerHiddenNote);
     }
 
+    /// <summary>Verifies that the place goal lists each place's missing species with how they're found there.</summary>
+    [Fact]
+    public async Task Place_goal_lists_the_missing_species_of_the_selected_place()
+    {
+        // Arrange
+        var viewModel = CreateViewModel(CreateProvider(), showAllSpeciesData: true);
+        viewModel.ShowProgress(CreateResult(caught: [], seen: [Abra, Ekans]));
+        await viewModel.GameIndexApplied;
+        var goal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Place);
+
+        // Act
+        viewModel.SelectedGoal = goal;
+
+        // Assert
+        var culture = CultureInfo.CurrentCulture;
+        Assert.Equal(string.Format(culture, UiText.GoalPlaceFormat, 2), goal.Label);
+        Assert.Equal(
+            [string.Format(culture, UiText.PlaceOptionFormat, "Route 4", 1), string.Format(culture, UiText.PlaceOptionFormat, "Route 24", 1)],
+            viewModel.Places.Select(place => place.Label));
+        Assert.Same(viewModel.Places[0], viewModel.SelectedPlace);
+        var row = Assert.Single(viewModel.VisibleSpecies);
+        Assert.Equal(Ekans, row.SpeciesId);
+        Assert.Equal(string.Format(culture, UiText.PlaceEncounterVersionsFormat, UiText.Get("EncounterWalking"), "FireRed"), row.PlanNote);
+        var map = Assert.IsType<MissingSpeciesMap>(viewModel.PlannerMap);
+        Assert.Equal(RegionMapMark.Few, map.GetMark([Route4]));
+        Assert.True(map.IsSelected([Route4]));
+        Assert.False(map.IsSelected([Route24]));
+    }
+
+    /// <summary>Verifies that clicking a place on the planner map selects it, and that a place without missing species is ignored.</summary>
+    [Fact]
+    public async Task Clicking_the_planner_map_selects_the_place()
+    {
+        // Arrange
+        var viewModel = CreateViewModel(CreateProvider(), showAllSpeciesData: true);
+        viewModel.ShowProgress(CreateResult(caught: [], seen: [Abra, Ekans]));
+        await viewModel.GameIndexApplied;
+        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Place);
+
+        // Act
+        var selected = viewModel.SelectPlaceOnMap([Route24]);
+        var ignored = viewModel.SelectPlaceOnMap([Route25]);
+
+        // Assert
+        Assert.True(selected);
+        Assert.False(ignored);
+        Assert.Equal("Route 24", viewModel.SelectedPlace?.Place.Name);
+        var row = Assert.Single(viewModel.VisibleSpecies);
+        Assert.Equal(Abra, row.SpeciesId);
+        Assert.Equal(UiText.Get("EncounterWalking"), row.PlanNote);
+        Assert.True(viewModel.PlannerMap?.IsSelected([Route24]));
+    }
+
+    /// <summary>Verifies that the place goal neither lists nor maps places whose missing species are hidden.</summary>
+    [Fact]
+    public async Task Place_goal_does_not_place_hidden_species()
+    {
+        // Arrange
+        var viewModel = CreateViewModel(CreateProvider(), showAllSpeciesData: false);
+        viewModel.ShowProgress(CreateResult(caught: [], seen: [Abra, Ekans]));
+        await viewModel.GameIndexApplied;
+
+        // Act
+        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Place);
+
+        // Assert
+        Assert.False(viewModel.HasPlaces);
+        Assert.False(viewModel.HasPlannerMap);
+        Assert.Empty(viewModel.VisibleSpecies);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenDataFormat, 151), viewModel.PlannerHiddenNote);
+    }
+
     /// <summary>Verifies that a save that doesn't record its game offers its games, and that choosing one is remembered.</summary>
     [Fact]
     public async Task Choosing_the_game_limits_the_planner_and_is_remembered()
@@ -153,7 +233,8 @@ public sealed class CatchPlannerViewTests
         provider.GetLocations(Ekans, GameFamily.FireRedLeafGreen, Arg.Any<string>(), Arg.Any<SaveGame?>())
             .Returns([new SpeciesLocation("Route 4", EncounterMethod.Walking, 6, 12, ["FireRed"], Route4, [SaveGame.FireRed])]);
         provider.GetLocations(Abra, GameFamily.FireRedLeafGreen, Arg.Any<string>(), Arg.Any<SaveGame?>())
-            .Returns([new SpeciesLocation("Route 24", EncounterMethod.Walking, 7, 9, [], 24)]);
+            .Returns([new SpeciesLocation("Route 24", EncounterMethod.Walking, 7, 9, [], Route24)]);
+        provider.GetRegionMap(GameFamily.FireRedLeafGreen).Returns(Kanto);
         provider.GetEvolutionChain(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<string>(), Arg.Any<SaveGame?>())
             .Returns((EvolutionChain?)null);
         provider.GetEvolutionChain(Arg.Is<int>(speciesId => speciesId == Abra || speciesId == Kadabra), GameFamily.FireRedLeafGreen, Arg.Any<string>(), Arg.Any<SaveGame?>())

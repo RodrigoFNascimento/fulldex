@@ -314,6 +314,12 @@
   <data name="GameEitherFormat" xml:space="preserve"><value>{0} o {1}</value></data>
   <data name="GoalObtainableFormat" xml:space="preserve"><value>Obtenibles en esta partida ({0})</value></data>
   <data name="GoalElsewhereFormat" xml:space="preserve"><value>De otros juegos o eventos ({0})</value></data>
+  <data name="GoalPlaceFormat" xml:space="preserve"><value>Faltantes por lugar ({0})</value></data>
+  <data name="PlaceFilter" xml:space="preserve"><value>Lugar</value></data>
+  <data name="PlaceOptionFormat" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="PlaceEncounterVersionsFormat" xml:space="preserve"><value>{0} ({1})</value></data>
+  <data name="PlannerMap" xml:space="preserve"><value>Mapa de los lugares con especies faltantes</value></data>
+  <data name="PlannerMapLegend" xml:space="preserve"><value>Los lugares más brillantes tienen más especies faltantes. Elige uno en el mapa o en la lista de lugares.</value></data>
   <data name="SourceWild" xml:space="preserve"><value>Salvaje</value></data>
   <data name="SourceGift" xml:space="preserve"><value>Regalo o encuentro único</value></data>
   <data name="SourceInGameTrade" xml:space="preserve"><value>Intercambio en el juego</value></data>

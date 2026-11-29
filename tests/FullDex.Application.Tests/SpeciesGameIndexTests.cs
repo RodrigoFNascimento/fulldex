@@ -48,6 +48,55 @@ public sealed class SpeciesGameIndexTests
         Assert.Empty(index.GetSpeciesAt(1));
     }
 
+    /// <summary>Verifies that the places group the location numbers that share a name, in the game's location order.</summary>
+    [Fact]
+    public void Places_group_locations_by_name_in_location_order()
+    {
+        // Arrange
+        const int CeruleanCaveDepths = 150;
+        var provider = Substitute.For<ISpeciesGameDataProvider>();
+        provider.GetLocations(Abra, GameFamily.FireRedLeafGreen, "en", null).Returns(
+            [CreateLocation("Cerulean Cave", EncounterMethod.Walking, CeruleanCaveDepths)]);
+        provider.GetLocations(Kadabra, GameFamily.FireRedLeafGreen, "en", null).Returns(
+            [CreateLocation("Cerulean Cave", EncounterMethod.Walking, CeruleanCave)]);
+        provider.GetLocations(Lapras, GameFamily.FireRedLeafGreen, "en", null).Returns(
+            [CreateLocation("Silph Co.", EncounterMethod.Special, SilphCo)]);
+
+        // Act
+        var index = SpeciesGameIndex.Build(provider, [Abra, Kadabra, Lapras], GameFamily.FireRedLeafGreen, "en", cancellationToken: TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Collection(
+            index.Places,
+            place =>
+            {
+                Assert.Equal("Cerulean Cave", place.Name);
+                Assert.Equal([CeruleanCave, CeruleanCaveDepths], place.LocationIds);
+                Assert.Equal([Abra, Kadabra], place.SpeciesIds);
+            },
+            place =>
+            {
+                Assert.Equal("Silph Co.", place.Name);
+                Assert.Equal([Lapras], place.SpeciesIds);
+            });
+    }
+
+    /// <summary>Verifies that the places leave out the encounters of the other game of the pair.</summary>
+    [Fact]
+    public void Places_follow_the_save_game()
+    {
+        // Arrange
+        var provider = Substitute.For<ISpeciesGameDataProvider>();
+        provider.GetLocations(Lapras, GameFamily.FireRedLeafGreen, "en", null).Returns(
+            [CreateLocation("Silph Co.", EncounterMethod.Special, SilphCo) with { Games = [SaveGame.FireRed] }]);
+
+        // Act
+        var index = SpeciesGameIndex.Build(provider, [Lapras], GameFamily.FireRedLeafGreen, "en", SaveGame.LeafGreen, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Empty(index.Places);
+    }
+
     /// <summary>Verifies that a species found several ways in one location is listed there once.</summary>
     [Fact]
     public void Lists_a_species_once_per_location()

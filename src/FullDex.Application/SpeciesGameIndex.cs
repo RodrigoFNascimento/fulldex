@@ -41,6 +41,20 @@ public sealed class SpeciesGameIndex
             .ToDictionary(
                 group => group.Key,
                 group => (IReadOnlyList<int>)group.Select(item => item.SpeciesId).Distinct().Order().ToArray());
+        Places = locations
+            .SelectMany(entry => entry.Value.Where(location => location.IsIn(saveGame)))
+            .GroupBy(location => location.AreaName, StringComparer.Ordinal)
+            .Select(group =>
+            {
+                var locationIds = group.Select(location => location.LocationId).Distinct().Order().ToArray();
+                return new SpeciesPlace(
+                    group.Key,
+                    locationIds,
+                    [.. locationIds.SelectMany(locationId => speciesByLocation[locationId]).Distinct().Order()]);
+            })
+            .OrderBy(place => place.LocationIds[0])
+            .ThenBy(place => place.Name, StringComparer.Ordinal)
+            .ToArray();
     }
 
     /// <summary>
@@ -63,6 +77,16 @@ public sealed class SpeciesGameIndex
     /// Gets the location numbers where at least one species is found, in ascending order.
     /// </summary>
     public IReadOnlyList<int> LocationIds => [.. speciesByLocation.Keys.Order()];
+
+    /// <summary>
+    /// Gets the places where at least one species is found, ordered by their lowest location number, which follows the
+    /// game's own order of its locations.
+    /// </summary>
+    /// <remarks>
+    /// A place groups the location numbers that share an area name, so that an area the game numbers more than once is
+    /// listed once.
+    /// </remarks>
+    public IReadOnlyList<SpeciesPlace> Places { get; }
 
     /// <summary>
     /// Reads the locations and evolution family of each species of the save's game.
