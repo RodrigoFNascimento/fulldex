@@ -85,6 +85,8 @@ To measure the cost of reading reference data before choosing a design, such as 
 
 A load that `MainWindowViewModel.ApplySearch` starts, such as the Catchable now goal's encounter rates, can finish at once when the provider already has the data in memory. Its continuation then calls `ApplySearch` again while the first call is still running. Start such a load with `await Task.Yield()`, so it finishes after the list update that started it.
 
+`MainWindowViewModel.UpdatePlanNotes` sets the line below the name of every species row, not only the rows the list shows. A goal that formats lines for one place, such as Catchable now with a place chosen, is also asked about species that have no encounter there, so its formatter must accept an empty list of encounters and return an empty line.
+
 Check counts from the PKHeX.Core encounter tables against the game before treating them as a bug:
 
 - PKHeX.Core lists every Pokémon that White Forest can have, so about 118 species are White exclusives in the Black and White tables. That count is right.
