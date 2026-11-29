@@ -19,6 +19,12 @@ public sealed class CatchableNowViewTests
     private const int Route29 = 29;
     private const int Route30 = 30;
 
+    private static readonly RegionMap Johto = new(
+        100,
+        50,
+        [],
+        [new RegionMapStop([Route29], new MapPoint(20, 20), IsTown: false), new RegionMapStop([Route30], new MapPoint(60, 20), IsTown: false)]);
+
     private static readonly SaveIdentity Identity = new(SaveFileKind.GameBoyColor, GameFamily.GoldSilver, "GOLD", 1);
 
     /// <summary>Verifies that the goal lists the species that can be caught at night, with where and how.</summary>
@@ -33,7 +39,7 @@ public sealed class CatchableNowViewTests
 
         // Act
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
-        await viewModel.CatchableNowLoaded;
+        await viewModel.PlannerRatesLoaded;
 
         // Assert
         var culture = CultureInfo.CurrentCulture;
@@ -52,7 +58,7 @@ public sealed class CatchableNowViewTests
                 " ",
                 string.Format(culture, UiText.CatchableNowClockFormat, UiText.Get("EncounterConditionNight")),
                 UiText.CatchableNowOwnClock),
-            viewModel.CatchableNowNote);
+            viewModel.PlannerClockNote);
     }
 
     /// <summary>Verifies that the list follows the clock when the time of day changes.</summary>
@@ -65,11 +71,11 @@ public sealed class CatchableNowViewTests
         viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
         await viewModel.GameIndexApplied;
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
-        await viewModel.CatchableNowLoaded;
+        await viewModel.PlannerRatesLoaded;
 
         // Act
         clock.Now = new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero);
-        viewModel.RefreshCatchableNow();
+        viewModel.RefreshPlannerClock();
 
         // Assert
         Assert.Equal([Sentret, Ledyba], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
@@ -91,12 +97,12 @@ public sealed class CatchableNowViewTests
 
         // Act
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
-        await viewModel.CatchableNowLoaded;
+        await viewModel.PlannerRatesLoaded;
 
         // Assert
         var row = Assert.Single(viewModel.VisibleSpecies);
         Assert.Equal(Sentret, row.SpeciesId);
-        Assert.EndsWith(string.Format(CultureInfo.CurrentCulture, UiText.CatchableNowFailedFormat, 1), viewModel.CatchableNowNote, StringComparison.Ordinal);
+        Assert.EndsWith(string.Format(CultureInfo.CurrentCulture, UiText.CatchableNowFailedFormat, 1), viewModel.PlannerClockNote, StringComparison.Ordinal);
     }
 
     /// <summary>Verifies that the goal neither loads nor lists missing species whose data is hidden.</summary>
@@ -112,12 +118,71 @@ public sealed class CatchableNowViewTests
 
         // Act
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
-        await viewModel.CatchableNowLoaded;
+        await viewModel.PlannerRatesLoaded;
 
         // Assert
         Assert.Empty(viewModel.VisibleSpecies);
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenDataFormat, 251), viewModel.PlannerHiddenNote);
         await chances.DidNotReceiveWithAnyArgs().GetChancesAsync(default, default, default, default, default);
+    }
+
+    /// <summary>Verifies that the goal offers its places with counts, maps them, and lists the species of the chosen one.</summary>
+    [Fact]
+    public async Task Catchable_now_goal_lists_and_maps_its_places()
+    {
+        // Arrange
+        var clock = new FixedClock(new DateTimeOffset(2026, 11, 30, 22, 0, 0, TimeSpan.Zero));
+        var viewModel = CreateViewModel(CreateChances(), clock, showAllSpeciesData: true);
+        viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
+        await viewModel.GameIndexApplied;
+        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
+        await viewModel.PlannerRatesLoaded;
+
+        // Act
+        var selected = viewModel.SelectPlaceOnMap([Route30]);
+
+        // Assert
+        var culture = CultureInfo.CurrentCulture;
+        Assert.True(selected);
+        Assert.Equal(
+        [
+            string.Format(culture, UiText.PlaceOptionFormat, UiText.AllPlaces, 2),
+            string.Format(culture, UiText.PlaceOptionFormat, "Route 29", 2),
+            string.Format(culture, UiText.PlaceOptionFormat, "Route 30", 1)
+        ],
+            viewModel.Places.Select(place => place.Label));
+        var row = Assert.Single(viewModel.VisibleSpecies);
+        Assert.Equal(Hoothoot, row.SpeciesId);
+        Assert.StartsWith(string.Join(UiText.PlanNoteSeparator, "Route 30", UiText.Get("EncounterWalking")), row.PlanNote, StringComparison.Ordinal);
+        var map = Assert.IsType<MissingSpeciesMap>(viewModel.PlannerMap);
+        Assert.Equal(RegionMapMark.Some, map.GetMark([Route29]));
+        Assert.True(map.IsSelected([Route30]));
+        Assert.Equal(UiText.CatchableNowMapLegend, viewModel.PlannerMapLegend);
+    }
+
+    /// <summary>Verifies that the Missing by place lines gain the rate now, and say when a species isn't found now.</summary>
+    [Fact]
+    public async Task Place_goal_lines_show_the_rate_now()
+    {
+        // Arrange
+        var clock = new FixedClock(new DateTimeOffset(2026, 11, 30, 22, 0, 0, TimeSpan.Zero));
+        var viewModel = CreateViewModel(CreateChances(), clock, showAllSpeciesData: true);
+        viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
+        await viewModel.GameIndexApplied;
+        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Place);
+
+        // Act
+        viewModel.SelectedPlace = viewModel.Places.Single(place => place.Place.Name == "Route 30");
+        await viewModel.PlannerRatesLoaded;
+
+        // Assert
+        var culture = CultureInfo.CurrentCulture;
+        var walking = UiText.Get("EncounterWalking");
+        var night = string.Format(culture, UiText.ConditionChanceFormat, UiText.Get("EncounterConditionNight"), string.Format(culture, UiText.PercentFormat, 50));
+        Assert.Equal([Hoothoot, Ledyba], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
+        Assert.Equal(string.Format(culture, UiText.PlaceEncounterVersionsFormat, walking, night), viewModel.VisibleSpecies[0].PlanNote);
+        Assert.Equal(string.Format(culture, UiText.PlaceEncounterVersionsFormat, walking, UiText.EncounterNotNow), viewModel.VisibleSpecies[1].PlanNote);
+        Assert.StartsWith(string.Format(culture, UiText.CatchableNowClockFormat, UiText.Get("EncounterConditionNight")), viewModel.PlannerClockNote, StringComparison.Ordinal);
     }
 
     private static IEncounterChanceProvider CreateChances()
@@ -156,6 +221,7 @@ public sealed class CatchableNowViewTests
             .Returns([new SpeciesLocation("Route 30", EncounterMethod.Walking, 3, 5, [], Route30)]);
         provider.GetEvolutionChain(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<string>(), Arg.Any<SaveGame?>())
             .Returns((EvolutionChain?)null);
+        provider.GetRegionMap(GameFamily.GoldSilver).Returns(Johto);
         return provider;
     }
 

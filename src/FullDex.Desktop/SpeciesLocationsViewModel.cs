@@ -70,12 +70,14 @@ internal sealed class SpeciesLocationsViewModel
     /// <param name="culture">The culture whose number format applies.</param>
     /// <param name="regionMap">The schematic map of the save's region, or <see langword="null"/> when it has none.</param>
     /// <param name="chances">The encounter chances of each area and method, or <see langword="null"/> when they aren't known.</param>
+    /// <param name="moment">The game's moment by the computer's clock, which marks the chances that apply now, or <see langword="null"/> to mark none.</param>
     /// <returns>The Area tab content.</returns>
     public static SpeciesLocationsViewModel FromLocations(
         IReadOnlyList<SpeciesLocation> locations,
         CultureInfo culture,
         RegionMap? regionMap = null,
-        IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>? chances = null)
+        IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>? chances = null,
+        EncounterMoment? moment = null)
     {
         ArgumentNullException.ThrowIfNull(locations);
         ArgumentNullException.ThrowIfNull(culture);
@@ -89,7 +91,7 @@ internal sealed class SpeciesLocationsViewModel
                     : string.Format(culture, UiText.LevelRangeFormat, location.LevelMin, location.LevelMax),
                 string.Join(", ", location.VersionNames),
                 chances is not null && chances.TryGetValue((location.LocationId, location.Method), out var areaChances)
-                    ? FormatChances(areaChances, culture)
+                    ? FormatChances(areaChances, culture, moment)
                     : string.Empty))
             .ToArray(),
             regionMap is null
@@ -102,19 +104,26 @@ internal sealed class SpeciesLocationsViewModel
     /// </summary>
     /// <param name="chances">The chances, in display order.</param>
     /// <param name="culture">The culture whose number format applies.</param>
+    /// <param name="moment">
+    /// The game's moment by the computer's clock, or <see langword="null"/> to mark none. A chance that depends on the time
+    /// of day or the season and applies at the moment is marked, for example "Night 30% (now)".
+    /// </param>
     /// <returns>The formatted chances.</returns>
-    internal static string FormatChances(IReadOnlyList<EncounterChance> chances, CultureInfo culture) =>
+    internal static string FormatChances(IReadOnlyList<EncounterChance> chances, CultureInfo culture, EncounterMoment? moment = null) =>
         string.Join(ChanceSeparator, chances.Select(chance =>
         {
             var percent = chance.MinPercent == chance.MaxPercent
                 ? string.Format(culture, UiText.PercentFormat, chance.MinPercent)
                 : string.Format(culture, UiText.PercentRangeFormat, chance.MinPercent, chance.MaxPercent);
-            return chance.Conditions.Count == 0
+            var text = chance.Conditions.Count == 0
                 ? percent
                 : string.Format(
                     culture,
                     UiText.ConditionChanceFormat,
                     string.Join(", ", chance.Conditions.Select(condition => UiText.Get($"EncounterCondition{condition}"))),
                     percent);
+            return moment is not null && EncounterClock.DependsOnClock(chance, moment) && EncounterClock.AppliesAt(chance, moment)
+                ? string.Format(culture, UiText.ChanceNowFormat, text)
+                : text;
         }));
 }

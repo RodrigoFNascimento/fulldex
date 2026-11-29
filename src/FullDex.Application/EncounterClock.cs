@@ -104,6 +104,22 @@ public static class EncounterClock
     }
 
     /// <summary>
+    /// Returns a value indicating whether a chance depends on the clock: it names a time of day or a season that the
+    /// moment's game tracks.
+    /// </summary>
+    /// <param name="chance">The chance.</param>
+    /// <param name="moment">The game's moment.</param>
+    /// <returns><see langword="true"/> when the chance applies only at some times of day or in some seasons.</returns>
+    public static bool DependsOnClock(EncounterChance chance, EncounterMoment moment)
+    {
+        ArgumentNullException.ThrowIfNull(chance);
+        ArgumentNullException.ThrowIfNull(moment);
+
+        return (moment.TimeOfDay is not null && chance.Conditions.Any(Times.Contains))
+            || (moment.Season is not null && chance.Conditions.Any(Seasons.Contains));
+    }
+
+    /// <summary>
     /// Finds the encounters of a species that happen at a moment.
     /// </summary>
     /// <param name="locations">The species' locations in the save's game.</param>

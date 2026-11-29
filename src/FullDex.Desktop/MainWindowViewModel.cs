@@ -87,11 +87,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     private (GameFamily Game, RegionMap? Map)? plannerRegionMap;
     private readonly EncounterChanceLoader? chanceLoader;
     private readonly TimeProvider timeProvider;
-    private string catchableNowNote = string.Empty;
-    private CancellationTokenSource? catchableNowCancellation;
-    private (int Done, int Total)? catchableNowProgress;
-    private ITimer? catchableNowTimer;
-    private EncounterMoment? catchableNowMoment;
+    private string plannerClockNote = string.Empty;
+    private CancellationTokenSource? ratesCancellation;
+    private (int Done, int Total)? ratesProgress;
+    private ITimer? clockTimer;
+    private EncounterMoment? clockMoment;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MainWindowViewModel"/> class.
@@ -129,7 +129,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         this.gameDataProvider = gameDataProvider;
         InfoTab = new InfoTabViewModel(gameTextProvider);
         MovesTab = new MovesTabViewModel(moveDataProvider);
-        AreaTab = new AreaTabViewModel(encounterChanceProvider);
+        AreaTab = new AreaTabViewModel(encounterChanceProvider, timeProvider);
         SpeciesInfoDownloadDelay = TimeSpan.FromMilliseconds(150);
         this.spriteLoader = spriteLoader ?? new PokespriteImageLoader();
         StateFilters =
@@ -374,7 +374,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (value is not null && SetProperty(ref selectedGoal, value))
             {
                 // Choosing the goal again retries the species whose rates couldn't be loaded.
-                if (value.Goal == SpeciesGoal.CatchableNow)
+                if (value.Goal is SpeciesGoal.CatchableNow or SpeciesGoal.Place)
                 {
                     chanceLoader?.ForgetFailures();
                 }
@@ -519,18 +519,23 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool HasPlannerHiddenNote => PlannerHiddenNote.Length > 0;
 
     /// <summary>
-    /// Gets the note above the list of the Catchable now goal: the game's time of day or season by the computer's clock,
+    /// Gets the legend below the catch planner's region map, which follows what the selected goal counts.
+    /// </summary>
+    public string PlannerMapLegend => selectedGoal?.Goal == SpeciesGoal.CatchableNow ? UiText.CatchableNowMapLegend : UiText.PlannerMapLegend;
+
+    /// <summary>
+    /// Gets the note above the list of the Catchable now and Missing by place goals: the game's time of day or season by the computer's clock,
     /// the progress of loading the encounter rates, and how many species' rates couldn't be loaded. It is an empty
     /// string when the goal isn't selected or has nothing to say.
     /// </summary>
-    public string CatchableNowNote
+    public string PlannerClockNote
     {
-        get => catchableNowNote;
+        get => plannerClockNote;
         private set
         {
-            if (SetProperty(ref catchableNowNote, value))
+            if (SetProperty(ref plannerClockNote, value))
             {
-                OnPropertyChanged(nameof(HasCatchableNowNote));
+                OnPropertyChanged(nameof(HasPlannerClockNote));
             }
         }
     }
@@ -538,12 +543,12 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <summary>
     /// Gets a value indicating whether the Catchable now goal has a note to show.
     /// </summary>
-    public bool HasCatchableNowNote => CatchableNowNote.Length > 0;
+    public bool HasPlannerClockNote => PlannerClockNote.Length > 0;
 
     /// <summary>
     /// Gets the task that completes when the most recent load of the Catchable now goal's encounter rates is applied.
     /// </summary>
-    internal Task CatchableNowLoaded { get; private set; } = Task.CompletedTask;
+    internal Task PlannerRatesLoaded { get; private set; } = Task.CompletedTask;
 
     /// <summary>
     /// Gets the task that completes when the most recent species index has been applied to the catch planner goals.
@@ -1762,9 +1767,41 @@ internal sealed class MainWindowViewModel : ObservableObject
             .ToList();
     }
 
+    // The Catchable now places list the species catchable now in each place, after an option for every place.
+    private List<MissingPlaceOption> FindCatchablePlaces(CultureInfo culture)
+    {
+        var catchable = FindCatchableNow();
+        if (gameIndex is not { } index || catchable.Count == 0)
+        {
+            return [];
+        }
+
+        var all = catchable.Keys.Order().ToArray();
+        var places = new List<MissingPlaceOption>
+        {
+            MissingPlaceOption.AllPlaces(UiText.AllPlaces, all, string.Format(culture, UiText.PlaceOptionFormat, UiText.AllPlaces, all.Length))
+        };
+        places.AddRange(index.Places
+            .Select(place => (Place: place, Species: all
+                .Where(speciesId => catchable[speciesId].Any(encounter => place.LocationIds.Contains(encounter.Location.LocationId)))
+                .ToArray()))
+            .Where(item => item.Species.Length > 0)
+            .Select(item => new MissingPlaceOption(
+                item.Place,
+                item.Species,
+                string.Format(culture, UiText.PlaceOptionFormat, item.Place.Name, item.Species.Length))));
+        return places;
+    }
+
     private void UpdatePlaces()
     {
-        IReadOnlyList<MissingPlaceOption> places = selectedGoal?.Goal == SpeciesGoal.Place ? FindMissingPlaces(CultureInfo.CurrentCulture) : [];
+        var culture = CultureInfo.CurrentCulture;
+        IReadOnlyList<MissingPlaceOption> places = selectedGoal?.Goal switch
+        {
+            SpeciesGoal.Place => FindMissingPlaces(culture),
+            SpeciesGoal.CatchableNow => FindCatchablePlaces(culture),
+            _ => []
+        };
         // Keeping the same options when nothing changed keeps the drop-down's selection steady while the list refreshes.
         if (places.SequenceEqual(Places, MissingPlaceOption.SameContent))
         {
@@ -1775,9 +1812,11 @@ internal sealed class MainWindowViewModel : ObservableObject
         Places = places;
         selectedPlace = places.FirstOrDefault(place => place.Place.Name == previous?.Place.Name) ?? places.FirstOrDefault();
         OnPropertyChanged(nameof(SelectedPlace));
-        PlannerMap = places.Count > 0 && GetPlannerRegionMap() is { } map
-            ? new MissingSpeciesMap(map, places, selectedPlace)
+        var mapped = places.Where(place => !place.IsAllPlaces).ToArray();
+        PlannerMap = mapped.Length > 0 && GetPlannerRegionMap() is { } map
+            ? new MissingSpeciesMap(map, mapped, selectedPlace)
             : null;
+        OnPropertyChanged(nameof(PlannerMapLegend));
     }
 
     private RegionMap? GetPlannerRegionMap()
@@ -1833,7 +1872,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         { Goal: SpeciesGoal.Reward, Reward: { } reward } => rewardNeeds.GetValueOrDefault(reward) ?? new HashSet<int>(),
         { Goal: SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere } => GetPlannerSpecies(selectedGoal.Goal),
         { Goal: SpeciesGoal.Place } => selectedPlace?.MissingSpeciesIds.ToHashSet() ?? [],
-        { Goal: SpeciesGoal.CatchableNow } => FindCatchableNow().Keys.ToHashSet(),
+        { Goal: SpeciesGoal.CatchableNow } => selectedPlace?.MissingSpeciesIds.ToHashSet() ?? [],
         _ => null
     };
 
@@ -1855,25 +1894,56 @@ internal sealed class MainWindowViewModel : ObservableObject
                 SpeciesGoal.Place when selectedPlace is { } place && place.MissingSpeciesIds.Contains(row.SpeciesId) =>
                     FormatPlaceEncounters(place.Place, row.SpeciesId, culture),
                 SpeciesGoal.CatchableNow when catchable.TryGetValue(row.SpeciesId, out var encounters) =>
-                    FormatAvailableEncounters(encounters, culture),
+                    FormatAvailableEncounters(
+                        selectedPlace is { IsAllPlaces: false } chosen
+                            ? encounters.Where(encounter => chosen.Place.LocationIds.Contains(encounter.Location.LocationId)).ToArray()
+                            : encounters,
+                        culture),
                 _ => string.Empty
             });
         }
     }
 
-    // For example "Walking, Surfing" or "Walking (FireRed)", in the order the Area tab lists them.
-    private string FormatPlaceEncounters(SpeciesPlace place, int speciesId, CultureInfo culture) => string.Join(
-        UiText.ListSeparator,
-        (gameIndex?.GetLocations(speciesId) ?? [])
-            .Where(location => place.LocationIds.Contains(location.LocationId))
-            .Select(location => location.VersionNames.Count == 0
-                ? UiText.Get($"Encounter{location.Method}")
-                : string.Format(
-                    culture,
-                    UiText.PlaceEncounterVersionsFormat,
-                    UiText.Get($"Encounter{location.Method}"),
-                    string.Join(UiText.ListSeparator, location.VersionNames)))
-            .Distinct());
+    // For example "Walking, Surfing", "Walking (FireRed)", or, once the rates are loaded, "Walking (Night 85%)" and
+    // "Surfing (not now)", in the order the Area tab lists them.
+    private string FormatPlaceEncounters(SpeciesPlace place, int speciesId, CultureInfo culture)
+    {
+        if (gameIndex is not { } index)
+        {
+            return string.Empty;
+        }
+
+        var chances = chanceLoader?.Get(speciesId, index.Game, index.SaveGame);
+        var moment = GetCurrentMoment();
+        return string.Join(
+            UiText.ListSeparator,
+            index.GetLocations(speciesId)
+                .Where(location => place.LocationIds.Contains(location.LocationId))
+                .Select(location =>
+                {
+                    var details = new List<string>();
+                    if (location.VersionNames.Count > 0)
+                    {
+                        details.Add(string.Join(UiText.ListSeparator, location.VersionNames));
+                    }
+
+                    if (chances is not null
+                        && moment is not null
+                        && location.IsIn(index.SaveGame)
+                        && chances.ContainsKey((location.LocationId, location.Method)))
+                    {
+                        details.Add(EncounterClock.FindAvailable([location], chances, index.SaveGame, moment) is [var available]
+                            ? SpeciesLocationsViewModel.FormatChances(available.Chances, culture)
+                            : UiText.EncounterNotNow);
+                    }
+
+                    var method = UiText.Get($"Encounter{location.Method}");
+                    return details.Count == 0
+                        ? method
+                        : string.Format(culture, UiText.PlaceEncounterVersionsFormat, method, string.Join(UiText.PlanNoteSeparator, details));
+                })
+                .Distinct());
+    }
 
     private string FormatAcquisition(SpeciesAcquisition acquisition, CultureInfo culture)
     {
@@ -1947,6 +2017,30 @@ internal sealed class MainWindowViewModel : ObservableObject
                 .Select(row => (row.SpeciesId, GetRegionalForm(row.SpeciesId, index.Game)))
                 .ToList();
 
+    // The species whose rates the selected goal shows: every catchable now candidate, or the missing species of the chosen
+    // place with an encounter there that may have a rate.
+    private List<(int SpeciesId, RegionalForm? Form)> GetRateCandidates()
+    {
+        if (gameIndex is not { } index)
+        {
+            return [];
+        }
+
+        return selectedGoal?.Goal switch
+        {
+            SpeciesGoal.CatchableNow => GetCatchableNowCandidates(),
+            SpeciesGoal.Place when selectedPlace is { } place => place.MissingSpeciesIds
+                .Where(speciesId => index.GetLocations(speciesId).Any(location => place.Place.LocationIds.Contains(location.LocationId)
+                    && EncounterClock.CanHaveChances(location.Method)
+                    && location.IsIn(index.SaveGame)))
+                .Select(speciesId => (speciesId, GetRegionalForm(speciesId, index.Game)))
+                .ToList(),
+            _ => []
+        };
+    }
+
+    private bool IsClockGoalSelected => selectedGoal?.Goal is SpeciesGoal.CatchableNow or SpeciesGoal.Place;
+
     private EncounterMoment? GetCurrentMoment() =>
         gameIndex is { } index ? EncounterClock.At(timeProvider.GetLocalNow().DateTime, index.Game, index.SaveGame) : null;
 
@@ -1974,6 +2068,12 @@ internal sealed class MainWindowViewModel : ObservableObject
     // other places have the species now.
     private static string FormatAvailableEncounters(IReadOnlyList<AvailableEncounter> encounters, CultureInfo culture)
     {
+        // A species catchable now elsewhere has no encounter at the chosen place, and the list doesn't show it.
+        if (encounters.Count == 0)
+        {
+            return string.Empty;
+        }
+
         var best = encounters.OrderByDescending(encounter => encounter.BestPercent).First();
         var parts = new List<string>
         {
@@ -1990,41 +2090,41 @@ internal sealed class MainWindowViewModel : ObservableObject
         return string.Join(UiText.PlanNoteSeparator, parts);
     }
 
-    // Loads the missing rates while the goal is selected, and checks the clock each minute so that the list follows the
-    // game's time of day and season.
-    private void UpdateCatchableNow()
+    // Loads the missing rates while the Catchable now or Missing by place goal is selected, and checks the clock each
+    // minute so that the list follows the game's time of day and season.
+    private void UpdatePlannerClock()
     {
-        if (selectedGoal?.Goal != SpeciesGoal.CatchableNow || gameIndex is not { } index || chanceLoader is not { } loader)
+        if (!IsClockGoalSelected || gameIndex is not { } index || chanceLoader is not { } loader)
         {
-            catchableNowCancellation?.Cancel();
-            catchableNowCancellation?.Dispose();
-            catchableNowCancellation = null;
-            catchableNowProgress = null;
-            catchableNowTimer?.Dispose();
-            catchableNowTimer = null;
-            catchableNowMoment = null;
-            CatchableNowNote = string.Empty;
+            ratesCancellation?.Cancel();
+            ratesCancellation?.Dispose();
+            ratesCancellation = null;
+            ratesProgress = null;
+            clockTimer?.Dispose();
+            clockTimer = null;
+            clockMoment = null;
+            PlannerClockNote = string.Empty;
             return;
         }
 
-        catchableNowMoment = GetCurrentMoment();
-        catchableNowTimer ??= timeProvider.CreateTimer(
-            _ => Dispatcher.UIThread.Post(RefreshCatchableNow),
+        clockMoment = GetCurrentMoment();
+        clockTimer ??= timeProvider.CreateTimer(
+            _ => Dispatcher.UIThread.Post(RefreshPlannerClock),
             null,
             TimeSpan.FromMinutes(1),
             TimeSpan.FromMinutes(1));
-        var pending = GetCatchableNowCandidates().Where(item => !loader.IsKnown(item.SpeciesId, index.Game, index.SaveGame)).ToList();
-        if (pending.Count > 0 && catchableNowCancellation is null)
+        var pending = GetRateCandidates().Where(item => !loader.IsKnown(item.SpeciesId, index.Game, index.SaveGame)).ToList();
+        if (pending.Count > 0 && ratesCancellation is null)
         {
-            catchableNowCancellation = new CancellationTokenSource();
-            catchableNowProgress = (0, pending.Count);
-            CatchableNowLoaded = LoadCatchableNowAsync(loader, pending, index, catchableNowCancellation);
+            ratesCancellation = new CancellationTokenSource();
+            ratesProgress = (0, pending.Count);
+            PlannerRatesLoaded = LoadPlannerRatesAsync(loader, pending, index, ratesCancellation);
         }
 
-        UpdateCatchableNowNote(index, loader);
+        UpdatePlannerClockNote(index, loader);
     }
 
-    private async Task LoadCatchableNowAsync(
+    private async Task LoadPlannerRatesAsync(
         EncounterChanceLoader loader,
         IReadOnlyList<(int SpeciesId, RegionalForm? Form)> pending,
         SpeciesGameIndex index,
@@ -2040,10 +2140,10 @@ internal sealed class MainWindowViewModel : ObservableObject
                 index.SaveGame,
                 done =>
                 {
-                    if (ReferenceEquals(cancellation, catchableNowCancellation))
+                    if (ReferenceEquals(cancellation, ratesCancellation))
                     {
-                        catchableNowProgress = (done, pending.Count);
-                        UpdateCatchableNowNote(index, loader);
+                        ratesProgress = (done, pending.Count);
+                        UpdatePlannerClockNote(index, loader);
                     }
                 },
                 cancellation.Token);
@@ -2053,27 +2153,27 @@ internal sealed class MainWindowViewModel : ObservableObject
             return;
         }
 
-        if (!ReferenceEquals(cancellation, catchableNowCancellation))
+        if (!ReferenceEquals(cancellation, ratesCancellation))
         {
             return;
         }
 
-        catchableNowCancellation = null;
-        catchableNowProgress = null;
+        ratesCancellation = null;
+        ratesProgress = null;
         cancellation.Dispose();
         ApplySearch();
     }
 
-    private void UpdateCatchableNowNote(SpeciesGameIndex index, EncounterChanceLoader loader)
+    private void UpdatePlannerClockNote(SpeciesGameIndex index, EncounterChanceLoader loader)
     {
         var culture = CultureInfo.CurrentCulture;
         var parts = new List<string>();
-        if (catchableNowProgress is { } progress)
+        if (ratesProgress is { } progress)
         {
             parts.Add(string.Format(culture, UiText.CatchableNowLoadingFormat, progress.Done, progress.Total));
         }
 
-        if (catchableNowMoment is { } moment && new[] { moment.TimeOfDay, moment.Season }.OfType<EncounterCondition>().ToArray() is { Length: > 0 } now)
+        if (clockMoment is { } moment && new[] { moment.TimeOfDay, moment.Season }.OfType<EncounterCondition>().ToArray() is { Length: > 0 } now)
         {
             parts.Add(string.Format(
                 culture,
@@ -2085,21 +2185,22 @@ internal sealed class MainWindowViewModel : ObservableObject
             }
         }
 
-        var failed = GetCatchableNowCandidates().Count(item => loader.HasFailed(item.SpeciesId, index.Game, index.SaveGame));
+        var failed = GetRateCandidates().Count(item => loader.HasFailed(item.SpeciesId, index.Game, index.SaveGame));
         if (failed > 0)
         {
             parts.Add(string.Format(culture, UiText.CatchableNowFailedFormat, failed));
         }
 
-        CatchableNowNote = string.Join(" ", parts);
+        PlannerClockNote = string.Join(" ", parts);
     }
 
     /// <summary>
-    /// Checks the clock, and refreshes the Catchable now goal when the game's time of day, season, or weekday has changed.
+    /// Checks the clock, and refreshes the Catchable now and Missing by place goals when the game's time of day, season,
+    /// or weekday has changed.
     /// </summary>
-    internal void RefreshCatchableNow()
+    internal void RefreshPlannerClock()
     {
-        if (selectedGoal?.Goal == SpeciesGoal.CatchableNow && GetCurrentMoment() != catchableNowMoment)
+        if (IsClockGoalSelected && GetCurrentMoment() != clockMoment)
         {
             ApplySearch();
         }
@@ -2111,7 +2212,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         UpdateGoals();
         UpdatePlaces();
         UpdatePlannerHiddenNote();
-        UpdateCatchableNow();
+        UpdatePlannerClock();
         UpdatePlanNotes();
         var matches = SpeciesSearch.Filter(viewSpecies, new SpeciesListFilter(
             SearchText,

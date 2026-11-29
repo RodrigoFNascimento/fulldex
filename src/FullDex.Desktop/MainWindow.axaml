@@ -308,8 +308,8 @@
 					</Border>
 					<Border DockPanel.Dock="Top"
 							Classes="plannerNote"
-							IsVisible="{Binding HasCatchableNowNote}">
-						<TextBlock Text="{Binding CatchableNowNote}"
+							IsVisible="{Binding HasPlannerClockNote}">
+						<TextBlock Text="{Binding PlannerClockNote}"
 								   TextWrapping="Wrap" />
 					</Border>
 					<!-- The map repeats the Place drop-down for the mouse; keyboard users choose the place there. -->
@@ -323,7 +323,7 @@
 												 PlaceClicked="PlannerMap_OnPlaceClicked"
 												 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerMap}" />
 							<TextBlock Classes="stageCondition"
-									   Text="{x:Static resources:UiText.PlannerMapLegend}"
+									   Text="{Binding PlannerMapLegend}"
 									   TextWrapping="Wrap" />
 						</StackPanel>
 					</Border>

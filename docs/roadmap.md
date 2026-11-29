@@ -183,6 +183,9 @@ These items need a view across every species of the save's game.
 - [x] List the missing species in a location, color the region map by the number of missing species in each place, and select a place on the map to list its species.
 - [x] Filter the species list by move or by ability. See [UI design](ui-design.md#list-tools).
 - [x] Show which missing species can be caught now, using the computer's clock for time of day and season. The conditions come from PokéAPI, so this filter needs a connection. The Gold, Silver, and Crystal clock is the cartridge's own and may differ from the computer's, and the save doesn't record today's swarm species.
+- [x] Mark the encounter rate that applies at the computer's current time in the Area tab, for example "Night 30% (now)", using the clock rules of the Catchable now goal. The tab already loads the rates, so this needs no new requests.
+- [x] Add the rate that applies now to the lines of the Missing by place goal, for example "Walking · Night 85%", or say when a species doesn't appear at this time. Keep every missing species of the place listed, because the goal answers what is missing there at all. The goal works without a connection today, so the rates load in the background and the lines gain them when they arrive.
+- [x] Show the region map in the Catchable now goal, colored by the number of species catchable now in each place, and select a place on the map to list its species. Keep the Missing by place map colored by all missing species, so that its colors don't change with the time of day.
 
 ### Collection model
 

@@ -11,6 +11,21 @@ namespace FullDex.Desktop;
 internal sealed record MissingPlaceOption(SpeciesPlace Place, IReadOnlyList<int> MissingSpeciesIds, string Label)
 {
     /// <summary>
+    /// Gets a value indicating whether the option stands for every place, as the first option of the Catchable now goal.
+    /// </summary>
+    public bool IsAllPlaces => Place.LocationIds.Count == 0;
+
+    /// <summary>
+    /// Creates the option that stands for every place, which has no location of its own, so the map never marks it.
+    /// </summary>
+    /// <param name="name">The localized name, for example "All places".</param>
+    /// <param name="speciesIds">The species of every place, in ascending order.</param>
+    /// <param name="label">The localized label of the place drop-down.</param>
+    /// <returns>The option.</returns>
+    public static MissingPlaceOption AllPlaces(string name, IReadOnlyList<int> speciesIds, string label) =>
+        new(new SpeciesPlace(name, [], speciesIds), speciesIds, label);
+
+    /// <summary>
     /// Gets a comparer that treats two options as equal when they name the same place with the same missing species.
     /// </summary>
     public static IEqualityComparer<MissingPlaceOption> SameContent { get; } = EqualityComparer<MissingPlaceOption>.Create(

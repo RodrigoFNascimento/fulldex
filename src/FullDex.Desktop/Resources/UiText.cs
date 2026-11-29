@@ -635,6 +635,18 @@ public static class UiText
     /// <summary>Gets the completion goal option of the missing species listed by place, with a count placeholder.</summary>
     public static string GoalPlaceFormat => Get(nameof(GoalPlaceFormat));
 
+    /// <summary>Gets the format of an encounter chance that applies at the computer's current time, with a chance placeholder.</summary>
+    public static string ChanceNowFormat => Get(nameof(ChanceNowFormat));
+
+    /// <summary>Gets the plan note part saying that an encounter doesn't happen at the computer's current time.</summary>
+    public static string EncounterNotNow => Get(nameof(EncounterNotNow));
+
+    /// <summary>Gets the place drop-down option of the Catchable now goal that lists every place.</summary>
+    public static string AllPlaces => Get(nameof(AllPlaces));
+
+    /// <summary>Gets the legend of the catch planner's region map in the Catchable now goal.</summary>
+    public static string CatchableNowMapLegend => Get(nameof(CatchableNowMapLegend));
+
     /// <summary>Gets the completion goal option of the missing species catchable now, while their encounter rates load.</summary>
     public static string GoalCatchableNow => Get(nameof(GoalCatchableNow));
 

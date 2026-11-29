@@ -319,6 +319,10 @@
   <data name="GoalObtainableFormat" xml:space="preserve"><value>Obtainable in this save ({0})</value></data>
   <data name="GoalElsewhereFormat" xml:space="preserve"><value>From other games or events ({0})</value></data>
   <data name="GoalPlaceFormat" xml:space="preserve"><value>Missing by place ({0})</value></data>
+  <data name="ChanceNowFormat" xml:space="preserve"><value>{0} (now)</value></data>
+  <data name="EncounterNotNow" xml:space="preserve"><value>not now</value></data>
+  <data name="AllPlaces" xml:space="preserve"><value>All places</value></data>
+  <data name="CatchableNowMapLegend" xml:space="preserve"><value>Brighter places have more species catchable now. Choose one on the map or in the list of places.</value></data>
   <data name="GoalCatchableNow" xml:space="preserve"><value>Catchable now</value></data>
   <data name="GoalCatchableNowFormat" xml:space="preserve"><value>Catchable now ({0})</value></data>
   <data name="CatchableNowLoadingFormat" xml:space="preserve"><value>Loading encounter rates: {0} of {1} species.</value></data>

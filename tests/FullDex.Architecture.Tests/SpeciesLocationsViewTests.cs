@@ -103,6 +103,31 @@ public sealed class SpeciesLocationsViewTests
             text);
     }
 
+    /// <summary>Verifies that only the chance that depends on the clock and applies now is marked.</summary>
+    [Fact]
+    public void Chances_mark_the_one_that_applies_now()
+    {
+        // Arrange
+        EncounterChance[] chances =
+        [
+            new(10, 10, [EncounterCondition.Morning, EncounterCondition.Day]),
+            new(30, 30, [EncounterCondition.Night]),
+            new(5, 5, [EncounterCondition.PokeRadar])
+        ];
+        var night = new EncounterMoment(EncounterCondition.Night, null, DayOfWeek.Monday);
+
+        // Act
+        var text = SpeciesLocationsViewModel.FormatChances(chances, CultureInfo.InvariantCulture, night);
+
+        // Assert
+        var culture = CultureInfo.InvariantCulture;
+        var nightChance = string.Format(culture, UiText.ConditionChanceFormat, UiText.Get("EncounterConditionNight"), string.Format(culture, UiText.PercentFormat, 30));
+        var parts = text.Split(" · ");
+        Assert.Equal(string.Format(culture, UiText.ChanceNowFormat, nightChance), parts[1]);
+        Assert.DoesNotContain(string.Format(culture, UiText.ChanceNowFormat, string.Empty).Trim(), parts[0], StringComparison.Ordinal);
+        Assert.DoesNotContain(string.Format(culture, UiText.ChanceNowFormat, string.Empty).Trim(), parts[2], StringComparison.Ordinal);
+    }
+
     /// <summary>Verifies that a row shows the chance of its own area and method, and announces it.</summary>
     [Fact]
     public void Row_shows_chance_of_its_area_and_method()

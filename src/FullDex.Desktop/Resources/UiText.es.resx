@@ -319,6 +319,10 @@
   <data name="GoalObtainableFormat" xml:space="preserve"><value>Obtenibles en esta partida ({0})</value></data>
   <data name="GoalElsewhereFormat" xml:space="preserve"><value>De otros juegos o eventos ({0})</value></data>
   <data name="GoalPlaceFormat" xml:space="preserve"><value>Faltantes por lugar ({0})</value></data>
+  <data name="ChanceNowFormat" xml:space="preserve"><value>{0} (ahora)</value></data>
+  <data name="EncounterNotNow" xml:space="preserve"><value>ahora no</value></data>
+  <data name="AllPlaces" xml:space="preserve"><value>Todos los lugares</value></data>
+  <data name="CatchableNowMapLegend" xml:space="preserve"><value>Los lugares más brillantes tienen más especies capturables ahora. Elige uno en el mapa o en la lista de lugares.</value></data>
   <data name="GoalCatchableNow" xml:space="preserve"><value>Capturables ahora</value></data>
   <data name="GoalCatchableNowFormat" xml:space="preserve"><value>Capturables ahora ({0})</value></data>
   <data name="CatchableNowLoadingFormat" xml:space="preserve"><value>Cargando probabilidades de encuentro: {0} de {1} especies.</value></data>

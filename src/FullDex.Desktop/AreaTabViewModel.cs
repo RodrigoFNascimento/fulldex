@@ -28,6 +28,7 @@ internal sealed record SpeciesAreaSource(
 internal sealed class AreaTabViewModel : ObservableObject
 {
     private readonly IEncounterChanceProvider? encounterChanceProvider;
+    private readonly TimeProvider timeProvider;
     private readonly Dictionary<(int SpeciesId, GameFamily Game, SaveGame? SaveGame), IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>> loadedChances = [];
     private CancellationTokenSource? chanceCancellation;
     private SpeciesLocationsViewModel? locations;
@@ -36,9 +37,11 @@ internal sealed class AreaTabViewModel : ObservableObject
     /// Initializes a new instance of the <see cref="AreaTabViewModel"/> class.
     /// </summary>
     /// <param name="encounterChanceProvider">The provider of encounter chances, or <see langword="null"/> to show the areas without them.</param>
-    public AreaTabViewModel(IEncounterChanceProvider? encounterChanceProvider)
+    /// <param name="timeProvider">The clock that marks the chances that apply now, or <see langword="null"/> for the computer's clock.</param>
+    public AreaTabViewModel(IEncounterChanceProvider? encounterChanceProvider, TimeProvider? timeProvider = null)
     {
         this.encounterChanceProvider = encounterChanceProvider;
+        this.timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     /// <summary>
@@ -76,10 +79,11 @@ internal sealed class AreaTabViewModel : ObservableObject
         }
 
         var culture = CultureInfo.CurrentCulture;
+        var moment = EncounterClock.At(timeProvider.GetLocalNow().DateTime, source.Game, source.SaveGame);
         var key = (source.SpeciesId, source.Game, source.SaveGame);
         if (loadedChances.TryGetValue(key, out var known) || encounterChanceProvider is null || source.Locations.Count == 0)
         {
-            Locations = SpeciesLocationsViewModel.FromLocations(source.Locations, culture, source.RegionMap, known);
+            Locations = SpeciesLocationsViewModel.FromLocations(source.Locations, culture, source.RegionMap, known, moment);
             return true;
         }
 
@@ -105,7 +109,7 @@ internal sealed class AreaTabViewModel : ObservableObject
             }
 
             loadedChances[key] = chances;
-            Locations = SpeciesLocationsViewModel.FromLocations(source.Locations, culture, source.RegionMap, chances);
+            Locations = SpeciesLocationsViewModel.FromLocations(source.Locations, culture, source.RegionMap, chances, moment);
             return true;
         }
         catch (EncounterChanceUnavailableException)
