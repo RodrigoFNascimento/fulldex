@@ -67,6 +67,7 @@ docs: update development guide
 - Use NSubstitute when a test requires a mock or substitute. Do not hand-roll mocks for ordinary interface collaboration.
 - Keep architecture tests in `FullDex.Architecture.Tests` and update them when a dependency-boundary change is deliberate.
 - Prefer synthetic byte arrays for parser tests and keep real save files outside the repository.
+- Configure every return value of a substituted `ISpeciesGameDataProvider` before calling `MainWindowViewModel.ShowProgress`. Showing a save starts a background task that reads the provider for every species, so a value configured afterward races with that task.
 
 ## Adding a feature
 
@@ -77,6 +78,8 @@ docs: update development guide
 5. Keep UI code focused on presentation and interaction.
 6. Update documentation when the supported scope changes.
 7. Mark the completed planned feature in [the roadmap](roadmap.md) and keep its checkbox state accurate.
+
+To measure the cost of reading reference data before choosing a design, such as reading one value for every species of each game, write a throwaway console project outside the repository that references `src/FullDex.Infrastructure/FullDex.Infrastructure.csproj`, and run it with `dotnet run -c Release`. Time a first and a second pass over the data: the first pass includes loading the PKHeX.Core tables and can take about twice as long. Record the numbers in the roadmap item or the architecture guide, not the project.
 
 ## Parser fixture policy
 
