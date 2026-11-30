@@ -24,7 +24,7 @@ Adapt for the desktop:
 - Put the progress readout, the save button, and the settings button in the top bar, as described in [Top bar](#top-bar). Put the Pokédex view, the search box, the state buttons, the filters, the sort order, and the more actions menu in a toolbar above the list, as described in [List tools](#list-tools), and the status messages in a status line below it. The title tab stays at the left, and the top bar's other groups keep to the right and wrap onto a second row when the window is too narrow for one, instead of being clipped, as at the 760-pixel minimum.
 - Use the platform's default sans-serif font everywhere. Don't use a pixel font.
 - Support mouse hover and keyboard navigation in the list.
-- Show the number, name, sprite, and seen/caught state for every species, and the Pokédex entry for caught species. Don't show footprints, cries, or forms. Area maps are FullDex's own schematic drawings, not the games' artwork.
+- Show the number, name, sprite, and seen/caught state for every species, and the Pokédex entry for caught species. Don't show footprints or cries. Forms aren't shown yet; [Forms](#forms) records how they will be. Area maps are FullDex's own schematic drawings, not the games' artwork.
 
 ## Decisions
 
@@ -49,6 +49,7 @@ Adapt for the desktop:
 | The type filter matches only species whose types the detail panel shows, and sorting by type puts the others last. | Types are part of the Pokédex entry, so a filter must not reveal them for a species the player hasn't caught. Turn on "Show all species data" to filter every named species. |
 | A completion goal limits the list to the species it needs, and combines with the search and the other filters. Names follow the list, so a needed species the player hasn't seen stays `?????`. | A goal answers what to catch next without a separate screen, and never reveals more than the list. |
 | Catch planner suggestions show a species only as much as its detail panel does: the name as the list shows it, and where or how to get it only when the Area tab would show it. Species the options hide are counted, not placed. | A planner that names or places a species the player hasn't seen would spoil more than the list. See [Catch planner](#catch-planner). |
+| Forms appear inside their species: the list keeps one row per species, with a count of the forms seen and a Forms tab. A form is seen or not seen, never caught, and only the forms the save's game records and that last outside battle are shown. See [Forms](#forms). | One row per species keeps every count, filter, and goal working as it does, and matches the Alolan forms. The saves record forms as seen only, so showing a form as caught would claim more than the save knows. |
 | Display options are remembered between launches, and a missing or unreadable preferences file falls back to the defaults without an error. | A preference is a convenience, so failing to read or save it shouldn't interrupt the user. See [Preferences](#preferences). |
 
 ## Keyboard navigation
@@ -304,6 +305,19 @@ When a caught species is selected, or any species whose name is shown while "Sho
 - The entry downloads after the selection stays on a species for a moment, so moving through the list with the keyboard doesn't send a request per row. While it loads, the description box says so. If it can't be loaded, the card shows placeholders and the box explains why.
 
 `PokeApiSpeciesDetailsProvider` in `src/FullDex.Infrastructure` retrieves and caches the entries. The desktop depends only on the `ISpeciesDetailsProvider` port.
+
+## Forms
+
+This section records the design for [tracking forms](roadmap.md#collection-model), which isn't built yet. It replaces the earlier decision not to show forms.
+
+- The list keeps one row per species, as it does for [Alolan forms](#decisions). A species whose forms the save records shows how many of them are seen next to its name, for example "14/28 forms", and the detail panel adds a Forms tab that lists each form with the seen or not-seen marker. Species stay identified by their number, and the seen forms are extra data on the species' progress.
+- A form is seen or not seen. The saves record which forms were seen, but record caught only for the whole species, so a form is never shown as caught. Once FullDex reads the boxes and party, a form also shows whether the player owns one now.
+- Only the forms the save's game records are shown, and a species whose forms the game doesn't record has no count and no Forms tab:
+  - Red, Blue, Yellow, Gold, Silver, and Crystal record no forms. Ruby, Sapphire, Emerald, FireRed, and LeafGreen record only the first Unown and Spinda seen, so they show no forms either.
+  - Diamond and Pearl record the forms of Unown, Deoxys, Burmy, Wormadam, Shellos, and Gastrodon. Platinum adds Rotom, Giratina, and Shaymin, and HeartGold and SoulSilver also add Pichu.
+  - Black, White, Black 2, White 2, and the Nintendo 3DS games record the forms of every species that has them.
+- Only forms a Pokémon keeps outside battle count, such as Unown's letters, Burmy's cloaks, Deoxys's and Rotom's forms, Vivillon's patterns, and Oricorio's styles. Mega Evolutions, Primal Reversion, and other forms that last only for a battle are left out, and so are differences between male and female Pokémon, which aren't forms.
+- A species hidden as `?????` shows no form count and no Forms tab, so forms never reveal more than the list.
 
 ## Species reference data
 

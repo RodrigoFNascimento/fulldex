@@ -203,6 +203,6 @@ These items need a view across every species of the save's game.
 
 These items extend what FullDex reads from a save. Build them after the [interface redesign](#interface-redesign), which gives the living-dex view and the collection of saves their screens.
 
-- [ ] Track forms, such as Unown letters, Deoxys forms, and Burmy cloaks. This reverses the [UI design](ui-design.md#direction) decision not to show forms, so record the new decision first.
+- [ ] Track forms, such as Unown letters, Deoxys forms, and Burmy cloaks, as decided in [UI design](ui-design.md#forms): one row per species with a count of the forms seen and a Forms tab, for the forms the save's game records. Extend the parser port with the seen forms of each species.
 - [ ] Read the boxes and party, and add a living-dex view of the species the player owns now, breeding suggestions, and evolution suggestions based on owned Pokémon. Extend the parser port with the stored Pokémon, and build synthetic fixtures with Pokémon in their boxes.
 - [ ] Load several saves at once, show one combined National Pokédex, and show which of the player's games has each missing species. `MainWindowViewModel` is built around one save, so add an application-level model of a collection of saves first.
