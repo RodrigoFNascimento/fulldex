@@ -46,6 +46,18 @@ internal sealed class SegmentedBar : Control
         AvaloniaProperty.Register<SegmentedBar, IBrush?>(nameof(Fill));
 
     /// <summary>
+    /// Defines the <see cref="SecondaryValue"/> property.
+    /// </summary>
+    public static readonly StyledProperty<double> SecondaryValueProperty =
+        AvaloniaProperty.Register<SegmentedBar, double>(nameof(SecondaryValue));
+
+    /// <summary>
+    /// Defines the <see cref="SecondaryFill"/> property.
+    /// </summary>
+    public static readonly StyledProperty<IBrush?> SecondaryFillProperty =
+        AvaloniaProperty.Register<SegmentedBar, IBrush?>(nameof(SecondaryFill));
+
+    /// <summary>
     /// Defines the <see cref="Track"/> property.
     /// </summary>
     public static readonly StyledProperty<IBrush?> TrackProperty =
@@ -54,7 +66,15 @@ internal sealed class SegmentedBar : Control
     static SegmentedBar()
     {
         AffectsRender<SegmentedBar>(
-            ValueProperty, MaximumProperty, SegmentCountProperty, SegmentGapProperty, MaxSegmentWidthProperty, FillProperty, TrackProperty);
+            ValueProperty,
+            MaximumProperty,
+            SegmentCountProperty,
+            SegmentGapProperty,
+            MaxSegmentWidthProperty,
+            FillProperty,
+            SecondaryValueProperty,
+            SecondaryFillProperty,
+            TrackProperty);
     }
 
     /// <summary>
@@ -112,6 +132,25 @@ internal sealed class SegmentedBar : Control
     }
 
     /// <summary>
+    /// Gets or sets a second value, drawn in <see cref="SecondaryFill"/> after the segments of <see cref="Value"/>,
+    /// such as the seen species after the caught ones.
+    /// </summary>
+    public double SecondaryValue
+    {
+        get => GetValue(SecondaryValueProperty);
+        set => SetValue(SecondaryValueProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the brush of the segments of <see cref="SecondaryValue"/>.
+    /// </summary>
+    public IBrush? SecondaryFill
+    {
+        get => GetValue(SecondaryFillProperty);
+        set => SetValue(SecondaryFillProperty, value);
+    }
+
+    /// <summary>
     /// Gets or sets the brush of the empty segments.
     /// </summary>
     public IBrush? Track
@@ -151,9 +190,11 @@ internal sealed class SegmentedBar : Control
         var width = Math.Floor((Bounds.Width - (gap * (count - 1))) / count);
         width = Math.Clamp(width, 1, Math.Max(1, MaxSegmentWidth));
         var filled = FilledSegments(Value, Maximum, count);
+        var secondary = Math.Max(filled, FilledSegments(Value + SecondaryValue, Maximum, count));
         for (var index = 0; index < count; index++)
         {
-            if ((index < filled ? Fill : Track) is { } brush)
+            var segmentBrush = index < filled ? Fill : index < secondary ? SecondaryFill : Track;
+            if (segmentBrush is { } brush)
             {
                 context.FillRectangle(brush, new Rect(index * (width + gap), 0, width, Bounds.Height));
             }

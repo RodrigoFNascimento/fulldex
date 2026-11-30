@@ -18,6 +18,24 @@ internal sealed record SpeciesListOption<T>(T Value, string Label)
 }
 
 /// <summary>
+/// Identifies a filter that the list toolbar adds as a removable chip.
+/// </summary>
+internal enum SpeciesFilterChip
+{
+    /// <summary>The type the listed species must have.</summary>
+    Type,
+
+    /// <summary>The generation that introduced the listed species.</summary>
+    Generation,
+
+    /// <summary>The move the listed species must learn.</summary>
+    Move,
+
+    /// <summary>The ability the listed species must be able to have.</summary>
+    Ability
+}
+
+/// <summary>
 /// Identifies the order of the species list.
 /// </summary>
 internal enum SpeciesSortOrder

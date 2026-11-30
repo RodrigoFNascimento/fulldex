@@ -71,188 +71,252 @@
 					<TextBlock Classes="titleText"
 							   Text="{x:Static resources:UiText.AppTitle}" />
 				</Grid>
-				<!-- The groups wrap onto more rows when the window is too narrow, instead of being clipped. -->
-				<WrapPanel Margin="0,6,16,6"
-						   VerticalAlignment="Center">
-					<StackPanel Classes="barGroup"
+				<!-- The readout, the save button, and the settings button keep to the right, and wrap onto a second row
+				     when the window is too narrow for one, instead of being clipped. -->
+				<WrapPanel ItemsAlignment="End"
+						   VerticalAlignment="Center"
+						   Margin="0,6,12,6">
+					<StackPanel Classes="barGroup progressReadout"
 								Orientation="Horizontal"
-								IsVisible="{Binding HasProgress}">
-						<TextBlock Text="{Binding PlatformText}"
-								   VerticalAlignment="Center" />
-					</StackPanel>
-					<Panel Classes="barGroup"
-						   IsVisible="{Binding HasProgress}">
-						<ListBox Classes="filters"
-								 IsVisible="{Binding HasRegionalPokedex}"
-								 ItemsSource="{Binding PokedexViews}"
-								 SelectedItem="{Binding SelectedPokedexView}"
-								 automation:AutomationProperties.Name="{x:Static resources:UiText.PokedexView}">
-							<ListBox.ItemsPanel>
-								<ItemsPanelTemplate>
-									<StackPanel Orientation="Horizontal" Spacing="6" />
-								</ItemsPanelTemplate>
-							</ListBox.ItemsPanel>
-							<ListBox.ItemTemplate>
-								<DataTemplate x:DataType="local:PokedexViewOption">
-									<TextBlock Text="{Binding Label}" FontSize="13" />
-								</DataTemplate>
-							</ListBox.ItemTemplate>
-						</ListBox>
-					</Panel>
-					<ComboBox Classes="listTool barGroup"
-							  IsVisible="{Binding HasGameChoices}"
-							  ItemsSource="{Binding GameChoices}"
-							  SelectedItem="{Binding SelectedGameChoice}"
-							  automation:AutomationProperties.Name="{x:Static resources:UiText.GameChoice}" />
-					<StackPanel Classes="barGroup"
-								Orientation="Horizontal"
-								Spacing="10"
-								IsVisible="{Binding HasProgress}">
-						<Border Classes="chip">
-							<StackPanel Orientation="Horizontal" Spacing="8">
-								<TextBlock Text="{x:Static resources:UiText.Seen}" />
-								<TextBlock Text="{Binding SeenSummary}" FontWeight="SemiBold" />
-								<Border Classes="change"
-										IsVisible="{Binding HasSeenChange}">
-									<TextBlock Text="{Binding SeenChangeText}" />
-								</Border>
-							</StackPanel>
-						</Border>
-						<Border Classes="chip">
-							<StackPanel Orientation="Horizontal" Spacing="8">
-								<TextBlock Text="{x:Static resources:UiText.Caught}" />
-								<TextBlock Text="{Binding CaughtSummary}" FontWeight="SemiBold" />
-								<Border Classes="change"
-										IsVisible="{Binding HasCaughtChange}">
-									<TextBlock Text="{Binding CaughtChangeText}" />
-								</Border>
-							</StackPanel>
-						</Border>
-						<TextBlock Text="{Binding CompletionSummary}"
-								   FontWeight="SemiBold"
-								   Margin="4,0" />
-					</StackPanel>
-					<Panel Classes="barGroup">
-						<SplitButton x:Name="SelectFileSplitButton"
-									 Classes="barButton"
-									 Content="{x:Static resources:UiText.SelectSaveFile}"
-									 IsVisible="{Binding RecentSaves.HasSaves}"
-									 automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFileOrRecent}"
-									 Click="SelectFileButton_OnClick">
-							<SplitButton.Flyout>
-								<MenuFlyout Placement="BottomEdgeAlignedRight" />
-							</SplitButton.Flyout>
-						</SplitButton>
-						<Button Classes="barButton"
-								Content="{x:Static resources:UiText.SelectSaveFile}"
-								IsVisible="{Binding !RecentSaves.HasSaves}"
-								automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFile}"
-								Click="SelectFileButton_OnClick" />
-					</Panel>
-					<!-- The settings menu is a flyout rather than a menu, so its options can be switches with an explanation. -->
-					<Button x:Name="SettingsButton"
-							Classes="barButton settings barGroup"
-							automation:AutomationProperties.Name="{x:Static resources:UiText.SettingsMenu}">
+								Spacing="14"
+								IsVisible="{Binding HasProgress}"
+								automation:AutomationProperties.Name="{Binding ProgressAccessibleName}">
 						<StackPanel Orientation="Horizontal"
-									Spacing="8">
-							<!-- A pixel icon of three sliders, drawn with straight lines on a 16-pixel grid. -->
-							<Path Classes="settingsIcon"
-								  Width="16"
-								  Height="16"
-								  VerticalAlignment="Center"
-								  Data="M0,2 H16 V4 H0 Z M10,0 H13 V6 H10 Z M0,7 H16 V9 H0 Z M3,5 H6 V11 H3 Z M0,12 H16 V14 H0 Z M8,10 H11 V16 H8 Z" />
-							<TextBlock Text="{x:Static resources:UiText.Settings}"
-									   FontSize="13" />
+									Spacing="7">
+							<!-- The caught marker's pixel Poké Ball, on its 10-pixel grid at 2x. -->
+							<Viewbox Width="20"
+									 Height="20"
+									 Stretch="Fill"
+									 VerticalAlignment="Center">
+								<Canvas Width="10"
+										Height="10">
+									<Path Classes="ballOutline"
+										  Data="M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z" />
+									<Path Classes="ballRed"
+										  Data="M3,1 H7 V2 H8 V3 H9 V4 H1 V3 H2 V2 H3 Z" />
+									<Path Classes="ballWhite"
+										  Data="M4,4 H6 V5 H4 Z M1,5 H4 V6 H1 Z M6,5 H9 V6 H6 Z M1,6 H9 V7 H8 V8 H7 V9 H3 V8 H2 V7 H1 Z" />
+								</Canvas>
+							</Viewbox>
+							<TextBlock Classes="countValue"
+									   Text="{Binding CaughtCount}" />
+							<TextBlock Classes="countLabel"
+									   Text="{x:Static resources:UiText.CaughtCountLabel}" />
+							<Border Classes="change"
+									IsVisible="{Binding HasCaughtChange}">
+								<TextBlock Text="{Binding CaughtChangeText}" />
+							</Border>
+						</StackPanel>
+						<StackPanel Orientation="Horizontal"
+									Spacing="7">
+							<Viewbox Width="20"
+									 Height="20"
+									 Stretch="Fill"
+									 VerticalAlignment="Center">
+								<Canvas Width="10"
+										Height="10">
+									<Path Classes="shellSeenMarker"
+										  Data="M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z" />
+								</Canvas>
+							</Viewbox>
+							<TextBlock Classes="countValue"
+									   Text="{Binding SeenCount}" />
+							<TextBlock Classes="countLabel"
+									   Text="{x:Static resources:UiText.SeenCountLabel}" />
+							<Border Classes="change"
+									IsVisible="{Binding HasSeenChange}">
+								<TextBlock Text="{Binding SeenChangeText}" />
+							</Border>
+						</StackPanel>
+						<!-- Caught segments in gold, then seen segments, like a game's HP bar. -->
+						<local:SegmentedBar Width="178"
+											Height="14"
+											VerticalAlignment="Center"
+											SegmentCount="20"
+											MaxSegmentWidth="7"
+											Maximum="{Binding ViewTotal}"
+											Value="{Binding CaughtCount}"
+											SecondaryValue="{Binding SeenOnlyCount}"
+											Fill="{DynamicResource PokedexOnInkGoldBrush}"
+											SecondaryFill="{DynamicResource PokedexOnShellSeenBrush}"
+											Track="{DynamicResource PokedexShellButtonBrush}" />
+						<StackPanel Orientation="Horizontal"
+									Spacing="5">
+							<TextBlock Classes="completion"
+									   Text="{Binding CompletionText}" />
+							<TextBlock Classes="countLabel"
+									   Text="{Binding CompletionTotalText}" />
+						</StackPanel>
+					</StackPanel>
+					<!-- The save button shows the open save, and its menu holds the path, the game choice, the recent saves,
+					     and Open another save. -->
+					<Button x:Name="SaveButton"
+							Classes="shellButton save barGroup"
+							IsVisible="{Binding HasSaveButton}"
+							automation:AutomationProperties.Name="{Binding SaveButtonAccessibleName}">
+						<StackPanel Orientation="Horizontal"
+									Spacing="12">
+							<StackPanel VerticalAlignment="Center"
+										IsVisible="{Binding HasProgress}">
+								<TextBlock Classes="saveTitle"
+										   Text="{Binding SaveTitle}" />
+								<TextBlock Classes="saveDetail"
+										   Text="{Binding SaveDetail}" />
+							</StackPanel>
+							<TextBlock Classes="saveTitle"
+									   IsVisible="{Binding !HasProgress}"
+									   Text="{x:Static resources:UiText.OpenSaveMenu}" />
+							<!-- A pixel chevron on a 10 by 6 grid. -->
+							<Viewbox Width="10"
+									 Height="6"
+									 Stretch="Fill"
+									 VerticalAlignment="Center">
+								<Path Classes="shellIcon"
+									  Data="M0,0 H10 V2 H8 V4 H6 V6 H4 V4 H2 V2 H0 Z" />
+							</Viewbox>
 						</StackPanel>
 						<Button.Flyout>
 							<Flyout Placement="BottomEdgeAlignedRight"
-									FlyoutPresenterClasses="settingsMenu"
+									FlyoutPresenterClasses="menu"
+									Opened="SaveFlyout_OnOpened">
+								<StackPanel x:Name="SaveMenuPanel"
+											Width="320"
+											KeyDown="SaveMenu_OnKeyDown">
+									<Border Classes="menuSection"
+											IsVisible="{Binding HasProgress}">
+										<StackPanel Spacing="6">
+											<TextBlock Classes="menuTitle"
+													   Text="{Binding SaveTitle}" />
+											<TextBlock Classes="menuHint"
+													   Text="{Binding SaveDetail}" />
+											<TextBlock Classes="menuHint"
+													   IsVisible="{Binding HasSavePath}"
+													   Text="{Binding SavePath}" />
+										</StackPanel>
+									</Border>
+									<Border Classes="menuSection divided"
+											IsVisible="{Binding HasGameChoices}">
+										<StackPanel Spacing="6">
+											<TextBlock Classes="menuHeading"
+													   Text="{x:Static resources:UiText.GameChoice}" />
+											<ListBox x:Name="GameChoiceList"
+													 Classes="segmented"
+													 ItemsSource="{Binding GameChoices}"
+													 SelectedItem="{Binding SelectedGameChoice}"
+													 automation:AutomationProperties.Name="{x:Static resources:UiText.GameChoice}">
+												<ListBox.ItemsPanel>
+													<ItemsPanelTemplate>
+														<WrapPanel ItemSpacing="3"
+																   LineSpacing="3" />
+													</ItemsPanelTemplate>
+												</ListBox.ItemsPanel>
+											</ListBox>
+											<TextBlock Classes="menuHint"
+													   Text="{x:Static resources:UiText.GameChoiceHint}" />
+										</StackPanel>
+									</Border>
+									<Border Classes="menuSection"
+											Classes.divided="{Binding HasProgress}"
+											IsVisible="{Binding HasOtherRecentSaves}">
+										<StackPanel Spacing="6">
+											<TextBlock Classes="menuHeading"
+													   Text="{x:Static resources:UiText.RecentSavesHeading}" />
+											<ItemsControl ItemsSource="{Binding OtherRecentSaves}">
+												<ItemsControl.ItemTemplate>
+													<DataTemplate x:DataType="local:RecentSaveViewModel">
+														<Button Classes="menuItem"
+																automation:AutomationProperties.Name="{Binding Label}"
+																Click="RecentSaveButton_OnClick">
+															<StackPanel>
+																<TextBlock Text="{Binding FileName}" />
+																<TextBlock Classes="menuHint"
+																		   Text="{Binding Folder}" />
+															</StackPanel>
+														</Button>
+													</DataTemplate>
+												</ItemsControl.ItemTemplate>
+											</ItemsControl>
+										</StackPanel>
+									</Border>
+									<Border Classes="menuSection divided">
+										<StackPanel Spacing="6">
+											<Button Classes="menuItem"
+													automation:AutomationProperties.Name="{x:Static resources:UiText.OpenAnotherSave}"
+													Click="OpenAnotherSaveButton_OnClick">
+												<DockPanel>
+													<TextBlock DockPanel.Dock="Right"
+															   Classes="menuHint"
+															   Text="{x:Static local:MainWindowViewModel.OpenSaveShortcutHint}" />
+													<TextBlock FontWeight="SemiBold"
+															   Text="{x:Static resources:UiText.OpenAnotherSave}" />
+												</DockPanel>
+											</Button>
+										</StackPanel>
+									</Border>
+								</StackPanel>
+							</Flyout>
+						</Button.Flyout>
+					</Button>
+					<!-- The settings menu is a flyout rather than a menu, so its options can be switches with an explanation. -->
+					<Button x:Name="SettingsButton"
+							Classes="shellButton settings barGroup"
+							automation:AutomationProperties.Name="{x:Static resources:UiText.SettingsMenu}">
+						<!-- A pixel icon of three sliders, drawn with straight lines on a 16-pixel grid. -->
+						<Path Classes="shellIcon"
+							  Width="16"
+							  Height="16"
+							  VerticalAlignment="Center"
+							  Data="M0,2 H16 V4 H0 Z M10,0 H13 V6 H10 Z M0,7 H16 V9 H0 Z M3,5 H6 V11 H3 Z M0,12 H16 V14 H0 Z M8,10 H11 V16 H8 Z" />
+						<Button.Flyout>
+							<Flyout Placement="BottomEdgeAlignedRight"
+									FlyoutPresenterClasses="menu"
 									Opened="SettingsFlyout_OnOpened">
-								<StackPanel Spacing="8"
+								<StackPanel Width="320"
 											KeyDown="SettingsMenu_OnKeyDown">
-									<TextBlock Classes="settingsHeading"
-											   Text="{x:Static resources:UiText.Theme}" />
-									<ListBox x:Name="ThemeList"
-											 Classes="filters"
-											 HorizontalAlignment="Left"
-											 FontSize="13"
-											 ItemsSource="{Binding Themes}"
-											 SelectedItem="{Binding SelectedTheme}"
-											 automation:AutomationProperties.Name="{x:Static resources:UiText.Theme}">
-										<ListBox.ItemsPanel>
-											<ItemsPanelTemplate>
-												<StackPanel Orientation="Horizontal" Spacing="6" />
-											</ItemsPanelTemplate>
-										</ListBox.ItemsPanel>
-									</ListBox>
-									<TextBlock Classes="settingsHeading"
-											   Text="{x:Static resources:UiText.SpoilerOptions}"
-											   Margin="0,8,0,0" />
-									<StackPanel>
-										<ToggleSwitch IsChecked="{Binding ShowUnseenSpecies}"
-													  Content="{x:Static resources:UiText.ShowUnseenSpecies}"
-													  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowUnseenSpecies}" />
-										<TextBlock Classes="settingsHint"
-												   Text="{x:Static resources:UiText.ShowUnseenSpeciesHint}" />
-									</StackPanel>
-									<StackPanel>
-										<ToggleSwitch IsChecked="{Binding ShowAllSpeciesData}"
-													  Content="{x:Static resources:UiText.ShowAllSpeciesData}"
-													  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowAllSpeciesData}" />
-										<TextBlock Classes="settingsHint"
-												   Text="{x:Static resources:UiText.ShowAllSpeciesDataHint}" />
-									</StackPanel>
+									<Border Classes="menuSection">
+										<StackPanel Spacing="6">
+											<TextBlock Classes="menuHeading"
+													   Text="{x:Static resources:UiText.Theme}" />
+											<ListBox x:Name="ThemeList"
+													 Classes="segmented"
+													 HorizontalAlignment="Left"
+													 ItemsSource="{Binding Themes}"
+													 SelectedItem="{Binding SelectedTheme}"
+													 automation:AutomationProperties.Name="{x:Static resources:UiText.Theme}">
+												<ListBox.ItemsPanel>
+													<ItemsPanelTemplate>
+														<StackPanel Orientation="Horizontal" Spacing="3" />
+													</ItemsPanelTemplate>
+												</ListBox.ItemsPanel>
+											</ListBox>
+										</StackPanel>
+									</Border>
+									<Border Classes="menuSection divided">
+										<StackPanel Spacing="6">
+											<TextBlock Classes="menuHeading"
+													   Text="{x:Static resources:UiText.SpoilerOptions}" />
+											<StackPanel>
+												<ToggleSwitch IsChecked="{Binding ShowUnseenSpecies}"
+															  Content="{x:Static resources:UiText.ShowUnseenSpecies}"
+															  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowUnseenSpecies}" />
+												<TextBlock Classes="menuHint"
+														   Text="{x:Static resources:UiText.ShowUnseenSpeciesHint}" />
+											</StackPanel>
+											<StackPanel>
+												<ToggleSwitch IsChecked="{Binding ShowAllSpeciesData}"
+															  Content="{x:Static resources:UiText.ShowAllSpeciesData}"
+															  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowAllSpeciesData}" />
+												<TextBlock Classes="menuHint"
+														   Text="{x:Static resources:UiText.ShowAllSpeciesDataHint}" />
+											</StackPanel>
+										</StackPanel>
+									</Border>
 								</StackPanel>
 							</Flyout>
 						</Button.Flyout>
 					</Button>
 				</WrapPanel>
 			</DockPanel>
-		</Border>
-
-		<Border DockPanel.Dock="Bottom"
-				Classes="bar"
-				Padding="16,6">
-			<Grid ColumnDefinitions="Auto,Auto,Auto,*">
-				<TextBox x:Name="SearchBox"
-						 Grid.Column="0"
-						 Classes="search"
-						 IsVisible="{Binding HasProgress}"
-						 Text="{Binding SearchText}"
-						 Watermark="{x:Static resources:UiText.SearchSpecies}"
-						 automation:AutomationProperties.Name="{x:Static resources:UiText.SearchSpecies}"
-						 KeyDown="SearchBox_OnKeyDown" />
-				<ListBox Grid.Column="1"
-						 Classes="filters"
-						 IsVisible="{Binding HasProgress}"
-						 ItemsSource="{Binding StateFilters}"
-						 SelectedItem="{Binding SelectedStateFilter}"
-						 Margin="12,0,0,0"
-						 automation:AutomationProperties.Name="{x:Static resources:UiText.StateFilter}">
-					<ListBox.ItemsPanel>
-						<ItemsPanelTemplate>
-							<StackPanel Orientation="Horizontal" Spacing="6" />
-						</ItemsPanelTemplate>
-					</ListBox.ItemsPanel>
-					<ListBox.ItemTemplate>
-						<DataTemplate x:DataType="local:SpeciesStateFilterOption">
-							<TextBlock Text="{Binding Label}" FontSize="13" />
-						</DataTemplate>
-					</ListBox.ItemTemplate>
-				</ListBox>
-				<Button Grid.Column="2"
-						Classes="barButton"
-						IsVisible="{Binding HasProgress}"
-						Content="{x:Static resources:UiText.ExportMissing}"
-						automation:AutomationProperties.Name="{x:Static resources:UiText.ExportMissing}"
-						Margin="12,0,0,0"
-						Click="ExportMissingButton_OnClick" />
-				<TextBlock Grid.Column="3"
-						   Text="{Binding StatusMessage}"
-						   FontSize="13"
-						   Margin="16,0,0,0"
-						   TextTrimming="CharacterEllipsis" />
-			</Grid>
 		</Border>
 
 		<Border DockPanel.Dock="Top"
@@ -307,6 +371,10 @@
 								   TextWrapping="Wrap"
 								   MaxWidth="220" />
 					</StackPanel>
+					<!-- Until a save is open, the list's status line isn't shown, so the card says what happened. -->
+					<TextBlock Classes="hint"
+							   Text="{Binding StatusMessage}"
+							   TextWrapping="Wrap" />
 					<StackPanel Spacing="6"
 								Margin="0,8,0,0"
 								IsVisible="{Binding FoundSaves.HasSaves}">
@@ -337,44 +405,220 @@
 			<!-- The screens sit inside the red shell, with shell-colored gaps around and between them. -->
 			<Grid IsVisible="{Binding HasProgress}"
 				  ColumnDefinitions="5*,7*"
-				  Margin="10,4,10,0">
+				  Margin="10,4,10,10">
 				<!-- The species list comes before the detail panel so that Tab reaches it right after the search bar. -->
 				<Border Grid.Column="1"
 						Classes="screen">
 					<DockPanel>
+						<!-- The status line replaces the bottom bar. It's docked first so the list fills the space above it. -->
+						<Border DockPanel.Dock="Bottom"
+								Classes="statusLine">
+							<DockPanel>
+								<Border DockPanel.Dock="Left"
+										Classes="statusMark" />
+								<TextBlock DockPanel.Dock="Right"
+										   Classes="statusNote"
+										   IsVisible="{Binding IsWatchingSave}"
+										   Text="{x:Static resources:UiText.WatchingSave}" />
+								<TextBlock Text="{Binding StatusMessage}"
+										   TextTrimming="CharacterEllipsis" />
+							</DockPanel>
+						</Border>
+						<!-- The toolbar wraps onto more rows when the list column is narrow. -->
 						<WrapPanel DockPanel.Dock="Top"
-								   Classes="listTools"
-								   IsVisible="{Binding HasListTools}">
+								   Classes="toolbar">
 							<ComboBox Classes="listTool"
-									  IsVisible="{Binding HasTypeFilter}"
-									  ItemsSource="{Binding TypeFilters}"
-									  SelectedItem="{Binding SelectedTypeFilter}"
-									  automation:AutomationProperties.Name="{x:Static resources:UiText.TypeFilter}" />
-							<ComboBox Classes="listTool"
-									  IsVisible="{Binding HasGenerationFilter}"
-									  ItemsSource="{Binding GenerationFilters}"
-									  SelectedItem="{Binding SelectedGenerationFilter}"
-									  automation:AutomationProperties.Name="{x:Static resources:UiText.GenerationFilter}" />
+									  IsVisible="{Binding HasRegionalPokedex}"
+									  ItemsSource="{Binding PokedexViews}"
+									  SelectedItem="{Binding SelectedPokedexView}"
+									  automation:AutomationProperties.Name="{x:Static resources:UiText.PokedexView}">
+								<ComboBox.ItemTemplate>
+									<DataTemplate x:DataType="local:PokedexViewOption">
+										<TextBlock Text="{Binding Label}" />
+									</DataTemplate>
+								</ComboBox.ItemTemplate>
+							</ComboBox>
+							<TextBox x:Name="SearchBox"
+									 Classes="search"
+									 Text="{Binding SearchText}"
+									 Watermark="{x:Static resources:UiText.SearchSpecies}"
+									 automation:AutomationProperties.Name="{x:Static resources:UiText.SearchSpecies}"
+									 KeyDown="SearchBox_OnKeyDown">
+								<TextBox.InnerLeftContent>
+									<!-- A magnifier is round, so it's a smooth vector icon rather than a pixel one. -->
+									<Path Classes="searchIcon"
+										  Width="14"
+										  Height="14"
+										  Stretch="Uniform"
+										  Margin="10,0,0,0"
+										  VerticalAlignment="Center"
+										  Data="M6,1 A5,5 0 1 1 5.99,1 Z M9.6,9.6 L14,14" />
+								</TextBox.InnerLeftContent>
+								<TextBox.InnerRightContent>
+									<Border Classes="shortcutHint">
+										<TextBlock Text="{x:Static local:MainWindowViewModel.SearchShortcutHint}" />
+									</Border>
+								</TextBox.InnerRightContent>
+							</TextBox>
+							<ListBox Classes="segmented"
+									 ItemsSource="{Binding StateFilters}"
+									 SelectedItem="{Binding SelectedStateFilter}"
+									 automation:AutomationProperties.Name="{x:Static resources:UiText.StateFilter}">
+								<ListBox.ItemsPanel>
+									<ItemsPanelTemplate>
+										<StackPanel Orientation="Horizontal" Spacing="3" />
+									</ItemsPanelTemplate>
+								</ListBox.ItemsPanel>
+								<ListBox.ItemTemplate>
+									<DataTemplate x:DataType="local:SpeciesStateFilterOption">
+										<TextBlock Text="{Binding Label}" />
+									</DataTemplate>
+								</ListBox.ItemTemplate>
+							</ListBox>
+							<!-- Filter adds a chip for each filter, whose drop-down chooses the value. -->
+							<Button x:Name="AddFilterButton"
+									Classes="addFilter"
+									IsVisible="{Binding CanAddFilter}"
+									automation:AutomationProperties.Name="{x:Static resources:UiText.AddFilterAccessible}">
+								<Panel>
+									<Rectangle Classes="dashedOutline" />
+									<TextBlock Text="{x:Static resources:UiText.AddFilter}" />
+								</Panel>
+								<Button.Flyout>
+									<MenuFlyout Placement="BottomEdgeAlignedLeft">
+										<MenuItem Header="{x:Static resources:UiText.FilterTypeOption}"
+												  IsVisible="{Binding CanAddTypeFilter}"
+												  Tag="{x:Static local:SpeciesFilterChip.Type}"
+												  Click="AddFilterItem_OnClick" />
+										<MenuItem Header="{x:Static resources:UiText.FilterGenerationOption}"
+												  IsVisible="{Binding CanAddGenerationFilter}"
+												  Tag="{x:Static local:SpeciesFilterChip.Generation}"
+												  Click="AddFilterItem_OnClick" />
+										<MenuItem Header="{x:Static resources:UiText.FilterMoveOption}"
+												  IsVisible="{Binding CanAddMoveFilter}"
+												  Tag="{x:Static local:SpeciesFilterChip.Move}"
+												  Click="AddFilterItem_OnClick" />
+										<MenuItem Header="{x:Static resources:UiText.FilterAbilityOption}"
+												  IsVisible="{Binding CanAddAbilityFilter}"
+												  Tag="{x:Static local:SpeciesFilterChip.Ability}"
+												  Click="AddFilterItem_OnClick" />
+									</MenuFlyout>
+								</Button.Flyout>
+							</Button>
+							<Border Classes="chip"
+									IsVisible="{Binding ShowsTypeChip}">
+								<StackPanel Orientation="Horizontal">
+									<ComboBox x:Name="TypeChipPicker"
+											  Classes="chipPicker"
+											  ItemsSource="{Binding TypeFilters}"
+											  SelectedItem="{Binding SelectedTypeFilter}"
+											  automation:AutomationProperties.Name="{x:Static resources:UiText.TypeFilter}" />
+									<Button Classes="chipRemove"
+											Tag="{x:Static local:SpeciesFilterChip.Type}"
+											Click="RemoveFilterButton_OnClick"
+											automation:AutomationProperties.Name="{x:Static resources:UiText.RemoveTypeFilter}">
+										<Path Classes="removeIcon"
+											  Width="8"
+											  Height="8"
+											  Data="M0,0 L8,8 M8,0 L0,8" />
+									</Button>
+								</StackPanel>
+							</Border>
+							<Border Classes="chip"
+									IsVisible="{Binding ShowsGenerationChip}">
+								<StackPanel Orientation="Horizontal">
+									<ComboBox x:Name="GenerationChipPicker"
+											  Classes="chipPicker"
+											  ItemsSource="{Binding GenerationFilters}"
+											  SelectedItem="{Binding SelectedGenerationFilter}"
+											  automation:AutomationProperties.Name="{x:Static resources:UiText.GenerationFilter}" />
+									<Button Classes="chipRemove"
+											Tag="{x:Static local:SpeciesFilterChip.Generation}"
+											Click="RemoveFilterButton_OnClick"
+											automation:AutomationProperties.Name="{x:Static resources:UiText.RemoveGenerationFilter}">
+										<Path Classes="removeIcon"
+											  Width="8"
+											  Height="8"
+											  Data="M0,0 L8,8 M8,0 L0,8" />
+									</Button>
+								</StackPanel>
+							</Border>
 							<!-- Typing a move or ability name jumps to it, because the game can have hundreds. -->
-							<ComboBox Classes="listTool"
-									  IsVisible="{Binding HasMoveFilter}"
-									  IsTextSearchEnabled="True"
-									  ItemsSource="{Binding MoveFilters}"
-									  SelectedItem="{Binding SelectedMoveFilter}"
-									  automation:AutomationProperties.Name="{x:Static resources:UiText.MoveFilter}" />
-							<ComboBox Classes="listTool"
-									  IsVisible="{Binding HasAbilityFilter}"
-									  IsTextSearchEnabled="True"
-									  ItemsSource="{Binding AbilityFilters}"
-									  SelectedItem="{Binding SelectedAbilityFilter}"
-									  automation:AutomationProperties.Name="{x:Static resources:UiText.AbilityFilter}" />
+							<Border Classes="chip"
+									IsVisible="{Binding ShowsMoveChip}">
+								<StackPanel Orientation="Horizontal">
+									<ComboBox x:Name="MoveChipPicker"
+											  Classes="chipPicker"
+											  IsTextSearchEnabled="True"
+											  ItemsSource="{Binding MoveFilters}"
+											  SelectedItem="{Binding SelectedMoveFilter}"
+											  automation:AutomationProperties.Name="{x:Static resources:UiText.MoveFilter}" />
+									<Button Classes="chipRemove"
+											Tag="{x:Static local:SpeciesFilterChip.Move}"
+											Click="RemoveFilterButton_OnClick"
+											automation:AutomationProperties.Name="{x:Static resources:UiText.RemoveMoveFilter}">
+										<Path Classes="removeIcon"
+											  Width="8"
+											  Height="8"
+											  Data="M0,0 L8,8 M8,0 L0,8" />
+									</Button>
+								</StackPanel>
+							</Border>
+							<Border Classes="chip"
+									IsVisible="{Binding ShowsAbilityChip}">
+								<StackPanel Orientation="Horizontal">
+									<ComboBox x:Name="AbilityChipPicker"
+											  Classes="chipPicker"
+											  IsTextSearchEnabled="True"
+											  ItemsSource="{Binding AbilityFilters}"
+											  SelectedItem="{Binding SelectedAbilityFilter}"
+											  automation:AutomationProperties.Name="{x:Static resources:UiText.AbilityFilter}" />
+									<Button Classes="chipRemove"
+											Tag="{x:Static local:SpeciesFilterChip.Ability}"
+											Click="RemoveFilterButton_OnClick"
+											automation:AutomationProperties.Name="{x:Static resources:UiText.RemoveAbilityFilter}">
+										<Path Classes="removeIcon"
+											  Width="8"
+											  Height="8"
+											  Data="M0,0 L8,8 M8,0 L0,8" />
+									</Button>
+								</StackPanel>
+							</Border>
+							<!-- Sorting changes the order, not which species are listed, so it's a drop-down after the filters. -->
 							<ComboBox Classes="listTool"
 									  IsVisible="{Binding HasSortOrders}"
 									  ItemsSource="{Binding SortOrders}"
 									  SelectedItem="{Binding SelectedSortOrder}"
 									  automation:AutomationProperties.Name="{x:Static resources:UiText.SortOrder}" />
+							<Button Classes="toolIcon"
+									automation:AutomationProperties.Name="{x:Static resources:UiText.MoreActions}">
+								<!-- Three pixel dots on a 14 by 2 grid. -->
+								<Viewbox Width="14"
+										 Height="2"
+										 Stretch="Fill">
+									<Path Classes="toolIconGlyph"
+										  Data="M0,0 H2 V2 H0 Z M6,0 H8 V2 H6 Z M12,0 H14 V2 H12 Z" />
+								</Viewbox>
+								<Button.Flyout>
+									<MenuFlyout Placement="BottomEdgeAlignedRight">
+										<MenuItem Click="ExportMissingButton_OnClick">
+											<MenuItem.Header>
+												<StackPanel>
+													<TextBlock Text="{x:Static resources:UiText.ExportMissing}" />
+													<TextBlock Classes="menuItemHint"
+															   Text="{x:Static resources:UiText.ExportMissingHint}" />
+												</StackPanel>
+											</MenuItem.Header>
+										</MenuItem>
+									</MenuFlyout>
+								</Button.Flyout>
+							</Button>
+						</WrapPanel>
+						<!-- The completion goals stay here until the Planner screen takes them over. -->
+						<WrapPanel DockPanel.Dock="Top"
+								   Classes="listTools"
+								   IsVisible="{Binding HasGoals}">
 							<ComboBox Classes="listTool"
-									  IsVisible="{Binding HasGoals}"
 									  ItemsSource="{Binding Goals}"
 									  SelectedItem="{Binding SelectedGoal}"
 									  automation:AutomationProperties.Name="{x:Static resources:UiText.CompletionGoal}" />

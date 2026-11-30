@@ -30,7 +30,8 @@ public sealed class SaveReloadTests
         Assert.Same(ivysaur, viewModel.SelectedSpecies);
         Assert.Equal([false, true, false], viewModel.Species.Select(row => row.IsNewlyCaught));
         Assert.Equal(SpeciesProgressState.Seen, viewModel.Species[2].ProgressState);
-        Assert.Equal("2 / 3", viewModel.CaughtSummary);
+        Assert.Equal(2, viewModel.CaughtCount);
+        Assert.Equal(3, viewModel.ViewTotal);
         Assert.Contains(UiText.NewlyCaught, ivysaur.AccessibleName, StringComparison.Ordinal);
     }
 

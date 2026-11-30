@@ -133,8 +133,9 @@ public sealed class RegionalPokedexViewTests
         // Assert
         Assert.Equal([4, 2], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
         Assert.Equal(["000", "001"], viewModel.VisibleSpecies.Select(row => row.NumberText));
-        Assert.Equal("1 / 2", viewModel.CaughtSummary);
-        Assert.Equal("2 / 2", viewModel.SeenSummary);
+        Assert.Equal(1, viewModel.CaughtCount);
+        Assert.Equal(2, viewModel.SeenCount);
+        Assert.Equal(2, viewModel.ViewTotal);
     }
 
     /// <summary>Verifies that a number search matches the regional number in the regional view.</summary>

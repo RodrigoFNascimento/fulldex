@@ -46,10 +46,15 @@ internal sealed class MainWindowViewModel : ObservableObject
     private CancellationTokenSource? gameIndexCancellation;
     private string statusMessage = UiText.InitialStatus;
     private bool hasProgress;
-    private string platformText = string.Empty;
-    private string seenSummary = string.Empty;
-    private string caughtSummary = string.Empty;
-    private string completionSummary = string.Empty;
+    private string saveTitle = string.Empty;
+    private string saveDetail = string.Empty;
+    private string? savePath;
+    private IReadOnlyList<RecentSaveViewModel> otherRecentSaves = [];
+    private bool isWatchingSave;
+    private int caughtCount;
+    private int seenCount;
+    private int viewTotal;
+    private string completionText = string.Empty;
     private string diagnosticSummary = string.Empty;
     private IReadOnlyList<SpeciesStateViewModel> species = [];
     private IReadOnlyList<SpeciesStateViewModel> viewSpecies = [];
@@ -81,6 +86,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private IReadOnlyList<SpeciesListOption<SpeciesSortOrder>> sortOrders = [new(SpeciesSortOrder.Number, UiText.SortByNumber)];
     private SpeciesListOption<SpeciesSortOrder>? selectedSortOrder;
     private IReadOnlyList<SpeciesGoalOption> goals = [new(SpeciesGoal.None, null, UiText.GoalNone)];
+    private readonly HashSet<SpeciesFilterChip> addedFilters = [];
     private SpeciesGoalOption? selectedGoal;
     private IReadOnlyList<MissingPlaceOption> missingPlaces = [];
     private MissingPlaceOption? selectedPlace;
@@ -153,6 +159,15 @@ internal sealed class MainWindowViewModel : ObservableObject
         ];
         selectedTheme = Themes.FirstOrDefault(option => option.Value == preferences.Theme) ?? Themes[0];
         RecentSaves = new RecentSavesViewModel(preferences.RecentSaves, SavePreferences);
+        UpdateOtherRecentSaves();
+        RecentSaves.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(RecentSavesViewModel.Saves))
+            {
+                UpdateOtherRecentSaves();
+                OnPropertyChanged(nameof(HasSaveButton));
+            }
+        };
         chosenGames = new Dictionary<string, SaveGame>(preferences.SaveGames, StringComparer.Ordinal);
         selectedTypeFilter = typeFilters[0];
         selectedGenerationFilter = generationFilters[0];
@@ -173,7 +188,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref typeFilters, value))
             {
                 OnPropertyChanged(nameof(HasTypeFilter));
-                OnPropertyChanged(nameof(HasListTools));
+                NotifyFilterChips();
             }
         }
     }
@@ -209,7 +224,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref generationFilters, value))
             {
                 OnPropertyChanged(nameof(HasGenerationFilter));
-                OnPropertyChanged(nameof(HasListTools));
+                NotifyFilterChips();
             }
         }
     }
@@ -246,7 +261,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref moveFilters, value))
             {
                 OnPropertyChanged(nameof(HasMoveFilter));
-                OnPropertyChanged(nameof(HasListTools));
+                NotifyFilterChips();
             }
         }
     }
@@ -283,7 +298,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref abilityFilters, value))
             {
                 OnPropertyChanged(nameof(HasAbilityFilter));
-                OnPropertyChanged(nameof(HasListTools));
+                NotifyFilterChips();
             }
         }
     }
@@ -319,7 +334,6 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref sortOrders, value))
             {
                 OnPropertyChanged(nameof(HasSortOrders));
-                OnPropertyChanged(nameof(HasListTools));
             }
         }
     }
@@ -356,7 +370,6 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref goals, value))
             {
                 OnPropertyChanged(nameof(HasGoals));
-                OnPropertyChanged(nameof(HasListTools));
             }
         }
     }
@@ -367,9 +380,102 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool HasGoals => Goals.Count > 1;
 
     /// <summary>
-    /// Gets a value indicating whether the row of list filters above the species list has anything to show.
+    /// Gets a value indicating whether the type filter shows as a chip in the list toolbar.
     /// </summary>
-    public bool HasListTools => HasTypeFilter || HasGenerationFilter || HasMoveFilter || HasAbilityFilter || HasSortOrders || HasGoals;
+    public bool ShowsTypeChip => HasTypeFilter && addedFilters.Contains(SpeciesFilterChip.Type);
+
+    /// <summary>
+    /// Gets a value indicating whether the generation filter shows as a chip in the list toolbar.
+    /// </summary>
+    public bool ShowsGenerationChip => HasGenerationFilter && addedFilters.Contains(SpeciesFilterChip.Generation);
+
+    /// <summary>
+    /// Gets a value indicating whether the move filter shows as a chip in the list toolbar.
+    /// </summary>
+    public bool ShowsMoveChip => HasMoveFilter && addedFilters.Contains(SpeciesFilterChip.Move);
+
+    /// <summary>
+    /// Gets a value indicating whether the ability filter shows as a chip in the list toolbar.
+    /// </summary>
+    public bool ShowsAbilityChip => HasAbilityFilter && addedFilters.Contains(SpeciesFilterChip.Ability);
+
+    /// <summary>
+    /// Gets a value indicating whether the Filter menu offers the type filter.
+    /// </summary>
+    public bool CanAddTypeFilter => HasTypeFilter && !ShowsTypeChip;
+
+    /// <summary>
+    /// Gets a value indicating whether the Filter menu offers the generation filter.
+    /// </summary>
+    public bool CanAddGenerationFilter => HasGenerationFilter && !ShowsGenerationChip;
+
+    /// <summary>
+    /// Gets a value indicating whether the Filter menu offers the move filter.
+    /// </summary>
+    public bool CanAddMoveFilter => HasMoveFilter && !ShowsMoveChip;
+
+    /// <summary>
+    /// Gets a value indicating whether the Filter menu offers the ability filter.
+    /// </summary>
+    public bool CanAddAbilityFilter => HasAbilityFilter && !ShowsAbilityChip;
+
+    /// <summary>
+    /// Gets a value indicating whether the Filter button has a filter to add.
+    /// </summary>
+    public bool CanAddFilter => CanAddTypeFilter || CanAddGenerationFilter || CanAddMoveFilter || CanAddAbilityFilter;
+
+    /// <summary>
+    /// Shows a filter as a chip in the list toolbar, where its drop-down chooses the value.
+    /// </summary>
+    /// <param name="filter">The filter to add.</param>
+    public void AddFilter(SpeciesFilterChip filter)
+    {
+        if (addedFilters.Add(filter))
+        {
+            NotifyFilterChips();
+        }
+    }
+
+    /// <summary>
+    /// Removes a filter's chip and stops filtering the list by it.
+    /// </summary>
+    /// <param name="filter">The filter to remove.</param>
+    public void RemoveFilter(SpeciesFilterChip filter)
+    {
+        switch (filter)
+        {
+            case SpeciesFilterChip.Type:
+                SelectedTypeFilter = TypeFilters[0];
+                break;
+            case SpeciesFilterChip.Generation:
+                SelectedGenerationFilter = GenerationFilters[0];
+                break;
+            case SpeciesFilterChip.Move:
+                SelectedMoveFilter = MoveFilters[0];
+                break;
+            case SpeciesFilterChip.Ability:
+                SelectedAbilityFilter = AbilityFilters[0];
+                break;
+        }
+
+        if (addedFilters.Remove(filter))
+        {
+            NotifyFilterChips();
+        }
+    }
+
+    private void NotifyFilterChips()
+    {
+        OnPropertyChanged(nameof(ShowsTypeChip));
+        OnPropertyChanged(nameof(ShowsGenerationChip));
+        OnPropertyChanged(nameof(ShowsMoveChip));
+        OnPropertyChanged(nameof(ShowsAbilityChip));
+        OnPropertyChanged(nameof(CanAddTypeFilter));
+        OnPropertyChanged(nameof(CanAddGenerationFilter));
+        OnPropertyChanged(nameof(CanAddMoveFilter));
+        OnPropertyChanged(nameof(CanAddAbilityFilter));
+        OnPropertyChanged(nameof(CanAddFilter));
+    }
 
     /// <summary>
     /// Gets or sets the completion goal that limits the species list.
@@ -584,6 +690,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref hasProgress, value))
             {
                 OnPropertyChanged(nameof(HasNoMatches));
+                OnPropertyChanged(nameof(HasSaveButton));
+                OnPropertyChanged(nameof(SaveButtonAccessibleName));
             }
         }
     }
@@ -603,40 +711,189 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool HasDiagnostic => !string.IsNullOrEmpty(DiagnosticSummary);
 
     /// <summary>
-    /// Gets the platform of the loaded save file.
+    /// Gets the first line of the save button: the trainer's name, or a generic name when the save records none.
     /// </summary>
-    public string PlatformText
+    public string SaveTitle
     {
-        get => platformText;
-        private set => SetProperty(ref platformText, value);
+        get => saveTitle;
+        private set
+        {
+            if (SetProperty(ref saveTitle, value))
+            {
+                OnPropertyChanged(nameof(SaveButtonAccessibleName));
+            }
+        }
     }
 
     /// <summary>
-    /// Gets the seen progress summary.
+    /// Gets the second line of the save button: the game, or the platform when the game isn't known, and the trainer ID,
+    /// for example "FireRed or LeafGreen · ID 31415".
     /// </summary>
-    public string SeenSummary
+    public string SaveDetail
     {
-        get => seenSummary;
-        private set => SetProperty(ref seenSummary, value);
+        get => saveDetail;
+        private set
+        {
+            if (SetProperty(ref saveDetail, value))
+            {
+                OnPropertyChanged(nameof(SaveButtonAccessibleName));
+            }
+        }
     }
 
     /// <summary>
-    /// Gets the caught progress summary.
+    /// Gets the name a screen reader announces for the save button: what it shows, and that it opens the save menu.
     /// </summary>
-    public string CaughtSummary
+    public string SaveButtonAccessibleName => HasProgress
+        ? string.Format(CultureInfo.CurrentCulture, UiText.SaveButtonAccessibleFormat, SaveTitle, SaveDetail)
+        : UiText.OpenSaveMenu;
+
+    /// <summary>
+    /// Gets the local path of the open save, which the save menu shows, or <see langword="null"/> when it has none.
+    /// </summary>
+    public string? SavePath
     {
-        get => caughtSummary;
-        private set => SetProperty(ref caughtSummary, value);
+        get => savePath;
+        private set
+        {
+            if (SetProperty(ref savePath, value))
+            {
+                OnPropertyChanged(nameof(HasSavePath));
+                UpdateOtherRecentSaves();
+            }
+        }
     }
 
     /// <summary>
-    /// Gets the completion percentage summary.
+    /// Gets a value indicating whether the open save has a local path to show.
     /// </summary>
-    public string CompletionSummary
+    public bool HasSavePath => SavePath is not null;
+
+    /// <summary>
+    /// Gets the recent saves that the save menu offers: every remembered save except the open one, the latest first.
+    /// </summary>
+    public IReadOnlyList<RecentSaveViewModel> OtherRecentSaves
     {
-        get => completionSummary;
-        private set => SetProperty(ref completionSummary, value);
+        get => otherRecentSaves;
+        private set
+        {
+            if (SetProperty(ref otherRecentSaves, value))
+            {
+                OnPropertyChanged(nameof(HasOtherRecentSaves));
+            }
+        }
     }
+
+    /// <summary>
+    /// Gets a value indicating whether the save menu lists any recent save.
+    /// </summary>
+    public bool HasOtherRecentSaves => OtherRecentSaves.Count > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether the save button appears in the top bar: once a save is open, or while a recent
+    /// save can be opened from its menu.
+    /// </summary>
+    public bool HasSaveButton => HasProgress || RecentSaves.HasSaves;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether FullDex watches the open save's file for changes, which the status line says.
+    /// </summary>
+    public bool IsWatchingSave
+    {
+        get => isWatchingSave;
+        set => SetProperty(ref isWatchingSave, value);
+    }
+
+    /// <summary>
+    /// Gets the shortcut that focuses the search box, shown inside it: Cmd+F on macOS and Ctrl+F elsewhere.
+    /// </summary>
+    public static string SearchShortcutHint => OperatingSystem.IsMacOS() ? UiText.SearchShortcutMac : UiText.SearchShortcut;
+
+    /// <summary>
+    /// Gets the shortcut that opens the file picker, shown in the save menu: Cmd+O on macOS and Ctrl+O elsewhere.
+    /// </summary>
+    public static string OpenSaveShortcutHint => OperatingSystem.IsMacOS() ? UiText.OpenSaveShortcutMac : UiText.OpenSaveShortcut;
+
+    /// <summary>
+    /// Gets the number of caught species in the current Pokédex view.
+    /// </summary>
+    public int CaughtCount
+    {
+        get => caughtCount;
+        private set
+        {
+            if (SetProperty(ref caughtCount, value))
+            {
+                OnPropertyChanged(nameof(SeenOnlyCount));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the number of seen species in the current Pokédex view, caught species included.
+    /// </summary>
+    public int SeenCount
+    {
+        get => seenCount;
+        private set
+        {
+            if (SetProperty(ref seenCount, value))
+            {
+                OnPropertyChanged(nameof(SeenOnlyCount));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the number of species of the current view that are seen but not caught, which the progress bar shows after the caught ones.
+    /// </summary>
+    public int SeenOnlyCount => Math.Max(0, SeenCount - CaughtCount);
+
+    /// <summary>
+    /// Gets the number of species in the current Pokédex view.
+    /// </summary>
+    public int ViewTotal
+    {
+        get => viewTotal;
+        private set
+        {
+            if (SetProperty(ref viewTotal, value))
+            {
+                OnPropertyChanged(nameof(CompletionTotalText));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the share of caught species in the current view, for example "41%".
+    /// </summary>
+    public string CompletionText
+    {
+        get => completionText;
+        private set => SetProperty(ref completionText, value);
+    }
+
+    /// <summary>
+    /// Gets the size of the current view after the completion, for example "of 386".
+    /// </summary>
+    public string CompletionTotalText => string.Format(CultureInfo.CurrentCulture, UiText.CompletionTotalFormat, ViewTotal);
+
+    /// <summary>
+    /// Gets the progress readout as one sentence for a screen reader, for example "158 caught, 201 seen, 41% of 386".
+    /// </summary>
+    public string ProgressAccessibleName => string.Format(
+        CultureInfo.CurrentCulture,
+        UiText.ProgressAccessibleFormat,
+        CaughtCount,
+        SeenCount,
+        CompletionText,
+        ViewTotal);
+
+    /// <summary>
+    /// Records the local path of the save that was just opened, or <see langword="null"/> when the platform gave none.
+    /// </summary>
+    /// <param name="path">The save's local path.</param>
+    public void SetSavePath(string? path) => SavePath = path;
 
     /// <summary>
     /// Gets the per-species progress rows.
@@ -1040,7 +1297,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         UpdateGameChoices(result);
         SetDiagnosticSummary(string.Empty);
         HasProgress = true;
-        PlatformText = string.Format(UiText.PlatformPokedexFormat, PlatformDisplayNames.Get(result.Kind));
+        UpdateSaveButton(result);
         var rows = CreateSpeciesRows(progress, speciesNameProvider, speciesId => GetRegionalForm(speciesId, result.Family));
         if (result.Family is { } rowFamily && gameDataProvider is not null)
         {
@@ -1550,9 +1807,11 @@ internal sealed class MainWindowViewModel : ObservableObject
         var total = viewSpecies.Count;
         var seen = viewSpecies.Count(row => !row.IsNotSeen);
         var caught = viewSpecies.Count(row => row.IsCaught);
-        SeenSummary = $"{seen} / {total}";
-        CaughtSummary = $"{caught} / {total}";
-        CompletionSummary = string.Format(UiText.CaughtProgressFormat, FormatPercentage(caught, total));
+        CaughtCount = caught;
+        SeenCount = seen;
+        ViewTotal = total;
+        CompletionText = FormatPercentage(caught, total);
+        OnPropertyChanged(nameof(ProgressAccessibleName));
         UpdateSessionChanges();
         UpdateGoals();
     }
@@ -1593,6 +1852,8 @@ internal sealed class MainWindowViewModel : ObservableObject
         selectedSortOrder = SortOrders[0];
         selectedGoal = Goals[0];
         selectedPlace = null;
+        addedFilters.Clear();
+        NotifyFilterChips();
         OnPropertyChanged(nameof(SelectedTypeFilter));
         OnPropertyChanged(nameof(SelectedGenerationFilter));
         OnPropertyChanged(nameof(SelectedMoveFilter));
@@ -1705,6 +1966,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         rewards = save.Family is { } family ? PokedexRewards.For(family, saveSingleGame) : [];
+        UpdateSaveButton(save);
         FindReadyEvolutions();
         BuildGameIndex();
         UpdateSummaries();
@@ -1713,6 +1975,34 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     private static string GetGameName(SaveGame game) => UiText.Get($"Game{game}");
+
+    private void UpdateSaveButton(SaveFileReadResult save)
+    {
+        var culture = CultureInfo.CurrentCulture;
+        var game = saveSingleGame is { } single
+            ? GetGameName(single)
+            : save.Family?.GetGames() is { Count: > 0 } games
+                ? FormatGames(games, culture)
+                : PlatformDisplayNames.Get(save.Kind);
+        SaveTitle = save.Identity is { TrainerName.Length: > 0 } named ? named.TrainerName : UiText.UnnamedSave;
+        SaveDetail = save.Identity is { } identity
+            ? string.Format(culture, UiText.SaveDetailFormat, game, FormatTrainerId(identity, culture))
+            : game;
+    }
+
+    // Generation VII games show a six-digit ID made from the full ID; earlier games show the visible 16-bit ID.
+    private static string FormatTrainerId(SaveIdentity identity, CultureInfo culture) =>
+        identity.Family?.GetGeneration() >= 7
+            ? (identity.TrainerId % 1_000_000).ToString("D6", culture)
+            : (identity.TrainerId & 0xFFFF).ToString("D5", culture);
+
+    private void UpdateOtherRecentSaves()
+    {
+        var comparer = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+        OtherRecentSaves = RecentSaves.Saves
+            .Where(save => SavePath is not { } path || !comparer.Equals(save.Path, path))
+            .ToArray();
+    }
 
     private void FindReadyEvolutions()
     {

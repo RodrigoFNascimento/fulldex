@@ -23,9 +23,6 @@ public static class UiText
     /// <summary>Gets the save-file selection action.</summary>
     public static string SelectSaveFile => Get(nameof(SelectSaveFile));
 
-    /// <summary>Gets the accessible name of the button that selects a save file or opens a recent one.</summary>
-    public static string SelectSaveFileOrRecent => Get(nameof(SelectSaveFileOrRecent));
-
     /// <summary>Gets the recent saves menu item format, with file name and folder placeholders.</summary>
     public static string RecentSaveFormat => Get(nameof(RecentSaveFormat));
 
@@ -371,9 +368,6 @@ public static class UiText
     /// <summary>Gets the name shown when the save-file platform is unknown.</summary>
     public static string PlatformUnknown => Get(nameof(PlatformUnknown));
 
-    /// <summary>Gets the top-bar Pokédex title format, with a platform name placeholder.</summary>
-    public static string PlatformPokedexFormat => Get(nameof(PlatformPokedexFormat));
-
     /// <summary>Gets the accessible name of the national and regional Pokédex selector.</summary>
     public static string PokedexView => Get(nameof(PokedexView));
 
@@ -523,9 +517,6 @@ public static class UiText
 
     /// <summary>Gets the reading-file status format.</summary>
     public static string ReadingFileFormat => Get(nameof(ReadingFileFormat));
-
-    /// <summary>Gets the caught progress format.</summary>
-    public static string CaughtProgressFormat => Get(nameof(CaughtProgressFormat));
 
     /// <summary>Gets the species name format.</summary>
     public static string SpeciesNameFormat => Get(nameof(SpeciesNameFormat));
@@ -757,6 +748,90 @@ public static class UiText
 
     /// <summary>Gets the one-line explanation of the option that shows the data of species that aren't caught.</summary>
     public static string ShowAllSpeciesDataHint => Get(nameof(ShowAllSpeciesDataHint));
+
+    /// <summary>Gets the save button's first line for a save that records no trainer name.</summary>
+    public static string UnnamedSave => Get(nameof(UnnamedSave));
+
+    /// <summary>Gets the save button's second line, with game and trainer ID placeholders.</summary>
+    public static string SaveDetailFormat => Get(nameof(SaveDetailFormat));
+
+    /// <summary>Gets the accessible name of the save button, with the trainer and the game and ID placeholders.</summary>
+    public static string SaveButtonAccessibleFormat => Get(nameof(SaveButtonAccessibleFormat));
+
+    /// <summary>Gets the save button's text and accessible name while no save is open.</summary>
+    public static string OpenSaveMenu => Get(nameof(OpenSaveMenu));
+
+    /// <summary>Gets the heading of the recent saves in the save menu.</summary>
+    public static string RecentSavesHeading => Get(nameof(RecentSavesHeading));
+
+    /// <summary>Gets the explanation of the game choice in the save menu.</summary>
+    public static string GameChoiceHint => Get(nameof(GameChoiceHint));
+
+    /// <summary>Gets the save menu item that opens the file picker.</summary>
+    public static string OpenAnotherSave => Get(nameof(OpenAnotherSave));
+
+    /// <summary>Gets the shortcut shown next to Open another save, outside macOS.</summary>
+    public static string OpenSaveShortcut => Get(nameof(OpenSaveShortcut));
+
+    /// <summary>Gets the shortcut shown next to Open another save on macOS.</summary>
+    public static string OpenSaveShortcutMac => Get(nameof(OpenSaveShortcutMac));
+
+    /// <summary>Gets the shortcut shown in the search box, outside macOS.</summary>
+    public static string SearchShortcut => Get(nameof(SearchShortcut));
+
+    /// <summary>Gets the shortcut shown in the search box on macOS.</summary>
+    public static string SearchShortcutMac => Get(nameof(SearchShortcutMac));
+
+    /// <summary>Gets the label after the caught count in the progress readout.</summary>
+    public static string CaughtCountLabel => Get(nameof(CaughtCountLabel));
+
+    /// <summary>Gets the label after the seen count in the progress readout.</summary>
+    public static string SeenCountLabel => Get(nameof(SeenCountLabel));
+
+    /// <summary>Gets the text after the completion percentage, with a placeholder for the size of the view.</summary>
+    public static string CompletionTotalFormat => Get(nameof(CompletionTotalFormat));
+
+    /// <summary>Gets the progress readout's accessible name, with caught, seen, completion, and total placeholders.</summary>
+    public static string ProgressAccessibleFormat => Get(nameof(ProgressAccessibleFormat));
+
+    /// <summary>Gets the text of the button that adds a filter chip.</summary>
+    public static string AddFilter => Get(nameof(AddFilter));
+
+    /// <summary>Gets the accessible name of the button that adds a filter chip.</summary>
+    public static string AddFilterAccessible => Get(nameof(AddFilterAccessible));
+
+    /// <summary>Gets the Filter menu item that adds the type filter.</summary>
+    public static string FilterTypeOption => Get(nameof(FilterTypeOption));
+
+    /// <summary>Gets the Filter menu item that adds the generation filter.</summary>
+    public static string FilterGenerationOption => Get(nameof(FilterGenerationOption));
+
+    /// <summary>Gets the Filter menu item that adds the move filter.</summary>
+    public static string FilterMoveOption => Get(nameof(FilterMoveOption));
+
+    /// <summary>Gets the Filter menu item that adds the ability filter.</summary>
+    public static string FilterAbilityOption => Get(nameof(FilterAbilityOption));
+
+    /// <summary>Gets the accessible name of the type chip's remove button.</summary>
+    public static string RemoveTypeFilter => Get(nameof(RemoveTypeFilter));
+
+    /// <summary>Gets the accessible name of the generation chip's remove button.</summary>
+    public static string RemoveGenerationFilter => Get(nameof(RemoveGenerationFilter));
+
+    /// <summary>Gets the accessible name of the move chip's remove button.</summary>
+    public static string RemoveMoveFilter => Get(nameof(RemoveMoveFilter));
+
+    /// <summary>Gets the accessible name of the ability chip's remove button.</summary>
+    public static string RemoveAbilityFilter => Get(nameof(RemoveAbilityFilter));
+
+    /// <summary>Gets the accessible name of the list toolbar's more actions button.</summary>
+    public static string MoreActions => Get(nameof(MoreActions));
+
+    /// <summary>Gets the explanation below the Export missing species menu item.</summary>
+    public static string ExportMissingHint => Get(nameof(ExportMissingHint));
+
+    /// <summary>Gets the status line's note while the open save is watched for changes.</summary>
+    public static string WatchingSave => Get(nameof(WatchingSave));
 
     /// <summary>Gets a localized resource value for the current UI culture.</summary>
     /// <param name="key">The resource key.</param>

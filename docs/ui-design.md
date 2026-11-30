@@ -10,7 +10,7 @@ An approved [redesign](#redesign) replaces this look with a pixel-art device: a 
 
 Keep from the game:
 
-- A red shell around the screens: the window background, the top and bottom bars, and the gaps between the panels, which are flat Screen-colored panels with rounded corners. The "FullDex" title sits on a black tab that runs the full height of the top bar and ends in a slant.
+- A red shell around the screens: the window background, the top bar, and the gaps between the panels, which are flat Screen-colored panels with rounded corners. The "FullDex" title sits on a black tab that runs the full height of the top bar and ends in a slant.
 - Angled list rows with the sprite at 1×, a pixel seen/caught marker, the zero-padded number, the name, and the type badges of species whose data is shown. Species not seen are dimmed.
 - A black selected row, with its sprite, marker, and number on an accent block that ends in the same slant.
 - A large sprite of the selected species at up to 3×, overlapping the top edge of a raised info card.
@@ -21,7 +21,7 @@ The colors come from the [redesign's tokens](#colors-and-themes), so every part 
 Adapt for the desktop:
 
 - Use a side-by-side layout instead of two stacked DS screens, with no fixed aspect ratio.
-- Put the seen and caught counts, completion, file selection, and the settings button in the top bar. The settings button opens a menu with the theme and the two spoiler options. Put the search box, state filters, and status messages in the bottom bar. The title tab stays at the left, and the top bar's other groups (platform, Pokédex view, counts, file selection, and settings) wrap onto a second row when the window is too narrow for one, instead of being clipped: one row when maximized, two at the default 1000 pixels and at the 760-pixel minimum.
+- Put the progress readout, the save button, and the settings button in the top bar, as described in [Top bar](#top-bar). Put the Pokédex view, the search box, the state buttons, the filters, the sort order, and the more actions menu in a toolbar above the list, as described in [List tools](#list-tools), and the status messages in a status line below it. The title tab stays at the left, and the top bar's other groups keep to the right and wrap onto a second row when the window is too narrow for one, instead of being clipped, as at the 760-pixel minimum.
 - Use the platform's default sans-serif font everywhere. Don't use a pixel font.
 - Support mouse hover and keyboard navigation in the list.
 - Show the number, name, sprite, and seen/caught state for every species, and the Pokédex entry for caught species. Don't show footprints, cries, or forms. Area maps are FullDex's own schematic drawings, not the games' artwork.
@@ -55,13 +55,15 @@ Adapt for the desktop:
 
 Every part of the window works without a mouse. The keys extend the existing handling in `MainWindow` and don't go through an input-action layer, as [ADR 0002](adr/0002-desktop-only-until-a-port-is-planned.md) decides. On a Steam Deck, Steam Input can map the controls to these keys.
 
-- Tab moves through the top bar, including the settings button, the search box, the state filters, the Export missing button, the list tools, the species list, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
+- Tab moves through the top bar (the save button and the settings button), the list toolbar (the Pokédex view, the search box, the state buttons, the Filter button and the filter chips, the sort order, and the more actions button), the completion goals, the species list, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
 - In the species list, Up and Down move through the species, and Left and Right switch the detail tab, so one hand can browse and compare.
 - In the detail tab bar, Left and Right switch tabs. Ctrl+Tab and Ctrl+Shift+Tab switch tabs from anywhere, wrapping around at either end.
 - When the content of a tab has focus, Up, Down, Page Up, Page Down, Home, and End scroll it. Tab moves on to the evolution stages, which Enter or Space selects.
 - Enter moves forward: from the search box to the species list, and from the species list to the detail tabs. Escape moves back: in the search box it clears the text, and anywhere else, or in an empty search box, it returns to the species list.
-- Ctrl+F (Cmd+F on macOS) focuses the search box.
+- Ctrl+F (Cmd+F on macOS) focuses the search box, and the box shows the shortcut. Ctrl+O (Cmd+O) opens the file picker, as Open another save does.
+- Enter or Space on the save button opens its menu, and focus moves to the chosen game, or to the first recent save or Open another save when the save records its game. Tab moves through the menu, and Escape closes it and returns focus to the button.
 - Enter or Space on the settings button opens its menu, and focus moves to the chosen theme. Left and Right choose the theme, Tab moves to the two spoiler switches, Space turns a switch on or off, and Escape closes the menu.
+- Choosing a filter in the Filter menu adds its chip and opens the chip's drop-down. A chip's remove button returns focus to the Filter button, or to the search box when every filter is added.
 - The control with keyboard focus has a 2-pixel ring in the Focus token, 2 pixels outside the control, defined once in `PokedexTheme.axaml`. On a species row, the ring follows the row's slanted end. It appears only when focus moves with the keyboard. The search box shows focus with its own thicker border instead.
 
 ## Preferences
@@ -72,40 +74,57 @@ The theme and the "Show unseen Pokémon" and "Show all species data" options are
 
 ### Recent saves
 
-FullDex remembers the local paths of the last five saves it read, the latest first, and reopens the latest one on launch. Once a save is remembered, the select button in the top bar becomes a split button: its main part still opens the file picker, and its arrow lists the recent saves by file name, followed by their folder. A save is remembered only when it's read successfully and the platform gives its local path, so a file picked from a location without a local path isn't listed.
+FullDex remembers the local paths of the last five saves it read, the latest first, and reopens the latest one on launch. The save button's menu lists the recent saves other than the open one, each with its file name and, below it, its folder. A save is remembered only when it's read successfully and the platform gives its local path, so a file picked from a location without a local path isn't listed. While no save is open, the save button appears only when a save is remembered, says "Open a save", and its menu lists the recent saves and Open another save.
 
-- When the save opened on launch is missing, the status bar says so, and the save stays in the list, because it may be on a drive that isn't connected.
-- When a missing save is chosen from the list, it's removed, and the status bar says why.
+- When the save opened on launch is missing, the status line says so, and the save stays in the list, because it may be on a drive that isn't connected.
+- When a missing save is chosen from the list, it's removed, and the status line says why.
 - Paths are compared after `Path.GetFullPath`, case-insensitively on Windows and macOS, so a picked file and a remembered path that spell it differently, such as with `/` and `\` on Windows, are listed once.
+
+## Top bar
+
+The top bar shows, from left to right, the title tab, the progress readout, the save button, and the settings button. The navigation between the Pokédex and the Planner joins it with the Planner screen.
+
+- The progress readout shows the caught count after a pixel Poké Ball, the seen count after a seen marker, each with its gain since the last session (see [Changes since the last session](#changes-since-the-last-session)), a segmented bar of 20 segments with the caught species in gold and the seen species after them, and the completion of the current Pokédex view, for example "41% of 386". A screen reader reads it as one sentence, for example "158 caught, 201 seen, 41% of 386".
+- The save button shows the trainer's name, and below it the game and the trainer ID, for example "FireRed or LeafGreen · ID 31415". A save that doesn't record its game shows both games of its family until one is chosen (see [Choosing the game](#choosing-the-game)), and a save without a known game shows its platform instead, for example "Nintendo DS". Generation VII games show the six-digit ID those games show; earlier games show the five-digit visible ID. A save with no trainer name says "Save file".
+- The save button's menu shows the trainer, the game and ID, and the save's path, then the game choice when the save has one, the [recent saves](#recent-saves), and **Open another save…** with its shortcut.
+- The settings button is a pixel icon. Its menu holds the theme and the two spoiler options (see [Preferences](#preferences)).
+
+`MainWindowViewModel` provides the readout's counts and the save button's lines, and `SegmentedBar` draws the bar with its second value.
+
+## Status line
+
+A status line at the bottom of the list screen replaces the bottom bar. It shows the latest status message, such as a reload or an export, after a small gold square, and "Watching the save for changes" on the right while FullDex watches the open save's file. Until a save is open, the welcome card shows the status message instead, because the list screen isn't shown.
 
 ## Reloading a changed save
 
-While a save with a local path is open, FullDex watches its file. When an emulator writes the save, the list updates on its own, keeping the Pokédex view, search, state filter, selected species, and detail tab, and the status bar says the save was reloaded and how many species were newly caught.
+While a save with a local path is open, FullDex watches its file. When an emulator writes the save, the list updates on its own, keeping the Pokédex view, search, state filter, selected species, and detail tab, and the status line says the save was reloaded and how many species were newly caught.
 
 - Species caught since the save was opened show a gold "NEW" tag with a pixel star after their name, and a screen reader announces them as newly caught. The badges stay through later reloads and clear when a save is opened.
-- Emulators may write the save in chunks, or write a temporary file and rename it over the save, so FullDex waits until the file has been quiet for half a second before reading it. A read that fails, because the file is locked or reads as malformed while it's being written, is retried quietly up to four times, a second apart. Only when every try fails does the status bar say so, and the list keeps the last version that could be read. No error banner appears.
+- Emulators may write the save in chunks, or write a temporary file and rename it over the save, so FullDex waits until the file has been quiet for half a second before reading it. A read that fails, because the file is locked or reads as malformed while it's being written, is retried quietly up to four times, a second apart. Only when every try fails does the status line say so, and the list keeps the last version that could be read. No error banner appears.
 - A save of another game or platform, for example when the file was replaced, loads as a new save, without badges.
 
 `SaveFileWatcher` and `SaveFileReloader` in `src/FullDex.Desktop` do the watching and retrying, and `MainWindowViewModel.ReloadProgress` updates the list.
 
 ## Changes since the last session
 
-When a save opens that FullDex read in an earlier session, the Seen and Caught chips in the top bar add a small badge with the gain, for example "+6", and the status bar says what changed, for example "Since you last opened this save: 6 more caught, 10 more seen." Nothing is shown when nothing was gained, or when FullDex reads the save for the first time.
+When a save opens that FullDex read in an earlier session, the caught and seen counts in the top bar add a small gold badge with the gain, for example "+6", and the status line says what changed, for example "Since you last opened this save: 6 more caught, 10 more seen." Nothing is shown when nothing was gained, or when FullDex reads the save for the first time.
 
 - The parser reports the save's identity: its platform, game family, trainer name, and full trainer ID. The file path isn't part of it, because players move and rename saves, so a copy of the same save is recognized too. A blank save with no trainer name or ID has no identity and shows no changes.
 - The comparison uses the progress recorded the last time an earlier session read the save. While the app runs, reloads keep comparing with that earlier session, so the badges grow as the player catches more, and every read records the latest progress for the next session.
-- The badges count species of the current Pokédex view, like the chips they sit in. Only gains are counted.
+- The badges count species of the current Pokédex view, like the counts they follow. Only gains are counted.
 
 `JsonSaveHistoryStore` in `src/FullDex.Infrastructure` keeps the seen and caught species of each save in `save-history.json`, next to `preferences.json`. The file holds trainer names and IDs, and it stays on the computer. Delete it to forget the history. The desktop depends only on the `ISaveHistoryStore` port.
 
 ## List tools
 
-Above the species list, a row of drop-downs filters and sorts the list. It wraps onto a second row when the list column is narrow. Each drop-down appears only when the save has something to choose:
+Above the species list, a toolbar holds, in this order: the Pokédex view drop-down (see [Regional Pokédex](#regional-pokédex)), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button, the filter chips, the Sort drop-down, and a **⋯** button for more actions. It wraps onto more rows when the list column is narrow. Below it, the Goal drop-down and its Place drop-down stay on a row of their own until the Planner screen takes them over.
+
++ Filter opens a menu of the filters the save has and that aren't added yet. Choosing one adds a chip with the filter's drop-down, which opens at once, followed by a button that removes the chip and stops filtering by it. The button hides when every filter the save has is added. A new save removes the chips; a reload and choosing the save's game keep them. The filters are:
 
 - **Type**: All types, then each type of the save's generation, so Generation I saves have no Steel, Dark, or Fairy option. A species matches only when the detail panel shows its types: when it's caught, or when its name is shown while "Show all species data" is on.
 - **Generation**: All generations, then each generation up to the save's, by the generation that introduced the species. Saves of one generation, such as Red, Blue, and Yellow, have no generation filter.
 - **Move** and **Ability**: All moves or All abilities, then each move a species learns or each ability a species can have in the save's game, by name. They appear once the species index is built in the background, and Red, Blue, Yellow, Gold, Silver, and Crystal saves have no ability filter, because those games have no abilities. A move matches by every learn method the Moves tab shows, and an ability matches as a regular or hidden ability. Typing while the drop-down has focus jumps to the first name that starts with the typed letters, because a game has hundreds of moves. As with the type filter, a species matches only when the detail panel shows its data.
-- **Sort**: By number keeps the order of the current Pokédex view. By type groups species by primary type, then secondary type, in type order, with the species whose types aren't shown last. By generation groups them by generation, keeping the view's order inside each one.
+- **Sort**, a drop-down after the chips rather than a chip, because it changes the order, not which species are listed, and is never removed: By number keeps the order of the current Pokédex view. By type groups species by primary type, then secondary type, in type order, with the species whose types aren't shown last. By generation groups them by generation, keeping the view's order inside each one.
 - **Goal**: Every species, Ready to evolve, the catch planner goals Obtainable in this save, From other games or events (see [How to get a species](#how-to-get-a-species)), Missing by place (see [Missing species by place](#missing-species-by-place)), and Catchable now (see [Catchable now](#catchable-now)), and the Pokédex rewards of the current view, each with its progress in the label, for example "Diploma: 140/150 caught" or "Shiny Charm: complete".
 
 The filters combine with the search and the state filter. Selecting an evolution stage that the filters hide clears them, as it clears the search. A new save resets them, and a reload keeps them. Choosing the save's game rebuilds the species index and keeps the chosen move and ability.
@@ -201,7 +220,7 @@ The note names the time of day or season, for example "Now: Night, by the comput
 
 ### Choosing the game
 
-Red and Blue, Gold and Silver, Ruby and Sapphire, FireRed and LeafGreen, Diamond and Pearl, and HeartGold and SoulSilver saves don't record which game created them. For these saves, a drop-down in the top bar offers either game, for example "FireRed or LeafGreen", and each game. Choosing a game limits the Area tab, the evolutions, and the planner to that game, so a version exclusive of the other game moves to From other games or events. The choice is stored for each save in `preferences.json`, by the save's identity, and chosen again when the save opens.
+Red and Blue, Gold and Silver, Ruby and Sapphire, FireRed and LeafGreen, Diamond and Pearl, and HeartGold and SoulSilver saves don't record which game created them. For these saves, the save button's menu offers either game, for example "FireRed or LeafGreen", and each game, as segmented buttons with a one-line explanation. The save button's second line follows the choice, for example "FireRed · ID 31415". Choosing a game limits the Area tab, the evolutions, and the planner to that game, so a version exclusive of the other game moves to From other games or events. The choice is stored for each save in `preferences.json`, by the save's identity, and chosen again when the save opens.
 
 ## Finding saves on first launch
 
@@ -222,23 +241,23 @@ When no save has been opened yet, the welcome card lists up to six saves found i
 
 ## Exporting missing species
 
-The Export missing button in the bottom bar saves the species of the current Pokédex view that aren't caught yet, so players can keep a checklist outside the app. The file dialog offers CSV and plain text, and the file's extension decides the format: `.txt` writes plain text, and any other extension writes CSV.
+**Export missing species…** in the list toolbar's **⋯** menu saves the species of the current Pokédex view that aren't caught yet, so players can keep a checklist outside the app. The file dialog offers CSV and plain text, and the file's extension decides the format: `.txt` writes plain text, and any other extension writes CSV.
 
 - The export lists every species of the view that isn't caught, in list order, whatever the search and state filter show.
 - Each species has the number of the current view, the name, and its state, Seen or Not seen, in the app's language. The CSV has a header row, and plain text has one line per species, for example `002 Ivysaur (Seen)`.
 - Names follow the list, so an unseen species stays `?????` unless "Show unseen Pokémon" is on. An export never reveals more than the list.
 - The CSV starts with a UTF-8 byte order mark, so spreadsheet apps read accented names, such as Flabébé, correctly.
-- When every species of the view is caught, the status bar says there's nothing to export, and no file dialog opens.
+- When every species of the view is caught, the status line says there's nothing to export, and no file dialog opens.
 
 ## Regional Pokédex
 
-When the save's game is known, the top bar shows a selector with National followed by each regional Pokédex of the game, for example National and Unova. A game with several regional Pokédexes, such as Kalos with Central, Coastal, and Mountain, gets one option for each. National is selected after each load.
+When the save's game is known, the list toolbar starts with a drop-down with National followed by each regional Pokédex of the game, for example National and Unova. A game with several regional Pokédexes, such as Kalos with Central, Coastal, and Mountain, gets one option for each. National is selected after each load.
 
 - The parser identifies the save's game family, and each family has its regional Pokédexes: Gold, Silver, and Crystal to original Johto, FireRed and LeafGreen to Kanto, Ruby, Sapphire, and Emerald to Hoenn, Diamond and Pearl to original Sinnoh, Platinum to extended Sinnoh, HeartGold and SoulSilver to updated Johto, Black and White to original Unova, and Black 2 and White 2 to updated Unova. Red, Blue, and Yellow have none in the selector: their Kanto Pokédex numbers species like the national one, so the selector is hidden and the list shows national numbers.
 - The regional view lists only that region's species, in regional order, with regional numbers. Unova numbering starts at 000 (Victini), as in the games.
 - The seen and caught counts and completion in the top bar follow the selected view.
 - Searching by number matches the number shown in the current view.
-- While the numbering loads, the status bar says so. If it can't be loaded, the selector returns to National and the status bar explains why.
+- While the numbering loads, the status line says so. If it can't be loaded, the selector returns to National and the status line explains why.
 
 `PokeApiRegionalPokedexProvider` in `src/FullDex.Infrastructure` retrieves and caches the numbering. The desktop depends only on the `IRegionalPokedexProvider` port.
 
@@ -327,7 +346,7 @@ The moves match the save's game:
 - Generation I to III games set a damaging move's category by its type, so Fire moves are special and Fighting moves are physical. Later games use each move's own category.
 - Red, Blue, and Yellow number their machines TM01 to TM50 and HM01 to HM05, and have no egg moves or move tutors. Gold, Silver, and Crystal have HM01 to HM07, and only Crystal has move tutors: Flamethrower, Thunderbolt, and Ice Beam.
 
-Move names and types come from PKHeX.Core, so the table appears at once. Power and category come from PokéAPI, using the power the save's game used: Tackle has 35 power in Generation III and IV saves and 50 in Generation V and VI saves. They load only while the Moves tab is open, a few moves at a time, and each move is downloaded at most once per machine. While they load, those columns show `…`. Moves that can't be loaded show `?`, and the status bar says why.
+Move names and types come from PKHeX.Core, so the table appears at once. Power and category come from PokéAPI, using the power the save's game used: Tackle has 35 power in Generation III and IV saves and 50 in Generation V and VI saves. They load only while the Moves tab is open, a few moves at a time, and each move is downloaded at most once per machine. While they load, those columns show `…`. Moves that can't be loaded show `?`, and the status line says why.
 
 `PkhexLearnsets` and `PokeApiMoveDataProvider` in `src/FullDex.Infrastructure` provide the data. The desktop depends only on the `ISpeciesGameDataProvider` and `IMoveDataProvider` ports.
 
@@ -358,7 +377,7 @@ Red, Blue, and Yellow record no place for their gifts, one-time encounters, and 
 
 Gold, Silver, and Crystal in-game trades list the place of the trade, and Raikou, Entei, and Gold and Silver's Suicune list Burned Tower, where the player first meets them before they roam Johto. The Qwilfish and Remoraid that a phone call brings to Routes 32 and 44 show as swarms. Headbutt trees whose rarer Pokémon depend on the player's Trainer ID aren't listed.
 
-The rates load from PokéAPI when the Area tab opens, and `PokeApiEncounterChanceProvider` in `src/FullDex.Infrastructure` matches them to the rows by the location's game index. Until they load, or when PokéAPI can't be reached, the rows show everything else, and the status bar says the rates couldn't be loaded.
+The rates load from PokéAPI when the Area tab opens, and `PokeApiEncounterChanceProvider` in `src/FullDex.Infrastructure` matches them to the rows by the location's game index. Until they load, or when PokéAPI can't be reached, the rows show everything else, and the status line says the rates couldn't be loaded.
 
 Only the species' own encounters in the save's games are listed. Eggs, pre-evolutions, event distributions, the Pokéwalker, the Entree Forest, and other games such as Pokémon Colosseum are left out. Area names come from the PKHeX.Core text in the app's language. `PkhexLocations` in `src/FullDex.Infrastructure` builds the list.
 
@@ -422,10 +441,11 @@ Until the redesign's other items replace the current layout, a few tokens serve 
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| Shell line | `#C22D35` | `#9C242B` | Hover on the shell's segmented choices. |
+| Shell button, Shell button hover | `#33000000`, `#52000000` | `#33000000`, `#52000000` | The save and settings buttons on the shell, which darken it, and the empty segments of the progress bar. |
+| On shell seen | `#B3FFFFFF` | `#B3FFFFFF` | The seen segments of the progress bar. |
 | On accent | `#FFFFFF` | `#FFFFFF` | Text and icons on the shell, the accent, ink, and type badges. |
 | On ink muted | `#B0B4BB` | `#B0B4BB` | Dimmed text on ink. |
-| On ink gold | `#F3C44E` | `#F3C44E` | The "NEW" tag on the selected row. |
+| On ink gold | `#F3C44E` | `#F3C44E` | The "NEW" tag on the selected row, and the caught segments of the progress bar. |
 | On gold | `#FFFFFF` | `#1B1C20` | Text on gold, such as the gain badges. |
 | Map few, Map many | `#EDB0B3`, `#8C141B` | `#73343A`, `#FF8F95` | Map places with one, and with five or more, species. |
 
@@ -437,7 +457,7 @@ Type badges keep one color per type with white text, darkened so it meets 4.5:1:
 
 ### Shell and navigation
 
-- The top bar holds, from left to right: the "FullDex" title on a black tab with a slanted edge, the navigation, the progress readout, the save button, and the settings button.
+- The top bar holds, from left to right: the "FullDex" title on a black tab with a slanted edge, the navigation, the progress readout, the save button, and the settings button. See [Top bar](#top-bar) for what's built.
 - The navigation lists only the screens that exist: Pokédex and Planner. Boxes and Saves are added with the [collection model](roadmap.md#collection-model) items that need them.
 - The progress readout shows the caught count with a Poké Ball marker, the seen count with a seen marker, a segmented bar with caught and seen segments, and the completion percentage of the current Pokédex view.
 - The save button shows the loaded save: the trainer name, and below it the game and trainer ID. Its menu shows the save's path, the game choice for saves that don't record their game (see [Choosing the game](#choosing-the-game)), the recent saves, and **Open another save…**.
@@ -449,7 +469,7 @@ Type badges keep one color per type with white text, darkened so it meets 4.5:1:
 - **Stats tab:** each base stat as a segmented bar, colored by value, with a full bar at 255.
 - **Moves tab:** one table per learn method, with the level or machine number, the move, a small type badge, the category, and the power.
 - **Area tab:** a small region map with the species' places in the accent color, then one card per place with the method, the rate, the game when only one of the pair has it, and the level range on the right.
-- **List** on the right, with a toolbar on top: the Pokédex view drop-down (for example National or Kanto), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button that adds type, generation, move, and ability filters as removable chips, the list and grid view switch, and a **⋯** menu with **Export missing species…**. The mockup doesn't place the Sort drop-down; decide its place when building the toolbar.
+- **List** on the right, with a toolbar on top: the Pokédex view drop-down (for example National or Kanto), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button that adds type, generation, move, and ability filters as removable chips, the Sort drop-down after the chips, the list and grid view switch, and a **⋯** menu with **Export missing species…**. See [List tools](#list-tools).
 - **Rows** keep the angled shape: sprite, marker, number, name, and the type badges of species whose data is shown. Species not seen are dimmed. The selected row is black, with its sprite, marker, and number on an accent block that ends in a slant, and no shadow.
 - **Markers:** a pixel Poké Ball for caught, a filled dot for seen, and a ring for not seen, so they differ by shape, not only by color.
 - **Grid view:** tiles with a cut corner, the sprite at 2×, the number, and the name, with the marker in the top-left corner. The selected tile is black with an accent bar at the bottom.
@@ -501,7 +521,7 @@ The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the con
 - In Avalonia 11.3, `WrapPanel` has `ItemsAlignment="End"`, which right-aligns each wrapped row, as the top bar's groups are, and `ItemSpacing` and `LineSpacing`, which space the items without a margin on each one.
 - A theme value that isn't a brush, such as a shadow, can be a token too: `PokedexRaisedShadow` is a `BoxShadows` resource in both theme dictionaries, applied with `{DynamicResource PokedexRaisedShadow}`. The token test counts it like a brush, so define it in both the `Light` and the `Dark` dictionary.
 - Pixel icons and markers are `Path` shapes drawn on a small grid, one unit per pixel, in a `Canvas` of the grid's size inside a `Viewbox` with `Stretch="Fill"` and a size that's a whole multiple of the grid, such as 20 × 20 for a 10-pixel grid. The whole-number scale keeps their edges square.
-- Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml). The detail column needs about 400 pixels of height, more than a 520-pixel window leaves once the bars take their share, so the content area clips instead of painting over the bars until the small-window layout moves the sprite into the card. Anything that makes the bars taller leaves less room for it, so check the window at its 760 × 520 minimum after changing them.
+- Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml). The detail column needs about 400 pixels of height, more than a 520-pixel window leaves once the top bar takes its share, so the content area clips instead of painting over the top bar until the small-window layout moves the sprite into the card. Anything that makes the top bar taller leaves less room for it, so check the window at its 760 × 520 minimum after changing it.
 - Presentation state: `MainWindowViewModel`, `SpeciesStateViewModel`, and `SpeciesInfoViewModel` in `src/FullDex.Desktop`.
 - Detail tab state: `MainWindowViewModel` decides which tabs the selected species has and builds the Stats, Evolution, and Area content. A tab that loads its own data has its own view model: `InfoTabViewModel` holds the Info tab's reference data rows and loads the ability names, and `MovesTabViewModel` loads move power and categories while the Moves tab is open. Give a new tab its own view model when it downloads or caches data.
 - Height and weight formatting: `SpeciesMeasurements` in `src/FullDex.Desktop`.

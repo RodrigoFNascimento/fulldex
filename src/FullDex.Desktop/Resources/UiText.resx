@@ -8,7 +8,6 @@
   <data name="AppHeading" xml:space="preserve"><value>FullDex save file viewer</value></data>
   <data name="IntroductoryDescription" xml:space="preserve"><value>Load a save file to review Pokédex progress.</value></data>
   <data name="SelectSaveFile" xml:space="preserve"><value>Select a save file</value></data>
-  <data name="SelectSaveFileOrRecent" xml:space="preserve"><value>Select a save file, or open a recent save</value></data>
   <data name="RecentSaveFormat" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="SaveFileNotFoundFormat" xml:space="preserve"><value>{0} wasn't found. It may have been moved, renamed, or deleted.</value></data>
   <data name="RecentSaveRemovedFormat" xml:space="preserve"><value>{0} wasn't found, so it was removed from the recent saves.</value></data>
@@ -18,7 +17,7 @@
   <data name="SaveReloadedFormat" xml:space="preserve"><value>{0} changed and was reloaded.</value></data>
   <data name="SaveReloadedWithCatchesFormat" xml:space="preserve"><value>{0} changed and was reloaded: {1} newly caught.</value></data>
   <data name="SaveReloadFailedFormat" xml:space="preserve"><value>{0} changed, but it couldn't be read. The list shows the last version that could be read.</value></data>
-  <data name="ExportMissing" xml:space="preserve"><value>Export missing…</value></data>
+  <data name="ExportMissing" xml:space="preserve"><value>Export missing species…</value></data>
   <data name="ExportMissingTitle" xml:space="preserve"><value>Export the species not caught yet</value></data>
   <data name="ExportMissingFileName" xml:space="preserve"><value>missing-pokemon</value></data>
   <data name="CsvFileType" xml:space="preserve"><value>CSV file</value></data>
@@ -46,7 +45,6 @@
   <data name="SaveFilePickerTitle" xml:space="preserve"><value>Select a save file</value></data>
   <data name="LoadedSaveFormat" xml:space="preserve"><value>Loaded {0} save file.</value></data>
   <data name="ReadingFileFormat" xml:space="preserve"><value>Reading {0}...</value></data>
-  <data name="CaughtProgressFormat" xml:space="preserve"><value>{0} caught</value></data>
   <data name="SpeciesNameFormat" xml:space="preserve"><value>Species #{0}</value></data>
   <data name="UnsupportedFormat" xml:space="preserve"><value>Unsupported format</value></data>
   <data name="MalformedFile" xml:space="preserve"><value>Malformed file</value></data>
@@ -66,7 +64,6 @@
   <data name="PlatformNintendoDs" xml:space="preserve"><value>Nintendo DS</value></data>
   <data name="PlatformNintendo3ds" xml:space="preserve"><value>Nintendo 3DS</value></data>
   <data name="PlatformUnknown" xml:space="preserve"><value>Unknown platform</value></data>
-  <data name="PlatformPokedexFormat" xml:space="preserve"><value>{0} Pokédex</value></data>
   <data name="PokedexView" xml:space="preserve"><value>Pokédex view</value></data>
   <data name="PokedexNational" xml:space="preserve"><value>National</value></data>
   <data name="RegionKanto" xml:space="preserve"><value>Kanto</value></data>
@@ -385,4 +382,32 @@
   <data name="SpoilerOptions" xml:space="preserve"><value>Spoilers</value></data>
   <data name="ShowUnseenSpeciesHint" xml:space="preserve"><value>Shows the names and faded sprites of species you haven't seen.</value></data>
   <data name="ShowAllSpeciesDataHint" xml:space="preserve"><value>Shows the Pokédex entry and data of species you haven't caught.</value></data>
+  <data name="UnnamedSave" xml:space="preserve"><value>Save file</value></data>
+  <data name="SaveDetailFormat" xml:space="preserve"><value>{0} · ID {1}</value></data>
+  <data name="SaveButtonAccessibleFormat" xml:space="preserve"><value>Save: {0}, {1}. Opens the save menu.</value></data>
+  <data name="OpenSaveMenu" xml:space="preserve"><value>Open a save</value></data>
+  <data name="RecentSavesHeading" xml:space="preserve"><value>Recent saves</value></data>
+  <data name="GameChoiceHint" xml:space="preserve"><value>This save doesn't record which game created it. Choosing one limits the encounters and the planner to that game.</value></data>
+  <data name="OpenAnotherSave" xml:space="preserve"><value>Open another save…</value></data>
+  <data name="OpenSaveShortcut" xml:space="preserve"><value>Ctrl+O</value></data>
+  <data name="OpenSaveShortcutMac" xml:space="preserve"><value>⌘O</value></data>
+  <data name="SearchShortcut" xml:space="preserve"><value>Ctrl+F</value></data>
+  <data name="SearchShortcutMac" xml:space="preserve"><value>⌘F</value></data>
+  <data name="CaughtCountLabel" xml:space="preserve"><value>caught</value></data>
+  <data name="SeenCountLabel" xml:space="preserve"><value>seen</value></data>
+  <data name="CompletionTotalFormat" xml:space="preserve"><value>of {0}</value></data>
+  <data name="ProgressAccessibleFormat" xml:space="preserve"><value>{0} caught, {1} seen, {2} of {3}</value></data>
+  <data name="AddFilter" xml:space="preserve"><value>+ Filter</value></data>
+  <data name="AddFilterAccessible" xml:space="preserve"><value>Add a filter</value></data>
+  <data name="FilterTypeOption" xml:space="preserve"><value>Type</value></data>
+  <data name="FilterGenerationOption" xml:space="preserve"><value>Generation</value></data>
+  <data name="FilterMoveOption" xml:space="preserve"><value>Move</value></data>
+  <data name="FilterAbilityOption" xml:space="preserve"><value>Ability</value></data>
+  <data name="RemoveTypeFilter" xml:space="preserve"><value>Remove the type filter</value></data>
+  <data name="RemoveGenerationFilter" xml:space="preserve"><value>Remove the generation filter</value></data>
+  <data name="RemoveMoveFilter" xml:space="preserve"><value>Remove the move filter</value></data>
+  <data name="RemoveAbilityFilter" xml:space="preserve"><value>Remove the ability filter</value></data>
+  <data name="MoreActions" xml:space="preserve"><value>More actions</value></data>
+  <data name="ExportMissingHint" xml:space="preserve"><value>The species of this view you haven't caught, as CSV or text</value></data>
+  <data name="WatchingSave" xml:space="preserve"><value>Watching the save for changes</value></data>
 </root>

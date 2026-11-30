@@ -11,7 +11,17 @@ namespace FullDex.Desktop;
 internal sealed record RecentSaveViewModel(string Path)
 {
     /// <summary>
-    /// Gets the menu text: the file name, followed by the folder that holds it.
+    /// Gets the save's file name, the first line of its menu item.
+    /// </summary>
+    public string FileName => System.IO.Path.GetFileName(Path);
+
+    /// <summary>
+    /// Gets the folder that holds the save, the second line of its menu item.
+    /// </summary>
+    public string Folder => System.IO.Path.GetDirectoryName(Path) ?? string.Empty;
+
+    /// <summary>
+    /// Gets the name a screen reader announces for the menu item: the file name, followed by the folder that holds it.
     /// </summary>
     public string Label => string.Format(
         CultureInfo.CurrentCulture,

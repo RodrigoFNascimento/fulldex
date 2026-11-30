@@ -35,9 +35,9 @@ public sealed class PlatformDisplayNamesTests
         Assert.Equal(expectedName, displayName);
     }
 
-    /// <summary>Verifies that the top bar shows the readable platform name.</summary>
+    /// <summary>Verifies that the save button shows the readable platform name when the save's game isn't known.</summary>
     [Fact]
-    public void Top_bar_shows_readable_platform_name()
+    public void Save_button_shows_readable_platform_name()
     {
         // Arrange
         var originalCulture = CultureInfo.CurrentUICulture;
@@ -50,12 +50,13 @@ public sealed class PlatformDisplayNamesTests
         CultureInfo.CurrentUICulture = originalCulture;
 
         // Assert
-        Assert.Equal("Nintendo DS Pokédex", viewModel.PlatformText);
+        Assert.Equal("Save file", viewModel.SaveTitle);
+        Assert.Equal("Nintendo DS", viewModel.SaveDetail);
     }
 
-    /// <summary>Verifies that the Spanish top bar puts the platform name after "Pokédex de".</summary>
+    /// <summary>Verifies that the Spanish save button names an unnamed save in Spanish.</summary>
     [Fact]
-    public void Spanish_top_bar_uses_spanish_word_order()
+    public void Spanish_save_button_names_an_unnamed_save()
     {
         // Arrange
         var originalCulture = CultureInfo.CurrentUICulture;
@@ -68,6 +69,7 @@ public sealed class PlatformDisplayNamesTests
         CultureInfo.CurrentUICulture = originalCulture;
 
         // Assert
-        Assert.Equal("Pokédex de Game Boy Advance", viewModel.PlatformText);
+        Assert.Equal("Partida", viewModel.SaveTitle);
+        Assert.Equal("Game Boy Advance", viewModel.SaveDetail);
     }
 }

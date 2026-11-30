@@ -8,7 +8,6 @@
   <data name="AppHeading" xml:space="preserve"><value>Visor de archivos de guardado de FullDex</value></data>
   <data name="IntroductoryDescription" xml:space="preserve"><value>Carga un archivo de guardado para revisar el progreso de la Pokédex.</value></data>
   <data name="SelectSaveFile" xml:space="preserve"><value>Seleccionar un archivo de guardado</value></data>
-  <data name="SelectSaveFileOrRecent" xml:space="preserve"><value>Seleccionar un archivo de guardado o abrir una partida reciente</value></data>
   <data name="RecentSaveFormat" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="SaveFileNotFoundFormat" xml:space="preserve"><value>No se encontró {0}. Puede que se haya movido, cambiado de nombre o eliminado.</value></data>
   <data name="RecentSaveRemovedFormat" xml:space="preserve"><value>No se encontró {0}, así que se quitó de las partidas recientes.</value></data>
@@ -18,7 +17,7 @@
   <data name="SaveReloadedFormat" xml:space="preserve"><value>{0} cambió y se volvió a cargar.</value></data>
   <data name="SaveReloadedWithCatchesFormat" xml:space="preserve"><value>{0} cambió y se volvió a cargar: {1} capturados hace poco.</value></data>
   <data name="SaveReloadFailedFormat" xml:space="preserve"><value>{0} cambió, pero no se pudo leer. La lista muestra la última versión que se pudo leer.</value></data>
-  <data name="ExportMissing" xml:space="preserve"><value>Exportar faltantes…</value></data>
+  <data name="ExportMissing" xml:space="preserve"><value>Exportar especies faltantes…</value></data>
   <data name="ExportMissingTitle" xml:space="preserve"><value>Exportar las especies que faltan por capturar</value></data>
   <data name="ExportMissingFileName" xml:space="preserve"><value>pokemon-faltantes</value></data>
   <data name="CsvFileType" xml:space="preserve"><value>Archivo CSV</value></data>
@@ -46,7 +45,6 @@
   <data name="SaveFilePickerTitle" xml:space="preserve"><value>Seleccionar un archivo de guardado</value></data>
   <data name="LoadedSaveFormat" xml:space="preserve"><value>Archivo de guardado de {0} cargado.</value></data>
   <data name="ReadingFileFormat" xml:space="preserve"><value> leyendo {0}...</value></data>
-  <data name="CaughtProgressFormat" xml:space="preserve"><value>{0} capturados</value></data>
   <data name="SpeciesNameFormat" xml:space="preserve"><value>Especie n.º {0}</value></data>
   <data name="UnsupportedFormat" xml:space="preserve"><value>Formato no compatible</value></data>
   <data name="MalformedFile" xml:space="preserve"><value>Archivo no válido</value></data>
@@ -66,7 +64,6 @@
   <data name="PlatformNintendoDs" xml:space="preserve"><value>Nintendo DS</value></data>
   <data name="PlatformNintendo3ds" xml:space="preserve"><value>Nintendo 3DS</value></data>
   <data name="PlatformUnknown" xml:space="preserve"><value>Plataforma desconocida</value></data>
-  <data name="PlatformPokedexFormat" xml:space="preserve"><value>Pokédex de {0}</value></data>
   <data name="PokedexView" xml:space="preserve"><value>Vista de la Pokédex</value></data>
   <data name="PokedexNational" xml:space="preserve"><value>Nacional</value></data>
   <data name="RegionKanto" xml:space="preserve"><value>Kanto</value></data>
@@ -385,4 +382,32 @@
   <data name="SpoilerOptions" xml:space="preserve"><value>Spoilers</value></data>
   <data name="ShowUnseenSpeciesHint" xml:space="preserve"><value>Muestra los nombres y los sprites atenuados de las especies que no has visto.</value></data>
   <data name="ShowAllSpeciesDataHint" xml:space="preserve"><value>Muestra la entrada de la Pokédex y los datos de las especies que no has capturado.</value></data>
+  <data name="UnnamedSave" xml:space="preserve"><value>Partida</value></data>
+  <data name="SaveDetailFormat" xml:space="preserve"><value>{0} · ID {1}</value></data>
+  <data name="SaveButtonAccessibleFormat" xml:space="preserve"><value>Partida: {0}, {1}. Abre el menú de la partida.</value></data>
+  <data name="OpenSaveMenu" xml:space="preserve"><value>Abrir una partida</value></data>
+  <data name="RecentSavesHeading" xml:space="preserve"><value>Partidas recientes</value></data>
+  <data name="GameChoiceHint" xml:space="preserve"><value>Esta partida no indica qué juego la creó. Elegir uno limita los encuentros y el planificador a ese juego.</value></data>
+  <data name="OpenAnotherSave" xml:space="preserve"><value>Abrir otra partida…</value></data>
+  <data name="OpenSaveShortcut" xml:space="preserve"><value>Ctrl+O</value></data>
+  <data name="OpenSaveShortcutMac" xml:space="preserve"><value>⌘O</value></data>
+  <data name="SearchShortcut" xml:space="preserve"><value>Ctrl+F</value></data>
+  <data name="SearchShortcutMac" xml:space="preserve"><value>⌘F</value></data>
+  <data name="CaughtCountLabel" xml:space="preserve"><value>capturados</value></data>
+  <data name="SeenCountLabel" xml:space="preserve"><value>vistos</value></data>
+  <data name="CompletionTotalFormat" xml:space="preserve"><value>de {0}</value></data>
+  <data name="ProgressAccessibleFormat" xml:space="preserve"><value>{0} capturados, {1} vistos, {2} de {3}</value></data>
+  <data name="AddFilter" xml:space="preserve"><value>+ Filtro</value></data>
+  <data name="AddFilterAccessible" xml:space="preserve"><value>Añadir un filtro</value></data>
+  <data name="FilterTypeOption" xml:space="preserve"><value>Tipo</value></data>
+  <data name="FilterGenerationOption" xml:space="preserve"><value>Generación</value></data>
+  <data name="FilterMoveOption" xml:space="preserve"><value>Movimiento</value></data>
+  <data name="FilterAbilityOption" xml:space="preserve"><value>Habilidad</value></data>
+  <data name="RemoveTypeFilter" xml:space="preserve"><value>Quitar el filtro de tipo</value></data>
+  <data name="RemoveGenerationFilter" xml:space="preserve"><value>Quitar el filtro de generación</value></data>
+  <data name="RemoveMoveFilter" xml:space="preserve"><value>Quitar el filtro de movimiento</value></data>
+  <data name="RemoveAbilityFilter" xml:space="preserve"><value>Quitar el filtro de habilidad</value></data>
+  <data name="MoreActions" xml:space="preserve"><value>Más acciones</value></data>
+  <data name="ExportMissingHint" xml:space="preserve"><value>Las especies de esta vista que no has capturado, como CSV o texto</value></data>
+  <data name="WatchingSave" xml:space="preserve"><value>Vigilando los cambios de la partida</value></data>
 </root>

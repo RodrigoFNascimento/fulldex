@@ -75,16 +75,6 @@ public partial class MainWindow : Window
                 ApplyTheme(ViewModel.Theme);
             }
         };
-
-        // Fill the menu before it opens: items added while it opens aren't measured, so it shows as an empty sliver.
-        UpdateRecentSavesMenu();
-        ViewModel.RecentSaves.PropertyChanged += (_, args) =>
-        {
-            if (args.PropertyName == nameof(RecentSavesViewModel.Saves))
-            {
-                UpdateRecentSavesMenu();
-            }
-        };
     }
 
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;
@@ -157,7 +147,8 @@ public partial class MainWindow : Window
     /// Handles the window's keyboard shortcuts for keys that the focused control leaves unhandled.
     /// </summary>
     /// <remarks>
-    /// Ctrl+F (Cmd+F on macOS) focuses the search box. Ctrl+Tab and Ctrl+Shift+Tab switch detail tabs anywhere, and
+    /// Ctrl+O (Cmd+O on macOS) opens the file picker, and Ctrl+F (Cmd+F) focuses the search box. Ctrl+Tab and
+    /// Ctrl+Shift+Tab switch detail tabs anywhere, and
     /// Left and Right switch them from the species list. Enter in the species list moves to the detail tabs, and
     /// Escape returns to the species list. Arrow, page, Home, and End keys scroll a focused detail tab.
     /// </remarks>
@@ -170,9 +161,15 @@ public partial class MainWindow : Window
             return;
         }
 
-        var isFindShortcut = e.Key == Key.F
-            && (e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == KeyModifiers.Meta);
-        if (isFindShortcut && SearchBox.IsVisible)
+        var isCommand = e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == KeyModifiers.Meta;
+        if (isCommand && e.Key == Key.O)
+        {
+            e.Handled = true;
+            _ = OpenFilePickerAsync();
+            return;
+        }
+
+        if (isCommand && e.Key == Key.F && SearchBox.IsEffectivelyVisible)
         {
             SearchBox.Focus(NavigationMethod.Tab);
             SearchBox.SelectAll();
@@ -281,7 +278,101 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void SelectFileButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private async void SelectFileButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+        await OpenFilePickerAsync();
+
+    private async void OpenAnotherSaveButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        SaveButton.Flyout?.Hide();
+        await OpenFilePickerAsync();
+    }
+
+    private async void RecentSaveButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: RecentSaveViewModel save })
+        {
+            e.Handled = true;
+            SaveButton.Flyout?.Hide();
+            await OpenRecentSaveAsync(save.Path, forgetWhenMissing: true);
+        }
+    }
+
+    private void SaveFlyout_OnOpened(object? sender, EventArgs e) =>
+        // A flyout doesn't take focus when it opens, so move it to the chosen game or the first item for keyboard users.
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (GameChoiceList.IsEffectivelyVisible && GameChoiceList.SelectedItem is { } game
+                && GameChoiceList.ContainerFromItem(game) is { } container)
+            {
+                container.Focus(NavigationMethod.Tab);
+                return;
+            }
+
+            SaveMenuPanel.GetVisualDescendants()
+                .OfType<Button>()
+                .FirstOrDefault(button => button.IsEffectivelyVisible)
+                ?.Focus(NavigationMethod.Tab);
+        });
+
+    private void SaveMenu_OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            // Close the menu and return focus to its button, so keyboard users keep their place in the top bar.
+            SaveButton.Flyout?.Hide();
+            SaveButton.Focus(NavigationMethod.Tab);
+            e.Handled = true;
+        }
+    }
+
+    private void AddFilterItem_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Tag: SpeciesFilterChip filter })
+        {
+            return;
+        }
+
+        e.Handled = true;
+        ViewModel.AddFilter(filter);
+        // The new chip's drop-down opens at once, so choosing the filter and its value is one step.
+        var picker = filter switch
+        {
+            SpeciesFilterChip.Type => TypeChipPicker,
+            SpeciesFilterChip.Generation => GenerationChipPicker,
+            SpeciesFilterChip.Move => MoveChipPicker,
+            _ => AbilityChipPicker
+        };
+        Dispatcher.UIThread.Post(() =>
+        {
+            picker.Focus(NavigationMethod.Tab);
+            picker.IsDropDownOpen = true;
+        });
+    }
+
+    private void RemoveFilterButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: SpeciesFilterChip filter })
+        {
+            return;
+        }
+
+        e.Handled = true;
+        ViewModel.RemoveFilter(filter);
+        // The removed chip's button disappears, so keep keyboard focus in the toolbar.
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (AddFilterButton.IsEffectivelyVisible)
+            {
+                AddFilterButton.Focus(NavigationMethod.Tab);
+            }
+            else
+            {
+                SearchBox.Focus(NavigationMethod.Tab);
+            }
+        });
+    }
+
+    private async Task OpenFilePickerAsync()
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
@@ -422,22 +513,6 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
-    private void UpdateRecentSavesMenu()
-    {
-        var menu = (MenuFlyout)SelectFileSplitButton.Flyout!;
-        menu.Items.Clear();
-        foreach (var save in ViewModel.RecentSaves.Saves)
-        {
-            var item = new MenuItem { Header = save.Label };
-            item.Click += async (_, args) =>
-            {
-                args.Handled = true;
-                await OpenRecentSaveAsync(save.Path, forgetWhenMissing: true);
-            };
-            menu.Items.Add(item);
-        }
-    }
-
     private async Task OpenRecentSaveAsync(string path, bool forgetWhenMissing)
     {
         IStorageFile? file;
@@ -499,6 +574,7 @@ public partial class MainWindow : Window
         }
 
         StopWatchingSave();
+        ViewModel.SetSavePath(path);
         if (path is not null)
         {
             ViewModel.RecentSaves.Remember(path);
@@ -512,6 +588,7 @@ public partial class MainWindow : Window
         {
             reloadCancellation = new CancellationTokenSource();
             saveWatcher = new SaveFileWatcher(path, SaveSettleDelay, () => Dispatcher.UIThread.Post(() => _ = ReloadWatchedSaveAsync()));
+            ViewModel.IsWatchingSave = true;
         }
         catch (Exception exception) when (exception is IOException
             or ArgumentException
@@ -527,6 +604,7 @@ public partial class MainWindow : Window
     {
         saveWatcher?.Dispose();
         saveWatcher = null;
+        ViewModel.IsWatchingSave = false;
         reloadCancellation?.Cancel();
         reloadCancellation?.Dispose();
         reloadCancellation = null;
