@@ -519,7 +519,7 @@ The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the con
 - A shadow that follows a rectangle is a `BoxShadow` on a `Border`, which is cheap. A shadow that follows a slanted shape needs an effect, so use one only on single elements, never on every row.
 - Slanted shapes are `Path` or clipped geometry, and the slanted buttons are a `SkewTransform` with the text skewed back.
 - Menus and drop-downs open in Avalonia's popup layer, so a panel can't clip them.
-- Keep the species list and the grid virtualized.
+- Keep the species list and the grid virtualized. Avalonia 11.3 has no virtualizing grid or wrap panel, so the grid subclasses `VirtualizingPanel`. A new container goes through the item container generator in this order: `CreateContainer`, `PrepareItemContainer`, `AddInternalChild`, then `ItemContainerPrepared`. Keep the container that is the list's `KeyboardNavigation.GetTabOnceActiveElement` when it scrolls out of view, or Tab loses its place in the list.
 
 ## Where things live
 
