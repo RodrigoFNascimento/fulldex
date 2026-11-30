@@ -93,25 +93,9 @@ public sealed class TopBarViewTests
         viewModel.SetSavePath(first);
 
         // Assert
-        Assert.True(viewModel.HasSaveButton);
         Assert.Equal([first, second], listedBefore);
         Assert.Equal([second], viewModel.OtherRecentSaves.Select(save => save.Path));
         Assert.True(viewModel.HasSavePath);
-    }
-
-    /// <summary>Verifies that the save button is hidden on first launch, with no save open or remembered.</summary>
-    [Fact]
-    public void Save_button_is_hidden_without_a_save()
-    {
-        // Arrange
-        var nameProvider = Substitute.For<ISpeciesNameProvider>();
-
-        // Act
-        var viewModel = new MainWindowViewModel(nameProvider);
-
-        // Assert
-        Assert.False(viewModel.HasSaveButton);
-        Assert.False(viewModel.HasOtherRecentSaves);
     }
 
     private static SaveFileReadResult CreateResult(SaveFileKind kind, GameFamily family, SaveIdentity identity, SaveGame? game = null) => new(

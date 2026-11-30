@@ -22,4 +22,19 @@ internal static class PlatformDisplayNames
         SaveFileKind.Nintendo3ds => UiText.PlatformNintendo3ds,
         _ => UiText.PlatformUnknown
     };
+
+    /// <summary>
+    /// Gets the platform's short name, for example "GBA", as printed on the welcome screen's cartridge labels.
+    /// </summary>
+    /// <param name="kind">The save-file platform.</param>
+    /// <returns>The short platform name, the same in every language, or "?" when the platform is unknown.</returns>
+    public static string GetShort(SaveFileKind kind) => kind switch
+    {
+        SaveFileKind.GameBoy => "GB",
+        SaveFileKind.GameBoyColor => "GBC",
+        SaveFileKind.GameBoyAdvance => "GBA",
+        SaveFileKind.NintendoDs => "NDS",
+        SaveFileKind.Nintendo3ds => "3DS",
+        _ => "?"
+    };
 }

@@ -88,9 +88,10 @@ public sealed class DesktopQualityChecks
         var document = LoadMainWindowMarkup();
 
         // Act
-        // The Planner's goal column scrolls by itself: its goals take focus, and a focused goal scrolls into view.
+        // The Planner's goal column and the welcome screen scroll by themselves: their goals and save cards take focus, and
+        // a focused one scrolls into view.
         var scrollViewers = document.Descendants()
-            .Where(element => element.Name.LocalName == "ScrollViewer" && (string?)element.Attribute("Classes") != "goalColumn")
+            .Where(element => element.Name.LocalName == "ScrollViewer" && (string?)element.Attribute("Classes") is not ("goalColumn" or "welcomeScroll"))
             .Select(element => (string?)element.Attribute("Classes"))
             .ToArray();
 
@@ -148,8 +149,8 @@ public sealed class DesktopQualityChecks
 
         // Assert
         Assert.NotEqual(neutralHeading, spanishHeading);
-        Assert.Contains("FullDex", neutralHeading, StringComparison.Ordinal);
-        Assert.Contains("FullDex", spanishHeading, StringComparison.Ordinal);
+        Assert.Contains("Pokédex", neutralHeading, StringComparison.Ordinal);
+        Assert.Contains("Pokédex", spanishHeading, StringComparison.Ordinal);
     }
 
     /// <summary>Verifies every evolution trigger, encounter method, and encounter condition has neutral and Spanish text.</summary>

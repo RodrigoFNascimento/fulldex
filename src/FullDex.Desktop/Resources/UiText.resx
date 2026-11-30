@@ -5,9 +5,8 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="AppTitle" xml:space="preserve"><value>FullDex</value></data>
-  <data name="AppHeading" xml:space="preserve"><value>FullDex save file viewer</value></data>
-  <data name="IntroductoryDescription" xml:space="preserve"><value>Load a save file to review Pokédex progress.</value></data>
-  <data name="SelectSaveFile" xml:space="preserve"><value>Select a save file</value></data>
+  <data name="AppHeading" xml:space="preserve"><value>Open a save to see your Pokédex</value></data>
+  <data name="SelectSaveFile" xml:space="preserve"><value>Open save file…</value></data>
   <data name="RecentSaveFormat" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="SaveFileNotFoundFormat" xml:space="preserve"><value>{0} wasn't found. It may have been moved, renamed, or deleted.</value></data>
   <data name="RecentSaveRemovedFormat" xml:space="preserve"><value>{0} wasn't found, so it was removed from the recent saves.</value></data>
@@ -34,8 +33,7 @@
   <data name="CaughtSinceLastSessionFormat" xml:space="preserve"><value>{0} more caught</value></data>
   <data name="SeenSinceLastSessionFormat" xml:space="preserve"><value>{0} more seen</value></data>
   <data name="ListSeparator" xml:space="preserve"><value>, </value></data>
-  <data name="DragAndDropInstruction" xml:space="preserve"><value>or drag and drop a save file anywhere in this window.</value></data>
-  <data name="InitialStatus" xml:space="preserve"><value>Select a save file to begin.</value></data>
+  <data name="DragAndDropInstruction" xml:space="preserve"><value>or drop a save anywhere in this window</value></data>
   <data name="ProgressSummary" xml:space="preserve"><value>Progress summary</value></data>
   <data name="Seen" xml:space="preserve"><value>Seen</value></data>
   <data name="Caught" xml:space="preserve"><value>Caught</value></data>
@@ -307,10 +305,12 @@
   <data name="MoveFilter" xml:space="preserve"><value>Filter by move</value></data>
   <data name="AbilityFilter" xml:space="preserve"><value>Filter by ability</value></data>
   <data name="SortOrder" xml:space="preserve"><value>Sort order</value></data>
-  <data name="FoundSavesHeading" xml:space="preserve"><value>Saves found on this computer</value></data>
-  <data name="FoundSaveFormat" xml:space="preserve"><value>{0} · {1}</value></data>
-  <data name="FoundSaveAccessibleNameFormat" xml:space="preserve"><value>Open {0} from {1}, in {2}</value></data>
-  <data name="FoundSavesList" xml:space="preserve"><value>Saves found on this computer</value></data>
+  <data name="FoundSavesHeading" xml:space="preserve"><value>Saves on this computer</value></data>
+  <data name="FoundSaveAccessibleNameFormat" xml:space="preserve"><value>Open {0}, {1}, from {2}, {3}, in {4}</value></data>
+  <data name="FoundSavesList" xml:space="preserve"><value>Saves on this computer</value></data>
+  <data name="FoundSaveWrittenFormat" xml:space="preserve"><value>Saved {0:g}</value></data>
+  <data name="RecentSaveSource" xml:space="preserve"><value>Opened recently</value></data>
+  <data name="DropOverlayText" xml:space="preserve"><value>Drop the save file to open it</value></data>
   <data name="GameChoice" xml:space="preserve"><value>Game</value></data>
   <data name="GameEitherFormat" xml:space="preserve"><value>{0} or {1}</value></data>
   <data name="GoalObtainableFormat" xml:space="preserve"><value>Obtainable in this save ({0})</value></data>
@@ -382,7 +382,6 @@
   <data name="UnnamedSave" xml:space="preserve"><value>Save file</value></data>
   <data name="SaveDetailFormat" xml:space="preserve"><value>{0} · ID {1}</value></data>
   <data name="SaveButtonAccessibleFormat" xml:space="preserve"><value>Save: {0}, {1}. Opens the save menu.</value></data>
-  <data name="OpenSaveMenu" xml:space="preserve"><value>Open a save</value></data>
   <data name="RecentSavesHeading" xml:space="preserve"><value>Recent saves</value></data>
   <data name="GameChoiceHint" xml:space="preserve"><value>This save doesn't record which game created it. Choosing one limits the encounters and the planner to that game.</value></data>
   <data name="OpenAnotherSave" xml:space="preserve"><value>Open another save…</value></data>

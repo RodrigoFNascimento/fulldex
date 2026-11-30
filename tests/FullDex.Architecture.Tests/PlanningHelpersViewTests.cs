@@ -219,34 +219,6 @@ public sealed class PlanningHelpersViewTests
         Assert.All(ready.Values, evolution => Assert.Equal(133, evolution.FromSpeciesId));
     }
 
-    /// <summary>Verifies that only candidates that read as supported saves are listed, newest first.</summary>
-    [Fact]
-    public async Task Found_saves_lists_supported_saves_only()
-    {
-        // Arrange
-        var locator = Substitute.For<ISaveFileLocator>();
-        locator.FindCandidates(Arg.Any<CancellationToken>()).Returns(
-        [
-            new SaveFileCandidate(Path.Combine("saves", "Pokemon Emerald.srm"), "RetroArch", new DateTime(2025, 3, 1)),
-            new SaveFileCandidate(Path.Combine("saves", "Other Game.srm"), "RetroArch", new DateTime(2025, 2, 1)),
-            new SaveFileCandidate(Path.Combine("sdmc", "main"), "Citra", new DateTime(2025, 1, 1))
-        ]);
-        var foundSaves = new FoundSavesViewModel();
-
-        // Act
-        await foundSaves.FindAsync(
-            locator,
-            (path, _) => Task.FromResult(!path.Contains("Other", StringComparison.Ordinal)),
-            TestContext.Current.CancellationToken);
-
-        // Assert
-        Assert.True(foundSaves.HasSaves);
-        Assert.Equal(["RetroArch", "Citra"], foundSaves.Saves.Select(save => save.Emulator));
-        Assert.Equal(
-            string.Format(CultureInfo.CurrentCulture, UiText.FoundSaveFormat, "Pokemon Emerald.srm", "RetroArch"),
-            foundSaves.Saves[0].Label);
-    }
-
     private static MainWindowViewModel CreateViewModel()
     {
         var names = Substitute.For<ISpeciesNameProvider>();

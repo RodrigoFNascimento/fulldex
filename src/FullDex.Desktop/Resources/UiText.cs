@@ -14,13 +14,10 @@ public static class UiText
     /// <summary>Gets the application title.</summary>
     public static string AppTitle => Get(nameof(AppTitle));
 
-    /// <summary>Gets the application heading.</summary>
+    /// <summary>Gets the welcome screen's heading.</summary>
     public static string AppHeading => Get(nameof(AppHeading));
 
-    /// <summary>Gets the introductory description.</summary>
-    public static string IntroductoryDescription => Get(nameof(IntroductoryDescription));
-
-    /// <summary>Gets the save-file selection action.</summary>
+    /// <summary>Gets the welcome screen's action that opens the file picker.</summary>
     public static string SelectSaveFile => Get(nameof(SelectSaveFile));
 
     /// <summary>Gets the recent saves menu item format, with file name and folder placeholders.</summary>
@@ -101,11 +98,8 @@ public static class UiText
     /// <summary>Gets the text that joins the items of a short list.</summary>
     public static string ListSeparator => Get(nameof(ListSeparator));
 
-    /// <summary>Gets the drag-and-drop instruction.</summary>
+    /// <summary>Gets the welcome screen's hint to drop a save anywhere in the window.</summary>
     public static string DragAndDropInstruction => Get(nameof(DragAndDropInstruction));
-
-    /// <summary>Gets the initial status message.</summary>
-    public static string InitialStatus => Get(nameof(InitialStatus));
 
     /// <summary>Gets the progress summary heading.</summary>
     public static string ProgressSummary => Get(nameof(ProgressSummary));
@@ -599,17 +593,23 @@ public static class UiText
     /// <summary>Gets the accessible name of the sort order.</summary>
     public static string SortOrder => Get(nameof(SortOrder));
 
-    /// <summary>Gets the heading of the emulator saves found on first launch.</summary>
+    /// <summary>Gets the heading of the welcome screen's save cards.</summary>
     public static string FoundSavesHeading => Get(nameof(FoundSavesHeading));
 
-    /// <summary>Gets the label of a found save, with file name and emulator placeholders.</summary>
-    public static string FoundSaveFormat => Get(nameof(FoundSaveFormat));
-
-    /// <summary>Gets the accessible name of a found save, with file name, emulator, and folder placeholders.</summary>
+    /// <summary>Gets the accessible name of a save card, with file name, game, source, date, and folder placeholders.</summary>
     public static string FoundSaveAccessibleNameFormat => Get(nameof(FoundSaveAccessibleNameFormat));
 
-    /// <summary>Gets the accessible name of the list of found saves.</summary>
+    /// <summary>Gets the accessible name of the list of save cards.</summary>
     public static string FoundSavesList => Get(nameof(FoundSavesList));
+
+    /// <summary>Gets when a save card's save was last written, with a date and time placeholder.</summary>
+    public static string FoundSaveWrittenFormat => Get(nameof(FoundSaveWrittenFormat));
+
+    /// <summary>Gets the source of a save card for a recent save, in place of an emulator's name.</summary>
+    public static string RecentSaveSource => Get(nameof(RecentSaveSource));
+
+    /// <summary>Gets the text of the overlay shown while a file is dragged over the window.</summary>
+    public static string DropOverlayText => Get(nameof(DropOverlayText));
 
     /// <summary>Gets the accessible name of the choice of the game that created a save.</summary>
     public static string GameChoice => Get(nameof(GameChoice));
@@ -748,9 +748,6 @@ public static class UiText
 
     /// <summary>Gets the accessible name of the save button, with the trainer and the game and ID placeholders.</summary>
     public static string SaveButtonAccessibleFormat => Get(nameof(SaveButtonAccessibleFormat));
-
-    /// <summary>Gets the save button's text and accessible name while no save is open.</summary>
-    public static string OpenSaveMenu => Get(nameof(OpenSaveMenu));
 
     /// <summary>Gets the heading of the recent saves in the save menu.</summary>
     public static string RecentSavesHeading => Get(nameof(RecentSavesHeading));

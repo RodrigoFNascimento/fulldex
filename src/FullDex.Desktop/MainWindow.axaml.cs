@@ -138,8 +138,8 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Reopens the save opened last, if any, once the window is shown. On first launch, when there is none, looks for
-    /// saves in the save folders of common emulators instead.
+    /// Reopens the save opened last, if any, once the window is shown. When none opens, lists the recent saves and the
+    /// saves in the save folders of common emulators on the welcome screen instead.
     /// </summary>
     /// <param name="e">The event data.</param>
     protected override async void OnOpened(EventArgs e)
@@ -148,14 +148,20 @@ public partial class MainWindow : Window
         if (ViewModel.RecentSaves.LastPath is { } path)
         {
             await OpenRecentSaveAsync(path, forgetWhenMissing: false);
-            return;
+            if (ViewModel.HasProgress)
+            {
+                return;
+            }
         }
 
         try
         {
             await ViewModel.FoundSaves.FindAsync(
+                ViewModel.RecentSaves.Paths,
                 saveFileLocator,
-                async (candidate, token) => (await ReadSaveAsync(candidate, token))?.Succeeded == true);
+                async (candidate, token) => await ReadSaveAsync(candidate, token) is { Succeeded: true } outcome
+                    ? outcome.Result
+                    : null);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or OperationCanceledException)
         {
@@ -603,15 +609,22 @@ public partial class MainWindow : Window
 
     private void Window_OnDragOver(object? sender, DragEventArgs e)
     {
-        var files = e.DataTransfer.TryGetFiles();
-        e.DragEffects = files is { Length: > 0 } && files[0] is IStorageFile
-            ? DragDropEffects.Copy
-            : DragDropEffects.None;
+        var hasFile = e.DataTransfer.TryGetFiles() is { Length: > 0 } files && files[0] is IStorageFile;
+        e.DragEffects = hasFile ? DragDropEffects.Copy : DragDropEffects.None;
+        DropOverlay.IsVisible = hasFile;
         e.Handled = true;
+    }
+
+    private void Window_OnDragLeave(object? sender, DragEventArgs e)
+    {
+        // Moving between the window's controls leaves one and enters the next in the same step, and DragEnter, which
+        // Window_OnDragOver handles too, shows the overlay again before it's drawn.
+        DropOverlay.IsVisible = false;
     }
 
     private async void Window_OnDrop(object? sender, DragEventArgs e)
     {
+        DropOverlay.IsVisible = false;
         var files = e.DataTransfer.TryGetFiles();
         if (files is { Length: > 0 } && files[0] is IStorageFile file)
         {

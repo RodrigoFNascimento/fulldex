@@ -30,6 +30,7 @@
 					<SolidColorBrush x:Key="PokedexOnGoldBrush" Color="#FFFFFF" />
 					<SolidColorBrush x:Key="PokedexMapFewBrush" Color="#EDB0B3" />
 					<SolidColorBrush x:Key="PokedexMapManyBrush" Color="#8C141B" />
+					<SolidColorBrush x:Key="PokedexScrimBrush" Color="#CC000000" />
 					<!-- The slight shadow under what's raised above the screen, such as the detail card. -->
 					<BoxShadows x:Key="PokedexRaisedShadow">0 1 2 0 #29000000, 0 3 8 0 #1A000000</BoxShadows>
 					<DropShadowEffect x:Key="PokedexRaisedEffect" OffsetX="0" OffsetY="2" BlurRadius="6" Color="#59000000" />
@@ -58,6 +59,7 @@
 					<SolidColorBrush x:Key="PokedexOnGoldBrush" Color="#1B1C20" />
 					<SolidColorBrush x:Key="PokedexMapFewBrush" Color="#73343A" />
 					<SolidColorBrush x:Key="PokedexMapManyBrush" Color="#FF8F95" />
+					<SolidColorBrush x:Key="PokedexScrimBrush" Color="#D9000000" />
 					<BoxShadows x:Key="PokedexRaisedShadow">0 1 2 0 #73000000, 0 4 10 0 #59000000</BoxShadows>
 					<DropShadowEffect x:Key="PokedexRaisedEffect" OffsetX="0" OffsetY="3" BlurRadius="8" Color="#99000000" />
 				</ResourceDictionary>
@@ -198,24 +200,115 @@
 		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
 	</Style>
 
-	<!-- The welcome card's buttons are solid ink buttons on the surface. -->
-	<Style Selector="Button.barButton">
+	<!-- The welcome screen: centered text on the screen, the raised Open save file button, and the save cards. -->
+	<Style Selector="StackPanel.welcome">
+		<Setter Property="Spacing" Value="12" />
+	</Style>
+	<Style Selector="TextBlock.welcomeHeading">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontSize" Value="22" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="TextAlignment" Value="Center" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+	<Style Selector="TextBlock.welcomeHint">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="TextAlignment" Value="Center" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+	<Style Selector="TextBlock.welcomeSection">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="Button.primary">
+		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="20,9" />
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+	<Style Selector="Button.primary /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="BoxShadow" Value="{DynamicResource PokedexRaisedShadow}" />
+	</Style>
+	<Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
-		<Setter Property="BorderBrush" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="Button.saveCard">
+		<Setter Property="Width" Value="250" />
+		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
 		<Setter Property="BorderThickness" Value="1" />
-		<Setter Property="CornerRadius" Value="4" />
-		<Setter Property="Padding" Value="12,5" />
+		<Setter Property="CornerRadius" Value="8" />
+		<Setter Property="Padding" Value="12,10" />
+		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
 	</Style>
-	<Style Selector="Button.barButton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
-		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+	<Style Selector="Button.saveCard:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.saveCard:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexHoverBrush}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource PokedexAccentBrush}" />
 	</Style>
-	<Style Selector="Button.barButton:pressed /template/ ContentPresenter#PART_ContentPresenter">
+	<Style Selector="Button.saveCard TextBlock">
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+	<Style Selector="TextBlock.saveCardGame">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+	<Style Selector="TextBlock.saveCardFile">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="12.5" />
+	</Style>
+	<Style Selector="TextBlock.saveCardHint">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
+		<Setter Property="FontSize" Value="12" />
+	</Style>
+	<!-- The save card's cartridge: an ink cartridge with the platform on an accent label. -->
+	<Style Selector="Path.cartridge">
+		<Setter Property="Fill" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="Border.cartridgeLabel">
 		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
+		<Setter Property="CornerRadius" Value="2" />
+		<Setter Property="Margin" Value="5,14,5,6" />
+	</Style>
+	<Style Selector="Border.cartridgeLabel TextBlock">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
-		<Setter Property="BorderBrush" Value="{DynamicResource PokedexAccentBrush}" />
+		<Setter Property="FontSize" Value="11" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="TextTrimming" Value="None" />
+	</Style>
+
+	<!-- The overlay while a file is dragged over the window: a dark scrim with a dashed frame and what dropping does. -->
+	<Style Selector="Border.dropOverlay">
+		<Setter Property="Background" Value="{DynamicResource PokedexScrimBrush}" />
+	</Style>
+	<Style Selector="Rectangle.dropFrame">
+		<Setter Property="Stroke" Value="{DynamicResource PokedexOnAccentBrush}" />
+		<Setter Property="StrokeThickness" Value="3" />
+		<Setter Property="StrokeDashArray" Value="4,3" />
+		<Setter Property="RadiusX" Value="8" />
+		<Setter Property="RadiusY" Value="8" />
+		<Setter Property="Margin" Value="24" />
+	</Style>
+	<Style Selector="TextBlock.dropText">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+		<Setter Property="FontSize" Value="22" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="TextAlignment" Value="Center" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+		<Setter Property="Margin" Value="48" />
 	</Style>
 
 	<!-- The save and settings buttons darken the shell behind them, and a little more on hover. -->

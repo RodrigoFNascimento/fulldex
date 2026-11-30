@@ -78,7 +78,7 @@ The theme, the "Show unseen Pokémon" and "Show all species data" options, and t
 
 ### Recent saves
 
-FullDex remembers the local paths of the last five saves it read, the latest first, and reopens the latest one on launch. The save button's menu lists the recent saves other than the open one, each with its file name and, below it, its folder. A save is remembered only when it's read successfully and the platform gives its local path, so a file picked from a location without a local path isn't listed. While no save is open, the save button appears only when a save is remembered, says "Open a save", and its menu lists the recent saves and Open another save.
+FullDex remembers the local paths of the last five saves it read, the latest first, and reopens the latest one on launch. The save button's menu lists the recent saves other than the open one, each with its file name and, below it, its folder. A save is remembered only when it's read successfully and the platform gives its local path, so a file picked from a location without a local path isn't listed. While no save is open, the save button is hidden, and the [welcome screen](#welcome-screen) shows the recent saves that still exist as cards.
 
 - When the save opened on launch is missing, the status line says so, and the save stays in the list, because it may be on a drive that isn't connected.
 - When a missing save is chosen from the list, it's removed, and the status line says why.
@@ -101,7 +101,7 @@ At widths up to 1,000 pixels, the readout leaves out the "caught" and "seen" lab
 
 ## Status line
 
-A status line at the bottom of the Pokédex screen's list replaces the bottom bar. It shows the latest status message, such as a reload or an export, after a small gold square, and "Watching the save for changes" on the right while FullDex watches the open save's file. Until a save is open, the welcome card shows the status message instead, because the list screen isn't shown.
+A status line at the bottom of the Pokédex screen's list replaces the bottom bar. It shows the latest status message, such as a reload or an export, after a small gold square, and "Watching the save for changes" on the right while FullDex watches the open save's file. Until a save is open, the welcome screen shows the status message below the drop hint instead, because the list screen isn't shown.
 
 ## Reloading a changed save
 
@@ -256,7 +256,7 @@ Red and Blue, Gold and Silver, Ruby and Sapphire, FireRed and LeafGreen, Diamond
 
 ## Finding saves on first launch
 
-When no save has been opened yet, the welcome card lists up to six saves found in the save folders of common emulators, the most recently written first, each with its file name and emulator. Selecting one opens it like a recent save. FullDex looks only in the folders those emulators use by default:
+When no save opens on launch, the welcome screen lists up to six saves as cards: first the recent saves that still exist and read as supported saves, then the saves found in the save folders of common emulators, the most recently written first. A save that is both recent and found is listed once, as a recent save. Selecting a card opens the save like a recent save. FullDex looks only in the folders those emulators use by default:
 
 | Emulator | Windows | macOS | Linux and Steam Deck |
 | --- | --- | --- | --- |
@@ -269,7 +269,7 @@ When no save has been opened yet, the welcome card lists up to six saves found i
 - mGBA, VisualBoyAdvance-M, melonDS, and DeSmuME keep saves next to the game by default, so their saves can't be found without knowing where the games are. Open those with the file picker.
 - The search runs in the background after the window opens. A folder that can't be read is skipped, and nothing is shown when nothing is found.
 
-`EmulatorSaveLocator` in `src/FullDex.Infrastructure` finds the candidates, and `FoundSavesViewModel` in `src/FullDex.Desktop` reads them. The desktop depends only on the `ISaveFileLocator` port.
+`EmulatorSaveLocator` in `src/FullDex.Infrastructure` finds the candidates, and `FoundSavesViewModel` in `src/FullDex.Desktop` reads them and the recent saves. The desktop depends only on the `ISaveFileLocator` port.
 
 ## Exporting missing species
 
@@ -480,6 +480,7 @@ Until the redesign's other items replace the current layout, a few tokens serve 
 | On ink gold | `#F3C44E` | `#F3C44E` | The "NEW" tag on the selected row, and the caught segments of the progress bar. |
 | On gold | `#FFFFFF` | `#1B1C20` | Text on gold, such as the gain badges. |
 | Map few, Map many | `#EDB0B3`, `#8C141B` | `#73343A`, `#FF8F95` | Map places with one, and with five or more, species. |
+| Scrim | `#CC000000` | `#D9000000` | The overlay while a file is dragged over the window. |
 
 The raised shadow, `PokedexRaisedShadow`, is a theme resource too, stronger in the dark theme. The detail card and the error banner use it. `PokedexRaisedEffect` is the same shadow as a `DropShadowEffect`, for the selected grid tile, whose cut corner a `BoxShadow` can't follow.
 
@@ -520,7 +521,9 @@ See [Planner](#planner) for what's built.
 
 ### Welcome screen
 
-When no save is open, the top bar shows only the title and the settings button, and the screen shows a large pixel Poké Ball, "Open a save to see your Pokédex", an **Open save file…** button, and the hint to drop a save anywhere in the window. Below it, the saves found on the computer show as cards with a cartridge-shaped label for the platform (GB, GBC, GBA, NDS, or 3DS), the game, the file name, the emulator, and when the save was last written. While a file is dragged over the window, a dark overlay with a dashed frame says "Drop the save file to open it".
+When no save is open, the top bar shows only the title and the settings button, and the screen shows a large pixel Poké Ball, "Open a save to see your Pokédex", an **Open save file…** button, and the hint to drop a save anywhere in the window. Below it, the saves on the computer show as cards with a cartridge-shaped label for the platform (GB, GBC, GBA, NDS, or 3DS), the game, the file name, the emulator, and when the save was last written. While a file is dragged over the window, a dark overlay with a dashed frame says "Drop the save file to open it".
+
+This is built. The cards list the recent saves first, with "Opened recently" in place of the emulator, then the found saves (see [Finding saves on first launch](#finding-saves-on-first-launch)). A save that doesn't record its game shows both games of its family, for example "FireRed or LeafGreen". The cards wrap, three to a row at the default window size, and the screen scrolls when they don't fit. The overlay covers the whole window, top bar included, and doesn't take the pointer, so the drag keeps reaching the window below it; `MainWindow` shows it on DragEnter and DragOver when the drag carries a file, and hides it on DragLeave and Drop.
 
 ### Messages
 

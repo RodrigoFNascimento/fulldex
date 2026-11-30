@@ -40,7 +40,10 @@ internal sealed class RecentSavesViewModel : ObservableObject
     /// </summary>
     public const int Capacity = 5;
 
-    private static readonly StringComparer PathComparer =
+    /// <summary>
+    /// Compares save paths as the file system does: case-sensitively on Linux, and case-insensitively elsewhere.
+    /// </summary>
+    internal static readonly StringComparer PathComparer =
         OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
 
     private readonly Action changed;

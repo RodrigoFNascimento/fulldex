@@ -45,7 +45,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private CancellationTokenSource? spriteLoadCancellation;
     private CancellationTokenSource? pokedexViewCancellation;
     private CancellationTokenSource? gameIndexCancellation;
-    private string statusMessage = UiText.InitialStatus;
+    private string statusMessage = string.Empty;
     private bool hasProgress;
     private string saveTitle = string.Empty;
     private string saveDetail = string.Empty;
@@ -170,7 +170,6 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (args.PropertyName == nameof(RecentSavesViewModel.Saves))
             {
                 UpdateOtherRecentSaves();
-                OnPropertyChanged(nameof(HasSaveButton));
             }
         };
         chosenGames = new Dictionary<string, SaveGame>(preferences.SaveGames, StringComparer.Ordinal);
@@ -848,8 +847,6 @@ internal sealed class MainWindowViewModel : ObservableObject
                 OnPropertyChanged(nameof(HasNoMatches));
                 OnPropertyChanged(nameof(HasNoPlannerSpecies));
                 OnPropertyChanged(nameof(HasNavigation));
-                OnPropertyChanged(nameof(HasSaveButton));
-                OnPropertyChanged(nameof(SaveButtonAccessibleName));
             }
         }
     }
@@ -902,9 +899,8 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <summary>
     /// Gets the name a screen reader announces for the save button: what it shows, and that it opens the save menu.
     /// </summary>
-    public string SaveButtonAccessibleName => HasProgress
-        ? string.Format(CultureInfo.CurrentCulture, UiText.SaveButtonAccessibleFormat, SaveTitle, SaveDetail)
-        : UiText.OpenSaveMenu;
+    public string SaveButtonAccessibleName =>
+        string.Format(CultureInfo.CurrentCulture, UiText.SaveButtonAccessibleFormat, SaveTitle, SaveDetail);
 
     /// <summary>
     /// Gets the local path of the open save, which the save menu shows, or <see langword="null"/> when it has none.
@@ -946,12 +942,6 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// Gets a value indicating whether the save menu lists any recent save.
     /// </summary>
     public bool HasOtherRecentSaves => OtherRecentSaves.Count > 0;
-
-    /// <summary>
-    /// Gets a value indicating whether the save button appears in the top bar: once a save is open, or while a recent
-    /// save can be opened from its menu.
-    /// </summary>
-    public bool HasSaveButton => HasProgress || RecentSaves.HasSaves;
 
     /// <summary>
     /// Gets or sets a value indicating whether FullDex watches the open save's file for changes, which the status line says.
@@ -2128,12 +2118,12 @@ internal sealed class MainWindowViewModel : ObservableObject
         var choices = games.Count == 2
             ? new List<SpeciesListOption<SaveGame?>>
             {
-                new(null, string.Format(CultureInfo.CurrentCulture, UiText.GameEitherFormat, GetGameName(games[0]), GetGameName(games[1])))
+                new(null, string.Format(CultureInfo.CurrentCulture, UiText.GameEitherFormat, GameDisplayNames.Get(games[0]), GameDisplayNames.Get(games[1])))
             }
             : [];
         if (choices.Count > 0)
         {
-            choices.AddRange(games.Select(game => new SpeciesListOption<SaveGame?>(game, GetGameName(game))));
+            choices.AddRange(games.Select(game => new SpeciesListOption<SaveGame?>(game, GameDisplayNames.Get(game))));
         }
 
         GameChoices = choices;
@@ -2174,16 +2164,10 @@ internal sealed class MainWindowViewModel : ObservableObject
         RefreshSelectedSpeciesInfo();
     }
 
-    private static string GetGameName(SaveGame game) => UiText.Get($"Game{game}");
-
     private void UpdateSaveButton(SaveFileReadResult save)
     {
         var culture = CultureInfo.CurrentCulture;
-        var game = saveSingleGame is { } single
-            ? GetGameName(single)
-            : save.Family?.GetGames() is { Count: > 0 } games
-                ? FormatGames(games, culture)
-                : PlatformDisplayNames.Get(save.Kind);
+        var game = GameDisplayNames.Describe(save.Kind, save.Family, saveSingleGame, culture);
         SaveTitle = save.Identity is { TrainerName.Length: > 0 } named ? named.TrainerName : UiText.UnnamedSave;
         SaveDetail = save.Identity is { } identity
             ? string.Format(culture, UiText.SaveDetailFormat, game, FormatTrainerId(identity, culture))
@@ -2514,7 +2498,7 @@ internal sealed class MainWindowViewModel : ObservableObject
                 SpeciesSource.InGameTrade => UiText.SourceInGameTrade,
                 SpeciesSource.Evolution or SpeciesSource.TradeEvolution => FormatEvolutionSource(acquisition, culture),
                 SpeciesSource.Breeding => string.Format(culture, UiText.SourceBreedingFormat, GetListedSpeciesName(acquisition.FromSpeciesId ?? 0)),
-                SpeciesSource.VersionExclusive => string.Format(culture, UiText.SourceOnlyInFormat, FormatGames(acquisition.OnlyIn, culture)),
+                SpeciesSource.VersionExclusive => string.Format(culture, UiText.SourceOnlyInFormat, GameDisplayNames.Format(acquisition.OnlyIn, culture)),
                 SpeciesSource.Event => acquisition.NeedsEndedOnlineService ? UiText.SourceEventOnlineEnded : UiText.SourceEvent,
                 _ => UiText.SourceAnotherGame
             });
@@ -2522,7 +2506,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
         if (acquisition.IsObtainable && acquisition.OnlyIn.Count > 0)
         {
-            parts.Add(string.Format(culture, UiText.SourceOnlyInFormat, FormatGames(acquisition.OnlyIn, culture)));
+            parts.Add(string.Format(culture, UiText.SourceOnlyInFormat, GameDisplayNames.Format(acquisition.OnlyIn, culture)));
         }
 
         return string.Join(UiText.PlanNoteSeparator, parts);
@@ -2536,10 +2520,6 @@ internal sealed class MainWindowViewModel : ObservableObject
             acquisition.EvolutionConditions.Select(condition => SpeciesEvolutionViewModel.FormatCondition(condition, GetListedSpeciesName, culture)));
         return methods.Length > 0 ? string.Format(culture, UiText.SourceEvolutionMethodFormat, source, methods) : source;
     }
-
-    private static string FormatGames(IReadOnlyList<SaveGame> games, CultureInfo culture) => games.Count == 2
-        ? string.Format(culture, UiText.GameEitherFormat, GetGameName(games[0]), GetGameName(games[1]))
-        : string.Join(UiText.ListSeparator, games.Select(GetGameName));
 
     private string FormatReadyEvolution(ReadyEvolution evolution, CultureInfo culture)
     {
