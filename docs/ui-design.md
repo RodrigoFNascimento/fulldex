@@ -549,6 +549,8 @@ The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the con
 - Menus and drop-downs open in Avalonia's popup layer, so a panel can't clip them.
 - A `Path` with `Stretch="Fill"` asks for all the height it's offered. That's safe where the height is fixed, as in the species rows, but in a bar whose height comes from its content, such as the top bar, it makes the bar as tall as the window. Draw such a shape with a control that asks for no height and fills whatever the layout gives it, like `SlantedEdge` in `src/FullDex.Desktop`.
 - Keep the species list and the grid virtualized. Avalonia 11.3 has no virtualizing grid or wrap panel, so the grid subclasses `VirtualizingPanel`. A new container goes through the item container generator in this order: `CreateContainer`, `PrepareItemContainer`, `AddInternalChild`, then `ItemContainerPrepared`. Keep the container that is the list's `KeyboardNavigation.GetTabOnceActiveElement` when it scrolls out of view, or Tab loses its place in the list.
+- A style can set `Grid.Row`, `Grid.Column`, and their spans, so one grid can switch layouts by class, as the Planner's `Window.compact` and `fullWidth` styles do. A value set in the markup wins over the style, so leave those properties out of the markup of an element that a style moves.
+- Several list boxes can bind `SelectedItem` to one property, as the Planner's goal groups do. The lists that don't hold the chosen item send `null` back, so the property's setter must ignore `null`.
 
 ## Where things live
 
