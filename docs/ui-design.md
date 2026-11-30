@@ -10,16 +10,18 @@ An approved [redesign](#redesign) replaces this look with a pixel-art device: a 
 
 Keep from the game:
 
-- A red grid background, black bars with a yellow edge, and a short yellow accent before the title.
-- Angled black list rows with a framed sprite, a seen/caught marker, the zero-padded number, and the name.
-- A brown and gold highlight on the selected row.
-- A large sprite of the selected species on a grey band, with a light info card.
-- The Info screen's card for caught species: category, type badges, height, and weight, with the Pokédex description in a black box below.
+- A red grid background, with the top and bottom bars in the same red, and a short black accent before the title.
+- Angled list rows with a framed sprite, a seen/caught marker, the zero-padded number, and the name.
+- A black highlight on the selected row.
+- A large sprite of the selected species on a band, with an info card.
+- The Info screen's card for caught species: category, type badges, height, and weight, with the Pokédex description in a box below.
+
+The colors come from the [redesign's tokens](#colors-and-themes), so every part of the window works in the light and dark themes.
 
 Adapt for the desktop:
 
 - Use a side-by-side layout instead of two stacked DS screens, with no fixed aspect ratio.
-- Put the seen and caught counts, completion, options, and file selection in the top bar. Put the search box, state filters, and status messages in the bottom bar. The top bar's groups (title and platform, Pokédex view, each option, counts, and file selection) wrap onto a second row when the window is too narrow for one, instead of being clipped: one row when maximized, two at the default 1000 pixels and at the 760-pixel minimum.
+- Put the seen and caught counts, completion, file selection, and the settings button in the top bar. The settings button opens a menu with the theme and the two spoiler options. Put the search box, state filters, and status messages in the bottom bar. The top bar's groups (title and platform, Pokédex view, counts, file selection, and settings) wrap onto a second row when the window is too narrow for one, instead of being clipped: one row when maximized, two at the default 1000 pixels and at the 760-pixel minimum.
 - Use the platform's default sans-serif font everywhere. Don't use a pixel font.
 - Support mouse hover and keyboard navigation in the list.
 - Show the number, name, sprite, and seen/caught state for every species, and the Pokédex entry for caught species. Don't show footprints, cries, or forms. Area maps are FullDex's own schematic drawings, not the games' artwork.
@@ -53,17 +55,18 @@ Adapt for the desktop:
 
 Every part of the window works without a mouse. The keys extend the existing handling in `MainWindow` and don't go through an input-action layer, as [ADR 0002](adr/0002-desktop-only-until-a-port-is-planned.md) decides. On a Steam Deck, Steam Input can map the controls to these keys.
 
-- Tab moves through the top bar, the search box, the state filters, the Export missing button, the list tools, the species list, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
+- Tab moves through the top bar, including the settings button, the search box, the state filters, the Export missing button, the list tools, the species list, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
 - In the species list, Up and Down move through the species, and Left and Right switch the detail tab, so one hand can browse and compare.
 - In the detail tab bar, Left and Right switch tabs. Ctrl+Tab and Ctrl+Shift+Tab switch tabs from anywhere, wrapping around at either end.
 - When the content of a tab has focus, Up, Down, Page Up, Page Down, Home, and End scroll it. Tab moves on to the evolution stages, which Enter or Space selects.
 - Enter moves forward: from the search box to the species list, and from the species list to the detail tabs. Escape moves back: in the search box it clears the text, and anywhere else, or in an empty search box, it returns to the species list.
 - Ctrl+F (Cmd+F on macOS) focuses the search box.
-- The control with keyboard focus has a light gold ring, defined once in `PokedexTheme.axaml`. It appears only when focus moves with the keyboard. The search box shows focus with its own thicker border instead.
+- Enter or Space on the settings button opens its menu, and focus moves to the chosen theme. Left and Right choose the theme, Tab moves to the two spoiler switches, Space turns a switch on or off, and Escape closes the menu.
+- The control with keyboard focus has a 2-pixel ring in the Focus token, 2 pixels outside the control, defined once in `PokedexTheme.axaml`. It appears only when focus moves with the keyboard. The search box shows focus with its own thicker border instead.
 
 ## Preferences
 
-The "Show unseen Pokémon" and "Show all species data" options are saved as soon as they change and restored on the next launch. Both start off on first launch.
+The theme and the "Show unseen Pokémon" and "Show all species data" options are saved as soon as they change and restored on the next launch. On first launch the theme is System, which follows the operating system's light or dark setting, and both options are off. A theme that isn't System, Light, or Dark, as in a file edited by hand, loads System. `MainWindow` applies the theme by setting the application's `RequestedThemeVariant`, so the window switches while it runs.
 
 `JsonUserPreferencesStore` in `src/FullDex.Infrastructure` stores the options in `preferences.json` under the `FullDex` folder of the local application data folder, next to the PokéAPI cache. Delete the file to reset the options. The desktop depends only on the `IUserPreferencesStore` port. The recent saves are stored in the same file. Add future options to `UserPreferences` and the same file. An option missing from an older file loads its default.
 
@@ -167,7 +170,7 @@ Missable encounters, such as a legendary the player defeated, still count as obt
 
 The Goal drop-down adds **Missing by place** once the species index is built, with the number of missing species it can place. Choosing it shows a **Place** drop-down next to the goal, which lists each place of the save's game with missing species, in the game's order of its locations, with its count, for example "Mt. Moon (3)". The list shows the missing species of the chosen place, with a line below each name that names the encounter methods there, for example "Walking, Surfing", or "Walking (FireRed)" when only one game of the pair has it. Every missing species of the place stays listed whatever the time, because the goal answers what is missing there at all. The encounter rates of the place's species load from PokéAPI in the background, and once they arrive each method gains the rate that applies at the computer's current time, for example "Walking (Night 85%)", or "Surfing (not now)" when the encounter doesn't happen at this time. Without a connection, the lines stay as they are, and the note above the list says how many species' rates couldn't be loaded. The note also names the time of day or season, as in [Catchable now](#catchable-now). Places whose missing species the options all hide aren't listed, and the note above the list counts the hidden species once for the whole view, as the other planner goals do.
 
-When the save's region has a [region map](#region-map), the map appears above the list. Each place is colored by the number of missing species it can show: dark gold for one, the accent color for two to four, and pale gold for five or more; places without any stay gray. The chosen place has a red outline. Clicking a line or a stop chooses its place; when places share one, such as a town and a building inside it, the one with the most missing species is chosen. The map repeats the Place drop-down for the mouse, so keyboard and screen reader users choose the place in the drop-down, and the counts are in its labels. A legend below the map explains the colors.
+When the save's region has a [region map](#region-map), the map appears above the list. Each place is colored by the number of missing species it can show, in three strengths of red: the MapFew token for one, the accent color for two to four, and the MapMany token for five or more, so the color grows stronger with the count in both themes; places without any stay in the Track color. The chosen place has an outline in the Text color. Clicking a line or a stop chooses its place; when places share one, such as a town and a building inside it, the one with the most missing species is chosen. The map repeats the Place drop-down for the mouse, so keyboard and screen reader users choose the place in the drop-down, and the counts are in its labels. A legend below the map explains the colors.
 
 `SpeciesGameIndex.Places` groups the locations by area name, and `MissingSpeciesMap` in `src/FullDex.Desktop` colors the map, which `RegionMapView` draws.
 
@@ -264,11 +267,11 @@ FullDex serves two kinds of players. Some want a more complete Pokédex that kee
 | Not seen, shown | Placeholders. | Pokédex entry and all reference data. |
 | Not seen, hidden as `?????` | Nothing. | Nothing. Turn on "Show unseen Pokémon" too. |
 
-The option never reveals a hidden `?????` name, so the two options stay independent and each does one thing. Both live in the top bar's options and are remembered between launches.
+The option never reveals a hidden `?????` name, so the two options stay independent and each does one thing. Both are switches in the settings menu and are remembered between launches.
 
 ### Tabs
 
-The detail panel keeps the sprite band and the info card, and adds a row of tabs below them, styled after the black tab bar of the Black 2 and White 2 Pokédex. The tabs are Info, Stats, Moves, Evolution, and Area.
+The detail panel keeps the sprite band and the info card, and adds a row of tabs below them, styled after the tab bar of the Black 2 and White 2 Pokédex. The open tab is highlighted in the accent color. The tabs are Info, Stats, Moves, Evolution, and Area.
 
 - **Info**: the Pokédex entry, then abilities, gender ratio, catch rate, EV yield, base experience yield, leveling rate, base friendship, egg groups, and hatch time.
 - **Stats**: base stats as labeled bars with their values and total, then type effectiveness grouped by multiplier (×4, ×2, ×½, ×¼, ×0) using the type badges.
@@ -280,19 +283,19 @@ Each tab keeps its place when the selection changes, so you can compare species.
 
 `SpeciesDetailTab` lists the tabs in display order, and `MainWindowViewModel.DetailTabs` holds the tabs shown for the selected species. Info holds the Pokédex description box, followed by reference data rows. Stats holds the base stats and type effectiveness.
 
-The tab content sits in a black box below the tab bar. The box grows with its content and scrolls when the content is taller than the space left under the info card, so the sprite band keeps between 96 and 240 pixels of height.
+The tab content sits in a surface box below the tab bar. The box grows with its content and scrolls when the content is taller than the space left under the info card, so the sprite band keeps between 96 and 240 pixels of height.
 
 The per-game reference data comes from `PkhexSpeciesGameDataProvider` in `src/FullDex.Infrastructure`. The desktop depends only on the `ISpeciesGameDataProvider` port, and each later item adds its data to that port.
 
 ### Base stats
 
-The Stats tab shows HP, Attack, Defense, Sp. Atk, Sp. Def, and Speed as labeled bars on the black description-box background, each with its value, and the total below them. A full bar is 255, the highest base stat. The values come from the save's game, so a Black and White save shows Generation V stats, before later games changed them. Red, Blue, and Yellow had one Special stat instead of Sp. Atk and Sp. Def, so their species show a Special bar in that place, and the total counts it once.
+The Stats tab shows HP, Attack, Defense, Sp. Atk, Sp. Def, and Speed as labeled bars on the tab content box, each with its value, and the total below them. A full bar is 255, the highest base stat. The values come from the save's game, so a Black and White save shows Generation V stats, before later games changed them. Red, Blue, and Yellow had one Special stat instead of Sp. Atk and Sp. Def, so their species show a Special bar in that place, and the total counts it once.
 
 FireRed and LeafGreen share a game family, and so do Ruby, Sapphire, and Emerald, but their Deoxys stats differ. The save doesn't say which of those games created it, so the base stats are hidden for Deoxys in those saves rather than showing the wrong stats.
 
 ### Abilities
 
-The Info tab lists the abilities below the Pokédex description, as label and value rows on the same black background. A species with one ability shows an Ability row, and one with two shows an Abilities row with both names, for example "Static / Lightning Rod". Generation V and later games add a Hidden ability row when the species has one. Generation III and IV games had no hidden abilities, so they never show that row. The Game Boy games had no abilities at all, so Red, Blue, Yellow, Gold, Silver, and Crystal species show no ability rows.
+The Info tab lists the abilities below the Pokédex description, as label and value rows on the same box. A species with one ability shows an Ability row, and one with two shows an Abilities row with both names, for example "Static / Lightning Rod". Generation V and later games add a Hidden ability row when the species has one. Generation III and IV games had no hidden abilities, so they never show that row. The Game Boy games had no abilities at all, so Red, Blue, Yellow, Gold, Silver, and Crystal species show no ability rows.
 
 The abilities come from the save's game, so a Gengar in a Generation V save shows Levitate, not an ability from a later game. The ability names come from PokéAPI in the app's language, with English as the fallback. While they load, each row says so, and if they can't be loaded, the rows say that instead of showing an error.
 
@@ -415,6 +418,19 @@ The settings menu offers System, Light, and Dark, and System, which follows the 
 | Gold | `#8F6200` | `#E2B04A` | Progress and status only: the "NEW" tag, reward bars, notes. |
 | Focus | `#1D1F24` | `#FFFFFF` | Keyboard focus ring. |
 
+Until the redesign's other items replace the current layout, a few tokens serve parts that the table doesn't cover. Each has a light and a dark value too:
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| Shell line | `#C22D35` | `#9C242B` | The lines of the red grid, the bars' edge, and hover on the shell. |
+| On accent | `#FFFFFF` | `#FFFFFF` | Text and icons on the shell, the accent, ink, and type badges. |
+| On ink muted | `#B0B4BB` | `#B0B4BB` | Dimmed text on the selected row. |
+| On gold | `#FFFFFF` | `#1B1C20` | Text on gold, such as the "New" badge and the gain badges. |
+| Map few, Map many | `#EDB0B3`, `#8C141B` | `#73343A`, `#FF8F95` | Map places with one, and with five or more, species. |
+| Error, Error text | `#FBE7E8`, `#7A1219` | `#3A2327`, `#F5C2C5` | The error banner below the top bar. |
+
+The type badges and the white half of the caught marker's Poké Ball are the same in both themes. The architecture tests check that the light and dark themes define the same tokens and that `MainWindow.axaml` and the theme's styles use colors only through `DynamicResource`.
+
 Type badges keep one color per type with white text, darkened where needed: Grass `#357A32`, Poison `#8E44AD`, Fire `#B84A20`, Flying `#5867B5`, Water `#3471C9`, Bug `#5F7415`, Normal `#6B6B58`, Ground `#876527`, Electric `#8F6D00`, and Psychic `#B83D6B`. The other types get colors checked the same way.
 
 ### Shell and navigation
@@ -477,7 +493,7 @@ The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the con
 
 ## Where things live
 
-- Colors, brushes, and control styles: [`src/FullDex.Desktop/Themes/PokedexTheme.axaml`](../src/FullDex.Desktop/Themes/PokedexTheme.axaml). Add new colors here as named resources instead of hard-coding them in views. An Avalonia type selector matches only that exact type, so `Panel.barGroup` doesn't style a `StackPanel` or a `CheckBox` with that class. Use `:is(Control).barGroup` for a class shared by different controls.
+- Colors, brushes, and control styles: [`src/FullDex.Desktop/Themes/PokedexTheme.axaml`](../src/FullDex.Desktop/Themes/PokedexTheme.axaml). Add a new color as a token with a value in both the `Light` and the `Dark` theme dictionary, and use it with `DynamicResource`, never `StaticResource` or a literal color. A color drawn in code, as `RegionMapView` does, is looked up on each render and redrawn when `ActualThemeVariant` changes. `ThemeBrushConverter` looks a brush up once, so use it only for colors that are the same in both themes, such as the type badges. An Avalonia type selector matches only that exact type, so `Panel.barGroup` doesn't style a `StackPanel` or a `CheckBox` with that class. Use `:is(Control).barGroup` for a class shared by different controls.
 - Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml). The detail column needs about 440 pixels of height, more than a 520-pixel window leaves once the bars take their share, so the content area clips instead of painting over the bars. Anything that makes the bars taller leaves less room for it, so check the window at its 760 × 520 minimum after changing them.
 - Presentation state: `MainWindowViewModel`, `SpeciesStateViewModel`, and `SpeciesInfoViewModel` in `src/FullDex.Desktop`.
 - Detail tab state: `MainWindowViewModel` decides which tabs the selected species has and builds the Stats, Evolution, and Area content. A tab that loads its own data has its own view model: `InfoTabViewModel` holds the Info tab's reference data rows and loads the ability names, and `MovesTabViewModel` loads move power and categories while the Moves tab is open. Give a new tab its own view model when it downloads or caches data.

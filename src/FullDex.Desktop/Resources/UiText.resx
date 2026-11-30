@@ -322,7 +322,7 @@
   <data name="ChanceNowFormat" xml:space="preserve"><value>{0} (now)</value></data>
   <data name="EncounterNotNow" xml:space="preserve"><value>not now</value></data>
   <data name="AllPlaces" xml:space="preserve"><value>All places</value></data>
-  <data name="CatchableNowMapLegend" xml:space="preserve"><value>Brighter places have more species catchable now. Choose one on the map or in the list of places.</value></data>
+  <data name="CatchableNowMapLegend" xml:space="preserve"><value>Places with more species catchable now have stronger colors. Choose one on the map or in the list of places.</value></data>
   <data name="GoalCatchableNow" xml:space="preserve"><value>Catchable now</value></data>
   <data name="GoalCatchableNowFormat" xml:space="preserve"><value>Catchable now ({0})</value></data>
   <data name="CatchableNowLoadingFormat" xml:space="preserve"><value>Loading encounter rates: {0} of {1} species.</value></data>
@@ -335,7 +335,7 @@
   <data name="PlaceOptionFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="PlaceEncounterVersionsFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="PlannerMap" xml:space="preserve"><value>Map of the places with missing species</value></data>
-  <data name="PlannerMapLegend" xml:space="preserve"><value>Brighter places have more missing species. Select one on the map or in the Place list.</value></data>
+  <data name="PlannerMapLegend" xml:space="preserve"><value>Places with more missing species have stronger colors. Select one on the map or in the Place list.</value></data>
   <data name="SourceWild" xml:space="preserve"><value>Wild</value></data>
   <data name="SourceGift" xml:space="preserve"><value>Gift or one-time encounter</value></data>
   <data name="SourceInGameTrade" xml:space="preserve"><value>In-game trade</value></data>
@@ -374,4 +374,13 @@
   <data name="GameMoon" xml:space="preserve"><value>Moon</value></data>
   <data name="GameUltraSun" xml:space="preserve"><value>Ultra Sun</value></data>
   <data name="GameUltraMoon" xml:space="preserve"><value>Ultra Moon</value></data>
+  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
+  <data name="SettingsMenu" xml:space="preserve"><value>Settings: theme and spoiler options</value></data>
+  <data name="Theme" xml:space="preserve"><value>Theme</value></data>
+  <data name="ThemeSystem" xml:space="preserve"><value>System</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="SpoilerOptions" xml:space="preserve"><value>Spoilers</value></data>
+  <data name="ShowUnseenSpeciesHint" xml:space="preserve"><value>Shows the names and faded sprites of species you haven't seen.</value></data>
+  <data name="ShowAllSpeciesDataHint" xml:space="preserve"><value>Shows the Pokédex entry and data of species you haven't caught.</value></data>
 </root>

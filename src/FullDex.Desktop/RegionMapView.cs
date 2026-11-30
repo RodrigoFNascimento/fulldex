@@ -32,19 +32,16 @@ internal sealed class RegionMapView : Control
 
     private const double HitSlop = 4;
 
-    private static readonly IBrush FallbackInk = new SolidColorBrush(Color.Parse("#141414"));
-    private static readonly IBrush FallbackAccent = new SolidColorBrush(Color.Parse("#E8B923"));
-    private static readonly IBrush FallbackFew = new SolidColorBrush(Color.Parse("#A07A10"));
-    private static readonly IBrush FallbackMany = new SolidColorBrush(Color.Parse("#FFF1B0"));
-    private static readonly IBrush FallbackSelected = new SolidColorBrush(Color.Parse("#E2504A"));
-    private static readonly IBrush LineBrush = new SolidColorBrush(Color.Parse("#5E5E5E"));
-    private static readonly IBrush AreaBrush = new SolidColorBrush(Color.Parse("#8A8A8A"));
-
     static RegionMapView()
     {
         AffectsRender<RegionMapView>(MapProperty);
         AffectsMeasure<RegionMapView>(MapProperty);
     }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RegionMapView"/> class.
+    /// </summary>
+    public RegionMapView() => ActualThemeVariantChanged += (_, _) => InvalidateVisual();
 
     /// <summary>
     /// Occurs when a line or stop of the map is clicked.
@@ -87,8 +84,12 @@ internal sealed class RegionMapView : Control
 
         var map = overlay.Map;
         var layout = GetLayout(map);
-        var ink = FindBrush("PokedexInkBrush", FallbackInk);
-        var selectedBrush = FindBrush("PokedexBallRedBrush", FallbackSelected);
+        // The colors are theme tokens, looked up on every render, so the map follows the theme while the app runs.
+        var townBrush = FindBrush("PokedexTextBrush");
+        var townOutline = FindBrush("PokedexSurfaceBrush");
+        var selectedBrush = FindBrush("PokedexTextBrush");
+        var lineBrush = FindBrush("PokedexTrackBrush");
+        var areaBrush = FindBrush("PokedexText3Brush");
         var lineWidth = Math.Max(2, 7 * layout.Scale);
 
         // Marked lines are drawn after the others, the strongest last, so that a crossing shows the stronger mark.
@@ -100,7 +101,7 @@ internal sealed class RegionMapView : Control
                 DrawLine(context, line, layout, selectedBrush, lineWidth + 6);
             }
 
-            DrawLine(context, line, layout, GetMarkBrush(mark, LineBrush), mark == RegionMapMark.None ? lineWidth : lineWidth + 1);
+            DrawLine(context, line, layout, GetMarkBrush(mark, lineBrush), mark == RegionMapMark.None ? lineWidth : lineWidth + 1);
         }
 
         var townRadius = Math.Max(3.5, 10 * layout.Scale);
@@ -117,17 +118,17 @@ internal sealed class RegionMapView : Control
 
             if (stop.IsTown)
             {
-                context.DrawEllipse(GetMarkBrush(mark, ink), new Pen(Brushes.White, Math.Max(1.5, 4 * layout.Scale)), center, townRadius, townRadius);
+                context.DrawEllipse(GetMarkBrush(mark, townBrush), new Pen(townOutline, Math.Max(1.5, 4 * layout.Scale)), center, townRadius, townRadius);
             }
             else if (mark != RegionMapMark.None)
             {
-                var brush = GetMarkBrush(mark, AreaBrush);
+                var brush = GetMarkBrush(mark, areaBrush);
                 context.DrawEllipse(null, new Pen(brush, 1.5), center, areaRadius + 4, areaRadius + 4);
                 context.DrawEllipse(brush, null, center, areaRadius + 1.5, areaRadius + 1.5);
             }
             else
             {
-                context.DrawEllipse(AreaBrush, null, center, areaRadius, areaRadius);
+                context.DrawEllipse(areaBrush, null, center, areaRadius, areaRadius);
             }
         }
     }
@@ -182,9 +183,9 @@ internal sealed class RegionMapView : Control
 
     private IBrush GetMarkBrush(RegionMapMark mark, IBrush unmarked) => mark switch
     {
-        RegionMapMark.Few => FindBrush("PokedexMapFewBrush", FallbackFew),
-        RegionMapMark.Some => FindBrush("PokedexAccentBrush", FallbackAccent),
-        RegionMapMark.Many => FindBrush("PokedexMapManyBrush", FallbackMany),
+        RegionMapMark.Few => FindBrush("PokedexMapFewBrush"),
+        RegionMapMark.Some => FindBrush("PokedexAccentBrush"),
+        RegionMapMark.Many => FindBrush("PokedexMapManyBrush"),
         _ => unmarked
     };
 
@@ -233,8 +234,8 @@ internal sealed class RegionMapView : Control
         context.DrawGeometry(null, pen, geometry);
     }
 
-    private IBrush FindBrush(string key, IBrush fallback) =>
-        this.TryFindResource(key, ActualThemeVariant, out var value) && value is IBrush brush ? brush : fallback;
+    private IBrush FindBrush(string key) =>
+        this.TryFindResource(key, ActualThemeVariant, out var value) && value is IBrush brush ? brush : Brushes.Gray;
 
     private readonly record struct MapLayout(double Scale, double OffsetX, double OffsetY)
     {

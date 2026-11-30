@@ -725,6 +725,33 @@ public static class UiText
     /// <summary>Gets the note on missing species the planner hides until unseen species are shown, with a count placeholder.</summary>
     public static string PlannerHiddenUnseenFormat => Get(nameof(PlannerHiddenUnseenFormat));
 
+    /// <summary>Gets the label of the settings button in the top bar.</summary>
+    public static string Settings => Get(nameof(Settings));
+
+    /// <summary>Gets the accessible name of the settings button, which opens the theme and spoiler options.</summary>
+    public static string SettingsMenu => Get(nameof(SettingsMenu));
+
+    /// <summary>Gets the heading of the theme choice in the settings menu.</summary>
+    public static string Theme => Get(nameof(Theme));
+
+    /// <summary>Gets the theme option that follows the operating system.</summary>
+    public static string ThemeSystem => Get(nameof(ThemeSystem));
+
+    /// <summary>Gets the light theme option.</summary>
+    public static string ThemeLight => Get(nameof(ThemeLight));
+
+    /// <summary>Gets the dark theme option.</summary>
+    public static string ThemeDark => Get(nameof(ThemeDark));
+
+    /// <summary>Gets the heading of the spoiler options in the settings menu.</summary>
+    public static string SpoilerOptions => Get(nameof(SpoilerOptions));
+
+    /// <summary>Gets the one-line explanation of the option that shows unseen species.</summary>
+    public static string ShowUnseenSpeciesHint => Get(nameof(ShowUnseenSpeciesHint));
+
+    /// <summary>Gets the one-line explanation of the option that shows the data of species that aren't caught.</summary>
+    public static string ShowAllSpeciesDataHint => Get(nameof(ShowAllSpeciesDataHint));
+
     /// <summary>Gets a localized resource value for the current UI culture.</summary>
     /// <param name="key">The resource key.</param>
     /// <returns>The localized resource value, or the key when no value exists.</returns>

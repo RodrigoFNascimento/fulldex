@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Input;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FullDex.Application;
@@ -65,6 +66,15 @@ public partial class MainWindow : Window
             encounterChanceProvider: encounterChanceProvider,
             saveHistoryStore: saveHistoryStore);
         InitializeComponent();
+
+        ApplyTheme(ViewModel.Theme);
+        ViewModel.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(MainWindowViewModel.Theme))
+            {
+                ApplyTheme(ViewModel.Theme);
+            }
+        };
 
         // Fill the menu before it opens: items added while it opens aren't measured, so it shows as an empty sliver.
         UpdateRecentSavesMenu();
@@ -351,6 +361,38 @@ public partial class MainWindow : Window
         if (sender is Button { DataContext: EvolutionStageViewModel stage })
         {
             ViewModel.SelectEvolutionStage(stage.SpeciesId);
+            e.Handled = true;
+        }
+    }
+
+    private static void ApplyTheme(AppTheme theme)
+    {
+        if (Avalonia.Application.Current is { } application)
+        {
+            application.RequestedThemeVariant = theme switch
+            {
+                AppTheme.Light => ThemeVariant.Light,
+                AppTheme.Dark => ThemeVariant.Dark,
+                _ => ThemeVariant.Default
+            };
+        }
+    }
+
+    private void SettingsFlyout_OnOpened(object? sender, EventArgs e) =>
+        // A flyout doesn't take focus when it opens, so move it to the chosen theme for keyboard users.
+        Dispatcher.UIThread.Post(() =>
+        {
+            var selected = ThemeList.SelectedItem is { } item ? ThemeList.ContainerFromItem(item) : null;
+            (selected ?? ThemeList).Focus(NavigationMethod.Tab);
+        });
+
+    private void SettingsMenu_OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            // Close the menu and return focus to its button, so keyboard users keep their place in the top bar.
+            SettingsButton.Flyout?.Hide();
+            SettingsButton.Focus(NavigationMethod.Tab);
             e.Handled = true;
         }
     }

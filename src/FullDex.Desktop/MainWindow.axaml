@@ -24,15 +24,15 @@
 				<Ellipse Classes="seenMarker"
 						 IsVisible="{Binding IsSeenOnly}" />
 				<Panel IsVisible="{Binding IsCaught}">
-					<Ellipse Fill="White" />
+					<Ellipse Fill="{DynamicResource PokedexBallWhiteBrush}" />
 					<Path Data="M0,9 A9,9 0 0 1 18,9 Z"
-						  Fill="{StaticResource PokedexBallRedBrush}" />
+						  Fill="{DynamicResource PokedexAccentBrush}" />
 					<Rectangle Height="2"
-							   Fill="{StaticResource PokedexInkBrush}" />
+							   Fill="{DynamicResource PokedexInkBrush}" />
 					<Ellipse Width="7"
 							 Height="7"
-							 Fill="White"
-							 Stroke="{StaticResource PokedexInkBrush}"
+							 Fill="{DynamicResource PokedexBallWhiteBrush}"
+							 Stroke="{DynamicResource PokedexInkBrush}"
 							 StrokeThickness="1.5" />
 				</Panel>
 			</Panel>
@@ -50,14 +50,13 @@
 					<Rectangle Width="4"
 							   Height="20"
 							   Margin="0,0,-2,0"
-							   Fill="{StaticResource PokedexAccentBrush}" />
+							   Fill="{DynamicResource PokedexInkBrush}" />
 					<TextBlock Text="{x:Static resources:UiText.AppTitle}"
 							   FontSize="18"
 							   FontWeight="SemiBold" />
 					<TextBlock Text="{Binding PlatformText}"
 							   IsVisible="{Binding HasProgress}"
-							   VerticalAlignment="Center"
-							   Foreground="{StaticResource PokedexMutedTextBrush}" />
+							   VerticalAlignment="Center" />
 				</StackPanel>
 				<Panel Classes="barGroup"
 					   IsVisible="{Binding HasProgress}">
@@ -83,16 +82,6 @@
 						  ItemsSource="{Binding GameChoices}"
 						  SelectedItem="{Binding SelectedGameChoice}"
 						  automation:AutomationProperties.Name="{x:Static resources:UiText.GameChoice}" />
-				<CheckBox Classes="barToggle barGroup"
-						  IsVisible="{Binding HasProgress}"
-						  IsChecked="{Binding ShowUnseenSpecies}"
-						  Content="{x:Static resources:UiText.ShowUnseenSpecies}"
-						  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowUnseenSpecies}" />
-				<CheckBox Classes="barToggle barGroup"
-						  IsVisible="{Binding HasProgress}"
-						  IsChecked="{Binding ShowAllSpeciesData}"
-						  Content="{x:Static resources:UiText.ShowAllSpeciesData}"
-						  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowAllSpeciesData}" />
 				<StackPanel Classes="barGroup"
 							Orientation="Horizontal"
 							Spacing="10"
@@ -118,7 +107,7 @@
 						</StackPanel>
 					</Border>
 					<TextBlock Text="{Binding CompletionSummary}"
-							   Foreground="{StaticResource PokedexAccentBrush}"
+							   FontWeight="SemiBold"
 							   Margin="4,0" />
 				</StackPanel>
 				<Panel Classes="barGroup">
@@ -138,6 +127,63 @@
 							automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFile}"
 							Click="SelectFileButton_OnClick" />
 				</Panel>
+				<!-- The settings menu is a flyout rather than a menu, so its options can be switches with an explanation. -->
+				<Button x:Name="SettingsButton"
+						Classes="barButton settings barGroup"
+						automation:AutomationProperties.Name="{x:Static resources:UiText.SettingsMenu}">
+					<StackPanel Orientation="Horizontal"
+								Spacing="8">
+						<!-- A pixel icon of three sliders, drawn with straight lines on a 16-pixel grid. -->
+						<Path Classes="settingsIcon"
+							  Width="16"
+							  Height="16"
+							  VerticalAlignment="Center"
+							  Data="M0,2 H16 V4 H0 Z M10,0 H13 V6 H10 Z M0,7 H16 V9 H0 Z M3,5 H6 V11 H3 Z M0,12 H16 V14 H0 Z M8,10 H11 V16 H8 Z" />
+						<TextBlock Text="{x:Static resources:UiText.Settings}"
+								   FontSize="13" />
+					</StackPanel>
+					<Button.Flyout>
+						<Flyout Placement="BottomEdgeAlignedRight"
+								FlyoutPresenterClasses="settingsMenu"
+								Opened="SettingsFlyout_OnOpened">
+							<StackPanel Spacing="8"
+										KeyDown="SettingsMenu_OnKeyDown">
+								<TextBlock Classes="settingsHeading"
+										   Text="{x:Static resources:UiText.Theme}" />
+								<ListBox x:Name="ThemeList"
+										 Classes="filters"
+										 HorizontalAlignment="Left"
+										 FontSize="13"
+										 ItemsSource="{Binding Themes}"
+										 SelectedItem="{Binding SelectedTheme}"
+										 automation:AutomationProperties.Name="{x:Static resources:UiText.Theme}">
+									<ListBox.ItemsPanel>
+										<ItemsPanelTemplate>
+											<StackPanel Orientation="Horizontal" Spacing="6" />
+										</ItemsPanelTemplate>
+									</ListBox.ItemsPanel>
+								</ListBox>
+								<TextBlock Classes="settingsHeading"
+										   Text="{x:Static resources:UiText.SpoilerOptions}"
+										   Margin="0,8,0,0" />
+								<StackPanel>
+									<ToggleSwitch IsChecked="{Binding ShowUnseenSpecies}"
+												  Content="{x:Static resources:UiText.ShowUnseenSpecies}"
+												  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowUnseenSpecies}" />
+									<TextBlock Classes="settingsHint"
+											   Text="{x:Static resources:UiText.ShowUnseenSpeciesHint}" />
+								</StackPanel>
+								<StackPanel>
+									<ToggleSwitch IsChecked="{Binding ShowAllSpeciesData}"
+												  Content="{x:Static resources:UiText.ShowAllSpeciesData}"
+												  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowAllSpeciesData}" />
+									<TextBlock Classes="settingsHint"
+											   Text="{x:Static resources:UiText.ShowAllSpeciesDataHint}" />
+								</StackPanel>
+							</StackPanel>
+						</Flyout>
+					</Button.Flyout>
+				</Button>
 			</WrapPanel>
 		</Border>
 
@@ -188,13 +234,12 @@
 		</Border>
 
 		<Border DockPanel.Dock="Top"
+				Classes="diagnostic"
 				IsVisible="{Binding HasDiagnostic}"
 				Margin="16,16,16,0"
 				Padding="12"
-				CornerRadius="6"
-				Background="{StaticResource PokedexDiagnosticBrush}">
+				CornerRadius="6">
 			<TextBlock Text="{Binding DiagnosticSummary}"
-					   Foreground="{StaticResource PokedexDiagnosticTextBrush}"
 					   TextWrapping="Wrap" />
 		</Border>
 
@@ -220,8 +265,8 @@
 								Content="{x:Static resources:UiText.SelectSaveFile}"
 								automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFile}"
 								Click="SelectFileButton_OnClick" />
-						<TextBlock Text="{x:Static resources:UiText.DragAndDropInstruction}"
-								   Foreground="#5F5F5F"
+						<TextBlock Classes="hint"
+								   Text="{x:Static resources:UiText.DragAndDropInstruction}"
 								   VerticalAlignment="Center"
 								   TextWrapping="Wrap"
 								   MaxWidth="220" />
@@ -407,8 +452,7 @@
 						<RowDefinition Height="3*" MinHeight="84" />
 					</Grid.RowDefinitions>
 					<Border Grid.Row="0"
-							Background="{StaticResource PokedexBandBrush}"
-							BorderBrush="{StaticResource PokedexAccentBrush}"
+							Classes="spriteBand"
 							BorderThickness="0,2"
 							VerticalAlignment="Stretch"
 							ClipToBounds="True">
@@ -424,7 +468,6 @@
 								   automation:AutomationProperties.Name="{Binding SelectedSpecies.AccessibleName, FallbackValue={x:Null}}" />
 							<TextBlock Text="{x:Static resources:UiText.UnknownSpeciesName}"
 									   IsVisible="{Binding !SelectedSpecies.ShowsIdentity, FallbackValue=False}"
-									   Foreground="{StaticResource PokedexMutedTextBrush}"
 									   FontSize="40"
 									   HorizontalAlignment="Center"
 									   VerticalAlignment="Center" />

@@ -28,6 +28,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SaveIdentity? lastSessionIdentity;
     private string seenChangeText = string.Empty;
     private string caughtChangeText = string.Empty;
+    private SpeciesListOption<AppTheme> selectedTheme;
     private string changeSinceLastSession = string.Empty;
     private SaveGame? saveSingleGame;
     private Dictionary<string, SaveGame> chosenGames;
@@ -144,6 +145,13 @@ internal sealed class MainWindowViewModel : ObservableObject
         var preferences = preferencesStore?.Load() ?? UserPreferences.Default;
         showUnseenSpecies = preferences.ShowUnseenSpecies;
         showAllSpeciesData = preferences.ShowAllSpeciesData;
+        Themes =
+        [
+            new(AppTheme.System, UiText.ThemeSystem),
+            new(AppTheme.Light, UiText.ThemeLight),
+            new(AppTheme.Dark, UiText.ThemeDark)
+        ];
+        selectedTheme = Themes.FirstOrDefault(option => option.Value == preferences.Theme) ?? Themes[0];
         RecentSaves = new RecentSavesViewModel(preferences.RecentSaves, SavePreferences);
         chosenGames = new Dictionary<string, SaveGame>(preferences.SaveGames, StringComparer.Ordinal);
         selectedTypeFilter = typeFilters[0];
@@ -907,6 +915,35 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets the color themes offered in the settings menu: System, Light, and Dark.
+    /// </summary>
+    public IReadOnlyList<SpeciesListOption<AppTheme>> Themes { get; }
+
+    /// <summary>
+    /// Gets or sets the chosen color theme, which is remembered between launches.
+    /// </summary>
+    /// <remarks>
+    /// The window applies the theme. Clearing the choice, as a list does when it loses its items, keeps the current theme.
+    /// </remarks>
+    public SpeciesListOption<AppTheme>? SelectedTheme
+    {
+        get => selectedTheme;
+        set
+        {
+            if (value is not null && SetProperty(ref selectedTheme, value))
+            {
+                OnPropertyChanged(nameof(Theme));
+                SavePreferences();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the chosen color theme.
+    /// </summary>
+    public AppTheme Theme => selectedTheme.Value;
+
+    /// <summary>
     /// Gets or sets a value indicating whether the names and sprites of unseen species are shown.
     /// </summary>
     public bool ShowUnseenSpecies
@@ -1476,7 +1513,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             : null;
 
     private void SavePreferences() =>
-        preferencesStore?.Save(new UserPreferences(ShowUnseenSpecies, ShowAllSpeciesData, RecentSaves.Paths, chosenGames));
+        preferencesStore?.Save(new UserPreferences(ShowUnseenSpecies, ShowAllSpeciesData, RecentSaves.Paths, chosenGames, Theme));
 
     private void CancelPokedexViewLoad()
     {

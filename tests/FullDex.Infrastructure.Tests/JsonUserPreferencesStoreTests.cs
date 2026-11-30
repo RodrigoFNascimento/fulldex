@@ -138,6 +138,45 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(SaveGame.Pearl, entry.Value);
     }
 
+    /// <summary>Verifies that the chosen theme loads in a new store.</summary>
+    [Theory]
+    [InlineData(AppTheme.Light)]
+    [InlineData(AppTheme.Dark)]
+    public void Theme_loads_in_a_new_store(AppTheme theme)
+    {
+        // Arrange
+        var saved = new UserPreferences(ShowUnseenSpecies: false, Theme: theme);
+        new JsonUserPreferencesStore(FilePath).Save(saved);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(saved, preferences);
+        Assert.Equal(theme, preferences.Theme);
+    }
+
+    /// <summary>Verifies that a missing or unknown theme loads the system theme.</summary>
+    [Theory]
+    [InlineData("""{ "showUnseenSpecies": true }""")]
+    [InlineData("""{ "theme": "Sepia" }""")]
+    [InlineData("""{ "theme": "2" }""")]
+    [InlineData("""{ "theme": null }""")]
+    public void Missing_or_unknown_theme_loads_the_system_theme(string content)
+    {
+        // Arrange
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(FilePath, content);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(AppTheme.System, preferences.Theme);
+    }
+
     /// <summary>Verifies that a file saved before recent saves existed, or with empty entries, loads only real paths.</summary>
     [Theory]
     [InlineData("""{ "showUnseenSpecies": true }""", new string[0])]

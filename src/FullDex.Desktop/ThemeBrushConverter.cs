@@ -8,6 +8,10 @@ namespace FullDex.Desktop;
 /// <summary>
 /// Converts a theme resource key to the brush it names, so view models can choose colors without referencing them.
 /// </summary>
+/// <remarks>
+/// The brush is looked up once, so a binding doesn't follow a theme change. Use it only for colors that are the same in
+/// both themes, such as the type badges.
+/// </remarks>
 internal sealed class ThemeBrushConverter : IValueConverter
 {
     /// <summary>

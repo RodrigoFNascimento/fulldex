@@ -8,8 +8,8 @@ namespace FullDex.Infrastructure;
 /// Stores the user's preferences in a JSON file.
 /// </summary>
 /// <remarks>
-/// A missing, unreadable, or invalid file loads the default preferences, and a chosen game that isn't a known game is
-/// left out. A failed save leaves the previous file in place.
+/// A missing, unreadable, or invalid file loads the default preferences, a chosen game that isn't a known game is
+/// left out, and a theme that isn't a known theme loads <see cref="AppTheme.System"/>. A failed save leaves the previous file in place.
 /// The file is written to a temporary file first and then moved, so an interrupted save never leaves a partial file.
 /// </remarks>
 public sealed class JsonUserPreferencesStore : IUserPreferencesStore
@@ -43,7 +43,8 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
                 document?.ShowUnseenSpecies ?? UserPreferences.Default.ShowUnseenSpecies,
                 document?.ShowAllSpeciesData ?? UserPreferences.Default.ShowAllSpeciesData,
                 document?.RecentSaves?.OfType<string>().Where(path => !string.IsNullOrWhiteSpace(path)).ToArray(),
-                ReadSaveGames(document?.SaveGames));
+                ReadSaveGames(document?.SaveGames),
+                ReadTheme(document?.Theme));
         }
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException
@@ -63,7 +64,8 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
                 preferences.ShowUnseenSpecies,
                 preferences.ShowAllSpeciesData,
                 preferences.RecentSaves.ToArray(),
-                preferences.SaveGames.ToDictionary(entry => entry.Key, entry => (string?)entry.Value.ToString())),
+                preferences.SaveGames.ToDictionary(entry => entry.Key, entry => (string?)entry.Value.ToString()),
+                preferences.Theme.ToString()),
             SerializerOptions);
         var temporaryPath = $"{filePath}.{Guid.NewGuid():N}.tmp";
         try
@@ -100,6 +102,13 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
         return games;
     }
 
+    private static AppTheme ReadTheme(string? value) =>
+        Enum.TryParse<AppTheme>(value, ignoreCase: false, out var theme)
+        && Enum.IsDefined(theme)
+        && !int.TryParse(value, out _)
+            ? theme
+            : UserPreferences.Default.Theme;
+
     private static void TryDelete(string path)
     {
         try
@@ -115,5 +124,6 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
         bool? ShowUnseenSpecies,
         bool? ShowAllSpeciesData,
         string?[]? RecentSaves,
-        Dictionary<string, string?>? SaveGames);
+        Dictionary<string, string?>? SaveGames,
+        string? Theme);
 }
