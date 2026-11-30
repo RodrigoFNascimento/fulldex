@@ -1015,6 +1015,12 @@
 		<Setter Property="FontSize" Value="10.5" />
 		<Setter Property="LetterSpacing" Value="0.5" />
 	</Style>
+	<!-- The skew pushes a badge's bottom-left and top-right corners past its layout bounds. The Fluent theme clips an
+	     ItemsControl or a ContentControl to its bounds, which would cut those corners off, so the controls that hold
+	     badges don't clip. -->
+	<Style Selector="ItemsControl.typeBadges, ContentControl.typeBadges">
+		<Setter Property="ClipToBounds" Value="False" />
+	</Style>
 
 	<!-- The detail card is raised above the screen, and the sprite overlaps its top edge. -->
 	<Style Selector="Border.detailCard">

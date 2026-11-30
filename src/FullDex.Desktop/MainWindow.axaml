@@ -124,7 +124,7 @@
 								   TextTrimming="CharacterEllipsis" />
 					</StackPanel>
 					<ItemsControl Grid.Column="7"
-								  Classes="rowTypes"
+								  Classes="rowTypes typeBadges"
 								  ItemsSource="{Binding TypeBadges}"
 								  ItemTemplate="{StaticResource SmallTypeBadge}"
 								  VerticalAlignment="Center"
@@ -996,6 +996,7 @@
 										</StackPanel>
 										<ItemsControl Grid.Row="1"
 													  Grid.ColumnSpan="2"
+													  Classes="typeBadges"
 													  ItemsSource="{Binding SelectedSpeciesInfo.Types}"
 													  ItemTemplate="{StaticResource TypeBadge}"
 													  Margin="4,10,0,0"
@@ -1161,6 +1162,7 @@
 																		   Text="{Binding MultiplierText}"
 																		   automation:AutomationProperties.Name="{Binding MultiplierName}" />
 																<ItemsControl Grid.Column="1"
+																			  Classes="typeBadges"
 																			  ItemsSource="{Binding Types}"
 																			  ItemTemplate="{StaticResource TypeBadge}"
 																			  Margin="4,0,0,0">
@@ -1220,6 +1222,7 @@
 																					   Text="{Binding Name}"
 																					   TextTrimming="CharacterEllipsis" />
 																			<ContentControl Grid.Column="2"
+																							Classes="typeBadges"
 																							Content="{Binding Type}"
 																							ContentTemplate="{StaticResource SmallTypeBadge}"
 																							IsVisible="{Binding Type, Converter={x:Static ObjectConverters.IsNotNull}}"
