@@ -54,6 +54,7 @@
   <data name="ShowUnseenSpecies" xml:space="preserve"><value>Mostrar Pokémon no vistos</value></data>
   <data name="AllSpecies" xml:space="preserve"><value>Todos</value></data>
   <data name="SearchSpecies" xml:space="preserve"><value>Buscar por nombre o número</value></data>
+  <data name="SearchSpeciesPlaceholder" xml:space="preserve"><value>Nombre o número</value></data>
   <data name="StateFilter" xml:space="preserve"><value>Filtrar por estado</value></data>
   <data name="NoMatchingSpecies" xml:space="preserve"><value>Ningún Pokémon coincide con la búsqueda.</value></data>
   <data name="PlatformGameBoy" xml:space="preserve"><value>Game Boy</value></data>

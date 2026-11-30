@@ -64,7 +64,7 @@ Every part of the window works without a mouse. The keys extend the existing han
 - In the detail tab bar, Left and Right switch tabs. Ctrl+Tab and Ctrl+Shift+Tab switch tabs from anywhere, wrapping around at either end.
 - When the content of a tab has focus, Up, Down, Page Up, Page Down, Home, and End scroll it. Tab moves on to the evolution stages, which Enter or Space selects.
 - Enter moves forward: from the search box to the species list or grid, and from there to the detail tabs. Escape moves back: in the search box it clears the text, and anywhere else, or in an empty search box, it returns to the species list or grid.
-- Ctrl+F (Cmd+F on macOS) focuses the search box, and the box shows the shortcut. Ctrl+O (Cmd+O) opens the file picker, as Open another save does.
+- Ctrl+F (Cmd+F on macOS) focuses the search box, and the box shows the shortcut, except at widths up to 1,000 pixels, where the narrower box leaves it out to keep room for its placeholder. Ctrl+O (Cmd+O) opens the file picker, as Open another save does.
 - Enter or Space on the save button opens its menu, and focus moves to the chosen game, or to the first recent save or Open another save when the save records its game. Tab moves through the menu, and Escape closes it and returns focus to the button.
 - Enter or Space on the settings button opens its menu, and focus moves to the chosen theme. Left and Right choose the theme, Tab moves to the two spoiler switches, Space turns a switch on or off, and Escape closes the menu.
 - Choosing a filter in the Filter menu adds its chip and opens the chip's drop-down. A chip's remove button returns focus to the Filter button, or to the search box when every filter is added.
@@ -125,7 +125,9 @@ When a save opens that FullDex read in an earlier session, the caught and seen c
 
 ## List tools
 
-Above the species list, a toolbar holds, in this order: the Pokédex view drop-down (see [Regional Pokédex](#regional-pokédex)), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button, the filter chips, the Sort drop-down, the list and grid view switch (see [Grid view](#grid-view)), and a **⋯** button for more actions. It wraps onto more rows when the list column is narrow. At widths up to 1,000 pixels, the state buttons become a drop-down with the same four choices, and the search box narrows, so at the 760-pixel minimum the toolbar takes two rows until filter chips are added.
+Above the species list, a toolbar holds, in this order: the Pokédex view drop-down (see [Regional Pokédex](#regional-pokédex)), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button, the filter chips, the Sort drop-down, the list and grid view switch (see [Grid view](#grid-view)), and a **⋯** button for more actions. It wraps onto more rows when the list column is narrow. At widths up to 1,000 pixels, the state buttons become a drop-down with the same four choices, and the search box narrows and leaves out its shortcut hint, so at the 760-pixel minimum the toolbar takes two rows until filter chips are added.
+
+The search box's placeholder is "Name or number", short enough to fit beside the shortcut hint, and a screen reader announces the box as "Search by name or number".
 
 + Filter opens a menu of the filters the save has and that aren't added yet. Choosing one adds a chip with the filter's drop-down, which opens at once, followed by a button that removes the chip and stops filtering by it. The button hides when every filter the save has is added. A new save removes the chips; a reload and choosing the save's game keep them. The filters are:
 

@@ -1497,6 +1497,10 @@
 	<Style Selector="Window.compact TextBox.search">
 		<Setter Property="Width" Value="164" />
 	</Style>
+	<!-- The narrower search box leaves out the shortcut hint, so its placeholder still fits. Ctrl+F still works. -->
+	<Style Selector="Window.compact TextBox.search Border.shortcutHint">
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
 	<Style Selector="Window.compact ComboBox.listTool">
 		<Setter Property="MinWidth" Value="100" />
 	</Style>

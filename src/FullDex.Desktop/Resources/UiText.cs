@@ -335,8 +335,11 @@ public static class UiText
     /// <summary>Gets the label of the filter that shows every species.</summary>
     public static string AllSpecies => Get(nameof(AllSpecies));
 
-    /// <summary>Gets the placeholder and accessible name of the species search box.</summary>
+    /// <summary>Gets the accessible name of the species search box.</summary>
     public static string SearchSpecies => Get(nameof(SearchSpecies));
+
+    /// <summary>Gets the placeholder of the species search box, short enough to fit beside the shortcut hint.</summary>
+    public static string SearchSpeciesPlaceholder => Get(nameof(SearchSpeciesPlaceholder));
 
     /// <summary>Gets the accessible name of the species state filter.</summary>
     public static string StateFilter => Get(nameof(StateFilter));
