@@ -15,6 +15,7 @@ namespace FullDex.Desktop;
 /// </summary>
 public partial class MainWindow : Window
 {
+    private const double CompactWidth = 1000;
     private const int SaveReloadAttempts = 4;
     private static readonly TimeSpan SaveSettleDelay = TimeSpan.FromMilliseconds(500);
     private static readonly TimeSpan SaveRetryDelay = TimeSpan.FromSeconds(1);
@@ -79,6 +80,19 @@ public partial class MainWindow : Window
                 ScrollSelectionIntoView();
             }
         };
+    }
+
+    /// <summary>
+    /// Marks the window as compact at widths up to 1,000 pixels, where the theme switches to the small-window layout.
+    /// </summary>
+    /// <param name="change">The property change.</param>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ClientSizeProperty)
+        {
+            Classes.Set("compact", ClientSize.Width <= CompactWidth);
+        }
     }
 
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;
@@ -153,10 +167,12 @@ public partial class MainWindow : Window
     /// Handles the window's keyboard shortcuts for keys that the focused control leaves unhandled.
     /// </summary>
     /// <remarks>
-    /// Ctrl+O (Cmd+O on macOS) opens the file picker, and Ctrl+F (Cmd+F) focuses the search box. Ctrl+Tab and
+    /// Ctrl+O (Cmd+O on macOS) opens the file picker, and Ctrl+F (Cmd+F) focuses the search box. Ctrl+1 (Cmd+1) shows
+    /// the Pokédex screen and Ctrl+2 (Cmd+2) the Planner screen, moving focus to the selected species or goal. Ctrl+Tab and
     /// Ctrl+Shift+Tab switch detail tabs anywhere, and
     /// Left and Right switch them from the species list, but not from the grid, where they move between tiles. Enter in
-    /// the species list or grid moves to the detail tabs, and Escape returns to the list or grid. Arrow, page, Home, and End keys scroll a focused detail tab.
+    /// the species list or grid moves to the detail tabs, and Escape returns to the list or grid. Enter in the Planner's
+    /// species list opens the species in the Pokédex screen. Arrow, page, Home, and End keys scroll a focused detail tab.
     /// </remarks>
     /// <param name="e">The key event data.</param>
     protected override void OnKeyDown(KeyEventArgs e)
@@ -172,6 +188,13 @@ public partial class MainWindow : Window
         {
             e.Handled = true;
             _ = OpenFilePickerAsync();
+            return;
+        }
+
+        if (isCommand && e.Key is Key.D1 or Key.NumPad1 or Key.D2 or Key.NumPad2 && ViewModel.HasNavigation)
+        {
+            ShowScreen(planner: e.Key is Key.D2 or Key.NumPad2);
+            e.Handled = true;
             return;
         }
 
@@ -222,6 +245,15 @@ public partial class MainWindow : Window
             return FocusSelectedItem(DetailTabList);
         }
 
+        if (e.Key == Key.Enter
+            && focused is not null
+            && PlannerList.IsVisualAncestorOf(focused)
+            && ViewModel.SelectedPlannerSpecies is { } plannerSpecies)
+        {
+            OpenInPokedex(plannerSpecies);
+            return true;
+        }
+
         if (e.Key == Key.Escape && !inSpeciesList)
         {
             return FocusSelectedItem(VisibleSpeciesList);
@@ -270,6 +302,62 @@ public partial class MainWindow : Window
         return listBox.ContainerFromItem(item) is { } container
             ? container.Focus(NavigationMethod.Tab)
             : listBox.Focus(NavigationMethod.Tab);
+    }
+
+    // A shortcut moves focus to the screen it shows, because the control that had focus is hidden with the other screen.
+    private void ShowScreen(bool planner)
+    {
+        if (planner)
+        {
+            ViewModel.ShowsPlanner = true;
+        }
+        else
+        {
+            ViewModel.ShowsPokedex = true;
+        }
+
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                if (!planner)
+                {
+                    FocusSelectedItem(VisibleSpeciesList);
+                    return;
+                }
+
+                this.GetVisualDescendants()
+                    .OfType<ListBoxItem>()
+                    .FirstOrDefault(item => item.IsSelected && item.DataContext is SpeciesGoalOption && item.IsEffectivelyVisible)
+                    ?.Focus(NavigationMethod.Tab);
+            },
+            DispatcherPriority.Loaded);
+    }
+
+    private void OpenInPokedex(SpeciesStateViewModel species)
+    {
+        if (!ViewModel.OpenInPokedex(species.SpeciesId))
+        {
+            return;
+        }
+
+        // The Pokédex list lays out once its screen is shown, so wait for that layout pass before focusing the species.
+        Dispatcher.UIThread.Post(() => FocusSelectedItem(VisibleSpeciesList), DispatcherPriority.Loaded);
+    }
+
+    private void PlannerList_OnTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Source is Visual source
+            && source.FindAncestorOfType<ListBoxItem>(includeSelf: true) is { DataContext: SpeciesStateViewModel species })
+        {
+            e.Handled = true;
+            OpenInPokedex(species);
+        }
+    }
+
+    private void TurnOnHiddenSpeciesButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        e.Handled = true;
+        ViewModel.TurnOnHiddenSpecies();
     }
 
     private void ScrollSelectionIntoView() =>

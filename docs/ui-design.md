@@ -55,7 +55,9 @@ Adapt for the desktop:
 
 Every part of the window works without a mouse. The keys extend the existing handling in `MainWindow` and don't go through an input-action layer, as [ADR 0002](adr/0002-desktop-only-until-a-port-is-planned.md) decides. On a Steam Deck, Steam Input can map the controls to these keys.
 
-- Tab moves through the top bar (the save button and the settings button), the list toolbar (the Pokédex view, the search box, the state buttons, the Filter button and the filter chips, the sort order, the list and grid view switch, and the more actions button), the completion goals, the species list or grid, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
+- Tab moves through the top bar (the navigation, the save button, and the settings button), the list toolbar (the Pokédex view, the search box, the state buttons, the Filter button and the filter chips, the sort order, the list and grid view switch, and the more actions button), the species list or grid, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
+- Ctrl+1 (Cmd+1 on macOS) shows the Pokédex screen and Ctrl+2 (Cmd+2) the [Planner](#planner), and focus moves to the selected species or goal. The navigation buttons don't show the shortcuts, because nothing is shown only in a tooltip.
+- On the Planner screen, Tab moves through the top bar, each group of goals, the list of places, and the species list. Up and Down move through a group's goals, the places, and the species, and Enter opens the focused species in the Pokédex screen, with focus on it.
 - In the species list, Up and Down move through the species, and Left and Right switch the detail tab, so one hand can browse and compare.
 - In the grid, Up and Down move by a row, and Left and Right move to the previous or next tile, continuing on the row before or after, so they don't switch the detail tab. Down from a tile above the gap at the end of a short last row moves to the last tile. Home, End, Page Up, and Page Down work in both views.
 - Tab reaches the view switch's two buttons, and Space or Enter chooses the focused view. Switching keeps the selected species and scrolls it into view.
@@ -84,18 +86,22 @@ FullDex remembers the local paths of the last five saves it read, the latest fir
 
 ## Top bar
 
-The top bar shows, from left to right, the title tab, the progress readout, the save button, and the settings button. The navigation between the Pokédex and the Planner joins it with the Planner screen.
+The top bar shows, from left to right, the title tab, the navigation, the progress readout, the save button, and the settings button.
+
+- The navigation has a slanted button for each screen, **Pokédex** and **Planner**, which darkens the shell. The button of the screen that's shown is on ink, with the raised shadow. The navigation appears once a save with a goal to plan is open, so a save of an unknown game shows only the Pokédex screen.
 
 - The progress readout shows the caught count after a pixel Poké Ball, the seen count after a seen marker, each with its gain since the last session (see [Changes since the last session](#changes-since-the-last-session)), a segmented bar of 20 segments with the caught species in gold and the seen species after them, and the completion of the current Pokédex view, for example "41% of 386". A screen reader reads it as one sentence, for example "158 caught, 201 seen, 41% of 386".
 - The save button shows the trainer's name, and below it the game and the trainer ID, for example "FireRed or LeafGreen · ID 31415". A save that doesn't record its game shows both games of its family until one is chosen (see [Choosing the game](#choosing-the-game)), and a save without a known game shows its platform instead, for example "Nintendo DS". Generation VII games show the six-digit ID those games show; earlier games show the five-digit visible ID. A save with no trainer name says "Save file".
 - The save button's menu shows the trainer, the game and ID, and the save's path, then the game choice when the save has one, the [recent saves](#recent-saves), and **Open another save…** with its shortcut.
 - The settings button is a pixel icon. Its menu holds the theme and the two spoiler options (see [Preferences](#preferences)).
 
+At widths up to 1,000 pixels, the readout leaves out the "caught" and "seen" labels and the segmented bar, and the save button leaves out its second line, so the navigation, the readout, and the buttons share one row down to the 760-pixel minimum.
+
 `MainWindowViewModel` provides the readout's counts and the save button's lines, and `SegmentedBar` draws the bar with its second value.
 
 ## Status line
 
-A status line at the bottom of the list screen replaces the bottom bar. It shows the latest status message, such as a reload or an export, after a small gold square, and "Watching the save for changes" on the right while FullDex watches the open save's file. Until a save is open, the welcome card shows the status message instead, because the list screen isn't shown.
+A status line at the bottom of the Pokédex screen's list replaces the bottom bar. It shows the latest status message, such as a reload or an export, after a small gold square, and "Watching the save for changes" on the right while FullDex watches the open save's file. Until a save is open, the welcome card shows the status message instead, because the list screen isn't shown.
 
 ## Reloading a changed save
 
@@ -119,7 +125,7 @@ When a save opens that FullDex read in an earlier session, the caught and seen c
 
 ## List tools
 
-Above the species list, a toolbar holds, in this order: the Pokédex view drop-down (see [Regional Pokédex](#regional-pokédex)), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button, the filter chips, the Sort drop-down, the list and grid view switch (see [Grid view](#grid-view)), and a **⋯** button for more actions. It wraps onto more rows when the list column is narrow. Below it, the Goal drop-down and its Place drop-down stay on a row of their own until the Planner screen takes them over.
+Above the species list, a toolbar holds, in this order: the Pokédex view drop-down (see [Regional Pokédex](#regional-pokédex)), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button, the filter chips, the Sort drop-down, the list and grid view switch (see [Grid view](#grid-view)), and a **⋯** button for more actions. It wraps onto more rows when the list column is narrow.
 
 + Filter opens a menu of the filters the save has and that aren't added yet. Choosing one adds a chip with the filter's drop-down, which opens at once, followed by a button that removes the chip and stops filtering by it. The button hides when every filter the save has is added. A new save removes the chips; a reload and choosing the save's game keep them. The filters are:
 
@@ -127,7 +133,6 @@ Above the species list, a toolbar holds, in this order: the Pokédex view drop-d
 - **Generation**: All generations, then each generation up to the save's, by the generation that introduced the species. Saves of one generation, such as Red, Blue, and Yellow, have no generation filter.
 - **Move** and **Ability**: All moves or All abilities, then each move a species learns or each ability a species can have in the save's game, by name. They appear once the species index is built in the background, and Red, Blue, Yellow, Gold, Silver, and Crystal saves have no ability filter, because those games have no abilities. A move matches by every learn method the Moves tab shows, and an ability matches as a regular or hidden ability. Typing while the drop-down has focus jumps to the first name that starts with the typed letters, because a game has hundreds of moves. As with the type filter, a species matches only when the detail panel shows its data.
 - **Sort**, a drop-down after the chips rather than a chip, because it changes the order, not which species are listed, and is never removed: By number keeps the order of the current Pokédex view. By type groups species by primary type, then secondary type, in type order, with the species whose types aren't shown last. By generation groups them by generation, keeping the view's order inside each one.
-- **Goal**: Every species, Ready to evolve, the catch planner goals Obtainable in this save, From other games or events (see [How to get a species](#how-to-get-a-species)), Missing by place (see [Missing species by place](#missing-species-by-place)), and Catchable now (see [Catchable now](#catchable-now)), and the Pokédex rewards of the current view, each with its progress in the label, for example "Diploma: 140/150 caught" or "Shiny Charm: complete".
 
 The filters combine with the search and the state filter. Selecting an evolution stage that the filters hide clears them, as it clears the search. A new save resets them, and a reload keeps them. Choosing the save's game rebuilds the species index and keeps the chosen move and ability.
 
@@ -135,9 +140,28 @@ The move list comes from the learnsets in PKHeX.Core, so its names match the Mov
 
 ### Grid view
 
-The view switch shows the species as a list of rows or as a grid of tiles. Both views list the same species in the same order, follow the search, filters, sort order, and goal, and share the selected species. Each tile has a cut top-right corner and shows the marker in the top-left corner, the sprite at 2×, the number, and the name, with the "NEW" tag in the top-right corner. Tiles don't show type badges or the goals' second line, so a goal's note for a species shows in the list only. A species not seen shows `?????` and leaves the sprite's space empty, as its row does. The selected tile is black with an accent bar at the bottom and the raised shadow.
+The view switch shows the species as a list of rows or as a grid of tiles. Both views list the same species in the same order, follow the search, filters, and sort order, and share the selected species. Each tile has a cut top-right corner and shows the marker in the top-left corner, the sprite at 2×, the number, and the name, with the "NEW" tag in the top-right corner. Tiles don't show type badges. A species not seen shows `?????` and leaves the sprite's space empty, as its row does. The selected tile is black with an accent bar at the bottom and the raised shadow.
 
 The columns are at least 148 pixels wide and share the list column's width, so the 760-pixel minimum window shows one or two. `VirtualizingTileGrid` in `src/FullDex.Desktop` lays out the tiles and creates them only for the rows in view and one row on either side, like the list's virtualizing panel, and keeps the focused tile when it scrolls out of view so Tab returns to it.
+
+## Planner
+
+The navigation's **Planner** button shows the Planner screen, which lists the species a completion goal needs. Its left column lists the goals in three groups, each goal with its count:
+
+- **Where to catch**: [Catchable now](#catchable-now) and [Missing by place](#missing-species-by-place), once the species index is built. Catchable now shows `…` until its rates are loaded.
+- **How to get them**: [Ready to evolve](#ready-to-evolve), then [Obtainable in this save and From other games or events](#how-to-get-a-species) once the species index is built.
+- **Rewards**: the [diplomas and Shiny Charm](#diploma-and-shiny-charm) of the current Pokédex view, each with its progress, for example "140/150 caught" or "Complete", and a segmented bar of 20 segments.
+
+The goals follow the Pokédex view chosen on the Pokédex screen, and the species keep that view's order.
+
+- A new save starts on Ready to evolve, which needs no download. The chosen goal stays chosen while its progress changes, through reloads and view changes, until another save opens.
+- Missing by place and Catchable now show the region map, the list of places with their counts, and the species of the chosen place side by side. The other goals show one list across the screen. Each species has a line below its name, as each goal describes. Beside the map and the places, the rows leave out their type badges to keep room for that line.
+- At widths up to 1,000 pixels, the map moves above the places and the species, at most 150 pixels tall.
+- Selecting a species, with a click or Enter, opens it in the Pokédex screen, clearing the search and filters when they hide it, as selecting an evolution stage does.
+- When the options hide missing species, the note above the list counts them and has a **Turn on** button. It turns on "Show all species data", or "Show unseen Pokémon" once that option is the one still hiding species, and a screen reader announces the option it turns on.
+- The Pokédex screen lists every species whatever the goal, and its rows have no second line. A goal applies only while the Planner is shown, so the Pokédex screen loads no encounter rates.
+
+`MainWindowViewModel` keeps the goals and the Planner's species, and `SpeciesGoalOption` holds each goal's group, name, count, and reward progress.
 
 ### Ready to evolve
 
@@ -178,7 +202,7 @@ An export of planner results follows the same rules, as [Exporting missing speci
 
 ### How to get a species
 
-The Goal drop-down adds two planner goals once the species index is built in the background: **Obtainable in this save** and **From other games or events**, each with its count. They list the missing species of the current view whose data the detail panel shows, with a line below the name that says how to get the species. When the options hide missing species, a note above the list counts them once for the whole view, for example "148 more with Show all species data", or "with Show unseen Pokémon" when only unseen species are hidden.
+The Planner adds two goals once the species index is built in the background: **Obtainable in this save** and **From other games or events**, each with its count. They list the missing species of the current view whose data the detail panel shows, with a line below the name that says how to get the species. When the options hide missing species, a note above the list counts them once for the whole view, for example "148 more with Show all species data", or "with Show unseen Pokémon" when only unseen species are hidden.
 
 `SpeciesGameIndex` works the ways out from the locations of every game of the save's family and the evolution family of the save's game:
 
@@ -195,15 +219,15 @@ Missable encounters, such as a legendary the player defeated, still count as obt
 
 ### Missing species by place
 
-The Goal drop-down adds **Missing by place** once the species index is built, with the number of missing species it can place. Choosing it shows a **Place** drop-down next to the goal, which lists each place of the save's game with missing species, in the game's order of its locations, with its count, for example "Mt. Moon (3)". The list shows the missing species of the chosen place, with a line below each name that names the encounter methods there, for example "Walking, Surfing", or "Walking (FireRed)" when only one game of the pair has it. Every missing species of the place stays listed whatever the time, because the goal answers what is missing there at all. The encounter rates of the place's species load from PokéAPI in the background, and once they arrive each method gains the rate that applies at the computer's current time, for example "Walking (Night 85%)", or "Surfing (not now)" when the encounter doesn't happen at this time. Without a connection, the lines stay as they are, and the note above the list says how many species' rates couldn't be loaded. The note also names the time of day or season, as in [Catchable now](#catchable-now). Places whose missing species the options all hide aren't listed, and the note above the list counts the hidden species once for the whole view, as the other planner goals do.
+The Planner adds **Missing by place** once the species index is built, with the number of missing species it can place. Choosing it shows the list of places, which lists each place of the save's game with missing species, in the game's order of its locations, with its count. The list shows the missing species of the chosen place, with a line below each name that names the encounter methods there, for example "Walking, Surfing", or "Walking (FireRed)" when only one game of the pair has it. Every missing species of the place stays listed whatever the time, because the goal answers what is missing there at all. The encounter rates of the place's species load from PokéAPI in the background, and once they arrive each method gains the rate that applies at the computer's current time, for example "Walking (Night 85%)", or "Surfing (not now)" when the encounter doesn't happen at this time. Without a connection, the lines stay as they are, and the note above the list says how many species' rates couldn't be loaded. The note also names the time of day or season, as in [Catchable now](#catchable-now). Places whose missing species the options all hide aren't listed, and the note above the list counts the hidden species once for the whole view, as the other planner goals do.
 
-When the save's region has a [region map](#region-map), the map appears above the list. Each place is colored by the number of missing species it can show, in three strengths of red: the MapFew token for one, the accent color for two to four, and the MapMany token for five or more, so the color grows stronger with the count in both themes; places without any stay in the Track color. The chosen place has an outline in the Text color. Clicking a line or a stop chooses its place; when places share one, such as a town and a building inside it, the one with the most missing species is chosen. The map repeats the Place drop-down for the mouse, so keyboard and screen reader users choose the place in the drop-down, and the counts are in its labels. A legend below the map explains the colors.
+When the save's region has a [region map](#region-map), the map appears beside the list of places. Each place is colored by the number of missing species it can show, in three strengths of red: the MapFew token for one, the accent color for two to four, and the MapMany token for five or more, so the color grows stronger with the count in both themes; places without any stay in the Track color. The chosen place has an outline in the Text color. Clicking a line or a stop chooses its place; when places share one, such as a town and a building inside it, the one with the most missing species is chosen. The map repeats the list of places for the mouse, so keyboard and screen reader users choose the place in the list, which shows the counts. A legend below the map explains the colors.
 
 `SpeciesGameIndex.Places` groups the locations by area name, and `MissingSpeciesMap` in `src/FullDex.Desktop` colors the map, which `RegionMapView` draws.
 
 ### Catchable now
 
-The Goal drop-down adds **Catchable now** once the species index is built. It lists the missing species of the current view whose data the detail panel shows and that have a wild encounter whose rate applies at the computer's current time, with a line below the name that names the encounter with the best rate now, its method, and that rate, followed by how many other places have the species now, for example "Route 29 · Walking · Night 85% · 1 more place". The goal's label shows the count once the rates are loaded, for example "Catchable now (12)".
+The Planner adds **Catchable now** once the species index is built. It lists the missing species of the current view whose data the detail panel shows and that have a wild encounter whose rate applies at the computer's current time, with a line below the name that names the encounter with the best rate now, its method, and that rate, followed by how many other places have the species now, for example "Route 29 · Walking · Night 85% · 1 more place". The goal shows its count once the rates are loaded, and `…` until then.
 
 The rates and their conditions come from PokéAPI, as in the Area tab, so the goal needs a connection the first time. Choosing the goal loads the rates of the species it can show, one species at a time, and a note above the list counts them, for example "Loading encounter rates: 12 of 80 species." Rates already loaded for the Area tab or an earlier choice aren't requested again. When some can't be loaded, the note counts them and says to check the connection and choose the goal again, which retries them.
 
@@ -217,7 +241,7 @@ The rates and their conditions come from PokéAPI, as in the Area tab, so the go
 | Black, White, Black 2, White 2 | A new season each month: spring in January, May, and September, summer in February, June, and October, autumn in March, July, and November, and winter in April, August, and December. |
 | The other games | Their encounters don't depend on the clock. |
 
-Once the rates are loaded, a **Place** drop-down next to the goal offers All places, then each place with species catchable now, with its count, for example "Route 29 (3)". Choosing a place lists the species catchable now there, and the line names that place's encounter. When the save's region has a [region map](#region-map), the map appears above the list, colored by the number of species catchable now in each place, with the same colors, outline, and clicks as the Missing by place map. Its legend says it counts species catchable now. The Missing by place map keeps counting every missing species, so that its colors don't change with the time of day.
+Once the rates are loaded, the list of places offers All places, then each place with species catchable now, with its count. Choosing a place lists the species catchable now there, and the line names that place's encounter. When the save's region has a [region map](#region-map), the map appears beside the list of places, colored by the number of species catchable now in each place, with the same colors, outline, and clicks as the Missing by place map. Its legend says it counts species catchable now. The Missing by place map keeps counting every missing species, so that its colors don't change with the time of day.
 
 The note names the time of day or season, for example "Now: Night, by the computer's clock." Gold, Silver, and Crystal keep the cartridge's own clock, so their note adds that the game's clock may differ. The list follows the clock: it's checked each minute while the goal is chosen.
 
@@ -487,6 +511,8 @@ Type badges keep one color per type with white text, darkened so it meets 4.5:1:
 
 ### Planner screen
 
+See [Planner](#planner) for what's built.
+
 - The left column lists the goals in three groups, each with its count: **Where to catch** (Catchable now, Missing by place), **How to get them** (Ready to evolve, Obtainable in this save, From other games or events), and **Rewards** (each diploma and Shiny Charm of the save's game, with a segmented progress bar). They replace the Goal drop-down; Every species isn't a goal, because that's the Pokédex screen.
 - Catchable now and Missing by place show the region map, the list of places with their counts, and the species of the chosen place. The other goals show one full-width list. Each species has a line below its name, as the goals have today.
 - Selecting a species opens it in the Pokédex screen.
@@ -510,9 +536,11 @@ There are no status lights in the top bar: they could only be explained in a too
 
 At widths up to 1,000 pixels, the top bar hides the "caught" and "seen" labels, the progress bar, and the save button's second line; the detail panel narrows to 310 pixels; the state buttons become a drop-down; the rows hide their type badges; and the Planner puts the map above the place list and the species list. At heights up to 640 pixels, the sprite moves into the card at 2×, beside the number, name, and category, with the type badges on a full-width row below. At the 760 × 520 minimum, the toolbar takes two rows and the tab content keeps about 190 pixels.
 
+The compact top bar and the Planner's stacked map are built: `MainWindow` adds the `compact` class to the window at widths up to 1,000 pixels, and the theme's `Window.compact` styles apply them. The rest of this layout follows with the [roadmap](roadmap.md#interface-redesign).
+
 ### Keyboard
 
-The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the control, and follows the slant of slanted controls. The rows, tiles, evolution stages, goals, places, and menu items can all take focus. The grid view's arrow keys are recorded in [Keyboard navigation](#keyboard-navigation). The navigation needs shortcuts, such as Ctrl+1 for the Pokédex and Ctrl+2 for the Planner; record them there when they're built.
+The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the control, and follows the slant of slanted controls. The rows, tiles, evolution stages, goals, places, and menu items can all take focus. The grid view's arrow keys are recorded in [Keyboard navigation](#keyboard-navigation). The navigation's shortcuts, Ctrl+1 for the Pokédex and Ctrl+2 for the Planner, are recorded there too.
 
 ### Rendering in Avalonia
 

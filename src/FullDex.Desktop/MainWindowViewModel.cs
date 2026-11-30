@@ -86,7 +86,10 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SpeciesListOption<int?>? selectedAbilityFilter;
     private IReadOnlyList<SpeciesListOption<SpeciesSortOrder>> sortOrders = [new(SpeciesSortOrder.Number, UiText.SortByNumber)];
     private SpeciesListOption<SpeciesSortOrder>? selectedSortOrder;
-    private IReadOnlyList<SpeciesGoalOption> goals = [new(SpeciesGoal.None, null, UiText.GoalNone)];
+    private IReadOnlyList<SpeciesGoalOption> goals = [];
+    private bool showsPlanner;
+    private IReadOnlyList<SpeciesStateViewModel> plannerSpecies = [];
+    private SpeciesStateViewModel? selectedPlannerSpecies;
     private readonly HashSet<SpeciesFilterChip> addedFilters = [];
     private SpeciesGoalOption? selectedGoal;
     private IReadOnlyList<MissingPlaceOption> missingPlaces = [];
@@ -176,7 +179,6 @@ internal sealed class MainWindowViewModel : ObservableObject
         selectedMoveFilter = moveFilters[0];
         selectedAbilityFilter = abilityFilters[0];
         selectedSortOrder = sortOrders[0];
-        selectedGoal = goals[0];
     }
 
     /// <summary>
@@ -361,8 +363,8 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Gets the completion goals offered above the species list, each with its progress: no goal, the evolutions the
-    /// player can do now, and the Pokédex rewards of the current view, such as the diploma and the Shiny Charm.
+    /// Gets the completion goals of the Planner screen, each with its progress, in the order the Planner lists them:
+    /// where to catch the missing species, how to get them, and the Pokédex rewards of the current view.
     /// </summary>
     public IReadOnlyList<SpeciesGoalOption> Goals
     {
@@ -371,15 +373,165 @@ internal sealed class MainWindowViewModel : ObservableObject
         {
             if (SetProperty(ref goals, value))
             {
-                OnPropertyChanged(nameof(HasGoals));
+                OnPropertyChanged(nameof(WhereToCatchGoals));
+                OnPropertyChanged(nameof(HowToGetGoals));
+                OnPropertyChanged(nameof(RewardGoals));
+                OnPropertyChanged(nameof(HasWhereToCatchGoals));
+                OnPropertyChanged(nameof(HasHowToGetGoals));
+                OnPropertyChanged(nameof(HasRewardGoals));
+                OnPropertyChanged(nameof(HasPlanner));
+                OnPropertyChanged(nameof(HasNavigation));
             }
         }
     }
 
     /// <summary>
-    /// Gets a value indicating whether there is a completion goal to choose.
+    /// Gets the goals about where to catch the missing species: Catchable now and Missing by place.
     /// </summary>
-    public bool HasGoals => Goals.Count > 1;
+    public IReadOnlyList<SpeciesGoalOption> WhereToCatchGoals => GetGoals(SpeciesGoalGroup.WhereToCatch);
+
+    /// <summary>
+    /// Gets the goals about how to get the missing species: Ready to evolve, Obtainable in this save, and From other
+    /// games or events.
+    /// </summary>
+    public IReadOnlyList<SpeciesGoalOption> HowToGetGoals => GetGoals(SpeciesGoalGroup.HowToGet);
+
+    /// <summary>
+    /// Gets the Pokédex rewards of the current view, such as the diploma and the Shiny Charm.
+    /// </summary>
+    public IReadOnlyList<SpeciesGoalOption> RewardGoals => GetGoals(SpeciesGoalGroup.Rewards);
+
+    /// <summary>
+    /// Gets a value indicating whether the Planner lists goals about where to catch the missing species.
+    /// </summary>
+    public bool HasWhereToCatchGoals => WhereToCatchGoals.Count > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether the Planner lists goals about how to get the missing species.
+    /// </summary>
+    public bool HasHowToGetGoals => HowToGetGoals.Count > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether the Planner lists Pokédex rewards.
+    /// </summary>
+    public bool HasRewardGoals => RewardGoals.Count > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether the save has a goal to plan, so the navigation offers the Planner screen.
+    /// </summary>
+    public bool HasPlanner => Goals.Count > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether the top bar shows the navigation between the Pokédex and the Planner, which
+    /// needs an open save with a goal to plan.
+    /// </summary>
+    public bool HasNavigation => HasProgress && HasPlanner;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the Planner screen is shown instead of the Pokédex screen. Setting it to
+    /// <see langword="true"/> does nothing while the save has no goal to plan.
+    /// </summary>
+    public bool ShowsPlanner
+    {
+        get => showsPlanner;
+        set
+        {
+            if ((!value || HasPlanner) && SetProperty(ref showsPlanner, value))
+            {
+                OnPropertyChanged(nameof(ShowsPokedex));
+                ApplySearch();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the Pokédex screen is shown. Setting it to <see langword="false"/> does
+    /// nothing, because the navigation only ever chooses a screen.
+    /// </summary>
+    public bool ShowsPokedex
+    {
+        get => !showsPlanner;
+        set
+        {
+            if (value)
+            {
+                ShowsPlanner = false;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the species the selected goal lists on the Planner screen, in the order of the current Pokédex view, or no
+    /// species while the Pokédex screen is shown.
+    /// </summary>
+    public IReadOnlyList<SpeciesStateViewModel> PlannerSpecies
+    {
+        get => plannerSpecies;
+        private set
+        {
+            if (SetProperty(ref plannerSpecies, value))
+            {
+                OnPropertyChanged(nameof(HasNoPlannerSpecies));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the selected goal lists no species.
+    /// </summary>
+    public bool HasNoPlannerSpecies => HasProgress && PlannerSpecies.Count == 0;
+
+    /// <summary>
+    /// Gets or sets the species highlighted in the Planner's list: the last one opened in the Pokédex screen, or the
+    /// one moved to with the keyboard.
+    /// </summary>
+    public SpeciesStateViewModel? SelectedPlannerSpecies
+    {
+        get => selectedPlannerSpecies;
+        set => SetProperty(ref selectedPlannerSpecies, value);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the selected goal shows the region map and the list of places beside its species.
+    /// </summary>
+    public bool ShowsPlannerPlaces => ActiveGoal?.Goal is SpeciesGoal.Place or SpeciesGoal.CatchableNow;
+
+    /// <summary>
+    /// Shows a species in the Pokédex screen, clearing the search and filters when they hide it.
+    /// </summary>
+    /// <param name="speciesId">The species to show.</param>
+    /// <returns><see langword="true"/> when the species is selected; <see langword="false"/> when the current Pokédex view doesn't list it.</returns>
+    public bool OpenInPokedex(int speciesId)
+    {
+        ShowsPokedex = true;
+        return SelectEvolutionStage(speciesId);
+    }
+
+    /// <summary>
+    /// Gets the name a screen reader announces for the Turn on button of the hidden-species note: the option it turns on.
+    /// </summary>
+    public string TurnOnHiddenSpeciesAccessibleName => ShowAllSpeciesData ? UiText.TurnOnShowUnseenSpecies : UiText.TurnOnShowAllSpeciesData;
+
+    /// <summary>
+    /// Turns on the option that keeps missing species out of the Planner: "Show all species data" first, then "Show
+    /// unseen Pokémon".
+    /// </summary>
+    public void TurnOnHiddenSpecies()
+    {
+        if (!ShowAllSpeciesData)
+        {
+            ShowAllSpeciesData = true;
+        }
+        else
+        {
+            ShowUnseenSpecies = true;
+        }
+    }
+
+    // The goals apply only on the Planner screen, so the Pokédex screen lists every species and loads no rates.
+    private SpeciesGoalOption? ActiveGoal => showsPlanner ? selectedGoal : null;
+
+    private SpeciesGoalOption[] GetGoals(SpeciesGoalGroup group) => Goals.Where(goal => goal.Group == group).ToArray();
 
     /// <summary>
     /// Gets a value indicating whether the type filter shows as a chip in the list toolbar.
@@ -480,7 +632,8 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Gets or sets the completion goal that limits the species list.
+    /// Gets or sets the completion goal that the Planner screen lists the species of. Clearing it, as a goal list does
+    /// when it doesn't hold the goal, keeps the current goal.
     /// </summary>
     public SpeciesGoalOption? SelectedGoal
     {
@@ -502,7 +655,8 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     /// <summary>
     /// Gets the places of the save's game with missing species that the catch planner can show, each with its count,
-    /// in the game's order of its locations. The list is empty unless the Missing by place goal is selected.
+    /// in the game's order of its locations. The list is empty unless the Planner shows the Missing by place or
+    /// Catchable now goal.
     /// </summary>
     public IReadOnlyList<MissingPlaceOption> Places
     {
@@ -537,8 +691,8 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Gets the region map that the Missing by place goal shows above the list, colored by the number of missing species
-    /// in each place, or <see langword="null"/> when the goal isn't selected or the save's region has no map.
+    /// Gets the region map that the Missing by place and Catchable now goals show beside their places, colored by the
+    /// number of species in each place, or <see langword="null"/> when no such goal is shown or the save's region has no map.
     /// </summary>
     public MissingSpeciesMap? PlannerMap
     {
@@ -637,7 +791,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <summary>
     /// Gets the legend below the catch planner's region map, which follows what the selected goal counts.
     /// </summary>
-    public string PlannerMapLegend => selectedGoal?.Goal == SpeciesGoal.CatchableNow ? UiText.CatchableNowMapLegend : UiText.PlannerMapLegend;
+    public string PlannerMapLegend => ActiveGoal?.Goal == SpeciesGoal.CatchableNow ? UiText.CatchableNowMapLegend : UiText.PlannerMapLegend;
 
     /// <summary>
     /// Gets the note above the list of the Catchable now and Missing by place goals: the game's time of day or season by the computer's clock,
@@ -692,6 +846,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref hasProgress, value))
             {
                 OnPropertyChanged(nameof(HasNoMatches));
+                OnPropertyChanged(nameof(HasNoPlannerSpecies));
+                OnPropertyChanged(nameof(HasNavigation));
                 OnPropertyChanged(nameof(HasSaveButton));
                 OnPropertyChanged(nameof(SaveButtonAccessibleName));
             }
@@ -1270,6 +1426,8 @@ internal sealed class MainWindowViewModel : ObservableObject
                     row.SetShowAllSpeciesData(value);
                 }
 
+                OnPropertyChanged(nameof(TurnOnHiddenSpeciesAccessibleName));
+
                 // The type filter and order use only the types the detail panel shows.
                 ApplySearch();
                 RefreshSelectedSpeciesInfo();
@@ -1291,7 +1449,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Selects a species of the evolution family in the list, clearing the search and state filter when they hide it.
+    /// Selects a species in the Pokédex list, clearing the search and filters when they hide it, as selecting an evolution stage does.
     /// </summary>
     /// <param name="speciesId">The species to select.</param>
     /// <returns><see langword="true"/> when the species is selected; <see langword="false"/> when the current Pokédex view doesn't list it.</returns>
@@ -1310,7 +1468,6 @@ internal sealed class MainWindowViewModel : ObservableObject
             SelectedGenerationFilter = GenerationFilters[0];
             SelectedMoveFilter = MoveFilters[0];
             SelectedAbilityFilter = AbilityFilters[0];
-            SelectedGoal = Goals[0];
         }
 
         SelectedSpecies = row;
@@ -1891,7 +2048,8 @@ internal sealed class MainWindowViewModel : ObservableObject
         selectedMoveFilter = MoveFilters[0];
         selectedAbilityFilter = AbilityFilters[0];
         selectedSortOrder = SortOrders[0];
-        selectedGoal = Goals[0];
+        selectedGoal = null;
+        selectedPlannerSpecies = null;
         selectedPlace = null;
         addedFilters.Clear();
         NotifyFilterChips();
@@ -1901,6 +2059,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedAbilityFilter));
         OnPropertyChanged(nameof(SelectedSortOrder));
         OnPropertyChanged(nameof(SelectedGoal));
+        OnPropertyChanged(nameof(SelectedPlannerSpecies));
     }
 
     private void BuildGameIndex()
@@ -2061,33 +2220,39 @@ internal sealed class MainWindowViewModel : ObservableObject
             speciesId => provider.GetEvolutionChain(speciesId, game, language, saveSingleGame));
     }
 
+    // The goals are built in the order the Planner lists them. A new save starts on Ready to evolve, which needs no
+    // download, and the chosen goal stays chosen while its progress changes.
     private void UpdateGoals()
     {
         var culture = CultureInfo.CurrentCulture;
-        var options = new List<SpeciesGoalOption> { new(SpeciesGoal.None, null, UiText.GoalNone) };
-        if (saveFamily is not null && gameDataProvider is not null)
-        {
-            var ready = viewSpecies.Count(row => readyEvolutions.ContainsKey(row.SpeciesId));
-            options.Add(new(SpeciesGoal.ReadyToEvolve, null, string.Format(culture, UiText.GoalReadyToEvolveFormat, ready)));
-        }
-
+        var options = new List<SpeciesGoalOption>();
         if (gameIndex is { } index)
         {
-            options.Add(new(SpeciesGoal.Obtainable, null, string.Format(culture, UiText.GoalObtainableFormat, GetPlannerSpecies(SpeciesGoal.Obtainable).Count)));
-            options.Add(new(SpeciesGoal.Elsewhere, null, string.Format(culture, UiText.GoalElsewhereFormat, GetPlannerSpecies(SpeciesGoal.Elsewhere).Count)));
-            if (gameIndex.Places.Count > 0)
-            {
-                var placed = FindMissingPlaces(culture).SelectMany(place => place.MissingSpeciesIds).Distinct().Count();
-                options.Add(new(SpeciesGoal.Place, null, string.Format(culture, UiText.GoalPlaceFormat, placed)));
-            }
-
             if (chanceLoader is not null)
             {
                 // The count is known once the rates of every candidate are loaded.
                 options.Add(GetCatchableNowCandidates().Any(item => !chanceLoader.IsKnown(item.SpeciesId, index.Game, index.SaveGame))
-                    ? new(SpeciesGoal.CatchableNow, null, UiText.GoalCatchableNow)
-                    : new(SpeciesGoal.CatchableNow, null, string.Format(culture, UiText.GoalCatchableNowFormat, FindCatchableNow().Count)));
+                    ? new(SpeciesGoal.CatchableNow, null, UiText.GoalCatchableNow, UiText.GoalCatchableNow, UiText.GoalCountLoading)
+                    : CreateCountGoal(SpeciesGoal.CatchableNow, UiText.GoalCatchableNow, UiText.GoalCatchableNowFormat, FindCatchableNow().Count, culture));
             }
+
+            if (index.Places.Count > 0)
+            {
+                var placed = FindMissingPlaces(culture).SelectMany(place => place.MissingSpeciesIds).Distinct().Count();
+                options.Add(CreateCountGoal(SpeciesGoal.Place, UiText.GoalPlace, UiText.GoalPlaceFormat, placed, culture));
+            }
+        }
+
+        if (saveFamily is not null && gameDataProvider is not null)
+        {
+            var ready = viewSpecies.Count(row => readyEvolutions.ContainsKey(row.SpeciesId));
+            options.Add(CreateCountGoal(SpeciesGoal.ReadyToEvolve, UiText.GoalReadyToEvolve, UiText.GoalReadyToEvolveFormat, ready, culture));
+        }
+
+        if (gameIndex is not null)
+        {
+            options.Add(CreateCountGoal(SpeciesGoal.Obtainable, UiText.GoalObtainable, UiText.GoalObtainableFormat, GetPlannerSpecies(SpeciesGoal.Obtainable).Count, culture));
+            options.Add(CreateCountGoal(SpeciesGoal.Elsewhere, UiText.GoalElsewhere, UiText.GoalElsewhereFormat, GetPlannerSpecies(SpeciesGoal.Elsewhere).Count, culture));
         }
 
         var needs = new Dictionary<PokedexReward, IReadOnlySet<int>>();
@@ -2098,7 +2263,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             {
                 var progress = reward.Measure(viewIds, save.Progress);
                 needs[reward] = progress.StillNeeded.ToHashSet();
-                options.Add(new(SpeciesGoal.Reward, reward, FormatRewardProgress(reward, progress, culture)));
+                options.Add(CreateRewardGoal(reward, progress, culture));
             }
         }
 
@@ -2110,9 +2275,20 @@ internal sealed class MainWindowViewModel : ObservableObject
 
         var previous = selectedGoal;
         Goals = options;
-        selectedGoal = options.FirstOrDefault(option => option.IsSameGoal(previous)) ?? options[0];
+        selectedGoal = options.FirstOrDefault(option => option.IsSameGoal(previous))
+            ?? options.FirstOrDefault(option => option.Goal == SpeciesGoal.ReadyToEvolve)
+            ?? options.FirstOrDefault();
         OnPropertyChanged(nameof(SelectedGoal));
+        if (showsPlanner && !HasPlanner)
+        {
+            showsPlanner = false;
+            OnPropertyChanged(nameof(ShowsPlanner));
+            OnPropertyChanged(nameof(ShowsPokedex));
+        }
     }
+
+    private static SpeciesGoalOption CreateCountGoal(SpeciesGoal goal, string name, string labelFormat, int count, CultureInfo culture) =>
+        new(goal, null, string.Format(culture, labelFormat, count), name, count.ToString(culture));
 
     // The planner places only the missing species whose detail panel shows their data, as the Area tab does.
     private HashSet<int> GetPlannerSpecies(SpeciesGoal goal) =>
@@ -2174,7 +2350,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private void UpdatePlaces()
     {
         var culture = CultureInfo.CurrentCulture;
-        IReadOnlyList<MissingPlaceOption> places = selectedGoal?.Goal switch
+        IReadOnlyList<MissingPlaceOption> places = ActiveGoal?.Goal switch
         {
             SpeciesGoal.Place => FindMissingPlaces(culture),
             SpeciesGoal.CatchableNow => FindCatchablePlaces(culture),
@@ -2195,6 +2371,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             ? new MissingSpeciesMap(map, mapped, selectedPlace)
             : null;
         OnPropertyChanged(nameof(PlannerMapLegend));
+        OnPropertyChanged(nameof(ShowsPlannerPlaces));
     }
 
     private RegionMap? GetPlannerRegionMap()
@@ -2214,7 +2391,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private void UpdatePlannerHiddenNote()
     {
-        if (selectedGoal?.Goal is not (SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere or SpeciesGoal.Place or SpeciesGoal.CatchableNow))
+        if (ActiveGoal?.Goal is not (SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere or SpeciesGoal.Place or SpeciesGoal.CatchableNow))
         {
             PlannerHiddenNote = string.Empty;
             return;
@@ -2230,25 +2407,27 @@ internal sealed class MainWindowViewModel : ObservableObject
                 hidden);
     }
 
-    private static string FormatRewardProgress(PokedexReward reward, PokedexRewardProgress progress, CultureInfo culture)
+    private static SpeciesGoalOption CreateRewardGoal(PokedexReward reward, PokedexRewardProgress progress, CultureInfo culture)
     {
         var name = reward.Kind == PokedexRewardKind.ShinyCharm ? UiText.RewardShinyCharm : UiText.RewardDiploma;
+        var counted = reward.Count == PokedexRewardCount.Seen ? UiText.RewardCountSeen : UiText.RewardCountCaught;
         return progress.IsComplete
-            ? string.Format(culture, UiText.GoalRewardCompleteFormat, name)
-            : string.Format(
-                culture,
-                UiText.GoalRewardProgressFormat,
+            ? new(SpeciesGoal.Reward, reward, string.Format(culture, UiText.GoalRewardCompleteFormat, name), name, UiText.RewardComplete, progress.Required, progress.Required)
+            : new(
+                SpeciesGoal.Reward,
+                reward,
+                string.Format(culture, UiText.GoalRewardProgressFormat, name, progress.Done, progress.Required, counted),
                 name,
+                string.Format(culture, UiText.GoalRewardCountFormat, progress.Done, progress.Required, counted),
                 progress.Done,
-                progress.Required,
-                reward.Count == PokedexRewardCount.Seen ? UiText.RewardCountSeen : UiText.RewardCountCaught);
+                progress.Required);
     }
 
-    private IReadOnlySet<int>? GetGoalSpecies() => selectedGoal switch
+    private IReadOnlySet<int>? GetGoalSpecies() => ActiveGoal switch
     {
         { Goal: SpeciesGoal.ReadyToEvolve } => readyEvolutions.Keys.ToHashSet(),
         { Goal: SpeciesGoal.Reward, Reward: { } reward } => rewardNeeds.GetValueOrDefault(reward) ?? new HashSet<int>(),
-        { Goal: SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere } => GetPlannerSpecies(selectedGoal.Goal),
+        { Goal: SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere } goal => GetPlannerSpecies(goal.Goal),
         { Goal: SpeciesGoal.Place } => selectedPlace?.MissingSpeciesIds.ToHashSet() ?? [],
         { Goal: SpeciesGoal.CatchableNow } => selectedPlace?.MissingSpeciesIds.ToHashSet() ?? [],
         _ => null
@@ -2256,7 +2435,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private void UpdatePlanNotes()
     {
-        var goal = selectedGoal?.Goal;
+        var goal = ActiveGoal?.Goal;
         var culture = CultureInfo.CurrentCulture;
         var catchable = goal == SpeciesGoal.CatchableNow ? FindCatchableNow() : new Dictionary<int, IReadOnlyList<AvailableEncounter>>();
         foreach (var row in Species)
@@ -2404,7 +2583,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             return [];
         }
 
-        return selectedGoal?.Goal switch
+        return ActiveGoal?.Goal switch
         {
             SpeciesGoal.CatchableNow => GetCatchableNowCandidates(),
             SpeciesGoal.Place when selectedPlace is { } place => place.MissingSpeciesIds
@@ -2417,7 +2596,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         };
     }
 
-    private bool IsClockGoalSelected => selectedGoal?.Goal is SpeciesGoal.CatchableNow or SpeciesGoal.Place;
+    private bool IsClockGoalSelected => ActiveGoal?.Goal is SpeciesGoal.CatchableNow or SpeciesGoal.Place;
 
     private EncounterMoment? GetCurrentMoment() =>
         gameIndex is { } index ? EncounterClock.At(timeProvider.GetLocalNow().DateTime, index.Game, index.SaveGame) : null;
@@ -2605,12 +2784,22 @@ internal sealed class MainWindowViewModel : ObservableObject
         UpdatePlannerHiddenNote();
         UpdatePlannerClock();
         UpdatePlanNotes();
+        var plannerMatches = GetGoalSpecies() is { } goalSpecies
+            ? SpeciesSearch.Filter(viewSpecies, new SpeciesListFilter(Species: goalSpecies, ShowAllSpeciesData: ShowAllSpeciesData))
+            : [];
+        PlannerSpecies = plannerMatches;
+        if (SelectedPlannerSpecies is { } plannerSelection && !plannerMatches.Contains(plannerSelection))
+        {
+            SelectedPlannerSpecies = null;
+        }
+
+        // The Pokédex screen lists every species of the view that the search and filters match, whatever the goal.
         var matches = SpeciesSearch.Filter(viewSpecies, new SpeciesListFilter(
             SearchText,
             selectedStateFilter.Filter,
             selectedTypeFilter?.Value,
             selectedGenerationFilter?.Value,
-            GetGoalSpecies(),
+            null,
             selectedSortOrder?.Value ?? SpeciesSortOrder.Number,
             ShowAllSpeciesData,
             selectedMoveFilter?.Value is { } moveId ? gameIndex?.GetSpeciesWithMove(moveId) : null,

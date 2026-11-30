@@ -36,6 +36,7 @@ public sealed class CatchableNowViewTests
         var viewModel = CreateViewModel(CreateChances(), clock, showAllSpeciesData: true);
         viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
         await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
 
         // Act
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
@@ -43,7 +44,7 @@ public sealed class CatchableNowViewTests
 
         // Assert
         var culture = CultureInfo.CurrentCulture;
-        Assert.Equal([Sentret, Hoothoot], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
+        Assert.Equal([Sentret, Hoothoot], viewModel.PlannerSpecies.Select(row => row.SpeciesId));
         Assert.Equal(
             string.Join(
                 UiText.PlanNoteSeparator,
@@ -51,7 +52,7 @@ public sealed class CatchableNowViewTests
                 UiText.Get("EncounterWalking"),
                 string.Format(culture, UiText.ConditionChanceFormat, UiText.Get("EncounterConditionNight"), string.Format(culture, UiText.PercentFormat, 85)),
                 UiText.CatchableNowOneMorePlace),
-            viewModel.VisibleSpecies[1].PlanNote);
+            viewModel.PlannerSpecies[1].PlanNote);
         Assert.Equal(string.Format(culture, UiText.GoalCatchableNowFormat, 2), viewModel.SelectedGoal?.Label);
         Assert.Equal(
             string.Join(
@@ -70,6 +71,7 @@ public sealed class CatchableNowViewTests
         var viewModel = CreateViewModel(CreateChances(), clock, showAllSpeciesData: true);
         viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
         await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
         await viewModel.PlannerRatesLoaded;
 
@@ -78,7 +80,7 @@ public sealed class CatchableNowViewTests
         viewModel.RefreshPlannerClock();
 
         // Assert
-        Assert.Equal([Sentret, Ledyba], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
+        Assert.Equal([Sentret, Ledyba], viewModel.PlannerSpecies.Select(row => row.SpeciesId));
     }
 
     /// <summary>Verifies that species whose rates couldn't be loaded are counted in the note.</summary>
@@ -94,13 +96,14 @@ public sealed class CatchableNowViewTests
         var viewModel = CreateViewModel(chances, clock, showAllSpeciesData: true);
         viewModel.ShowProgress(CreateResult(seen: [Sentret, Ledyba]));
         await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
 
         // Act
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
         await viewModel.PlannerRatesLoaded;
 
         // Assert
-        var row = Assert.Single(viewModel.VisibleSpecies);
+        var row = Assert.Single(viewModel.PlannerSpecies);
         Assert.Equal(Sentret, row.SpeciesId);
         Assert.EndsWith(string.Format(CultureInfo.CurrentCulture, UiText.CatchableNowFailedFormat, 1), viewModel.PlannerClockNote, StringComparison.Ordinal);
     }
@@ -115,13 +118,14 @@ public sealed class CatchableNowViewTests
         var viewModel = CreateViewModel(chances, clock, showAllSpeciesData: false);
         viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot]));
         await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
 
         // Act
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
         await viewModel.PlannerRatesLoaded;
 
         // Assert
-        Assert.Empty(viewModel.VisibleSpecies);
+        Assert.Empty(viewModel.PlannerSpecies);
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenDataFormat, 251), viewModel.PlannerHiddenNote);
         await chances.DidNotReceiveWithAnyArgs().GetChancesAsync(default, default, default, default, default);
     }
@@ -135,6 +139,7 @@ public sealed class CatchableNowViewTests
         var viewModel = CreateViewModel(CreateChances(), clock, showAllSpeciesData: true);
         viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
         await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
         await viewModel.PlannerRatesLoaded;
 
@@ -151,7 +156,7 @@ public sealed class CatchableNowViewTests
             string.Format(culture, UiText.PlaceOptionFormat, "Route 30", 1)
         ],
             viewModel.Places.Select(place => place.Label));
-        var row = Assert.Single(viewModel.VisibleSpecies);
+        var row = Assert.Single(viewModel.PlannerSpecies);
         Assert.Equal(Hoothoot, row.SpeciesId);
         Assert.StartsWith(string.Join(UiText.PlanNoteSeparator, "Route 30", UiText.Get("EncounterWalking")), row.PlanNote, StringComparison.Ordinal);
         var map = Assert.IsType<MissingSpeciesMap>(viewModel.PlannerMap);
@@ -169,6 +174,7 @@ public sealed class CatchableNowViewTests
         var viewModel = CreateViewModel(CreateChances(), clock, showAllSpeciesData: true);
         viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
         await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Place);
 
         // Act
@@ -179,9 +185,9 @@ public sealed class CatchableNowViewTests
         var culture = CultureInfo.CurrentCulture;
         var walking = UiText.Get("EncounterWalking");
         var night = string.Format(culture, UiText.ConditionChanceFormat, UiText.Get("EncounterConditionNight"), string.Format(culture, UiText.PercentFormat, 50));
-        Assert.Equal([Hoothoot, Ledyba], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
-        Assert.Equal(string.Format(culture, UiText.PlaceEncounterVersionsFormat, walking, night), viewModel.VisibleSpecies[0].PlanNote);
-        Assert.Equal(string.Format(culture, UiText.PlaceEncounterVersionsFormat, walking, UiText.EncounterNotNow), viewModel.VisibleSpecies[1].PlanNote);
+        Assert.Equal([Hoothoot, Ledyba], viewModel.PlannerSpecies.Select(row => row.SpeciesId));
+        Assert.Equal(string.Format(culture, UiText.PlaceEncounterVersionsFormat, walking, night), viewModel.PlannerSpecies[0].PlanNote);
+        Assert.Equal(string.Format(culture, UiText.PlaceEncounterVersionsFormat, walking, UiText.EncounterNotNow), viewModel.PlannerSpecies[1].PlanNote);
         Assert.StartsWith(string.Format(culture, UiText.CatchableNowClockFormat, UiText.Get("EncounterConditionNight")), viewModel.PlannerClockNote, StringComparison.Ordinal);
     }
 
@@ -215,6 +221,7 @@ public sealed class CatchableNowViewTests
         var viewModel = CreateViewModel(chances, clock, showAllSpeciesData: true);
         viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
         await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Place);
         viewModel.SelectedPlace = viewModel.Places.Single(place => place.Place.Name == "Route 29");
 
@@ -227,7 +234,7 @@ public sealed class CatchableNowViewTests
         var culture = CultureInfo.CurrentCulture;
         Assert.Equal(
             string.Format(culture, UiText.PlaceEncounterVersionsFormat, UiText.Get("EncounterWalking"), UiText.EncounterNotNow),
-            viewModel.VisibleSpecies.Single(row => row.SpeciesId == Ledyba).PlanNote);
+            viewModel.PlannerSpecies.Single(row => row.SpeciesId == Ledyba).PlanNote);
     }
 
     private static IEncounterChanceProvider CreateChances()

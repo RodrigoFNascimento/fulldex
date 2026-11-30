@@ -557,9 +557,6 @@ public static class UiText
     /// <summary>Gets the sort option that groups species by generation.</summary>
     public static string SortByGeneration => Get(nameof(SortByGeneration));
 
-    /// <summary>Gets the completion goal option that doesn't limit the list.</summary>
-    public static string GoalNone => Get(nameof(GoalNone));
-
     /// <summary>Gets the completion goal option of the evolutions the player can do now, with a count placeholder.</summary>
     public static string GoalReadyToEvolveFormat => Get(nameof(GoalReadyToEvolveFormat));
 
@@ -601,9 +598,6 @@ public static class UiText
 
     /// <summary>Gets the accessible name of the sort order.</summary>
     public static string SortOrder => Get(nameof(SortOrder));
-
-    /// <summary>Gets the accessible name of the completion goal.</summary>
-    public static string CompletionGoal => Get(nameof(CompletionGoal));
 
     /// <summary>Gets the heading of the emulator saves found on first launch.</summary>
     public static string FoundSavesHeading => Get(nameof(FoundSavesHeading));
@@ -667,9 +661,6 @@ public static class UiText
 
     /// <summary>Gets the plan note part saying how many more places have the species now, with a count placeholder.</summary>
     public static string CatchableNowMorePlacesFormat => Get(nameof(CatchableNowMorePlacesFormat));
-
-    /// <summary>Gets the accessible name of the drop-down that chooses the place of the Missing by place goal.</summary>
-    public static string PlaceFilter => Get(nameof(PlaceFilter));
 
     /// <summary>Gets the place drop-down option format, with area name and missing species count placeholders.</summary>
     public static string PlaceOptionFormat => Get(nameof(PlaceOptionFormat));
@@ -838,6 +829,63 @@ public static class UiText
 
     /// <summary>Gets the status line's note while the open save is watched for changes.</summary>
     public static string WatchingSave => Get(nameof(WatchingSave));
+
+    /// <summary>Gets the accessible name of the navigation between the screens.</summary>
+    public static string NavigationScreens => Get(nameof(NavigationScreens));
+
+    /// <summary>Gets the navigation button of the Pokédex screen.</summary>
+    public static string NavigationPokedex => Get(nameof(NavigationPokedex));
+
+    /// <summary>Gets the navigation button of the Planner screen.</summary>
+    public static string NavigationPlanner => Get(nameof(NavigationPlanner));
+
+    /// <summary>Gets the heading of the Planner goals about where to catch species.</summary>
+    public static string GoalGroupWhereToCatch => Get(nameof(GoalGroupWhereToCatch));
+
+    /// <summary>Gets the heading of the Planner goals about how to get species.</summary>
+    public static string GoalGroupHowToGet => Get(nameof(GoalGroupHowToGet));
+
+    /// <summary>Gets the heading of the Planner reward goals.</summary>
+    public static string GoalGroupRewards => Get(nameof(GoalGroupRewards));
+
+    /// <summary>Gets the name of the Ready to evolve goal.</summary>
+    public static string GoalReadyToEvolve => Get(nameof(GoalReadyToEvolve));
+
+    /// <summary>Gets the name of the Obtainable in this save goal.</summary>
+    public static string GoalObtainable => Get(nameof(GoalObtainable));
+
+    /// <summary>Gets the name of the From other games or events goal.</summary>
+    public static string GoalElsewhere => Get(nameof(GoalElsewhere));
+
+    /// <summary>Gets the name of the Missing by place goal.</summary>
+    public static string GoalPlace => Get(nameof(GoalPlace));
+
+    /// <summary>Gets the count of a goal whose count is still loading.</summary>
+    public static string GoalCountLoading => Get(nameof(GoalCountLoading));
+
+    /// <summary>Gets the progress of a reward goal, with done, required, and counted state placeholders.</summary>
+    public static string GoalRewardCountFormat => Get(nameof(GoalRewardCountFormat));
+
+    /// <summary>Gets the progress of a complete reward goal.</summary>
+    public static string RewardComplete => Get(nameof(RewardComplete));
+
+    /// <summary>Gets the accessible name of the Planner list of places.</summary>
+    public static string PlannerPlaces => Get(nameof(PlannerPlaces));
+
+    /// <summary>Gets the accessible name of the Planner species list.</summary>
+    public static string PlannerSpeciesList => Get(nameof(PlannerSpeciesList));
+
+    /// <summary>Gets the message shown when the Planner goal lists no species.</summary>
+    public static string NoPlannerSpecies => Get(nameof(NoPlannerSpecies));
+
+    /// <summary>Gets the button that turns on the option that hides missing species.</summary>
+    public static string TurnOn => Get(nameof(TurnOn));
+
+    /// <summary>Gets the accessible name of the button that turns on Show all species data.</summary>
+    public static string TurnOnShowAllSpeciesData => Get(nameof(TurnOnShowAllSpeciesData));
+
+    /// <summary>Gets the accessible name of the button that turns on Show unseen Pokémon.</summary>
+    public static string TurnOnShowUnseenSpecies => Get(nameof(TurnOnShowUnseenSpecies));
 
     /// <summary>Gets a localized resource value for the current UI culture.</summary>
     /// <param name="key">The resource key.</param>

@@ -293,7 +293,6 @@
   <data name="SortByNumber" xml:space="preserve"><value>By number</value></data>
   <data name="SortByType" xml:space="preserve"><value>By type</value></data>
   <data name="SortByGeneration" xml:space="preserve"><value>By generation</value></data>
-  <data name="GoalNone" xml:space="preserve"><value>Every species</value></data>
   <data name="GoalReadyToEvolveFormat" xml:space="preserve"><value>Ready to evolve ({0})</value></data>
   <data name="RewardDiploma" xml:space="preserve"><value>Diploma</value></data>
   <data name="RewardShinyCharm" xml:space="preserve"><value>Shiny Charm</value></data>
@@ -308,7 +307,6 @@
   <data name="MoveFilter" xml:space="preserve"><value>Filter by move</value></data>
   <data name="AbilityFilter" xml:space="preserve"><value>Filter by ability</value></data>
   <data name="SortOrder" xml:space="preserve"><value>Sort order</value></data>
-  <data name="CompletionGoal" xml:space="preserve"><value>Completion goal</value></data>
   <data name="FoundSavesHeading" xml:space="preserve"><value>Saves found on this computer</value></data>
   <data name="FoundSaveFormat" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="FoundSaveAccessibleNameFormat" xml:space="preserve"><value>Open {0} from {1}, in {2}</value></data>
@@ -330,11 +328,10 @@
   <data name="CatchableNowFailedFormat" xml:space="preserve"><value>The rates of {0} species couldn't be loaded. Check the internet connection, then choose the goal again.</value></data>
   <data name="CatchableNowOneMorePlace" xml:space="preserve"><value>1 more place</value></data>
   <data name="CatchableNowMorePlacesFormat" xml:space="preserve"><value>{0} more places</value></data>
-  <data name="PlaceFilter" xml:space="preserve"><value>Place</value></data>
   <data name="PlaceOptionFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="PlaceEncounterVersionsFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="PlannerMap" xml:space="preserve"><value>Map of the places with missing species</value></data>
-  <data name="PlannerMapLegend" xml:space="preserve"><value>Places with more missing species have stronger colors. Select one on the map or in the Place list.</value></data>
+  <data name="PlannerMapLegend" xml:space="preserve"><value>Places with more missing species have stronger colors. Choose one on the map or in the list of places.</value></data>
   <data name="SourceWild" xml:space="preserve"><value>Wild</value></data>
   <data name="SourceGift" xml:space="preserve"><value>Gift or one-time encounter</value></data>
   <data name="SourceInGameTrade" xml:space="preserve"><value>In-game trade</value></data>
@@ -412,4 +409,23 @@
   <data name="GridView" xml:space="preserve"><value>Grid view</value></data>
   <data name="ExportMissingHint" xml:space="preserve"><value>The species of this view you haven't caught, as CSV or text</value></data>
   <data name="WatchingSave" xml:space="preserve"><value>Watching the save for changes</value></data>
+  <data name="NavigationScreens" xml:space="preserve"><value>Screens</value></data>
+  <data name="NavigationPokedex" xml:space="preserve"><value>Pokédex</value></data>
+  <data name="NavigationPlanner" xml:space="preserve"><value>Planner</value></data>
+  <data name="GoalGroupWhereToCatch" xml:space="preserve"><value>Where to catch</value></data>
+  <data name="GoalGroupHowToGet" xml:space="preserve"><value>How to get them</value></data>
+  <data name="GoalGroupRewards" xml:space="preserve"><value>Rewards</value></data>
+  <data name="GoalReadyToEvolve" xml:space="preserve"><value>Ready to evolve</value></data>
+  <data name="GoalObtainable" xml:space="preserve"><value>Obtainable in this save</value></data>
+  <data name="GoalElsewhere" xml:space="preserve"><value>From other games or events</value></data>
+  <data name="GoalPlace" xml:space="preserve"><value>Missing by place</value></data>
+  <data name="GoalCountLoading" xml:space="preserve"><value>…</value></data>
+  <data name="GoalRewardCountFormat" xml:space="preserve"><value>{0}/{1} {2}</value></data>
+  <data name="RewardComplete" xml:space="preserve"><value>Complete</value></data>
+  <data name="PlannerPlaces" xml:space="preserve"><value>Places</value></data>
+  <data name="PlannerSpeciesList" xml:space="preserve"><value>Species for this goal</value></data>
+  <data name="NoPlannerSpecies" xml:space="preserve"><value>No Pokémon to show for this goal.</value></data>
+  <data name="TurnOn" xml:space="preserve"><value>Turn on</value></data>
+  <data name="TurnOnShowAllSpeciesData" xml:space="preserve"><value>Turn on Show all species data</value></data>
+  <data name="TurnOnShowUnseenSpecies" xml:space="preserve"><value>Turn on Show unseen Pokémon</value></data>
 </root>

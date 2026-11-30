@@ -293,7 +293,6 @@
   <data name="SortByNumber" xml:space="preserve"><value>Por número</value></data>
   <data name="SortByType" xml:space="preserve"><value>Por tipo</value></data>
   <data name="SortByGeneration" xml:space="preserve"><value>Por generación</value></data>
-  <data name="GoalNone" xml:space="preserve"><value>Todas las especies</value></data>
   <data name="GoalReadyToEvolveFormat" xml:space="preserve"><value>Listos para evolucionar ({0})</value></data>
   <data name="RewardDiploma" xml:space="preserve"><value>Diploma</value></data>
   <data name="RewardShinyCharm" xml:space="preserve"><value>Amuleto Iris</value></data>
@@ -308,7 +307,6 @@
   <data name="MoveFilter" xml:space="preserve"><value>Filtrar por movimiento</value></data>
   <data name="AbilityFilter" xml:space="preserve"><value>Filtrar por habilidad</value></data>
   <data name="SortOrder" xml:space="preserve"><value>Orden</value></data>
-  <data name="CompletionGoal" xml:space="preserve"><value>Objetivo</value></data>
   <data name="FoundSavesHeading" xml:space="preserve"><value>Partidas encontradas en este equipo</value></data>
   <data name="FoundSaveFormat" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="FoundSaveAccessibleNameFormat" xml:space="preserve"><value>Abrir {0} de {1}, en {2}</value></data>
@@ -330,7 +328,6 @@
   <data name="CatchableNowFailedFormat" xml:space="preserve"><value>No se pudieron cargar las probabilidades de {0} especies. Comprueba tu conexión a internet y vuelve a elegir el objetivo.</value></data>
   <data name="CatchableNowOneMorePlace" xml:space="preserve"><value>1 lugar más</value></data>
   <data name="CatchableNowMorePlacesFormat" xml:space="preserve"><value>{0} lugares más</value></data>
-  <data name="PlaceFilter" xml:space="preserve"><value>Lugar</value></data>
   <data name="PlaceOptionFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="PlaceEncounterVersionsFormat" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="PlannerMap" xml:space="preserve"><value>Mapa de los lugares con especies faltantes</value></data>
@@ -412,4 +409,23 @@
   <data name="GridView" xml:space="preserve"><value>Vista de cuadrícula</value></data>
   <data name="ExportMissingHint" xml:space="preserve"><value>Las especies de esta vista que no has capturado, como CSV o texto</value></data>
   <data name="WatchingSave" xml:space="preserve"><value>Vigilando los cambios de la partida</value></data>
+  <data name="NavigationScreens" xml:space="preserve"><value>Pantallas</value></data>
+  <data name="NavigationPokedex" xml:space="preserve"><value>Pokédex</value></data>
+  <data name="NavigationPlanner" xml:space="preserve"><value>Planificador</value></data>
+  <data name="GoalGroupWhereToCatch" xml:space="preserve"><value>Dónde capturar</value></data>
+  <data name="GoalGroupHowToGet" xml:space="preserve"><value>Cómo conseguirlos</value></data>
+  <data name="GoalGroupRewards" xml:space="preserve"><value>Recompensas</value></data>
+  <data name="GoalReadyToEvolve" xml:space="preserve"><value>Listos para evolucionar</value></data>
+  <data name="GoalObtainable" xml:space="preserve"><value>Obtenibles en esta partida</value></data>
+  <data name="GoalElsewhere" xml:space="preserve"><value>De otros juegos o eventos</value></data>
+  <data name="GoalPlace" xml:space="preserve"><value>Faltantes por lugar</value></data>
+  <data name="GoalCountLoading" xml:space="preserve"><value>…</value></data>
+  <data name="GoalRewardCountFormat" xml:space="preserve"><value>{0}/{1} {2}</value></data>
+  <data name="RewardComplete" xml:space="preserve"><value>Completo</value></data>
+  <data name="PlannerPlaces" xml:space="preserve"><value>Lugares</value></data>
+  <data name="PlannerSpeciesList" xml:space="preserve"><value>Especies de este objetivo</value></data>
+  <data name="NoPlannerSpecies" xml:space="preserve"><value>No hay Pokémon que mostrar para este objetivo.</value></data>
+  <data name="TurnOn" xml:space="preserve"><value>Activar</value></data>
+  <data name="TurnOnShowAllSpeciesData" xml:space="preserve"><value>Activar Mostrar todos los datos de especies</value></data>
+  <data name="TurnOnShowUnseenSpecies" xml:space="preserve"><value>Activar Mostrar Pokémon no vistos</value></data>
 </root>

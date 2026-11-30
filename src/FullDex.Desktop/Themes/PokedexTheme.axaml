@@ -539,11 +539,12 @@
 		<Setter Property="LineSpacing" Value="6" />
 	</Style>
 	<Style Selector="Border.message.plannerNote">
-		<Setter Property="Margin" Value="14,0,14,6" />
+		<Setter Property="Margin" Value="14,0,14,8" />
 	</Style>
 	<Style Selector="Border.mapBox.plannerMap">
-		<Setter Property="Margin" Value="14,0,14,6" />
+		<Setter Property="Margin" Value="14,0,6,14" />
 		<Setter Property="MinHeight" Value="0" />
+		<Setter Property="VerticalAlignment" Value="Top" />
 	</Style>
 	<Style Selector="ComboBox.listTool">
 		<Setter Property="MinWidth" Value="120" />
@@ -1184,5 +1185,216 @@
 	</Style>
 	<Style Selector="Path.errorIconMark">
 		<Setter Property="Fill" Value="{DynamicResource PokedexSurfaceBrush}" />
+	</Style>
+
+	<!-- The navigation between the screens: slanted buttons that darken the shell, with the shown screen raised on ink.
+	     Each button is skewed, and its text is skewed back so it stays upright. -->
+	<Style Selector="StackPanel.navigation">
+		<Setter Property="Orientation" Value="Horizontal" />
+		<Setter Property="Spacing" Value="6" />
+		<Setter Property="Margin" Value="6,0,0,0" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="RadioButton.navigation">
+		<Setter Property="Background" Value="{DynamicResource PokedexShellButtonBrush}" />
+		<Setter Property="Padding" Value="16,7" />
+		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="RenderTransform" Value="skewX(-14deg)" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Name="PART_Background"
+						Background="{TemplateBinding Background}"
+						Padding="{TemplateBinding Padding}">
+					<ContentPresenter Content="{TemplateBinding Content}"
+									  RenderTransform="skewX(14deg)" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+		<Setter Property="FocusAdorner">
+			<FocusAdornerTemplate>
+				<Border BorderThickness="2"
+						BorderBrush="{DynamicResource PokedexFocusBrush}"
+						Margin="-3" />
+			</FocusAdornerTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="RadioButton.navigation TextBlock">
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+	<Style Selector="RadioButton.navigation:pointerover">
+		<Setter Property="Background" Value="{DynamicResource PokedexShellButtonHoverBrush}" />
+	</Style>
+	<Style Selector="RadioButton.navigation:checked">
+		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="RadioButton.navigation:checked /template/ Border#PART_Background">
+		<Setter Property="BoxShadow" Value="{DynamicResource PokedexRaisedShadow}" />
+	</Style>
+
+	<!-- The Planner's goal column: three groups of goals, each under a small heading. -->
+	<Style Selector="StackPanel.goalGroups">
+		<Setter Property="Margin" Value="10,14,10,14" />
+		<Setter Property="Spacing" Value="16" />
+	</Style>
+	<Style Selector="StackPanel.goalGroup">
+		<Setter Property="Spacing" Value="6" />
+	</Style>
+	<Style Selector="TextBlock.goalGroupHeading">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
+		<Setter Property="FontSize" Value="11" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="LetterSpacing" Value="0.9" />
+		<Setter Property="Margin" Value="6,0" />
+	</Style>
+
+	<!-- Goals and places are rows on the screen; the chosen one is on ink, like the selected species. -->
+	<Style Selector="ListBox.goals, ListBox.places">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Padding" Value="0" />
+	</Style>
+	<Style Selector="ListBox.goals ListBoxItem, ListBox.places ListBoxItem">
+		<Setter Property="Padding" Value="10,8" />
+		<Setter Property="Margin" Value="0,0,0,2" />
+		<Setter Property="MinHeight" Value="0" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+	</Style>
+	<Style Selector="ListBox.goals ListBoxItem /template/ ContentPresenter#PART_ContentPresenter, ListBox.places ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="CornerRadius" Value="6" />
+	</Style>
+	<Style Selector="ListBox.goals ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.places ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexHoverBrush}" />
+	</Style>
+	<Style Selector="ListBox.goals ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.places ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="ListBox.goals ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.places ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="ListBox.goals ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter, ListBox.places ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="ListBox.goals ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter, ListBox.places ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="TextBlock.goalName, TextBlock.placeName">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontSize" Value="13.5" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="TextBlock.goalCount, TextBlock.placeCount">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="Margin" Value="10,0,0,0" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="ListBoxItem:selected TextBlock.goalName, ListBoxItem:selected TextBlock.placeName">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:selected TextBlock.goalCount, ListBoxItem:selected TextBlock.placeCount">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnInkMutedBrush}" />
+	</Style>
+	<!-- A reward's bar fills with gold, like the progress bar in the top bar. -->
+	<Style Selector="local|SegmentedBar.goalBar">
+		<Setter Property="Fill" Value="{DynamicResource PokedexGoldBrush}" />
+		<Setter Property="Track" Value="{DynamicResource PokedexTrackBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:selected local|SegmentedBar.goalBar">
+		<Setter Property="Fill" Value="{DynamicResource PokedexOnInkGoldBrush}" />
+		<Setter Property="Track" Value="{DynamicResource PokedexText3Brush}" />
+	</Style>
+
+	<!-- The Planner's map, places, and species sit side by side. A goal without places gives its species the full
+	     width, and a game without a map gives its places the map's column too. -->
+	<Style Selector="DockPanel.plannerScreen">
+		<Setter Property="Margin" Value="0,12,0,0" />
+	</Style>
+	<Style Selector="ListBox.places">
+		<Setter Property="Grid.Column" Value="1" />
+		<Setter Property="Margin" Value="6,0,6,14" />
+	</Style>
+	<Style Selector="ListBox.places.withoutMap">
+		<Setter Property="Grid.Column" Value="0" />
+		<Setter Property="Grid.ColumnSpan" Value="2" />
+		<Setter Property="Margin" Value="14,0,6,14" />
+	</Style>
+	<Style Selector="Border.mapBox.plannerMap">
+		<Setter Property="Grid.RowSpan" Value="2" />
+	</Style>
+	<Style Selector="ListBox.places">
+		<Setter Property="Grid.RowSpan" Value="2" />
+	</Style>
+	<Style Selector="Panel.plannerSpecies">
+		<Setter Property="Grid.Column" Value="2" />
+		<Setter Property="Grid.RowSpan" Value="2" />
+	</Style>
+	<Style Selector="Panel.plannerSpecies.fullWidth">
+		<Setter Property="Grid.Column" Value="0" />
+		<Setter Property="Grid.ColumnSpan" Value="3" />
+	</Style>
+
+	<!-- In a small window, the map goes above the places and the species, which share the row below it. -->
+	<Style Selector="Window.compact Border.mapBox.plannerMap">
+		<Setter Property="Grid.RowSpan" Value="1" />
+		<Setter Property="Grid.ColumnSpan" Value="3" />
+		<Setter Property="Margin" Value="14,0,14,8" />
+	</Style>
+	<Style Selector="Window.compact Border.mapBox.plannerMap local|RegionMapView">
+		<Setter Property="MaxHeight" Value="150" />
+	</Style>
+	<Style Selector="Window.compact ListBox.places, Window.compact ListBox.places.withoutMap">
+		<Setter Property="Grid.Row" Value="1" />
+		<Setter Property="Grid.RowSpan" Value="1" />
+		<Setter Property="Grid.Column" Value="0" />
+		<Setter Property="Grid.ColumnSpan" Value="1" />
+		<Setter Property="Margin" Value="14,0,6,14" />
+	</Style>
+	<Style Selector="Window.compact Panel.plannerSpecies">
+		<Setter Property="Grid.Row" Value="1" />
+		<Setter Property="Grid.RowSpan" Value="1" />
+		<Setter Property="Grid.Column" Value="1" />
+		<Setter Property="Grid.ColumnSpan" Value="2" />
+	</Style>
+	<Style Selector="Window.compact Panel.plannerSpecies.fullWidth">
+		<Setter Property="Grid.Row" Value="0" />
+		<Setter Property="Grid.RowSpan" Value="2" />
+		<Setter Property="Grid.Column" Value="0" />
+		<Setter Property="Grid.ColumnSpan" Value="3" />
+	</Style>
+
+	<!-- In a small window, the top bar leaves out the "caught" and "seen" labels, the progress bar, and the save
+	     button's second line, so the navigation and the readout share one row. -->
+	<Style Selector="Window.compact TextBlock.countName, Window.compact local|SegmentedBar.progressBar, Window.compact Button.shellButton TextBlock.saveDetail">
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
+	<Style Selector="ListBox.species.planner">
+		<Setter Property="Padding" Value="6,0,6,14" />
+	</Style>
+	<Style Selector="Panel.plannerSpecies.fullWidth ListBox.species.planner">
+		<Setter Property="Padding" Value="14,0,6,14" />
+	</Style>
+	<!-- Beside the map and the places, the rows leave out their type badges to keep room for the name and its note. -->
+	<Style Selector="Panel.plannerSpecies:not(.fullWidth) ItemsControl.rowTypes">
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
+
+	<!-- A note's action, such as Turn on, is a small ink button at the end of the note. -->
+	<Style Selector="Button.noteAction">
+		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="Padding" Value="10,4" />
+		<Setter Property="Margin" Value="12,0,0,0" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="Button.noteAction:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.noteAction:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="Border.message Button.noteAction TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+		<Setter Property="FontWeight" Value="SemiBold" />
 	</Style>
 </Styles>

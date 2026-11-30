@@ -51,13 +51,10 @@ internal enum SpeciesSortOrder
 }
 
 /// <summary>
-/// Identifies which completion goal limits the species list.
+/// Identifies a completion goal of the Planner screen, which chooses the species the Planner lists.
 /// </summary>
 internal enum SpeciesGoal
 {
-    /// <summary>No goal limits the list.</summary>
-    None,
-
     /// <summary>Species not caught yet whose previous evolution stage is caught.</summary>
     ReadyToEvolve,
 
@@ -78,13 +75,54 @@ internal enum SpeciesGoal
 }
 
 /// <summary>
-/// Describes one completion goal offered above the species list.
+/// Identifies the group a completion goal is listed in on the Planner screen.
+/// </summary>
+internal enum SpeciesGoalGroup
+{
+    /// <summary>Where to catch the missing species: Catchable now and Missing by place.</summary>
+    WhereToCatch,
+
+    /// <summary>How to get the missing species: Ready to evolve, Obtainable in this save, and From other games or events.</summary>
+    HowToGet,
+
+    /// <summary>The Pokédex rewards of the current view, such as the diploma and the Shiny Charm.</summary>
+    Rewards
+}
+
+/// <summary>
+/// Describes one completion goal of the Planner screen.
 /// </summary>
 /// <param name="Goal">The kind of goal.</param>
 /// <param name="Reward">The reward, for <see cref="SpeciesGoal.Reward"/>; otherwise <see langword="null"/>.</param>
-/// <param name="Label">The localized label, which includes the goal's progress.</param>
-internal sealed record SpeciesGoalOption(SpeciesGoal Goal, PokedexReward? Reward, string Label)
+/// <param name="Label">The localized label, which includes the goal's progress and which assistive technologies announce.</param>
+/// <param name="Name">The localized name of the goal, for example "Ready to evolve" or "Diploma".</param>
+/// <param name="Count">The goal's count or progress shown after its name, for example "12", "140/150 caught", or "…" while it loads.</param>
+/// <param name="Done">The species a reward counts so far; 0 for other goals.</param>
+/// <param name="Required">The species a reward needs; 0 for other goals, which have no progress bar.</param>
+internal sealed record SpeciesGoalOption(
+    SpeciesGoal Goal,
+    PokedexReward? Reward,
+    string Label,
+    string Name,
+    string Count,
+    int Done = 0,
+    int Required = 0)
 {
+    /// <summary>
+    /// Gets the group the goal is listed in.
+    /// </summary>
+    public SpeciesGoalGroup Group => Goal switch
+    {
+        SpeciesGoal.CatchableNow or SpeciesGoal.Place => SpeciesGoalGroup.WhereToCatch,
+        SpeciesGoal.Reward => SpeciesGoalGroup.Rewards,
+        _ => SpeciesGoalGroup.HowToGet
+    };
+
+    /// <summary>
+    /// Gets a value indicating whether the goal shows a segmented progress bar, as the rewards do.
+    /// </summary>
+    public bool HasProgressBar => Required > 0;
+
     /// <summary>
     /// Returns a value indicating whether two options stand for the same goal, whatever their progress.
     /// </summary>
@@ -94,7 +132,7 @@ internal sealed record SpeciesGoalOption(SpeciesGoal Goal, PokedexReward? Reward
         other is not null && other.Goal == Goal && ReferenceEquals(other.Reward, Reward);
 
     /// <summary>
-    /// Returns the label, which the drop-down shows and assistive technologies announce for the option.
+    /// Returns the label, which assistive technologies announce for the option.
     /// </summary>
     /// <returns>The localized label.</returns>
     public override string ToString() => Label;

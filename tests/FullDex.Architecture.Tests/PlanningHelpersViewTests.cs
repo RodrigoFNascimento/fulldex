@@ -37,6 +37,7 @@ public sealed class PlanningHelpersViewTests
         viewModel.ShowProgress(CreateResult(caught: [Abra, Kadabra], seen: [Abra, Kadabra]));
         await viewModel.GameIndexApplied;
         var goal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
+        viewModel.ShowsPlanner = true;
 
         // Act
         viewModel.SelectedGoal = goal;
@@ -48,7 +49,7 @@ public sealed class PlanningHelpersViewTests
             UiText.ReadyToEvolveNoteFormat,
             string.Format(culture, UiText.ReadyToEvolveFromFormat, "Kadabra"),
             string.Format(culture, UiText.Get("EvolutionTrade"), (object?)null));
-        var row = Assert.Single(viewModel.VisibleSpecies);
+        var row = Assert.Single(viewModel.PlannerSpecies);
         Assert.Equal(Alakazam, row.SpeciesId);
         Assert.Equal(expected, row.PlanNote);
         Assert.EndsWith(expected, row.AccessibleName, StringComparison.Ordinal);
@@ -63,10 +64,11 @@ public sealed class PlanningHelpersViewTests
         var viewModel = CreateViewModel();
         viewModel.ShowProgress(CreateResult(caught: [Abra, Kadabra], seen: [Abra, Kadabra]));
         await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
 
         // Act
-        viewModel.SelectedGoal = viewModel.Goals[0];
+        viewModel.ShowsPokedex = true;
 
         // Assert
         Assert.Equal(151, viewModel.VisibleSpecies.Count);
@@ -82,6 +84,7 @@ public sealed class PlanningHelpersViewTests
         var caught = Enumerable.Range(1, 150).Where(speciesId => speciesId != Ivysaur).ToArray();
         viewModel.ShowProgress(CreateResult(caught, caught));
         await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
 
         // Act
         var goal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Reward);
@@ -91,7 +94,7 @@ public sealed class PlanningHelpersViewTests
         Assert.Equal(
             string.Format(CultureInfo.CurrentCulture, UiText.GoalRewardProgressFormat, UiText.RewardDiploma, 149, 150, UiText.RewardCountCaught),
             goal.Label);
-        Assert.Equal([Ivysaur], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
+        Assert.Equal([Ivysaur], viewModel.PlannerSpecies.Select(row => row.SpeciesId));
     }
 
     /// <summary>Verifies that the goal stays selected and its progress updates when the save is read again.</summary>
@@ -103,6 +106,7 @@ public sealed class PlanningHelpersViewTests
         var caught = Enumerable.Range(1, 150).Where(speciesId => speciesId != Ivysaur).ToArray();
         viewModel.ShowProgress(CreateResult(caught, caught));
         await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
         viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Reward);
         var all = Enumerable.Range(1, 150).ToArray();
 
@@ -112,7 +116,7 @@ public sealed class PlanningHelpersViewTests
         // Assert
         Assert.Equal(SpeciesGoal.Reward, viewModel.SelectedGoal?.Goal);
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.GoalRewardCompleteFormat, UiText.RewardDiploma), viewModel.SelectedGoal?.Label);
-        Assert.Empty(viewModel.VisibleSpecies);
+        Assert.Empty(viewModel.PlannerSpecies);
     }
 
     /// <summary>Verifies that the type filter matches only species whose types the detail panel shows.</summary>
