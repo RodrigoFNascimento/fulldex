@@ -8,8 +8,8 @@
   </PropertyGroup>
   <ItemGroup>
 	<ProjectReference Include="..\..\src\FullDex.Desktop\FullDex.Desktop.csproj" />
-	<PackageReference Include="Avalonia.Headless" Version="11.3.9" />
-	<PackageReference Include="Avalonia.Skia" Version="11.3.9" />
-	<PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.9" />
+	<PackageReference Include="Avalonia.Headless" Version="11.3.23" />
+	<PackageReference Include="Avalonia.Skia" Version="11.3.23" />
+	<PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
   </ItemGroup>
 </Project>

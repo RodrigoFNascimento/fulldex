@@ -8,15 +8,17 @@
 		<RuntimeIdentifiers>win-x64;linux-x64;osx-x64</RuntimeIdentifiers>
 		<PublishSingleFile>true</PublishSingleFile>
 		<SelfContained>false</SelfContained>
+		<!-- CompositionRoot builds MainWindow with its dependencies, so the runtime XAML loader never needs a public parameterless constructor. -->
+		<NoWarn>$(NoWarn);AVLN3001</NoWarn>
   </PropertyGroup>
 	<ItemGroup>
 	<InternalsVisibleTo Include="FullDex.Architecture.Tests" />
 	<InternalsVisibleTo Include="FullDex.RegionMapTools" />
   </ItemGroup>
   <ItemGroup>
-	<PackageReference Include="Avalonia" Version="11.3.9" />
-	<PackageReference Include="Avalonia.Desktop" Version="11.3.9" />
-	<PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.9" />
+	<PackageReference Include="Avalonia" Version="11.3.23" />
+	<PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+	<PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
 	<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
   </ItemGroup>
   <ItemGroup>
