@@ -562,6 +562,8 @@ The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the con
 - Several list boxes can bind `SelectedItem` to one property, as the Planner's goal groups do. The lists that don't hold the chosen item send `null` back, so the property's setter must ignore `null`.
 - A `Button` has no `BoxShadow` property. Set the shadow on its template's content presenter, `/template/ ContentPresenter#PART_ContentPresenter`, as `Button.primary` does.
 - A drag that moves from one control to another raises DragLeave on the first and DragEnter, not DragOver, on the next. An overlay shown while a file is dragged, like `DropOverlay`, must be shown on DragEnter as well as DragOver, or it flickers, and must set `IsHitTestVisible="False"`, so the drag keeps reaching the window below it.
+- A `RowDefinition` or `ColumnDefinition` isn't a styled element, so a style can't change its size. To change a row's size by class, set it from the window, as `MainWindow` does for the detail panel's sprite row in a short window. To swap panels between columns, give the grid every column both layouts need and move the panels with `Grid.Column` styles, as the Pokédex screen's `Auto,5*,7*` grid does.
+- A `ListBox` disables horizontal scrolling by default, so a horizontal row of items that doesn't fit is cut off. Set `ScrollViewer.HorizontalScrollBarVisibility` to `Auto` where the items can outgrow the panel, as the detail tabs do, and check such rows in Spanish at the narrowest width.
 
 ## Where things live
 
