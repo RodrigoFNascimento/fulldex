@@ -10,18 +10,18 @@ An approved [redesign](#redesign) replaces this look with a pixel-art device: a 
 
 Keep from the game:
 
-- A red grid background, with the top and bottom bars in the same red, and a short black accent before the title.
-- Angled list rows with a framed sprite, a seen/caught marker, the zero-padded number, and the name.
-- A black highlight on the selected row.
-- A large sprite of the selected species on a band, with an info card.
-- The Info screen's card for caught species: category, type badges, height, and weight, with the Pokédex description in a box below.
+- A red shell around the screens: the window background, the top and bottom bars, and the gaps between the panels, which are flat Screen-colored panels with rounded corners. The "FullDex" title sits on a black tab that runs the full height of the top bar and ends in a slant.
+- Angled list rows with the sprite at 1×, a pixel seen/caught marker, the zero-padded number, the name, and the type badges of species whose data is shown. Species not seen are dimmed.
+- A black selected row, with its sprite, marker, and number on an accent block that ends in the same slant.
+- A large sprite of the selected species at up to 3×, overlapping the top edge of a raised info card.
+- The info card: the number, for example "No. 025", the marker, the name, the category, the type badges, and a row of height, weight, and state. The Pokédex description is in a box on the Info tab.
 
 The colors come from the [redesign's tokens](#colors-and-themes), so every part of the window works in the light and dark themes.
 
 Adapt for the desktop:
 
 - Use a side-by-side layout instead of two stacked DS screens, with no fixed aspect ratio.
-- Put the seen and caught counts, completion, file selection, and the settings button in the top bar. The settings button opens a menu with the theme and the two spoiler options. Put the search box, state filters, and status messages in the bottom bar. The top bar's groups (title and platform, Pokédex view, counts, file selection, and settings) wrap onto a second row when the window is too narrow for one, instead of being clipped: one row when maximized, two at the default 1000 pixels and at the 760-pixel minimum.
+- Put the seen and caught counts, completion, file selection, and the settings button in the top bar. The settings button opens a menu with the theme and the two spoiler options. Put the search box, state filters, and status messages in the bottom bar. The title tab stays at the left, and the top bar's other groups (platform, Pokédex view, counts, file selection, and settings) wrap onto a second row when the window is too narrow for one, instead of being clipped: one row when maximized, two at the default 1000 pixels and at the 760-pixel minimum.
 - Use the platform's default sans-serif font everywhere. Don't use a pixel font.
 - Support mouse hover and keyboard navigation in the list.
 - Show the number, name, sprite, and seen/caught state for every species, and the Pokédex entry for caught species. Don't show footprints, cries, or forms. Area maps are FullDex's own schematic drawings, not the games' artwork.
@@ -41,7 +41,7 @@ Adapt for the desktop:
 | Only caught species show their Pokédex entry, unless "Show all species data" is on. Other species show `????? Pokémon` and `?` placeholders for height and weight, with no types or description. | Matches the game, where an entry is registered when you catch the species. |
 | Pokédex entries come from PokéAPI at runtime and aren't committed. | Descriptions are game text. See [Species info](#species-info). |
 | Height and weight use feet, inches, and pounds where the region doesn't use the metric system, and meters and kilograms elsewhere. | Matches the English games in the United States and reads naturally in other regions. |
-| Each type badge has its own color, darkened so white text stays readable. | Type colors are a quick visual cue. They're drawn in XAML, not copied from the game. |
+| Each type badge has its own color, darkened so white text stays readable, and shows the type name in capitals on a slanted badge. | Type colors are a quick visual cue. They're drawn in XAML, not copied from the game. |
 | In Sun, Moon, Ultra Sun, and Ultra Moon, the 18 species with an Alolan form, such as Rattata and Vulpix, show that form's data and sprite: stats, types, abilities, moves, evolutions, locations, and the Pokédex entry. The list still has one entry per species. | Alola's wild Pokémon and evolutions give the Alolan form, so the regular form appears only through trades. |
 | Sun, Moon, Ultra Sun, and Ultra Moon wild encounters show as one "Wild encounter" row per area, and the rate line breaks it down into walking, surfing, fishing, and bubbling spots. | The PKHeX.Core tables for these games don't tell those methods apart, and PokéAPI, which does, is only available at runtime. The list still works offline. |
 | Animations come last. | The structure and palette matter more than motion. |
@@ -62,7 +62,7 @@ Every part of the window works without a mouse. The keys extend the existing han
 - Enter moves forward: from the search box to the species list, and from the species list to the detail tabs. Escape moves back: in the search box it clears the text, and anywhere else, or in an empty search box, it returns to the species list.
 - Ctrl+F (Cmd+F on macOS) focuses the search box.
 - Enter or Space on the settings button opens its menu, and focus moves to the chosen theme. Left and Right choose the theme, Tab moves to the two spoiler switches, Space turns a switch on or off, and Escape closes the menu.
-- The control with keyboard focus has a 2-pixel ring in the Focus token, 2 pixels outside the control, defined once in `PokedexTheme.axaml`. It appears only when focus moves with the keyboard. The search box shows focus with its own thicker border instead.
+- The control with keyboard focus has a 2-pixel ring in the Focus token, 2 pixels outside the control, defined once in `PokedexTheme.axaml`. On a species row, the ring follows the row's slanted end. It appears only when focus moves with the keyboard. The search box shows focus with its own thicker border instead.
 
 ## Preferences
 
@@ -82,7 +82,7 @@ FullDex remembers the local paths of the last five saves it read, the latest fir
 
 While a save with a local path is open, FullDex watches its file. When an emulator writes the save, the list updates on its own, keeping the Pokédex view, search, state filter, selected species, and detail tab, and the status bar says the save was reloaded and how many species were newly caught.
 
-- Species caught since the save was opened show a gold "New" badge at the end of their row, and a screen reader announces them as newly caught. The badges stay through later reloads and clear when a save is opened.
+- Species caught since the save was opened show a gold "NEW" tag with a pixel star after their name, and a screen reader announces them as newly caught. The badges stay through later reloads and clear when a save is opened.
 - Emulators may write the save in chunks, or write a temporary file and rename it over the save, so FullDex waits until the file has been quiet for half a second before reading it. A read that fails, because the file is locked or reads as malformed while it's being written, is retried quietly up to four times, a second apart. Only when every try fails does the status bar say so, and the list keeps the last version that could be read. No error banner appears.
 - A save of another game or platform, for example when the file was replaced, loads as a new save, without badges.
 
@@ -271,7 +271,7 @@ The option never reveals a hidden `?????` name, so the two options stay independ
 
 ### Tabs
 
-The detail panel keeps the sprite band and the info card, and adds a row of tabs below them, styled after the tab bar of the Black 2 and White 2 Pokédex. The open tab is highlighted in the accent color. The tabs are Info, Stats, Moves, Evolution, and Area.
+The detail panel keeps the sprite and the info card, and adds a row of underlined tabs below them: the open tab's name is in the Text color and semibold, with a slanted accent marker below it. The tabs are Info, Stats, Moves, Evolution, and Area.
 
 - **Info**: the Pokédex entry, then abilities, gender ratio, catch rate, EV yield, base experience yield, leveling rate, base friendship, egg groups, and hatch time.
 - **Stats**: base stats as labeled bars with their values and total, then type effectiveness grouped by multiplier (×4, ×2, ×½, ×¼, ×0) using the type badges.
@@ -283,13 +283,13 @@ Each tab keeps its place when the selection changes, so you can compare species.
 
 `SpeciesDetailTab` lists the tabs in display order, and `MainWindowViewModel.DetailTabs` holds the tabs shown for the selected species. Info holds the Pokédex description box, followed by reference data rows. Stats holds the base stats and type effectiveness.
 
-The tab content sits in a surface box below the tab bar. The box grows with its content and scrolls when the content is taller than the space left under the info card, so the sprite band keeps between 96 and 240 pixels of height.
+The tab content sits on the screen below a separator line, and scrolls when it's taller than the space left under the info card. The space above the card shares the leftover height with the tab content and keeps between 64 and 150 pixels. The sprite in it overlaps the card by 38 pixels and is drawn at the largest whole-number scale up to 3× that fits, so a short window shows it at 2× or 1×. `PixelSprite` in `src/FullDex.Desktop` chooses the scale.
 
 The per-game reference data comes from `PkhexSpeciesGameDataProvider` in `src/FullDex.Infrastructure`. The desktop depends only on the `ISpeciesGameDataProvider` port, and each later item adds its data to that port.
 
 ### Base stats
 
-The Stats tab shows HP, Attack, Defense, Sp. Atk, Sp. Def, and Speed as labeled bars on the tab content box, each with its value, and the total below them. A full bar is 255, the highest base stat. The values come from the save's game, so a Black and White save shows Generation V stats, before later games changed them. Red, Blue, and Yellow had one Special stat instead of Sp. Atk and Sp. Def, so their species show a Special bar in that place, and the total counts it once.
+The Stats tab shows HP, Attack, Defense, Sp. Atk, Sp. Def, and Speed as labeled segmented bars, like a game's HP bar, each with its value, and the total below them. A bar has 32 segments, and a full bar is 255, the highest base stat; any value above zero fills at least one segment. Each bar is colored by its value, the same in both themes: orange below 50, yellow below 80, green below 110, and teal from 110. `SegmentedBar` in `src/FullDex.Desktop` draws the bars, with whole-pixel segments up to 6 pixels wide. The values come from the save's game, so a Black and White save shows Generation V stats, before later games changed them. Red, Blue, and Yellow had one Special stat instead of Sp. Atk and Sp. Def, so their species show a Special bar in that place, and the total counts it once.
 
 FireRed and LeafGreen share a game family, and so do Ruby, Sapphire, and Emerald, but their Deoxys stats differ. The save doesn't say which of those games created it, so the base stats are hidden for Deoxys in those saves rather than showing the wrong stats.
 
@@ -348,7 +348,7 @@ Item and move names come from the PKHeX.Core text in the app's language, with En
 
 ### Area
 
-The Area tab lists where the species is found in the save's game, one row per area and encounter method. Each row shows the area name, the method below it, and the level or level range on the right, for example "Lv. 3–5". When the save records its game, only that game's encounters are listed and drawn on the map. Emerald saves, the Generation V saves of Black, White, Black 2, and White 2, and the Nintendo 3DS saves do. The other paired games don't, so the tab shows the encounters of both games, and when only one of them has an encounter, the row names it, for example "FireRed". Red, Blue, and Yellow saves don't record their game either, but Yellow has a game family of its own, so a Yellow save lists only Yellow's encounters. Red and Blue rows name "Red" or "Blue"; Japanese Blue, whose encounters differ, isn't listed. Crystal also has a game family of its own, and Gold and Silver rows name "Gold" or "Silver". A species that can't be found in the game shows a note saying to evolve, breed, or trade for it.
+The Area tab lists where the species is found in the save's game, one card per area and encounter method. Each card shows the area name, the method below it, and the level or level range on the right, for example "Lv. 3–5". When the save records its game, only that game's encounters are listed and drawn on the map. Emerald saves, the Generation V saves of Black, White, Black 2, and White 2, and the Nintendo 3DS saves do. The other paired games don't, so the tab shows the encounters of both games, and when only one of them has an encounter, the row names it, for example "FireRed". Red, Blue, and Yellow saves don't record their game either, but Yellow has a game family of its own, so a Yellow save lists only Yellow's encounters. Red and Blue rows name "Red" or "Blue"; Japanese Blue, whose encounters differ, isn't listed. Crystal also has a game family of its own, and Gold and Silver rows name "Gold" or "Silver". A species that can't be found in the game shows a note saying to evolve, breed, or trade for it.
 
 The methods are walking, surfing, the Old Rod, Good Rod, and Super Rod, Rock Smash, Headbutt, swarms, honey trees, the Bug-Catching Contest, Hidden Grottoes, hordes, ambushes, the hidden Pokémon that only the DexNav finds, Generation VII wild encounters, SOS battles, the Island Scan, Ultra Wormholes, gifts and special encounters such as legendary Pokémon, and in-game trades. Generation V tables don't separate grass, caves, shaking grass, and dust clouds, so those all show as walking, and X and Y flowers and rough terrain, and Omega Ruby and Alpha Sapphire tall grass, show as walking too. An X and Y ambush is a Pokémon that drops from a tree or a cave ceiling, or leaps out of a bush, a rock, or the sky. The Friend Safari isn't listed, because its Pokémon depend on the player's friends. PokéAPI has no rates for the DexNav's hidden Pokémon, so those rows show no rate. Generation VII tables don't separate walking, surfing, and fishing, so each area has one wild encounter row, and its rate line names the method, for example "Walking 50% · Surfing 20%".
 
@@ -364,7 +364,7 @@ Only the species' own encounters in the save's games are listed. Eggs, pre-evolu
 
 #### Region map
 
-Above the list, the Area tab shows a subway-style map of the save's region, for the games that have one. The places where the species is found are drawn in the accent color, and the rest of the map is gray, so you can see where they are.
+Above the list, the Area tab shows a subway-style map of the save's region on a surface box, for the games that have one. The places where the species is found are drawn in the accent color, and the rest of the map is gray, so you can see where they are.
 
 - Positions and connections follow the in-game town map, drawn in FullDex's own style. FullDex doesn't copy or trace the games' map artwork.
 - The map has no names, like the in-game town map. The list below it names the places.
@@ -422,16 +422,18 @@ Until the redesign's other items replace the current layout, a few tokens serve 
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| Shell line | `#C22D35` | `#9C242B` | The lines of the red grid, the bars' edge, and hover on the shell. |
+| Shell line | `#C22D35` | `#9C242B` | Hover on the shell's segmented choices. |
 | On accent | `#FFFFFF` | `#FFFFFF` | Text and icons on the shell, the accent, ink, and type badges. |
-| On ink muted | `#B0B4BB` | `#B0B4BB` | Dimmed text on the selected row. |
-| On gold | `#FFFFFF` | `#1B1C20` | Text on gold, such as the "New" badge and the gain badges. |
+| On ink muted | `#B0B4BB` | `#B0B4BB` | Dimmed text on ink. |
+| On ink gold | `#F3C44E` | `#F3C44E` | The "NEW" tag on the selected row. |
+| On gold | `#FFFFFF` | `#1B1C20` | Text on gold, such as the gain badges. |
 | Map few, Map many | `#EDB0B3`, `#8C141B` | `#73343A`, `#FF8F95` | Map places with one, and with five or more, species. |
-| Error, Error text | `#FBE7E8`, `#7A1219` | `#3A2327`, `#F5C2C5` | The error banner below the top bar. |
 
-The type badges and the white half of the caught marker's Poké Ball are the same in both themes. The architecture tests check that the light and dark themes define the same tokens and that `MainWindow.axaml` and the theme's styles use colors only through `DynamicResource`.
+The raised shadow, `PokedexRaisedShadow`, is a theme resource too, stronger in the dark theme. The detail card and the error banner use it.
 
-Type badges keep one color per type with white text, darkened where needed: Grass `#357A32`, Poison `#8E44AD`, Fire `#B84A20`, Flying `#5867B5`, Water `#3471C9`, Bug `#5F7415`, Normal `#6B6B58`, Ground `#876527`, Electric `#8F6D00`, and Psychic `#B83D6B`. The other types get colors checked the same way.
+The type badges, the stat bar colors, and the caught marker's pixel Poké Ball are the same in both themes. The architecture tests check that the light and dark themes define the same tokens and that `MainWindow.axaml` and the theme's styles use colors only through `DynamicResource`.
+
+Type badges keep one color per type with white text, darkened so it meets 4.5:1: Grass `#357A32`, Poison `#8E44AD`, Fire `#B84A20`, Flying `#5867B5`, Water `#3471C9`, Bug `#5F7415`, Normal `#6B6B58`, Ground `#876527`, Electric `#8F6D00`, Psychic `#B83D6B`, Fighting `#A0261F`, Rock `#7A6A3A`, Ghost `#5A4680`, Steel `#64647E`, Ice `#2A7E7E`, Dragon `#5A2AD0`, Dark `#5A4636`, and Fairy `#A84872`. Rock is grayer than Ground, so the two stay apart.
 
 ### Shell and navigation
 
@@ -468,7 +470,7 @@ When no save is open, the top bar shows only the title and the settings button, 
 
 ### Messages
 
-Notes, loading messages, and errors share one style: a surface with a colored left edge.
+Notes, loading messages, and errors share one style: a surface with a colored left edge, the `message` class in the theme with `loading` or `error` added. The planner notes use the note style, and the banner for a save that can't be opened uses the error style with the pixel "!".
 
 - **Notes** (gold edge), such as the count of hidden species.
 - **Loading** (gray edge), with a small segmented bar, for example "Loading encounter rates: 12 of 80 species…". Values that are still loading show `…`.
@@ -494,7 +496,7 @@ The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the con
 ## Where things live
 
 - Colors, brushes, and control styles: [`src/FullDex.Desktop/Themes/PokedexTheme.axaml`](../src/FullDex.Desktop/Themes/PokedexTheme.axaml). Add a new color as a token with a value in both the `Light` and the `Dark` theme dictionary, and use it with `DynamicResource`, never `StaticResource` or a literal color. A color drawn in code, as `RegionMapView` does, is looked up on each render and redrawn when `ActualThemeVariant` changes. `ThemeBrushConverter` looks a brush up once, so use it only for colors that are the same in both themes, such as the type badges. An Avalonia type selector matches only that exact type, so `Panel.barGroup` doesn't style a `StackPanel` or a `CheckBox` with that class. Use `:is(Control).barGroup` for a class shared by different controls.
-- Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml). The detail column needs about 440 pixels of height, more than a 520-pixel window leaves once the bars take their share, so the content area clips instead of painting over the bars. Anything that makes the bars taller leaves less room for it, so check the window at its 760 × 520 minimum after changing them.
+- Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml). The detail column needs about 400 pixels of height, more than a 520-pixel window leaves once the bars take their share, so the content area clips instead of painting over the bars until the small-window layout moves the sprite into the card. Anything that makes the bars taller leaves less room for it, so check the window at its 760 × 520 minimum after changing them.
 - Presentation state: `MainWindowViewModel`, `SpeciesStateViewModel`, and `SpeciesInfoViewModel` in `src/FullDex.Desktop`.
 - Detail tab state: `MainWindowViewModel` decides which tabs the selected species has and builds the Stats, Evolution, and Area content. A tab that loads its own data has its own view model: `InfoTabViewModel` holds the Info tab's reference data rows and loads the ability names, and `MovesTabViewModel` loads move power and categories while the Moves tab is open. Give a new tab its own view model when it downloads or caches data.
 - Height and weight formatting: `SpeciesMeasurements` in `src/FullDex.Desktop`.

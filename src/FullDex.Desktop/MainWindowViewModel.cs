@@ -973,6 +973,11 @@ internal sealed class MainWindowViewModel : ObservableObject
         {
             if (SetProperty(ref showAllSpeciesData, value))
             {
+                foreach (var row in Species)
+                {
+                    row.SetShowAllSpeciesData(value);
+                }
+
                 // The type filter and order use only the types the detail panel shows.
                 ApplySearch();
                 RefreshSelectedSpeciesInfo();
@@ -1043,6 +1048,11 @@ internal sealed class MainWindowViewModel : ObservableObject
             {
                 row.SetTypes(gameDataProvider.GetTypes(row.SpeciesId, rowFamily));
             }
+        }
+
+        foreach (var row in rows)
+        {
+            row.SetShowAllSpeciesData(ShowAllSpeciesData);
         }
 
         Species = rows;

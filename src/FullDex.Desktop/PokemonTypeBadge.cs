@@ -1,3 +1,4 @@
+using System.Globalization;
 using FullDex.Desktop.Resources;
 using FullDex.Domain;
 
@@ -13,6 +14,11 @@ internal sealed record PokemonTypeBadge(PokemonType Type)
     /// Gets the localized type name.
     /// </summary>
     public string Label => UiText.Get($"Type{Type}");
+
+    /// <summary>
+    /// Gets the type name in capitals, as the badge shows it.
+    /// </summary>
+    public string BadgeText => Label.ToUpper(CultureInfo.CurrentCulture);
 
     /// <summary>
     /// Gets the key of the theme brush that colors the badge.

@@ -17,179 +17,201 @@
 	<Window.Resources>
 		<DataTemplate x:Key="SpeciesProgressMarker"
 					  x:DataType="local:ISpeciesProgressMarker">
-			<Panel Width="18"
-				   Height="18">
-				<Ellipse Classes="notSeenMarker"
-						 IsVisible="{Binding IsNotSeen}" />
-				<Ellipse Classes="seenMarker"
-						 IsVisible="{Binding IsSeenOnly}" />
-				<Panel IsVisible="{Binding IsCaught}">
-					<Ellipse Fill="{DynamicResource PokedexBallWhiteBrush}" />
-					<Path Data="M0,9 A9,9 0 0 1 18,9 Z"
-						  Fill="{DynamicResource PokedexAccentBrush}" />
-					<Rectangle Height="2"
-							   Fill="{DynamicResource PokedexInkBrush}" />
-					<Ellipse Width="7"
-							 Height="7"
-							 Fill="{DynamicResource PokedexBallWhiteBrush}"
-							 Stroke="{DynamicResource PokedexInkBrush}"
-							 StrokeThickness="1.5" />
-				</Panel>
-			</Panel>
+			<!-- Pixel markers drawn on a 10-pixel grid and scaled by a whole number, so their edges stay square. -->
+			<Viewbox Width="20"
+					 Height="20"
+					 Stretch="Fill">
+				<Canvas Width="10"
+						Height="10">
+					<Path Classes="notSeenMarker"
+						  IsVisible="{Binding IsNotSeen}"
+						  Data="F0 M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z M3,1 H7 V2 H8 V3 H9 V7 H8 V8 H7 V9 H3 V8 H2 V7 H1 V3 H2 V2 H3 Z" />
+					<Path Classes="seenMarker"
+						  IsVisible="{Binding IsSeenOnly}"
+						  Data="M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z" />
+					<Path Classes="ballOutline"
+						  IsVisible="{Binding IsCaught}"
+						  Data="M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z" />
+					<Path Classes="ballRed"
+						  IsVisible="{Binding IsCaught}"
+						  Data="M3,1 H7 V2 H8 V3 H9 V4 H1 V3 H2 V2 H3 Z" />
+					<Path Classes="ballWhite"
+						  IsVisible="{Binding IsCaught}"
+						  Data="M4,4 H6 V5 H4 Z M1,5 H4 V6 H1 Z M6,5 H9 V6 H6 Z M1,6 H9 V7 H8 V8 H7 V9 H3 V8 H2 V7 H1 Z" />
+				</Canvas>
+			</Viewbox>
+		</DataTemplate>
+		<DataTemplate x:Key="TypeBadge"
+					  x:DataType="local:PokemonTypeBadge">
+			<Border Classes="typeBadge"
+					Background="{Binding BrushKey, Converter={x:Static local:ThemeBrushConverter.Instance}}">
+				<TextBlock Text="{Binding BadgeText}" />
+			</Border>
+		</DataTemplate>
+		<DataTemplate x:Key="SmallTypeBadge"
+					  x:DataType="local:PokemonTypeBadge">
+			<Border Classes="typeBadge small"
+					Background="{Binding BrushKey, Converter={x:Static local:ThemeBrushConverter.Instance}}">
+				<TextBlock Text="{Binding BadgeText}" />
+			</Border>
 		</DataTemplate>
 	</Window.Resources>
 	<DockPanel>
 		<Border DockPanel.Dock="Top"
-				Classes="bar"
-				BorderThickness="0,0,0,3">
-			<!-- The groups wrap onto more rows when the window is too narrow, instead of being clipped. -->
-			<WrapPanel Margin="-18,-4,0,-4">
-				<StackPanel Classes="barGroup"
-							Orientation="Horizontal"
-							Spacing="12">
-					<Rectangle Width="4"
-							   Height="20"
-							   Margin="0,0,-2,0"
-							   Fill="{DynamicResource PokedexInkBrush}" />
-					<TextBlock Text="{x:Static resources:UiText.AppTitle}"
-							   FontSize="18"
-							   FontWeight="SemiBold" />
-					<TextBlock Text="{Binding PlatformText}"
-							   IsVisible="{Binding HasProgress}"
-							   VerticalAlignment="Center" />
-				</StackPanel>
-				<Panel Classes="barGroup"
-					   IsVisible="{Binding HasProgress}">
-					<ListBox Classes="filters"
-							 IsVisible="{Binding HasRegionalPokedex}"
-							 ItemsSource="{Binding PokedexViews}"
-							 SelectedItem="{Binding SelectedPokedexView}"
-							 automation:AutomationProperties.Name="{x:Static resources:UiText.PokedexView}">
-						<ListBox.ItemsPanel>
-							<ItemsPanelTemplate>
-								<StackPanel Orientation="Horizontal" Spacing="6" />
-							</ItemsPanelTemplate>
-						</ListBox.ItemsPanel>
-						<ListBox.ItemTemplate>
-							<DataTemplate x:DataType="local:PokedexViewOption">
-								<TextBlock Text="{Binding Label}" FontSize="13" />
-							</DataTemplate>
-						</ListBox.ItemTemplate>
-					</ListBox>
-				</Panel>
-				<ComboBox Classes="listTool barGroup"
-						  IsVisible="{Binding HasGameChoices}"
-						  ItemsSource="{Binding GameChoices}"
-						  SelectedItem="{Binding SelectedGameChoice}"
-						  automation:AutomationProperties.Name="{x:Static resources:UiText.GameChoice}" />
-				<StackPanel Classes="barGroup"
-							Orientation="Horizontal"
-							Spacing="10"
-							IsVisible="{Binding HasProgress}">
-					<Border Classes="chip">
-						<StackPanel Orientation="Horizontal" Spacing="8">
-							<TextBlock Text="{x:Static resources:UiText.Seen}" />
-							<TextBlock Text="{Binding SeenSummary}" FontWeight="SemiBold" />
-							<Border Classes="change"
-									IsVisible="{Binding HasSeenChange}">
-								<TextBlock Text="{Binding SeenChangeText}" />
-							</Border>
-						</StackPanel>
-					</Border>
-					<Border Classes="chip">
-						<StackPanel Orientation="Horizontal" Spacing="8">
-							<TextBlock Text="{x:Static resources:UiText.Caught}" />
-							<TextBlock Text="{Binding CaughtSummary}" FontWeight="SemiBold" />
-							<Border Classes="change"
-									IsVisible="{Binding HasCaughtChange}">
-								<TextBlock Text="{Binding CaughtChangeText}" />
-							</Border>
-						</StackPanel>
-					</Border>
-					<TextBlock Text="{Binding CompletionSummary}"
-							   FontWeight="SemiBold"
-							   Margin="4,0" />
-				</StackPanel>
-				<Panel Classes="barGroup">
-					<SplitButton x:Name="SelectFileSplitButton"
-								 Classes="barButton"
-								 Content="{x:Static resources:UiText.SelectSaveFile}"
-								 IsVisible="{Binding RecentSaves.HasSaves}"
-								 automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFileOrRecent}"
-								 Click="SelectFileButton_OnClick">
-						<SplitButton.Flyout>
-							<MenuFlyout Placement="BottomEdgeAlignedRight" />
-						</SplitButton.Flyout>
-					</SplitButton>
-					<Button Classes="barButton"
-							Content="{x:Static resources:UiText.SelectSaveFile}"
-							IsVisible="{Binding !RecentSaves.HasSaves}"
-							automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFile}"
-							Click="SelectFileButton_OnClick" />
-				</Panel>
-				<!-- The settings menu is a flyout rather than a menu, so its options can be switches with an explanation. -->
-				<Button x:Name="SettingsButton"
-						Classes="barButton settings barGroup"
-						automation:AutomationProperties.Name="{x:Static resources:UiText.SettingsMenu}">
-					<StackPanel Orientation="Horizontal"
-								Spacing="8">
-						<!-- A pixel icon of three sliders, drawn with straight lines on a 16-pixel grid. -->
-						<Path Classes="settingsIcon"
-							  Width="16"
-							  Height="16"
-							  VerticalAlignment="Center"
-							  Data="M0,2 H16 V4 H0 Z M10,0 H13 V6 H10 Z M0,7 H16 V9 H0 Z M3,5 H6 V11 H3 Z M0,12 H16 V14 H0 Z M8,10 H11 V16 H8 Z" />
-						<TextBlock Text="{x:Static resources:UiText.Settings}"
-								   FontSize="13" />
+				Classes="bar topBar">
+			<DockPanel>
+				<!-- The title tab runs the full height of the bar, even when the groups wrap onto a second row. -->
+				<Grid DockPanel.Dock="Left"
+					  ColumnDefinitions="*,24">
+					<Border Classes="titleTab" />
+					<Path Grid.Column="1"
+						  Classes="titleTab"
+						  Data="M0,0 L1,0 L0,1 Z"
+						  Stretch="Fill" />
+					<TextBlock Classes="titleText"
+							   Text="{x:Static resources:UiText.AppTitle}" />
+				</Grid>
+				<!-- The groups wrap onto more rows when the window is too narrow, instead of being clipped. -->
+				<WrapPanel Margin="0,6,16,6"
+						   VerticalAlignment="Center">
+					<StackPanel Classes="barGroup"
+								Orientation="Horizontal"
+								IsVisible="{Binding HasProgress}">
+						<TextBlock Text="{Binding PlatformText}"
+								   VerticalAlignment="Center" />
 					</StackPanel>
-					<Button.Flyout>
-						<Flyout Placement="BottomEdgeAlignedRight"
-								FlyoutPresenterClasses="settingsMenu"
-								Opened="SettingsFlyout_OnOpened">
-							<StackPanel Spacing="8"
-										KeyDown="SettingsMenu_OnKeyDown">
-								<TextBlock Classes="settingsHeading"
-										   Text="{x:Static resources:UiText.Theme}" />
-								<ListBox x:Name="ThemeList"
-										 Classes="filters"
-										 HorizontalAlignment="Left"
-										 FontSize="13"
-										 ItemsSource="{Binding Themes}"
-										 SelectedItem="{Binding SelectedTheme}"
-										 automation:AutomationProperties.Name="{x:Static resources:UiText.Theme}">
-									<ListBox.ItemsPanel>
-										<ItemsPanelTemplate>
-											<StackPanel Orientation="Horizontal" Spacing="6" />
-										</ItemsPanelTemplate>
-									</ListBox.ItemsPanel>
-								</ListBox>
-								<TextBlock Classes="settingsHeading"
-										   Text="{x:Static resources:UiText.SpoilerOptions}"
-										   Margin="0,8,0,0" />
-								<StackPanel>
-									<ToggleSwitch IsChecked="{Binding ShowUnseenSpecies}"
-												  Content="{x:Static resources:UiText.ShowUnseenSpecies}"
-												  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowUnseenSpecies}" />
-									<TextBlock Classes="settingsHint"
-											   Text="{x:Static resources:UiText.ShowUnseenSpeciesHint}" />
-								</StackPanel>
-								<StackPanel>
-									<ToggleSwitch IsChecked="{Binding ShowAllSpeciesData}"
-												  Content="{x:Static resources:UiText.ShowAllSpeciesData}"
-												  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowAllSpeciesData}" />
-									<TextBlock Classes="settingsHint"
-											   Text="{x:Static resources:UiText.ShowAllSpeciesDataHint}" />
-								</StackPanel>
+					<Panel Classes="barGroup"
+						   IsVisible="{Binding HasProgress}">
+						<ListBox Classes="filters"
+								 IsVisible="{Binding HasRegionalPokedex}"
+								 ItemsSource="{Binding PokedexViews}"
+								 SelectedItem="{Binding SelectedPokedexView}"
+								 automation:AutomationProperties.Name="{x:Static resources:UiText.PokedexView}">
+							<ListBox.ItemsPanel>
+								<ItemsPanelTemplate>
+									<StackPanel Orientation="Horizontal" Spacing="6" />
+								</ItemsPanelTemplate>
+							</ListBox.ItemsPanel>
+							<ListBox.ItemTemplate>
+								<DataTemplate x:DataType="local:PokedexViewOption">
+									<TextBlock Text="{Binding Label}" FontSize="13" />
+								</DataTemplate>
+							</ListBox.ItemTemplate>
+						</ListBox>
+					</Panel>
+					<ComboBox Classes="listTool barGroup"
+							  IsVisible="{Binding HasGameChoices}"
+							  ItemsSource="{Binding GameChoices}"
+							  SelectedItem="{Binding SelectedGameChoice}"
+							  automation:AutomationProperties.Name="{x:Static resources:UiText.GameChoice}" />
+					<StackPanel Classes="barGroup"
+								Orientation="Horizontal"
+								Spacing="10"
+								IsVisible="{Binding HasProgress}">
+						<Border Classes="chip">
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<TextBlock Text="{x:Static resources:UiText.Seen}" />
+								<TextBlock Text="{Binding SeenSummary}" FontWeight="SemiBold" />
+								<Border Classes="change"
+										IsVisible="{Binding HasSeenChange}">
+									<TextBlock Text="{Binding SeenChangeText}" />
+								</Border>
 							</StackPanel>
-						</Flyout>
-					</Button.Flyout>
-				</Button>
-			</WrapPanel>
+						</Border>
+						<Border Classes="chip">
+							<StackPanel Orientation="Horizontal" Spacing="8">
+								<TextBlock Text="{x:Static resources:UiText.Caught}" />
+								<TextBlock Text="{Binding CaughtSummary}" FontWeight="SemiBold" />
+								<Border Classes="change"
+										IsVisible="{Binding HasCaughtChange}">
+									<TextBlock Text="{Binding CaughtChangeText}" />
+								</Border>
+							</StackPanel>
+						</Border>
+						<TextBlock Text="{Binding CompletionSummary}"
+								   FontWeight="SemiBold"
+								   Margin="4,0" />
+					</StackPanel>
+					<Panel Classes="barGroup">
+						<SplitButton x:Name="SelectFileSplitButton"
+									 Classes="barButton"
+									 Content="{x:Static resources:UiText.SelectSaveFile}"
+									 IsVisible="{Binding RecentSaves.HasSaves}"
+									 automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFileOrRecent}"
+									 Click="SelectFileButton_OnClick">
+							<SplitButton.Flyout>
+								<MenuFlyout Placement="BottomEdgeAlignedRight" />
+							</SplitButton.Flyout>
+						</SplitButton>
+						<Button Classes="barButton"
+								Content="{x:Static resources:UiText.SelectSaveFile}"
+								IsVisible="{Binding !RecentSaves.HasSaves}"
+								automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFile}"
+								Click="SelectFileButton_OnClick" />
+					</Panel>
+					<!-- The settings menu is a flyout rather than a menu, so its options can be switches with an explanation. -->
+					<Button x:Name="SettingsButton"
+							Classes="barButton settings barGroup"
+							automation:AutomationProperties.Name="{x:Static resources:UiText.SettingsMenu}">
+						<StackPanel Orientation="Horizontal"
+									Spacing="8">
+							<!-- A pixel icon of three sliders, drawn with straight lines on a 16-pixel grid. -->
+							<Path Classes="settingsIcon"
+								  Width="16"
+								  Height="16"
+								  VerticalAlignment="Center"
+								  Data="M0,2 H16 V4 H0 Z M10,0 H13 V6 H10 Z M0,7 H16 V9 H0 Z M3,5 H6 V11 H3 Z M0,12 H16 V14 H0 Z M8,10 H11 V16 H8 Z" />
+							<TextBlock Text="{x:Static resources:UiText.Settings}"
+									   FontSize="13" />
+						</StackPanel>
+						<Button.Flyout>
+							<Flyout Placement="BottomEdgeAlignedRight"
+									FlyoutPresenterClasses="settingsMenu"
+									Opened="SettingsFlyout_OnOpened">
+								<StackPanel Spacing="8"
+											KeyDown="SettingsMenu_OnKeyDown">
+									<TextBlock Classes="settingsHeading"
+											   Text="{x:Static resources:UiText.Theme}" />
+									<ListBox x:Name="ThemeList"
+											 Classes="filters"
+											 HorizontalAlignment="Left"
+											 FontSize="13"
+											 ItemsSource="{Binding Themes}"
+											 SelectedItem="{Binding SelectedTheme}"
+											 automation:AutomationProperties.Name="{x:Static resources:UiText.Theme}">
+										<ListBox.ItemsPanel>
+											<ItemsPanelTemplate>
+												<StackPanel Orientation="Horizontal" Spacing="6" />
+											</ItemsPanelTemplate>
+										</ListBox.ItemsPanel>
+									</ListBox>
+									<TextBlock Classes="settingsHeading"
+											   Text="{x:Static resources:UiText.SpoilerOptions}"
+											   Margin="0,8,0,0" />
+									<StackPanel>
+										<ToggleSwitch IsChecked="{Binding ShowUnseenSpecies}"
+													  Content="{x:Static resources:UiText.ShowUnseenSpecies}"
+													  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowUnseenSpecies}" />
+										<TextBlock Classes="settingsHint"
+												   Text="{x:Static resources:UiText.ShowUnseenSpeciesHint}" />
+									</StackPanel>
+									<StackPanel>
+										<ToggleSwitch IsChecked="{Binding ShowAllSpeciesData}"
+													  Content="{x:Static resources:UiText.ShowAllSpeciesData}"
+													  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowAllSpeciesData}" />
+										<TextBlock Classes="settingsHint"
+												   Text="{x:Static resources:UiText.ShowAllSpeciesDataHint}" />
+									</StackPanel>
+								</StackPanel>
+							</Flyout>
+						</Button.Flyout>
+					</Button>
+				</WrapPanel>
+			</DockPanel>
 		</Border>
 
 		<Border DockPanel.Dock="Bottom"
 				Classes="bar"
-				BorderThickness="0,3,0,0"
 				Padding="16,6">
 			<Grid ColumnDefinitions="Auto,Auto,Auto,*">
 				<TextBox x:Name="SearchBox"
@@ -234,13 +256,27 @@
 		</Border>
 
 		<Border DockPanel.Dock="Top"
-				Classes="diagnostic"
+				Classes="message error"
 				IsVisible="{Binding HasDiagnostic}"
-				Margin="16,16,16,0"
-				Padding="12"
-				CornerRadius="6">
-			<TextBlock Text="{Binding DiagnosticSummary}"
-					   TextWrapping="Wrap" />
+				Margin="10,0,10,10">
+			<DockPanel>
+				<!-- A pixel "!" on a 8 by 9 grid, drawn at twice its size. -->
+				<Viewbox DockPanel.Dock="Left"
+						 Width="16"
+						 Height="18"
+						 Stretch="Fill"
+						 Margin="0,0,10,0"
+						 VerticalAlignment="Center">
+					<Canvas Width="8"
+							Height="9">
+						<Path Classes="errorIcon"
+							  Data="M3,0 H5 V1 H6 V3 H7 V5 H8 V9 H0 V5 H1 V3 H2 V1 H3 Z" />
+						<Path Classes="errorIconMark"
+							  Data="M3,2 H5 V6 H3 Z M3,7 H5 V8 H3 Z" />
+					</Canvas>
+				</Viewbox>
+				<TextBlock Text="{Binding DiagnosticSummary}" />
+			</DockPanel>
 		</Border>
 
 		<!-- Clip, so a detail panel taller than a short window never paints over the top and bottom bars. -->
@@ -298,251 +334,269 @@
 				</StackPanel>
 			</Border>
 
+			<!-- The screens sit inside the red shell, with shell-colored gaps around and between them. -->
 			<Grid IsVisible="{Binding HasProgress}"
 				  ColumnDefinitions="5*,7*"
-				  Margin="0,20,0,16">
+				  Margin="10,4,10,0">
 				<!-- The species list comes before the detail panel so that Tab reaches it right after the search bar. -->
-				<DockPanel Grid.Column="1">
-					<WrapPanel DockPanel.Dock="Top"
-							   Classes="listTools"
-							   IsVisible="{Binding HasListTools}">
-						<ComboBox Classes="listTool"
-								  IsVisible="{Binding HasTypeFilter}"
-								  ItemsSource="{Binding TypeFilters}"
-								  SelectedItem="{Binding SelectedTypeFilter}"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.TypeFilter}" />
-						<ComboBox Classes="listTool"
-								  IsVisible="{Binding HasGenerationFilter}"
-								  ItemsSource="{Binding GenerationFilters}"
-								  SelectedItem="{Binding SelectedGenerationFilter}"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.GenerationFilter}" />
-						<!-- Typing a move or ability name jumps to it, because the game can have hundreds. -->
-						<ComboBox Classes="listTool"
-								  IsVisible="{Binding HasMoveFilter}"
-								  IsTextSearchEnabled="True"
-								  ItemsSource="{Binding MoveFilters}"
-								  SelectedItem="{Binding SelectedMoveFilter}"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.MoveFilter}" />
-						<ComboBox Classes="listTool"
-								  IsVisible="{Binding HasAbilityFilter}"
-								  IsTextSearchEnabled="True"
-								  ItemsSource="{Binding AbilityFilters}"
-								  SelectedItem="{Binding SelectedAbilityFilter}"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.AbilityFilter}" />
-						<ComboBox Classes="listTool"
-								  IsVisible="{Binding HasSortOrders}"
-								  ItemsSource="{Binding SortOrders}"
-								  SelectedItem="{Binding SelectedSortOrder}"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.SortOrder}" />
-						<ComboBox Classes="listTool"
-								  IsVisible="{Binding HasGoals}"
-								  ItemsSource="{Binding Goals}"
-								  SelectedItem="{Binding SelectedGoal}"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.CompletionGoal}" />
-						<ComboBox Classes="listTool"
-								  IsVisible="{Binding HasPlaces}"
-								  ItemsSource="{Binding Places}"
-								  SelectedItem="{Binding SelectedPlace}"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.PlaceFilter}" />
-					</WrapPanel>
-					<Border DockPanel.Dock="Top"
-							Classes="plannerNote"
-							IsVisible="{Binding HasPlannerHiddenNote}">
-						<TextBlock Text="{Binding PlannerHiddenNote}"
-								   TextWrapping="Wrap" />
-					</Border>
-					<Border DockPanel.Dock="Top"
-							Classes="plannerNote"
-							IsVisible="{Binding HasPlannerClockNote}">
-						<TextBlock Text="{Binding PlannerClockNote}"
-								   TextWrapping="Wrap" />
-					</Border>
-					<!-- The map repeats the Place drop-down for the mouse; keyboard users choose the place there. -->
-					<Border DockPanel.Dock="Top"
-							Classes="statsBox plannerMap"
-							IsVisible="{Binding HasPlannerMap}">
-						<StackPanel Spacing="6">
-							<local:RegionMapView Map="{Binding PlannerMap}"
-												 MaxHeight="180"
-												 Cursor="Hand"
-												 PlaceClicked="PlannerMap_OnPlaceClicked"
-												 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerMap}" />
-							<TextBlock Classes="stageCondition"
-									   Text="{Binding PlannerMapLegend}"
-									   TextWrapping="Wrap" />
-						</StackPanel>
-					</Border>
-					<Panel>
-						<Border Classes="card"
-								IsVisible="{Binding HasNoMatches}"
-								HorizontalAlignment="Center"
-								VerticalAlignment="Center">
-							<TextBlock Text="{x:Static resources:UiText.NoMatchingSpecies}"
-									   TextWrapping="Wrap" />
+				<Border Grid.Column="1"
+						Classes="screen">
+					<DockPanel>
+						<WrapPanel DockPanel.Dock="Top"
+								   Classes="listTools"
+								   IsVisible="{Binding HasListTools}">
+							<ComboBox Classes="listTool"
+									  IsVisible="{Binding HasTypeFilter}"
+									  ItemsSource="{Binding TypeFilters}"
+									  SelectedItem="{Binding SelectedTypeFilter}"
+									  automation:AutomationProperties.Name="{x:Static resources:UiText.TypeFilter}" />
+							<ComboBox Classes="listTool"
+									  IsVisible="{Binding HasGenerationFilter}"
+									  ItemsSource="{Binding GenerationFilters}"
+									  SelectedItem="{Binding SelectedGenerationFilter}"
+									  automation:AutomationProperties.Name="{x:Static resources:UiText.GenerationFilter}" />
+							<!-- Typing a move or ability name jumps to it, because the game can have hundreds. -->
+							<ComboBox Classes="listTool"
+									  IsVisible="{Binding HasMoveFilter}"
+									  IsTextSearchEnabled="True"
+									  ItemsSource="{Binding MoveFilters}"
+									  SelectedItem="{Binding SelectedMoveFilter}"
+									  automation:AutomationProperties.Name="{x:Static resources:UiText.MoveFilter}" />
+							<ComboBox Classes="listTool"
+									  IsVisible="{Binding HasAbilityFilter}"
+									  IsTextSearchEnabled="True"
+									  ItemsSource="{Binding AbilityFilters}"
+									  SelectedItem="{Binding SelectedAbilityFilter}"
+									  automation:AutomationProperties.Name="{x:Static resources:UiText.AbilityFilter}" />
+							<ComboBox Classes="listTool"
+									  IsVisible="{Binding HasSortOrders}"
+									  ItemsSource="{Binding SortOrders}"
+									  SelectedItem="{Binding SelectedSortOrder}"
+									  automation:AutomationProperties.Name="{x:Static resources:UiText.SortOrder}" />
+							<ComboBox Classes="listTool"
+									  IsVisible="{Binding HasGoals}"
+									  ItemsSource="{Binding Goals}"
+									  SelectedItem="{Binding SelectedGoal}"
+									  automation:AutomationProperties.Name="{x:Static resources:UiText.CompletionGoal}" />
+							<ComboBox Classes="listTool"
+									  IsVisible="{Binding HasPlaces}"
+									  ItemsSource="{Binding Places}"
+									  SelectedItem="{Binding SelectedPlace}"
+									  automation:AutomationProperties.Name="{x:Static resources:UiText.PlaceFilter}" />
+						</WrapPanel>
+						<Border DockPanel.Dock="Top"
+								Classes="message plannerNote"
+								IsVisible="{Binding HasPlannerHiddenNote}">
+							<TextBlock Text="{Binding PlannerHiddenNote}" />
 						</Border>
-						<ListBox x:Name="SpeciesList"
-								 Classes="species"
-								 IsVisible="{Binding !HasNoMatches}"
-								 ItemsSource="{Binding VisibleSpecies}"
-								 SelectedItem="{Binding SelectedSpecies}"
-								 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesStates}">
-							<ListBox.ItemTemplate>
-								<DataTemplate x:DataType="local:SpeciesStateViewModel">
-									<Grid ColumnDefinitions="*,16"
-										  Height="48"
-										  automation:AutomationProperties.Name="{Binding AccessibleName}">
-										<Border Grid.Column="0" Classes="rowFill" />
-										<Path Grid.Column="1"
-											  Classes="rowFill"
-											  Data="M0,0 L1,0 L0,1 Z"
-											  Stretch="Fill" />
-										<Grid Grid.Column="0"
-											  ColumnDefinitions="72,28,52,*"
-											  Margin="6,0,0,0">
-											<Border Grid.Column="0"
-													Classes="iconFrame"
-													IsVisible="{Binding ShowsIdentity}">
-												<Image Source="{Binding Sprite}"
+						<Border DockPanel.Dock="Top"
+								Classes="message plannerNote"
+								IsVisible="{Binding HasPlannerClockNote}">
+							<TextBlock Text="{Binding PlannerClockNote}" />
+						</Border>
+						<!-- The map repeats the Place drop-down for the mouse; keyboard users choose the place there. -->
+						<Border DockPanel.Dock="Top"
+								Classes="mapBox plannerMap"
+								IsVisible="{Binding HasPlannerMap}">
+							<StackPanel Spacing="6">
+								<local:RegionMapView Map="{Binding PlannerMap}"
+													 MaxHeight="180"
+													 Cursor="Hand"
+													 PlaceClicked="PlannerMap_OnPlaceClicked"
+													 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerMap}" />
+								<TextBlock Text="{Binding PlannerMapLegend}" />
+							</StackPanel>
+						</Border>
+						<Panel>
+							<Border Classes="card"
+									IsVisible="{Binding HasNoMatches}"
+									HorizontalAlignment="Center"
+									VerticalAlignment="Center">
+								<TextBlock Text="{x:Static resources:UiText.NoMatchingSpecies}"
+										   TextWrapping="Wrap" />
+							</Border>
+							<ListBox x:Name="SpeciesList"
+									 Classes="species"
+									 IsVisible="{Binding !HasNoMatches}"
+									 ItemsSource="{Binding VisibleSpecies}"
+									 SelectedItem="{Binding SelectedSpecies}"
+									 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesStates}">
+								<ListBox.ItemTemplate>
+									<DataTemplate x:DataType="local:SpeciesStateViewModel">
+										<!-- An angled row: sprite at 1x, marker, number, name, and the types the detail panel shows. -->
+										<Grid Height="56"
+											  automation:AutomationProperties.Name="{Binding AccessibleName}">
+											<Grid ColumnDefinitions="*,18">
+												<Border Classes="rowFill" />
+												<Path Grid.Column="1"
+													  Classes="rowFill"
+													  Data="M0,0 L1,0 L0,1 Z"
+													  Stretch="Fill" />
+											</Grid>
+											<Grid Classes="rowSelection"
+												  Width="176"
+												  HorizontalAlignment="Left"
+												  ColumnDefinitions="*,18">
+												<Border Classes="rowSelection" />
+												<Path Grid.Column="1"
+													  Classes="rowSelection"
+													  Data="M0,0 L1,0 L0,1 Z"
+													  Stretch="Fill" />
+											</Grid>
+											<Grid Classes="rowContent"
+												  Classes.notSeen="{Binding IsNotSeen}"
+												  ColumnDefinitions="68,10,20,10,44,36,*,Auto"
+												  Margin="6,0,34,0">
+												<Image Grid.Column="0"
+													   Source="{Binding Sprite}"
+													   IsVisible="{Binding ShowsIdentity}"
 													   Classes.revealedUnseen="{Binding IsRevealedUnseen}"
 													   RenderOptions.BitmapInterpolationMode="None"
 													   Width="68"
 													   Height="56"
-													   Margin="0,-12,0,0"
 													   Stretch="Uniform" />
-											</Border>
-											<ContentControl Grid.Column="1"
-															Content="{Binding}"
-															ContentTemplate="{StaticResource SpeciesProgressMarker}"
-															VerticalAlignment="Center" />
-											<TextBlock Grid.Column="2"
-													   Classes="rowText"
-													   Classes.notSeen="{Binding IsNotSeen}"
-													   Text="{Binding NumberText}" />
-											<DockPanel Grid.Column="3">
-												<Border DockPanel.Dock="Right"
-														Classes="newBadge"
-														IsVisible="{Binding IsNewlyCaught}">
-													<TextBlock Text="{x:Static resources:UiText.NewBadge}" />
-												</Border>
-												<StackPanel VerticalAlignment="Center">
-													<TextBlock Classes="rowText"
-															   Classes.notSeen="{Binding IsNotSeen}"
-															   Text="{Binding DisplayName}"
-															   TextTrimming="CharacterEllipsis" />
+												<ContentControl Grid.Column="2"
+																Content="{Binding}"
+																ContentTemplate="{StaticResource SpeciesProgressMarker}"
+																VerticalAlignment="Center" />
+												<TextBlock Grid.Column="4"
+														   Classes="rowNumber"
+														   Text="{Binding NumberText}" />
+												<StackPanel Grid.Column="6"
+															VerticalAlignment="Center">
+													<!-- A left-aligned grid keeps "NEW" right after the name while a long name is trimmed. -->
+													<Grid ColumnDefinitions="*,Auto"
+														  HorizontalAlignment="Left">
+														<TextBlock Classes="rowText"
+																   Text="{Binding DisplayName}"
+																   TextTrimming="CharacterEllipsis" />
+														<StackPanel Grid.Column="1"
+																	Classes="newTag"
+																	IsVisible="{Binding IsNewlyCaught}">
+															<!-- A pixel star on a 7-pixel grid. -->
+															<Viewbox Width="9"
+																	 Height="9"
+																	 Stretch="Fill">
+																<Path Data="M3,0 H4 V2 H5 V3 H7 V4 H5 V5 H4 V7 H3 V5 H2 V4 H0 V3 H2 V2 H3 Z" />
+															</Viewbox>
+															<TextBlock Text="{x:Static resources:UiText.NewBadge}" />
+														</StackPanel>
+													</Grid>
 													<TextBlock Classes="rowNote"
 															   IsVisible="{Binding HasPlanNote}"
 															   Text="{Binding PlanNote}"
 															   TextTrimming="CharacterEllipsis" />
 												</StackPanel>
-											</DockPanel>
+												<ItemsControl Grid.Column="7"
+															  ItemsSource="{Binding TypeBadges}"
+															  ItemTemplate="{StaticResource SmallTypeBadge}"
+															  VerticalAlignment="Center"
+															  Margin="10,0,0,0">
+													<ItemsControl.ItemsPanel>
+														<ItemsPanelTemplate>
+															<StackPanel Orientation="Horizontal" Spacing="6" />
+														</ItemsPanelTemplate>
+													</ItemsControl.ItemsPanel>
+												</ItemsControl>
+											</Grid>
 										</Grid>
-									</Grid>
-								</DataTemplate>
-							</ListBox.ItemTemplate>
-						</ListBox>
-					</Panel>
-				</DockPanel>
-
-				<Grid Grid.Column="0"
-					  Margin="0,0,24,0">
-					<Grid.RowDefinitions>
-						<RowDefinition Height="2*" MinHeight="96" MaxHeight="240" />
-						<RowDefinition Height="Auto" />
-						<RowDefinition Height="Auto" />
-						<RowDefinition Height="3*" MinHeight="84" />
-					</Grid.RowDefinitions>
-					<Border Grid.Row="0"
-							Classes="spriteBand"
-							BorderThickness="0,2"
-							VerticalAlignment="Stretch"
-							ClipToBounds="True">
-						<Panel>
-							<Image Source="{Binding SelectedSpecies.Sprite, FallbackValue={x:Null}}"
-								   IsVisible="{Binding SelectedSpecies.ShowsIdentity, FallbackValue=False}"
-								   Classes.revealedUnseen="{Binding SelectedSpecies.IsRevealedUnseen, FallbackValue=False}"
-								   RenderOptions.BitmapInterpolationMode="None"
-								   MaxWidth="272"
-								   MaxHeight="224"
-								   Margin="0,-24,0,0"
-								   Stretch="Uniform"
-								   automation:AutomationProperties.Name="{Binding SelectedSpecies.AccessibleName, FallbackValue={x:Null}}" />
-							<TextBlock Text="{x:Static resources:UiText.UnknownSpeciesName}"
-									   IsVisible="{Binding !SelectedSpecies.ShowsIdentity, FallbackValue=False}"
-									   FontSize="40"
-									   HorizontalAlignment="Center"
-									   VerticalAlignment="Center" />
+									</DataTemplate>
+								</ListBox.ItemTemplate>
+							</ListBox>
 						</Panel>
-					</Border>
-					<Border Grid.Row="1"
-							Classes="card"
-							Margin="24,12,8,12">
-						<StackPanel Spacing="8">
-							<Grid ColumnDefinitions="Auto,*">
-								<TextBlock Text="{Binding SelectedSpecies.NumberText, FallbackValue={x:Null}}"
-										   FontSize="18"
-										   VerticalAlignment="Center" />
-								<TextBlock Grid.Column="1"
-										   Text="{Binding SelectedSpecies.DisplayName, FallbackValue={x:Null}}"
-										   FontSize="22"
-										   FontWeight="SemiBold"
-										   HorizontalAlignment="Right"
-										   TextTrimming="CharacterEllipsis" />
-							</Grid>
-							<TextBlock Text="{Binding SelectedSpeciesInfo.Category}"
-									   FontSize="15"
-									   HorizontalAlignment="Center"
-									   TextTrimming="CharacterEllipsis" />
-							<Grid ColumnDefinitions="*,Auto"
-								  MinHeight="26">
+					</DockPanel>
+				</Border>
+
+				<Border Grid.Column="0"
+						Classes="screen"
+						Margin="0,0,10,0">
+					<Grid>
+						<Grid.RowDefinitions>
+							<RowDefinition Height="*" MinHeight="64" MaxHeight="150" />
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="Auto" />
+							<RowDefinition Height="*" MinHeight="84" />
+						</Grid.RowDefinitions>
+						<!-- The sprite overlaps the top edge of the card, at the largest whole-number scale up to 3x that fits. -->
+						<Panel Grid.Row="0"
+							   ZIndex="1">
+							<local:PixelSprite Source="{Binding SelectedSpecies.Sprite, FallbackValue={x:Null}}"
+											   IsVisible="{Binding SelectedSpecies.ShowsIdentity, FallbackValue=False}"
+											   Classes.revealedUnseen="{Binding SelectedSpecies.IsRevealedUnseen, FallbackValue=False}"
+											   MaxScale="3"
+											   RenderOptions.BitmapInterpolationMode="None"
+											   HorizontalAlignment="Center"
+											   VerticalAlignment="Bottom"
+											   Margin="0,0,0,-38"
+											   automation:AutomationProperties.Name="{Binding SelectedSpecies.AccessibleName, FallbackValue={x:Null}}" />
+							<!-- A pixel question mark on an 8-pixel grid stands in for a species that hasn't been seen. -->
+							<Viewbox Width="48"
+									 Height="48"
+									 Stretch="Fill"
+									 IsVisible="{Binding !SelectedSpecies.ShowsIdentity, FallbackValue=False}"
+									 HorizontalAlignment="Center"
+									 VerticalAlignment="Bottom"
+									 Margin="0,0,0,22">
+								<Path Classes="unknownSprite"
+									  Data="M2,0 H6 V1 H7 V3 H6 V4 H5 V6 H3 V4 H4 V3 H5 V1 H3 V2 H1 V1 H2 Z M3,7 H5 V8 H3 Z" />
+							</Viewbox>
+						</Panel>
+						<Border Grid.Row="1"
+								Classes="detailCard">
+							<StackPanel>
+								<Grid ColumnDefinitions="*,Auto">
+									<TextBlock Classes="cardNumber"
+											   Text="{Binding SelectedSpecies.DetailNumberText, FallbackValue={x:Null}}" />
+									<ContentControl Grid.Column="1"
+													Content="{Binding SelectedSpecies}"
+													ContentTemplate="{StaticResource SpeciesProgressMarker}"
+													VerticalAlignment="Center" />
+								</Grid>
+								<TextBlock Classes="cardName"
+										   Text="{Binding SelectedSpecies.DisplayName, FallbackValue={x:Null}}" />
+								<TextBlock Classes="cardCategory"
+										   Text="{Binding SelectedSpeciesInfo.Category}" />
 								<ItemsControl ItemsSource="{Binding SelectedSpeciesInfo.Types}"
-											  VerticalAlignment="Center"
+											  ItemTemplate="{StaticResource TypeBadge}"
+											  Margin="4,10,0,0"
+											  MinHeight="24"
 											  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesTypes}">
 									<ItemsControl.ItemsPanel>
 										<ItemsPanelTemplate>
-											<StackPanel Orientation="Horizontal" Spacing="6" />
+											<StackPanel Orientation="Horizontal" Spacing="8" />
 										</ItemsPanelTemplate>
 									</ItemsControl.ItemsPanel>
-									<ItemsControl.ItemTemplate>
-										<DataTemplate x:DataType="local:PokemonTypeBadge">
-											<Border Classes="typeBadge"
-													Background="{Binding BrushKey, Converter={x:Static local:ThemeBrushConverter.Instance}}">
-												<TextBlock Text="{Binding Label}" />
-											</Border>
-										</DataTemplate>
-									</ItemsControl.ItemTemplate>
 								</ItemsControl>
-								<Border Grid.Column="1"
-										Classes="stateBadge"
-										VerticalAlignment="Center">
-									<TextBlock Text="{Binding SelectedSpecies.State, FallbackValue={x:Null}}"
-											   FontSize="13" />
+								<Border Classes="measures">
+									<Grid ColumnDefinitions="*,*,*">
+										<StackPanel automation:AutomationProperties.Name="{x:Static resources:UiText.HeightAccessibleName}">
+											<TextBlock Classes="measureValue"
+													   Text="{Binding SelectedSpeciesInfo.HeightText}" />
+											<TextBlock Classes="measureLabel"
+													   Text="{x:Static resources:UiText.HeightLabel}" />
+										</StackPanel>
+										<Border Grid.Column="1"
+												Classes="measureCell"
+												BorderThickness="1,0">
+											<StackPanel automation:AutomationProperties.Name="{x:Static resources:UiText.WeightAccessibleName}">
+												<TextBlock Classes="measureValue"
+														   Text="{Binding SelectedSpeciesInfo.WeightText}" />
+												<TextBlock Classes="measureLabel"
+														   Text="{x:Static resources:UiText.WeightLabel}" />
+											</StackPanel>
+										</Border>
+										<StackPanel Grid.Column="2">
+											<TextBlock Classes="measureValue"
+													   Text="{Binding SelectedSpecies.State, FallbackValue={x:Null}}" />
+											<TextBlock Classes="measureLabel"
+													   Text="{x:Static resources:UiText.StateLabel}" />
+										</StackPanel>
+									</Grid>
 								</Border>
-							</Grid>
-							<Border Classes="measureRow">
-								<Grid ColumnDefinitions="Auto,*">
-									<TextBlock Text="{x:Static resources:UiText.HeightLabel}"
-											   FontWeight="SemiBold"
-											   automation:AutomationProperties.Name="{x:Static resources:UiText.HeightAccessibleName}" />
-									<TextBlock Grid.Column="1"
-											   Text="{Binding SelectedSpeciesInfo.HeightText}"
-											   HorizontalAlignment="Right" />
-								</Grid>
-							</Border>
-							<Border Classes="measureRow">
-								<Grid ColumnDefinitions="Auto,*">
-									<TextBlock Text="{x:Static resources:UiText.WeightLabel}"
-											   FontWeight="SemiBold"
-											   automation:AutomationProperties.Name="{x:Static resources:UiText.WeightAccessibleName}" />
-									<TextBlock Grid.Column="1"
-											   Text="{Binding SelectedSpeciesInfo.WeightText}"
-											   HorizontalAlignment="Right" />
-								</Grid>
-							</Border>
-						</StackPanel>
-					</Border>
-					<Border Grid.Row="2"
-							Classes="tabBar">
+							</StackPanel>
+						</Border>
 						<ListBox x:Name="DetailTabList"
+								 Grid.Row="2"
 								 Classes="detailTabs"
 								 ItemsSource="{Binding DetailTabs}"
 								 SelectedItem="{Binding SelectedDetailTab}"
@@ -554,289 +608,296 @@
 							</ListBox.ItemsPanel>
 							<ListBox.ItemTemplate>
 								<DataTemplate x:DataType="local:SpeciesDetailTabOption">
-									<TextBlock Text="{Binding Label}" />
+									<Panel>
+										<TextBlock Text="{Binding Label}" />
+										<Border Classes="tabMarker" />
+									</Panel>
 								</DataTemplate>
 							</ListBox.ItemTemplate>
 						</ListBox>
-					</Border>
-					<Border Grid.Row="3"
-							Classes="descriptionBox"
-							IsVisible="{Binding IsInfoTabSelected}">
-						<ScrollViewer Classes="tabContent">
-							<StackPanel Spacing="10"
-										Margin="0,0,8,0">
-								<TextBlock Text="{Binding SelectedSpeciesInfo.Description}"
-										   Classes.loading="{Binding SelectedSpeciesInfo.IsLoading}" />
-								<ItemsControl ItemsSource="{Binding InfoTab.DataRows}"
-											  IsVisible="{Binding InfoTab.HasDataRows}"
-											  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesData}">
-									<ItemsControl.ItemsPanel>
-										<ItemsPanelTemplate>
-											<StackPanel Spacing="4" />
-										</ItemsPanelTemplate>
-									</ItemsControl.ItemsPanel>
-									<ItemsControl.ItemTemplate>
-										<DataTemplate x:DataType="local:SpeciesDataRow">
-											<Border Classes="dataRow"
-													automation:AutomationProperties.Name="{Binding AccessibleName}">
-												<Grid ColumnDefinitions="128,*">
-													<TextBlock Classes="dataLabel"
-															   Text="{Binding Label}" />
-													<TextBlock Grid.Column="1"
-															   Text="{Binding Value}" />
-												</Grid>
-											</Border>
-										</DataTemplate>
-									</ItemsControl.ItemTemplate>
-								</ItemsControl>
-							</StackPanel>
-						</ScrollViewer>
-					</Border>
-					<Border Grid.Row="3"
-							Classes="statsBox"
-							IsVisible="{Binding IsStatsTabSelected}">
-						<ScrollViewer Classes="tabContent">
-							<StackPanel Spacing="12"
-										Margin="0,0,8,0">
-								<StackPanel Spacing="4"
-											IsVisible="{Binding SelectedSpeciesStats, Converter={x:Static ObjectConverters.IsNotNull}}">
-									<ItemsControl ItemsSource="{Binding SelectedSpeciesStats.Stats, FallbackValue={x:Null}}"
-												  automation:AutomationProperties.Name="{x:Static resources:UiText.BaseStats}">
+						<Border Grid.Row="3"
+								Classes="descriptionBox"
+								IsVisible="{Binding IsInfoTabSelected}">
+							<ScrollViewer Classes="tabContent">
+								<StackPanel Spacing="10"
+											Margin="0,0,8,0">
+									<Border Classes="description">
+										<TextBlock Text="{Binding SelectedSpeciesInfo.Description}"
+												   Classes.loading="{Binding SelectedSpeciesInfo.IsLoading}" />
+									</Border>
+									<ItemsControl ItemsSource="{Binding InfoTab.DataRows}"
+												  IsVisible="{Binding InfoTab.HasDataRows}"
+												  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesData}">
 										<ItemsControl.ItemsPanel>
 											<ItemsPanelTemplate>
 												<StackPanel Spacing="4" />
 											</ItemsPanelTemplate>
 										</ItemsControl.ItemsPanel>
 										<ItemsControl.ItemTemplate>
-											<DataTemplate x:DataType="local:SpeciesStatRow">
-												<Grid ColumnDefinitions="96,40,*"
-													  automation:AutomationProperties.Name="{Binding AccessibleName}">
-													<TextBlock Text="{Binding Label}" />
-													<TextBlock Grid.Column="1"
-															   Classes="statValue"
-															   Text="{Binding ValueText}" />
-													<ProgressBar Grid.Column="2"
-																 Classes="statBar"
-																 Minimum="0"
-																 Maximum="{x:Static local:SpeciesStatRow.MaximumValue}"
-																 Value="{Binding Value}"
-																 automation:AutomationProperties.Name="{Binding AccessibleName}" />
-												</Grid>
-											</DataTemplate>
-										</ItemsControl.ItemTemplate>
-									</ItemsControl>
-									<Border Classes="statTotal">
-										<Grid ColumnDefinitions="96,40,*"
-											  automation:AutomationProperties.Name="{Binding SelectedSpeciesStats.TotalAccessibleName, FallbackValue={x:Null}}">
-											<TextBlock Text="{x:Static resources:UiText.BaseStatTotal}"
-													   FontWeight="SemiBold" />
-											<TextBlock Grid.Column="1"
-													   Classes="statValue"
-													   Text="{Binding SelectedSpeciesStats.TotalText, FallbackValue={x:Null}}"
-													   FontWeight="SemiBold" />
-										</Grid>
-									</Border>
-								</StackPanel>
-								<StackPanel Spacing="6"
-											IsVisible="{Binding SelectedSpeciesTypeEffectiveness, Converter={x:Static ObjectConverters.IsNotNull}}">
-									<TextBlock Classes="statsHeading"
-											   Text="{x:Static resources:UiText.TypeEffectiveness}" />
-									<ItemsControl ItemsSource="{Binding SelectedSpeciesTypeEffectiveness.Groups, FallbackValue={x:Null}}"
-												  automation:AutomationProperties.Name="{x:Static resources:UiText.TypeEffectiveness}">
-										<ItemsControl.ItemsPanel>
-											<ItemsPanelTemplate>
-												<StackPanel Spacing="6" />
-											</ItemsPanelTemplate>
-										</ItemsControl.ItemsPanel>
-										<ItemsControl.ItemTemplate>
-											<DataTemplate x:DataType="local:TypeEffectivenessGroup">
-												<Grid ColumnDefinitions="48,*"
-													  automation:AutomationProperties.Name="{Binding AccessibleName}">
-													<TextBlock Classes="multiplier"
-															   Text="{Binding MultiplierText}"
-															   automation:AutomationProperties.Name="{Binding MultiplierName}" />
-													<ItemsControl Grid.Column="1"
-																  ItemsSource="{Binding Types}">
-														<ItemsControl.ItemsPanel>
-															<ItemsPanelTemplate>
-																<WrapPanel ItemSpacing="6" LineSpacing="6" />
-															</ItemsPanelTemplate>
-														</ItemsControl.ItemsPanel>
-														<ItemsControl.ItemTemplate>
-															<DataTemplate x:DataType="local:PokemonTypeBadge">
-																<Border Classes="typeBadge"
-																		Background="{Binding BrushKey, Converter={x:Static local:ThemeBrushConverter.Instance}}">
-																	<TextBlock Text="{Binding Label}" />
-																</Border>
-															</DataTemplate>
-														</ItemsControl.ItemTemplate>
-													</ItemsControl>
-												</Grid>
+											<DataTemplate x:DataType="local:SpeciesDataRow">
+												<Border Classes="dataRow"
+														automation:AutomationProperties.Name="{Binding AccessibleName}">
+													<Grid ColumnDefinitions="128,*">
+														<TextBlock Classes="dataLabel"
+																   Text="{Binding Label}" />
+														<TextBlock Grid.Column="1"
+																   Text="{Binding Value}" />
+													</Grid>
+												</Border>
 											</DataTemplate>
 										</ItemsControl.ItemTemplate>
 									</ItemsControl>
 								</StackPanel>
-							</StackPanel>
-						</ScrollViewer>
-					</Border>
-					<Border Grid.Row="3"
-							Classes="statsBox"
-							IsVisible="{Binding IsMovesTabSelected}">
-						<ScrollViewer Classes="tabContent">
-							<ItemsControl ItemsSource="{Binding MovesTab.Moves.Sections, FallbackValue={x:Null}}"
-										  Margin="0,0,8,0"
-										  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesMoves}">
-								<ItemsControl.ItemsPanel>
-									<ItemsPanelTemplate>
-										<StackPanel Spacing="12" />
-									</ItemsPanelTemplate>
-								</ItemsControl.ItemsPanel>
-								<ItemsControl.ItemTemplate>
-									<DataTemplate x:DataType="local:MoveSectionViewModel">
-										<StackPanel Spacing="2">
-											<TextBlock Classes="statsHeading"
-													   Text="{Binding Title}" />
-											<Grid Classes="moveHeader"
-												  ColumnDefinitions="48,*,80,72,40">
-												<TextBlock Text="{Binding LearnHeader}" />
+							</ScrollViewer>
+						</Border>
+						<Border Grid.Row="3"
+								Classes="statsBox"
+								IsVisible="{Binding IsStatsTabSelected}">
+							<ScrollViewer Classes="tabContent">
+								<StackPanel Spacing="12"
+											Margin="0,0,8,0">
+									<StackPanel Spacing="4"
+												IsVisible="{Binding SelectedSpeciesStats, Converter={x:Static ObjectConverters.IsNotNull}}">
+										<ItemsControl ItemsSource="{Binding SelectedSpeciesStats.Stats, FallbackValue={x:Null}}"
+													  automation:AutomationProperties.Name="{x:Static resources:UiText.BaseStats}">
+											<ItemsControl.ItemsPanel>
+												<ItemsPanelTemplate>
+													<StackPanel Spacing="4" />
+												</ItemsPanelTemplate>
+											</ItemsControl.ItemsPanel>
+											<ItemsControl.ItemTemplate>
+												<DataTemplate x:DataType="local:SpeciesStatRow">
+													<!-- A segmented bar, like a game's HP bar, colored by value. A full bar is 255. -->
+													<Grid ColumnDefinitions="80,36,*"
+														  Height="26"
+														  automation:AutomationProperties.Name="{Binding AccessibleName}">
+														<TextBlock Classes="statLabel"
+																   Text="{Binding Label}" />
+														<TextBlock Grid.Column="1"
+																   Classes="statValue"
+																   Text="{Binding ValueText}" />
+														<local:SegmentedBar Grid.Column="2"
+																			Height="12"
+																			Margin="10,0,0,0"
+																			VerticalAlignment="Center"
+																			Maximum="{x:Static local:SpeciesStatRow.MaximumValue}"
+																			Value="{Binding Value}"
+																			Fill="{Binding BarBrushKey, Converter={x:Static local:ThemeBrushConverter.Instance}}"
+																			Track="{DynamicResource PokedexTrackBrush}" />
+													</Grid>
+												</DataTemplate>
+											</ItemsControl.ItemTemplate>
+										</ItemsControl>
+										<Border Classes="statTotal">
+											<Grid ColumnDefinitions="80,36,*"
+												  automation:AutomationProperties.Name="{Binding SelectedSpeciesStats.TotalAccessibleName, FallbackValue={x:Null}}">
+												<TextBlock Classes="statLabel"
+														   Text="{x:Static resources:UiText.BaseStatTotal}" />
 												<TextBlock Grid.Column="1"
-														   Text="{x:Static resources:UiText.MoveColumn}" />
-												<TextBlock Grid.Column="2"
-														   Text="{x:Static resources:UiText.TypeColumn}" />
-												<TextBlock Grid.Column="3"
-														   Text="{x:Static resources:UiText.CategoryColumn}" />
-												<TextBlock Grid.Column="4"
 														   Classes="statValue"
-														   Text="{x:Static resources:UiText.PowerColumn}" />
+														   Text="{Binding SelectedSpeciesStats.TotalText, FallbackValue={x:Null}}"
+														   FontWeight="SemiBold" />
 											</Grid>
-											<ItemsControl ItemsSource="{Binding Rows}"
-														  automation:AutomationProperties.Name="{Binding Title}">
-												<ItemsControl.ItemTemplate>
-													<DataTemplate x:DataType="local:MoveRowViewModel">
-														<Border Classes="moveRow"
-																automation:AutomationProperties.Name="{Binding AccessibleName}">
-															<Grid ColumnDefinitions="48,*,80,72,40">
-																<TextBlock Text="{Binding LearnText}" />
-																<TextBlock Grid.Column="1"
-																		   Text="{Binding Name}"
-																		   TextTrimming="CharacterEllipsis" />
-																<Border Grid.Column="2"
-																		Classes="typeBadge small"
-																		IsVisible="{Binding Type, Converter={x:Static ObjectConverters.IsNotNull}}"
-																		Background="{Binding Type.BrushKey, FallbackValue={x:Null}, Converter={x:Static local:ThemeBrushConverter.Instance}}">
-																	<TextBlock Text="{Binding Type.Label, FallbackValue={x:Null}}" />
-																</Border>
-																<TextBlock Grid.Column="3"
-																		   Text="{Binding Category}" />
-																<TextBlock Grid.Column="4"
-																		   Classes="statValue"
-																		   Text="{Binding Power}" />
-															</Grid>
-														</Border>
-													</DataTemplate>
-												</ItemsControl.ItemTemplate>
-											</ItemsControl>
-										</StackPanel>
-									</DataTemplate>
-								</ItemsControl.ItemTemplate>
-							</ItemsControl>
-						</ScrollViewer>
-					</Border>
-					<Border Grid.Row="3"
-							Classes="statsBox"
-							IsVisible="{Binding IsEvolutionTabSelected}">
-						<ScrollViewer Classes="tabContent">
-							<StackPanel Spacing="4"
-										Margin="0,0,8,0">
-								<ItemsControl ItemsSource="{Binding SelectedSpeciesEvolution.Stages, FallbackValue={x:Null}}"
-											  automation:AutomationProperties.Name="{x:Static resources:UiText.EvolutionChain}">
+										</Border>
+									</StackPanel>
+									<StackPanel Spacing="6"
+												IsVisible="{Binding SelectedSpeciesTypeEffectiveness, Converter={x:Static ObjectConverters.IsNotNull}}">
+										<TextBlock Classes="statsHeading"
+												   Text="{x:Static resources:UiText.TypeEffectiveness}" />
+										<ItemsControl ItemsSource="{Binding SelectedSpeciesTypeEffectiveness.Groups, FallbackValue={x:Null}}"
+													  automation:AutomationProperties.Name="{x:Static resources:UiText.TypeEffectiveness}">
+											<ItemsControl.ItemsPanel>
+												<ItemsPanelTemplate>
+													<StackPanel Spacing="6" />
+												</ItemsPanelTemplate>
+											</ItemsControl.ItemsPanel>
+											<ItemsControl.ItemTemplate>
+												<DataTemplate x:DataType="local:TypeEffectivenessGroup">
+													<Grid ColumnDefinitions="48,*"
+														  automation:AutomationProperties.Name="{Binding AccessibleName}">
+														<TextBlock Classes="multiplier"
+																   Text="{Binding MultiplierText}"
+																   automation:AutomationProperties.Name="{Binding MultiplierName}" />
+														<ItemsControl Grid.Column="1"
+																	  ItemsSource="{Binding Types}"
+																	  ItemTemplate="{StaticResource TypeBadge}"
+																	  Margin="4,0,0,0">
+															<ItemsControl.ItemsPanel>
+																<ItemsPanelTemplate>
+																	<WrapPanel ItemSpacing="8" LineSpacing="6" />
+																</ItemsPanelTemplate>
+															</ItemsControl.ItemsPanel>
+														</ItemsControl>
+													</Grid>
+												</DataTemplate>
+											</ItemsControl.ItemTemplate>
+										</ItemsControl>
+									</StackPanel>
+								</StackPanel>
+							</ScrollViewer>
+						</Border>
+						<Border Grid.Row="3"
+								Classes="statsBox"
+								IsVisible="{Binding IsMovesTabSelected}">
+							<ScrollViewer Classes="tabContent">
+								<ItemsControl ItemsSource="{Binding MovesTab.Moves.Sections, FallbackValue={x:Null}}"
+											  Margin="0,0,8,0"
+											  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesMoves}">
 									<ItemsControl.ItemsPanel>
 										<ItemsPanelTemplate>
-											<StackPanel Spacing="2" />
+											<StackPanel Spacing="12" />
 										</ItemsPanelTemplate>
 									</ItemsControl.ItemsPanel>
 									<ItemsControl.ItemTemplate>
-										<DataTemplate x:DataType="local:EvolutionStageViewModel">
-											<DockPanel>
-												<Border DockPanel.Dock="Left"
-														Width="{Binding IndentWidth}" />
-												<Button Classes="evolutionStage"
-														Classes.current="{Binding IsSelected}"
-														IsEnabled="{Binding CanSelect}"
-														Click="EvolutionStage_OnClick"
+										<DataTemplate x:DataType="local:MoveSectionViewModel">
+											<StackPanel Spacing="2">
+												<TextBlock Classes="statsHeading"
+														   Text="{Binding Title}" />
+												<Grid Classes="moveHeader"
+													  ColumnDefinitions="48,*,80,72,40">
+													<TextBlock Text="{Binding LearnHeader}" />
+													<TextBlock Grid.Column="1"
+															   Text="{x:Static resources:UiText.MoveColumn}" />
+													<TextBlock Grid.Column="2"
+															   Text="{x:Static resources:UiText.TypeColumn}" />
+													<TextBlock Grid.Column="3"
+															   Text="{x:Static resources:UiText.CategoryColumn}" />
+													<TextBlock Grid.Column="4"
+															   Classes="statValue"
+															   Text="{x:Static resources:UiText.PowerColumn}" />
+												</Grid>
+												<ItemsControl ItemsSource="{Binding Rows}"
+															  automation:AutomationProperties.Name="{Binding Title}">
+													<ItemsControl.ItemTemplate>
+														<DataTemplate x:DataType="local:MoveRowViewModel">
+															<Border Classes="moveRow"
+																	automation:AutomationProperties.Name="{Binding AccessibleName}">
+																<Grid ColumnDefinitions="48,*,80,72,40">
+																	<TextBlock Text="{Binding LearnText}" />
+																	<TextBlock Grid.Column="1"
+																			   Text="{Binding Name}"
+																			   TextTrimming="CharacterEllipsis" />
+																	<ContentControl Grid.Column="2"
+																					Content="{Binding Type}"
+																					ContentTemplate="{StaticResource SmallTypeBadge}"
+																					IsVisible="{Binding Type, Converter={x:Static ObjectConverters.IsNotNull}}"
+																					HorizontalAlignment="Left"
+																					VerticalAlignment="Center"
+																					Margin="2,0,0,0" />
+																	<TextBlock Grid.Column="3"
+																			   Text="{Binding Category}" />
+																	<TextBlock Grid.Column="4"
+																			   Classes="statValue"
+																			   Text="{Binding Power}" />
+																</Grid>
+															</Border>
+														</DataTemplate>
+													</ItemsControl.ItemTemplate>
+												</ItemsControl>
+											</StackPanel>
+										</DataTemplate>
+									</ItemsControl.ItemTemplate>
+								</ItemsControl>
+							</ScrollViewer>
+						</Border>
+						<Border Grid.Row="3"
+								Classes="statsBox"
+								IsVisible="{Binding IsEvolutionTabSelected}">
+							<ScrollViewer Classes="tabContent">
+								<StackPanel Spacing="4"
+											Margin="0,0,8,0">
+									<ItemsControl ItemsSource="{Binding SelectedSpeciesEvolution.Stages, FallbackValue={x:Null}}"
+												  automation:AutomationProperties.Name="{x:Static resources:UiText.EvolutionChain}">
+										<ItemsControl.ItemsPanel>
+											<ItemsPanelTemplate>
+												<StackPanel Spacing="2" />
+											</ItemsPanelTemplate>
+										</ItemsControl.ItemsPanel>
+										<ItemsControl.ItemTemplate>
+											<DataTemplate x:DataType="local:EvolutionStageViewModel">
+												<DockPanel>
+													<Border DockPanel.Dock="Left"
+															Width="{Binding IndentWidth}" />
+													<Button Classes="evolutionStage"
+															Classes.current="{Binding IsSelected}"
+															IsEnabled="{Binding CanSelect}"
+															Click="EvolutionStage_OnClick"
+															automation:AutomationProperties.Name="{Binding AccessibleName}">
+														<DockPanel>
+															<ContentControl DockPanel.Dock="Left"
+																			Content="{Binding}"
+																			ContentTemplate="{StaticResource SpeciesProgressMarker}"
+																			VerticalAlignment="Top"
+																			Margin="0,2,8,0" />
+															<StackPanel>
+																<TextBlock Classes="stageName"
+																		   Text="{Binding Name}" />
+																<TextBlock Classes="stageCondition"
+																		   Text="{Binding Condition}"
+																		   IsVisible="{Binding HasCondition}" />
+															</StackPanel>
+														</DockPanel>
+													</Button>
+												</DockPanel>
+											</DataTemplate>
+										</ItemsControl.ItemTemplate>
+									</ItemsControl>
+									<TextBlock Classes="stageCondition"
+											   Text="{x:Static resources:UiText.DoesNotEvolve}"
+											   IsVisible="{Binding SelectedSpeciesEvolution.DoesNotEvolve, FallbackValue=False}" />
+								</StackPanel>
+							</ScrollViewer>
+						</Border>
+						<Border Grid.Row="3"
+								Classes="statsBox"
+								IsVisible="{Binding IsAreaTabSelected}">
+							<ScrollViewer Classes="tabContent">
+								<StackPanel Margin="0,0,8,0">
+									<Border Classes="mapBox"
+											IsVisible="{Binding AreaTab.Locations.HasMap, FallbackValue=False}"
+											Margin="0,0,0,10">
+										<local:RegionMapView Map="{Binding AreaTab.Locations.Map, FallbackValue={x:Null}}"
+															 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesAreaMap}" />
+									</Border>
+									<ItemsControl ItemsSource="{Binding AreaTab.Locations.Rows, FallbackValue={x:Null}}"
+												  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesLocations}">
+										<ItemsControl.ItemTemplate>
+											<DataTemplate x:DataType="local:SpeciesLocationRow">
+												<Border Classes="areaRow"
 														automation:AutomationProperties.Name="{Binding AccessibleName}">
-													<DockPanel>
-														<ContentControl DockPanel.Dock="Left"
-																		Content="{Binding}"
-																		ContentTemplate="{StaticResource SpeciesProgressMarker}"
-																		VerticalAlignment="Top"
-																		Margin="0,2,8,0" />
+													<Grid ColumnDefinitions="*,Auto">
 														<StackPanel>
 															<TextBlock Classes="stageName"
-																	   Text="{Binding Name}" />
+																	   Text="{Binding AreaName}"
+																	   TextTrimming="CharacterEllipsis" />
 															<TextBlock Classes="stageCondition"
-																	   Text="{Binding Condition}"
-																	   IsVisible="{Binding HasCondition}" />
+																	   Text="{Binding Method}" />
+															<TextBlock Classes="stageCondition"
+																	   Text="{Binding Chance}"
+																	   TextWrapping="Wrap"
+																	   IsVisible="{Binding HasChance}" />
 														</StackPanel>
-													</DockPanel>
-												</Button>
-											</DockPanel>
-										</DataTemplate>
-									</ItemsControl.ItemTemplate>
-								</ItemsControl>
-								<TextBlock Classes="stageCondition"
-										   Text="{x:Static resources:UiText.DoesNotEvolve}"
-										   IsVisible="{Binding SelectedSpeciesEvolution.DoesNotEvolve, FallbackValue=False}" />
-							</StackPanel>
-						</ScrollViewer>
-					</Border>
-					<Border Grid.Row="3"
-							Classes="statsBox"
-							IsVisible="{Binding IsAreaTabSelected}">
-						<ScrollViewer Classes="tabContent">
-							<StackPanel Margin="0,0,8,0">
-								<local:RegionMapView Map="{Binding AreaTab.Locations.Map, FallbackValue={x:Null}}"
-													 IsVisible="{Binding AreaTab.Locations.HasMap, FallbackValue=False}"
-													 Margin="0,4,0,10"
-													 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesAreaMap}" />
-								<ItemsControl ItemsSource="{Binding AreaTab.Locations.Rows, FallbackValue={x:Null}}"
-											  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesLocations}">
-									<ItemsControl.ItemTemplate>
-										<DataTemplate x:DataType="local:SpeciesLocationRow">
-											<Border Classes="moveRow"
-													automation:AutomationProperties.Name="{Binding AccessibleName}">
-												<Grid ColumnDefinitions="*,Auto">
-													<StackPanel>
-														<TextBlock Classes="stageName"
-																   Text="{Binding AreaName}"
-																   TextTrimming="CharacterEllipsis" />
-														<TextBlock Classes="stageCondition"
-																   Text="{Binding Method}" />
-														<TextBlock Classes="stageCondition"
-																   Text="{Binding Chance}"
-																   TextWrapping="Wrap"
-																   IsVisible="{Binding HasChance}" />
-													</StackPanel>
-													<StackPanel Grid.Column="1"
-																HorizontalAlignment="Right">
-														<TextBlock Classes="statValue"
-																   Text="{Binding Levels}" />
-														<TextBlock Classes="stageCondition statValue"
-																   Text="{Binding Versions}"
-																   IsVisible="{Binding HasVersions}" />
-													</StackPanel>
-												</Grid>
-											</Border>
-										</DataTemplate>
-									</ItemsControl.ItemTemplate>
-								</ItemsControl>
-								<TextBlock Classes="stageCondition"
-										   Text="{x:Static resources:UiText.NotFoundInGame}"
-										   IsVisible="{Binding AreaTab.Locations.IsNotFound, FallbackValue=False}" />
-							</StackPanel>
-						</ScrollViewer>
-					</Border>
-				</Grid>
+														<StackPanel Grid.Column="1"
+																	HorizontalAlignment="Right">
+															<TextBlock Classes="statValue"
+																	   Text="{Binding Levels}" />
+															<TextBlock Classes="stageCondition statValue"
+																	   Text="{Binding Versions}"
+																	   IsVisible="{Binding HasVersions}" />
+														</StackPanel>
+													</Grid>
+												</Border>
+											</DataTemplate>
+										</ItemsControl.ItemTemplate>
+									</ItemsControl>
+									<TextBlock Classes="stageCondition"
+											   Text="{x:Static resources:UiText.NotFoundInGame}"
+											   IsVisible="{Binding AreaTab.Locations.IsNotFound, FallbackValue=False}" />
+								</StackPanel>
+							</ScrollViewer>
+						</Border>
+					</Grid>
+				</Border>
 			</Grid>
 		</Panel>
 	</DockPanel>

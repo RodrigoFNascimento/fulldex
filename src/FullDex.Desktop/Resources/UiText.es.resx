@@ -14,7 +14,7 @@
   <data name="RecentSaveRemovedFormat" xml:space="preserve"><value>No se encontró {0}, así que se quitó de las partidas recientes.</value></data>
   <data name="SaveFileOpenFailedFormat" xml:space="preserve"><value>No se pudo abrir {0}. Cierra cualquier programa que lo esté usando e inténtalo de nuevo.</value></data>
   <data name="NewlyCaught" xml:space="preserve"><value>Capturado hace poco</value></data>
-  <data name="NewBadge" xml:space="preserve"><value>Nuevo</value></data>
+  <data name="NewBadge" xml:space="preserve"><value>NUEVO</value></data>
   <data name="SaveReloadedFormat" xml:space="preserve"><value>{0} cambió y se volvió a cargar.</value></data>
   <data name="SaveReloadedWithCatchesFormat" xml:space="preserve"><value>{0} cambió y se volvió a cargar: {1} capturados hace poco.</value></data>
   <data name="SaveReloadFailedFormat" xml:space="preserve"><value>{0} cambió, pero no se pudo leer. La lista muestra la última versión que se pudo leer.</value></data>
@@ -85,8 +85,10 @@
   <data name="LoadingRegionalPokedexFormat" xml:space="preserve"><value>Cargando la Pokédex de {0}...</value></data>
   <data name="RegionalPokedexUnavailable" xml:space="preserve"><value>No se pudo cargar la Pokédex regional. Comprueba tu conexión a internet e inténtalo de nuevo.</value></data>
   <data name="UnknownSpeciesCategory" xml:space="preserve"><value>Pokémon ?????</value></data>
-  <data name="HeightLabel" xml:space="preserve"><value>ALT</value></data>
+  <data name="HeightLabel" xml:space="preserve"><value>ALTURA</value></data>
   <data name="WeightLabel" xml:space="preserve"><value>PESO</value></data>
+  <data name="StateLabel" xml:space="preserve"><value>ESTADO</value></data>
+  <data name="DetailNumberFormat" xml:space="preserve"><value>N.º {0}</value></data>
   <data name="HeightAccessibleName" xml:space="preserve"><value>Altura</value></data>
   <data name="WeightAccessibleName" xml:space="preserve"><value>Peso</value></data>
   <data name="SpeciesTypes" xml:space="preserve"><value>Tipos</value></data>

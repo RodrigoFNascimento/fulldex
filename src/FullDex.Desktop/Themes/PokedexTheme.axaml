@@ -23,27 +23,12 @@
 					<SolidColorBrush x:Key="PokedexFocusBrush" Color="#1D1F24" />
 					<SolidColorBrush x:Key="PokedexOnAccentBrush" Color="#FFFFFF" />
 					<SolidColorBrush x:Key="PokedexOnInkMutedBrush" Color="#B0B4BB" />
+					<SolidColorBrush x:Key="PokedexOnInkGoldBrush" Color="#F3C44E" />
 					<SolidColorBrush x:Key="PokedexOnGoldBrush" Color="#FFFFFF" />
 					<SolidColorBrush x:Key="PokedexMapFewBrush" Color="#EDB0B3" />
 					<SolidColorBrush x:Key="PokedexMapManyBrush" Color="#8C141B" />
-					<SolidColorBrush x:Key="PokedexErrorBrush" Color="#FBE7E8" />
-					<SolidColorBrush x:Key="PokedexErrorTextBrush" Color="#7A1219" />
-					<DrawingBrush x:Key="PokedexGridBrush"
-								  TileMode="Tile"
-								  Stretch="None"
-								  AlignmentX="Left"
-								  AlignmentY="Top"
-								  DestinationRect="0,0,16,16"
-								  SourceRect="0,0,16,16">
-						<DrawingBrush.Drawing>
-							<DrawingGroup>
-								<GeometryDrawing Brush="#D7363E"
-												 Geometry="M0,0 H16 V16 H0 Z" />
-								<GeometryDrawing Brush="#C22D35"
-												 Geometry="M0,0 H16 V1 H0 Z M0,0 H1 V16 H0 Z" />
-							</DrawingGroup>
-						</DrawingBrush.Drawing>
-					</DrawingBrush>
+					<!-- The slight shadow under what's raised above the screen, such as the detail card. -->
+					<BoxShadows x:Key="PokedexRaisedShadow">0 1 2 0 #29000000, 0 3 8 0 #1A000000</BoxShadows>
 				</ResourceDictionary>
 				<ResourceDictionary x:Key="Dark">
 					<SolidColorBrush x:Key="PokedexShellBrush" Color="#B22B33" />
@@ -63,49 +48,41 @@
 					<SolidColorBrush x:Key="PokedexFocusBrush" Color="#FFFFFF" />
 					<SolidColorBrush x:Key="PokedexOnAccentBrush" Color="#FFFFFF" />
 					<SolidColorBrush x:Key="PokedexOnInkMutedBrush" Color="#B0B4BB" />
+					<SolidColorBrush x:Key="PokedexOnInkGoldBrush" Color="#F3C44E" />
 					<SolidColorBrush x:Key="PokedexOnGoldBrush" Color="#1B1C20" />
 					<SolidColorBrush x:Key="PokedexMapFewBrush" Color="#73343A" />
 					<SolidColorBrush x:Key="PokedexMapManyBrush" Color="#FF8F95" />
-					<SolidColorBrush x:Key="PokedexErrorBrush" Color="#3A2327" />
-					<SolidColorBrush x:Key="PokedexErrorTextBrush" Color="#F5C2C5" />
-					<DrawingBrush x:Key="PokedexGridBrush"
-								  TileMode="Tile"
-								  Stretch="None"
-								  AlignmentX="Left"
-								  AlignmentY="Top"
-								  DestinationRect="0,0,16,16"
-								  SourceRect="0,0,16,16">
-						<DrawingBrush.Drawing>
-							<DrawingGroup>
-								<GeometryDrawing Brush="#B22B33"
-												 Geometry="M0,0 H16 V16 H0 Z" />
-								<GeometryDrawing Brush="#9C242B"
-												 Geometry="M0,0 H16 V1 H0 Z M0,0 H1 V16 H0 Z" />
-							</DrawingGroup>
-						</DrawingBrush.Drawing>
-					</DrawingBrush>
+					<BoxShadows x:Key="PokedexRaisedShadow">0 1 2 0 #73000000, 0 4 10 0 #59000000</BoxShadows>
 				</ResourceDictionary>
 			</ResourceDictionary.ThemeDictionaries>
 
-			<!-- The white half of the caught marker's Poké Ball is the same in both themes. -->
+			<!-- The caught marker's pixel Poké Ball is the same in both themes. -->
 			<SolidColorBrush x:Key="PokedexBallWhiteBrush" Color="#FFFFFF" />
+			<SolidColorBrush x:Key="PokedexBallRedBrush" Color="#E5484F" />
+			<SolidColorBrush x:Key="PokedexBallOutlineBrush" Color="#1D1F24" />
 
-			<!-- Type badge colors, darkened from the usual type colors so white text stays readable. They're the same in
+			<!-- Base stat bars are colored by value, the same in both themes, so ThemeBrushConverter looks each one up once. -->
+			<SolidColorBrush x:Key="PokedexStatLowBrush" Color="#E0703A" />
+			<SolidColorBrush x:Key="PokedexStatMediumBrush" Color="#E0B02A" />
+			<SolidColorBrush x:Key="PokedexStatHighBrush" Color="#7CBF3A" />
+			<SolidColorBrush x:Key="PokedexStatTopBrush" Color="#2FA36B" />
+
+			<!-- Type badge colors, darkened from the usual type colors so white text meets 4.5:1. They're the same in
 			     both themes, so ThemeBrushConverter looks each one up once. -->
-			<SolidColorBrush x:Key="PokedexTypeNormalBrush" Color="#7A7A52" />
+			<SolidColorBrush x:Key="PokedexTypeNormalBrush" Color="#6B6B58" />
 			<SolidColorBrush x:Key="PokedexTypeFightingBrush" Color="#A0261F" />
-			<SolidColorBrush x:Key="PokedexTypeFlyingBrush" Color="#6E5CC4" />
-			<SolidColorBrush x:Key="PokedexTypePoisonBrush" Color="#883A88" />
-			<SolidColorBrush x:Key="PokedexTypeGroundBrush" Color="#8F7124" />
-			<SolidColorBrush x:Key="PokedexTypeRockBrush" Color="#857224" />
-			<SolidColorBrush x:Key="PokedexTypeBugBrush" Color="#66750F" />
+			<SolidColorBrush x:Key="PokedexTypeFlyingBrush" Color="#5867B5" />
+			<SolidColorBrush x:Key="PokedexTypePoisonBrush" Color="#8E44AD" />
+			<SolidColorBrush x:Key="PokedexTypeGroundBrush" Color="#876527" />
+			<SolidColorBrush x:Key="PokedexTypeRockBrush" Color="#7A6A3A" />
+			<SolidColorBrush x:Key="PokedexTypeBugBrush" Color="#5F7415" />
 			<SolidColorBrush x:Key="PokedexTypeGhostBrush" Color="#5A4680" />
 			<SolidColorBrush x:Key="PokedexTypeSteelBrush" Color="#64647E" />
-			<SolidColorBrush x:Key="PokedexTypeFireBrush" Color="#B8481A" />
-			<SolidColorBrush x:Key="PokedexTypeWaterBrush" Color="#3A64C8" />
-			<SolidColorBrush x:Key="PokedexTypeGrassBrush" Color="#3E7F2E" />
-			<SolidColorBrush x:Key="PokedexTypeElectricBrush" Color="#8C6E00" />
-			<SolidColorBrush x:Key="PokedexTypePsychicBrush" Color="#C02F5E" />
+			<SolidColorBrush x:Key="PokedexTypeFireBrush" Color="#B84A20" />
+			<SolidColorBrush x:Key="PokedexTypeWaterBrush" Color="#3471C9" />
+			<SolidColorBrush x:Key="PokedexTypeGrassBrush" Color="#357A32" />
+			<SolidColorBrush x:Key="PokedexTypeElectricBrush" Color="#8F6D00" />
+			<SolidColorBrush x:Key="PokedexTypePsychicBrush" Color="#B83D6B" />
 			<SolidColorBrush x:Key="PokedexTypeIceBrush" Color="#2A7E7E" />
 			<SolidColorBrush x:Key="PokedexTypeDragonBrush" Color="#5A2AD0" />
 			<SolidColorBrush x:Key="PokedexTypeDarkBrush" Color="#5A4636" />
@@ -113,8 +90,9 @@
 		</ResourceDictionary>
 	</Styles.Resources>
 
+	<!-- The red shell surrounds the screens: the window background, the top bar, and the gaps between panels. -->
 	<Style Selector="Window.pokedex">
-		<Setter Property="Background" Value="{DynamicResource PokedexGridBrush}" />
+		<Setter Property="Background" Value="{DynamicResource PokedexShellBrush}" />
 	</Style>
 
 	<!-- Keyboard focus draws a ring in the Focus token, 2 pixels outside the control, so it lies on the surface around it.
@@ -136,8 +114,31 @@
 	<!-- The top and bottom bars are part of the red shell. -->
 	<Style Selector="Border.bar">
 		<Setter Property="Background" Value="{DynamicResource PokedexShellBrush}" />
-		<Setter Property="BorderBrush" Value="{DynamicResource PokedexShellLineBrush}" />
 		<Setter Property="Padding" Value="16,10" />
+	</Style>
+	<Style Selector="Border.bar.topBar">
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="MinHeight" Value="56" />
+	</Style>
+	<!-- The "FullDex" title sits on a black tab that ends in the shared slant. -->
+	<Style Selector="Border.titleTab">
+		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="Path.titleTab">
+		<Setter Property="Fill" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="TextBlock.titleText">
+		<Setter Property="FontSize" Value="22" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="LetterSpacing" Value="0.4" />
+		<Setter Property="Margin" Value="20,0,16,0" />
+	</Style>
+
+	<!-- Screens are the calm, flat panels inside the shell. -->
+	<Style Selector="Border.screen">
+		<Setter Property="Background" Value="{DynamicResource PokedexScreenBrush}" />
+		<Setter Property="CornerRadius" Value="8" />
+		<Setter Property="ClipToBounds" Value="True" />
 	</Style>
 	<!-- :is() matches every control: a plain type selector matches only that exact type, not StackPanel or CheckBox. -->
 	<Style Selector=":is(Control).barGroup">
@@ -304,11 +305,26 @@
 
 	<Style Selector="ListBox.species">
 		<Setter Property="Background" Value="Transparent" />
-		<Setter Property="Padding" Value="0" />
+		<Setter Property="Padding" Value="14,4,6,14" />
 	</Style>
 	<Style Selector="ListBox.species ListBoxItem">
 		<Setter Property="Padding" Value="0" />
 		<Setter Property="Margin" Value="0,0,8,4" />
+		<!-- The focus ring follows the row's slanted end. -->
+		<Setter Property="FocusAdorner">
+			<FocusAdornerTemplate>
+				<Grid ColumnDefinitions="*,20"
+					  Margin="-2">
+					<Border BorderThickness="2,2,0,2"
+							BorderBrush="{DynamicResource PokedexFocusBrush}" />
+					<Path Grid.Column="1"
+						  Data="M0,0 L1,0 L0,1"
+						  Stretch="Fill"
+						  Stroke="{DynamicResource PokedexFocusBrush}"
+						  StrokeThickness="2" />
+				</Grid>
+			</FocusAdornerTemplate>
+		</Setter>
 	</Style>
 	<Style Selector="ListBox.species ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="Transparent" />
@@ -326,6 +342,7 @@
 		<Setter Property="Background" Value="Transparent" />
 	</Style>
 
+	<!-- Rows are angled at the right end. They have no shadow, which keeps scrolling cheap. -->
 	<Style Selector="Border.rowFill">
 		<Setter Property="Background" Value="{DynamicResource PokedexRowBrush}" />
 	</Style>
@@ -344,48 +361,61 @@
 	<Style Selector="ListBoxItem:selected Path.rowFill">
 		<Setter Property="Fill" Value="{DynamicResource PokedexInkBrush}" />
 	</Style>
+	<!-- The selected row puts its sprite, marker, and number on an accent block that ends in the same slant. -->
+	<Style Selector="Grid.rowSelection">
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
+	<Style Selector="ListBoxItem:selected Grid.rowSelection">
+		<Setter Property="IsVisible" Value="True" />
+	</Style>
+	<Style Selector="Border.rowSelection">
+		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="Path.rowSelection">
+		<Setter Property="Fill" Value="{DynamicResource PokedexAccentBrush}" />
+	</Style>
+	<!-- Species not seen are dimmed, except when selected. -->
+	<Style Selector="Grid.rowContent.notSeen">
+		<Setter Property="Opacity" Value="0.55" />
+	</Style>
+	<Style Selector="ListBoxItem:selected Grid.rowContent.notSeen">
+		<Setter Property="Opacity" Value="1" />
+	</Style>
 
 	<Style Selector="TextBlock.rowText">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
-		<Setter Property="FontSize" Value="16" />
+		<Setter Property="FontSize" Value="15" />
+		<Setter Property="FontWeight" Value="Medium" />
 		<Setter Property="VerticalAlignment" Value="Center" />
 	</Style>
-	<Style Selector="TextBlock.rowText.notSeen">
-		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
+	<Style Selector="TextBlock.rowNumber">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="15" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="VerticalAlignment" Value="Center" />
 	</Style>
-	<Style Selector="ListBoxItem:selected TextBlock.rowText">
+	<Style Selector="ListBoxItem:selected TextBlock.rowText, ListBoxItem:selected TextBlock.rowNumber">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
-	</Style>
-	<Style Selector="ListBoxItem:selected TextBlock.rowText.notSeen">
-		<Setter Property="Foreground" Value="{DynamicResource PokedexOnInkMutedBrush}" />
 	</Style>
 
 	<Style Selector="TextBlock.rowNote">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
-		<Setter Property="FontSize" Value="12" />
+		<Setter Property="FontSize" Value="12.5" />
+		<Setter Property="Margin" Value="0,1,0,0" />
 	</Style>
 	<Style Selector="ListBoxItem:selected TextBlock.rowNote">
-		<Setter Property="Foreground" Value="{DynamicResource PokedexOnInkMutedBrush}" />
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
 	</Style>
 
-	<!-- The list tools and the catch planner's notes sit on the red shell above the species list, as surfaces. -->
+	<!-- The list tools and the catch planner's messages and map sit on the list's screen, above the species. -->
 	<Style Selector="WrapPanel.listTools">
-		<Setter Property="Margin" Value="0,0,16,4" />
+		<Setter Property="Margin" Value="14,12,14,4" />
 	</Style>
-	<Style Selector="Border.plannerNote">
-		<Setter Property="Margin" Value="0,0,16,6" />
-		<Setter Property="Padding" Value="10,4" />
-		<Setter Property="HorizontalAlignment" Value="Left" />
-		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
-		<Setter Property="CornerRadius" Value="4" />
+	<Style Selector="Border.message.plannerNote">
+		<Setter Property="Margin" Value="14,0,14,6" />
 	</Style>
-	<Style Selector="Border.plannerNote TextBlock">
-		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
-		<Setter Property="FontSize" Value="12" />
-	</Style>
-	<!-- The catch planner's map sits above the species list, aligned with it. -->
-	<Style Selector="Border.plannerMap">
-		<Setter Property="Margin" Value="0,0,16,6" />
+	<Style Selector="Border.mapBox.plannerMap">
+		<Setter Property="Margin" Value="14,0,14,6" />
 		<Setter Property="MinHeight" Value="0" />
 	</Style>
 	<Style Selector="ComboBox.listTool">
@@ -418,52 +448,50 @@
 		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
 	</Style>
 
-	<Style Selector="Border.iconFrame">
-		<Setter Property="Width" Value="60" />
-		<Setter Property="Height" Value="40" />
-		<Setter Property="CornerRadius" Value="12" />
-		<Setter Property="BorderThickness" Value="2" />
-		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
-		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
-		<Setter Property="ClipToBounds" Value="True" />
+	<!-- Pixel markers: a Poké Ball for caught, a filled dot for seen, and a ring for not seen, so they differ by shape. -->
+	<Style Selector="Path.ballOutline">
+		<Setter Property="Fill" Value="{DynamicResource PokedexBallOutlineBrush}" />
 	</Style>
-	<Style Selector="ListBoxItem:selected Border.iconFrame">
-		<Setter Property="BorderBrush" Value="{DynamicResource PokedexAccentBrush}" />
+	<Style Selector="Path.ballRed">
+		<Setter Property="Fill" Value="{DynamicResource PokedexBallRedBrush}" />
 	</Style>
-
-	<Style Selector="Ellipse.seenMarker">
-		<Setter Property="Stroke" Value="{DynamicResource PokedexText2Brush}" />
-		<Setter Property="StrokeThickness" Value="1.5" />
+	<Style Selector="Path.ballWhite">
+		<Setter Property="Fill" Value="{DynamicResource PokedexBallWhiteBrush}" />
 	</Style>
-	<Style Selector="Ellipse.notSeenMarker">
-		<Setter Property="Stroke" Value="{DynamicResource PokedexText3Brush}" />
-		<Setter Property="StrokeThickness" Value="1.5" />
-		<Setter Property="StrokeDashArray" Value="2,2" />
+	<Style Selector="Path.seenMarker, Path.notSeenMarker">
+		<Setter Property="Fill" Value="{DynamicResource PokedexText3Brush}" />
 	</Style>
-	<Style Selector="ListBoxItem:selected Ellipse.seenMarker">
-		<Setter Property="Stroke" Value="{DynamicResource PokedexOnAccentBrush}" />
-	</Style>
-	<Style Selector="ListBoxItem:selected Ellipse.notSeenMarker">
-		<Setter Property="Stroke" Value="{DynamicResource PokedexOnInkMutedBrush}" />
+	<Style Selector="ListBoxItem:selected Path.seenMarker, ListBoxItem:selected Path.notSeenMarker">
+		<Setter Property="Fill" Value="{DynamicResource PokedexOnAccentBrush}" />
 	</Style>
 
-	<Style Selector="Border.newBadge">
-		<Setter Property="Background" Value="{DynamicResource PokedexGoldBrush}" />
-		<Setter Property="CornerRadius" Value="4" />
-		<Setter Property="Padding" Value="6,1" />
-		<Setter Property="Margin" Value="8,0,24,0" />
+	<!-- "NEW" is gold text with a pixel star, not a badge, so it can't be mistaken for a type. -->
+	<Style Selector="StackPanel.newTag">
+		<Setter Property="Orientation" Value="Horizontal" />
+		<Setter Property="Spacing" Value="4" />
+		<Setter Property="Margin" Value="10,0,0,0" />
 		<Setter Property="VerticalAlignment" Value="Center" />
 	</Style>
-	<Style Selector="Border.newBadge TextBlock">
-		<Setter Property="Foreground" Value="{DynamicResource PokedexOnGoldBrush}" />
-		<Setter Property="FontSize" Value="12" />
-		<Setter Property="FontWeight" Value="SemiBold" />
+	<Style Selector="StackPanel.newTag TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexGoldBrush}" />
+		<Setter Property="FontSize" Value="11" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="LetterSpacing" Value="0.8" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="StackPanel.newTag Path">
+		<Setter Property="Fill" Value="{DynamicResource PokedexGoldBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:selected StackPanel.newTag TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnInkGoldBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:selected StackPanel.newTag Path">
+		<Setter Property="Fill" Value="{DynamicResource PokedexOnInkGoldBrush}" />
 	</Style>
 
-	<Style Selector="Image.revealedUnseen">
+	<Style Selector=":is(Image).revealedUnseen">
 		<Setter Property="Opacity" Value="0.45" />
 	</Style>
-
 	<Style Selector="TextBox.search">
 		<Setter Property="Width" Value="240" />
 		<Setter Property="MinHeight" Value="30" />
@@ -535,97 +563,155 @@
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
 	</Style>
 
-	<Style Selector="Border.stateBadge">
-		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
-		<Setter Property="CornerRadius" Value="4" />
-		<Setter Property="Padding" Value="8,3" />
-		<Setter Property="HorizontalAlignment" Value="Left" />
-	</Style>
-	<Style Selector="Border.stateBadge TextBlock">
-		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
-	</Style>
-
+	<!-- Type badges share the slant; the text inside is skewed back so it stays upright. -->
 	<Style Selector="Border.typeBadge">
-		<Setter Property="CornerRadius" Value="3" />
-		<Setter Property="Padding" Value="10,2" />
-		<Setter Property="MinWidth" Value="72" />
-		<Setter Property="BorderThickness" Value="1" />
-		<Setter Property="BorderBrush" Value="{DynamicResource PokedexInkBrush}" />
+		<Setter Property="Padding" Value="14,3" />
+		<Setter Property="RenderTransform" Value="skewX(-14deg)" />
 	</Style>
 	<Style Selector="Border.typeBadge TextBlock">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
-		<Setter Property="FontSize" Value="13" />
-		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="LetterSpacing" Value="0.8" />
 		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="RenderTransform" Value="skewX(14deg)" />
+	</Style>
+	<Style Selector="Border.typeBadge.small">
+		<Setter Property="Padding" Value="8,1" />
+	</Style>
+	<Style Selector="Border.typeBadge.small TextBlock">
+		<Setter Property="FontSize" Value="10.5" />
+		<Setter Property="LetterSpacing" Value="0.5" />
 	</Style>
 
-	<Style Selector="Border.measureRow">
-		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
-		<Setter Property="BorderThickness" Value="0,0,0,1" />
-		<Setter Property="Padding" Value="0,0,0,2" />
-	</Style>
-
-	<!-- The sprite of the selected species sits on a screen-colored band. -->
-	<Style Selector="Border.spriteBand">
-		<Setter Property="Background" Value="{DynamicResource PokedexScreenBrush}" />
-		<Setter Property="BorderBrush" Value="{DynamicResource PokedexInkBrush}" />
-	</Style>
-	<Style Selector="Border.spriteBand TextBlock">
-		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
-	</Style>
-
-	<Style Selector="Border.tabBar">
+	<!-- The detail card is raised above the screen, and the sprite overlaps its top edge. -->
+	<Style Selector="Border.detailCard">
 		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
-		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
-		<Setter Property="BorderThickness" Value="0,0,0,1" />
-		<Setter Property="Padding" Value="8,4,8,0" />
+		<Setter Property="CornerRadius" Value="8" />
+		<Setter Property="BoxShadow" Value="{DynamicResource PokedexRaisedShadow}" />
+		<Setter Property="Padding" Value="18,42,18,14" />
+		<Setter Property="Margin" Value="14,0" />
 	</Style>
+	<Style Selector="Border.detailCard TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+	</Style>
+	<Style Selector="Border.detailCard TextBlock.cardNumber">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="15" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="Border.detailCard TextBlock.cardName">
+		<Setter Property="FontSize" Value="28" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="Margin" Value="0,2,0,0" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+	<Style Selector="Border.detailCard TextBlock.cardCategory">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="13.5" />
+		<Setter Property="Margin" Value="0,2,0,0" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+	<Style Selector="Border.measures">
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
+		<Setter Property="BorderThickness" Value="0,1,0,0" />
+		<Setter Property="Margin" Value="0,12,0,0" />
+		<Setter Property="Padding" Value="0,10,0,0" />
+	</Style>
+	<Style Selector="Border.measureCell">
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
+	</Style>
+	<Style Selector="Border.measures TextBlock">
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+	<Style Selector="Border.measures TextBlock.measureValue">
+		<Setter Property="FontSize" Value="17" />
+		<Setter Property="FontWeight" Value="Bold" />
+	</Style>
+	<Style Selector="Border.measures TextBlock.measureLabel">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
+		<Setter Property="FontSize" Value="11" />
+		<Setter Property="LetterSpacing" Value="0.8" />
+	</Style>
+	<Style Selector="Path.unknownSprite">
+		<Setter Property="Fill" Value="{DynamicResource PokedexText3Brush}" />
+	</Style>
+
+	<!-- The detail tabs are underlined: the open tab has a slanted accent marker below its name. -->
 	<Style Selector="ListBox.detailTabs">
 		<Setter Property="Background" Value="Transparent" />
 		<Setter Property="Padding" Value="0" />
+		<Setter Property="Margin" Value="14,12,14,0" />
 	</Style>
 	<Style Selector="ListBox.detailTabs ListBoxItem">
-		<Setter Property="Padding" Value="16,5" />
+		<Setter Property="Padding" Value="0" />
 		<Setter Property="MinHeight" Value="0" />
-		<Setter Property="CornerRadius" Value="4,4,0,0" />
 	</Style>
 	<Style Selector="ListBox.detailTabs ListBoxItem TextBlock">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
-		<Setter Property="FontSize" Value="13" />
+		<Setter Property="FontSize" Value="13.5" />
+		<Setter Property="Margin" Value="12,7,12,9" />
+	</Style>
+	<Style Selector="ListBox.detailTabs ListBoxItem:pointerover TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+	</Style>
+	<Style Selector="ListBox.detailTabs ListBoxItem:selected TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontWeight" Value="SemiBold" />
 	</Style>
 	<Style Selector="ListBox.detailTabs ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="Transparent" />
 	</Style>
 	<Style Selector="ListBox.detailTabs ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-		<Setter Property="Background" Value="{DynamicResource PokedexHoverBrush}" />
+		<Setter Property="Background" Value="Transparent" />
 	</Style>
 	<Style Selector="ListBox.detailTabs ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
+		<Setter Property="Background" Value="Transparent" />
 	</Style>
 	<Style Selector="ListBox.detailTabs ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
+		<Setter Property="Background" Value="Transparent" />
 	</Style>
 	<Style Selector="ListBox.detailTabs ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
-		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
+		<Setter Property="Background" Value="Transparent" />
 	</Style>
 	<Style Selector="ListBox.detailTabs ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
-		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
+		<Setter Property="Background" Value="Transparent" />
 	</Style>
-	<Style Selector="ListBox.detailTabs ListBoxItem:selected TextBlock">
-		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+	<Style Selector="Border.tabMarker">
+		<Setter Property="Height" Value="3" />
+		<Setter Property="Margin" Value="8,0" />
+		<Setter Property="VerticalAlignment" Value="Bottom" />
+		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
+		<Setter Property="RenderTransform" Value="skewX(-30deg)" />
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
+	<Style Selector="ListBox.detailTabs ListBoxItem:selected Border.tabMarker">
+		<Setter Property="IsVisible" Value="True" />
 	</Style>
 
-	<Style Selector="Border.descriptionBox">
-		<Setter Property="VerticalAlignment" Value="Top" />
-		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
-		<Setter Property="Padding" Value="16,10" />
+	<!-- The tab content sits on the screen below a separator. -->
+	<Style Selector="Border.descriptionBox, Border.statsBox">
+		<Setter Property="VerticalAlignment" Value="Stretch" />
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
+		<Setter Property="BorderThickness" Value="0,1,0,0" />
+		<Setter Property="Padding" Value="18,12,10,12" />
 		<Setter Property="MinHeight" Value="84" />
 	</Style>
 	<Style Selector="Border.descriptionBox TextBlock">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
-		<Setter Property="FontSize" Value="15" />
-		<Setter Property="LineHeight" Value="22" />
+		<Setter Property="FontSize" Value="13.5" />
+		<Setter Property="LineHeight" Value="20" />
 		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+	<Style Selector="Border.description">
+		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
+		<Setter Property="CornerRadius" Value="8" />
+		<Setter Property="Padding" Value="14,12" />
+	</Style>
+	<Style Selector="Border.description TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
 	</Style>
 	<Style Selector="Border.descriptionBox Border.dataRow">
 		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
@@ -640,33 +726,23 @@
 		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
 	</Style>
 
-	<Style Selector="Border.statsBox">
-		<Setter Property="VerticalAlignment" Value="Top" />
-		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
-		<Setter Property="Padding" Value="16,10" />
-		<Setter Property="MinHeight" Value="84" />
-	</Style>
 	<Style Selector="Border.statsBox TextBlock">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
 		<Setter Property="FontSize" Value="13" />
 		<Setter Property="VerticalAlignment" Value="Center" />
 	</Style>
+	<Style Selector="Border.statsBox TextBlock.statLabel">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+	</Style>
 	<Style Selector="Border.statsBox TextBlock.statValue">
 		<Setter Property="HorizontalAlignment" Value="Right" />
-		<Setter Property="Margin" Value="0,0,10,0" />
-	</Style>
-	<Style Selector="Border.statsBox ProgressBar.statBar">
-		<Setter Property="Height" Value="8" />
-		<Setter Property="MinHeight" Value="8" />
-		<Setter Property="MinWidth" Value="0" />
-		<Setter Property="CornerRadius" Value="2" />
-		<Setter Property="VerticalAlignment" Value="Center" />
-		<Setter Property="Background" Value="{DynamicResource PokedexTrackBrush}" />
-		<Setter Property="Foreground" Value="{DynamicResource PokedexAccentBrush}" />
+		<Setter Property="FontWeight" Value="Bold" />
 	</Style>
 	<Style Selector="Border.statsBox TextBlock.statsHeading">
-		<Setter Property="FontWeight" Value="SemiBold" />
-		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="11" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="LetterSpacing" Value="0.9" />
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
 	</Style>
 	<Style Selector="Border.statsBox TextBlock.multiplier">
 		<Setter Property="FontWeight" Value="SemiBold" />
@@ -689,45 +765,86 @@
 		<Setter Property="Background" Value="Transparent" />
 	</Style>
 	<Style Selector="Border.statsBox Button.evolutionStage.current /template/ ContentPresenter#PART_ContentPresenter">
-		<Setter Property="Background" Value="{DynamicResource PokedexRowBrush}" />
+		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource PokedexAccentBrush}" />
 		<Setter Property="BorderThickness" Value="0,0,0,2" />
 	</Style>
 	<Style Selector="Border.statsBox TextBlock.stageName">
-		<Setter Property="FontSize" Value="15" />
+		<Setter Property="FontSize" Value="14" />
 		<Setter Property="FontWeight" Value="SemiBold" />
 	</Style>
 	<Style Selector="Border.statsBox TextBlock.stageCondition">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="12.5" />
 		<Setter Property="TextWrapping" Value="Wrap" />
 	</Style>
 	<Style Selector="Border.statsBox Grid.moveHeader TextBlock">
-		<Setter Property="FontSize" Value="12" />
+		<Setter Property="FontSize" Value="11.5" />
 		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
 	</Style>
 	<Style Selector="Border.statsBox Border.moveRow">
 		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
-		<Setter Property="BorderThickness" Value="0,1,0,0" />
+		<Setter Property="BorderThickness" Value="0,0,0,1" />
+		<Setter Property="MinHeight" Value="32" />
 		<Setter Property="Padding" Value="0,3" />
 	</Style>
-	<Style Selector="Border.typeBadge.small">
-		<Setter Property="MinWidth" Value="0" />
-		<Setter Property="Padding" Value="4,0" />
-		<Setter Property="Margin" Value="0,0,8,0" />
-	</Style>
-	<Style Selector="Border.typeBadge.small TextBlock">
-		<Setter Property="FontSize" Value="11" />
+	<Style Selector="Border.statsBox Border.moveRow Border.typeBadge.small">
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="VerticalAlignment" Value="Center" />
 	</Style>
 	<Style Selector="Border.statTotal">
 		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
 		<Setter Property="BorderThickness" Value="0,1,0,0" />
-		<Setter Property="Padding" Value="0,4,0,0" />
+		<Setter Property="Padding" Value="0,8,0,0" />
 	</Style>
 
-	<Style Selector="Border.diagnostic">
-		<Setter Property="Background" Value="{DynamicResource PokedexErrorBrush}" />
+	<!-- Maps sit on a surface box, and each Area place is a card of its own. -->
+	<Style Selector="Border.mapBox">
+		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
+		<Setter Property="CornerRadius" Value="8" />
+		<Setter Property="Padding" Value="8" />
 	</Style>
-	<Style Selector="Border.diagnostic TextBlock">
-		<Setter Property="Foreground" Value="{DynamicResource PokedexErrorTextBrush}" />
+	<Style Selector="Border.mapBox TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+	<Style Selector="Border.statsBox Border.areaRow">
+		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="12,8" />
+		<Setter Property="Margin" Value="0,0,0,6" />
+	</Style>
+
+	<!-- Notes, loading messages, and errors share one style: a surface with a colored left edge. -->
+	<Style Selector="Border.message">
+		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexGoldBrush}" />
+		<Setter Property="BorderThickness" Value="3,0,0,0" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="12,8" />
+	</Style>
+	<Style Selector="Border.message TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="LineHeight" Value="18" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="Border.message.loading">
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexText3Brush}" />
+	</Style>
+	<Style Selector="Border.message.error">
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexAccentBrush}" />
+		<Setter Property="BoxShadow" Value="{DynamicResource PokedexRaisedShadow}" />
+	</Style>
+	<Style Selector="Border.message.error TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+	</Style>
+	<Style Selector="Path.errorIcon">
+		<Setter Property="Fill" Value="{DynamicResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="Path.errorIconMark">
+		<Setter Property="Fill" Value="{DynamicResource PokedexSurfaceBrush}" />
 	</Style>
 </Styles>

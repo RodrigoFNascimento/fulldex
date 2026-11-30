@@ -17,6 +17,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     private int displayNumber;
     private SpeciesProgressState progressState;
     private bool isNewlyCaught;
+    private bool showAllSpeciesData;
     private string planNote = string.Empty;
 
     /// <summary>
@@ -49,6 +50,11 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     /// Gets the zero-padded species number shown in the Pokédex.
     /// </summary>
     public string NumberText => DisplayNumber.ToString("D3", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Gets the number as the detail card shows it, for example "No. 025".
+    /// </summary>
+    public string DetailNumberText => string.Format(CultureInfo.CurrentCulture, UiText.DetailNumberFormat, NumberText);
 
     /// <summary>
     /// Gets the display name for the species.
@@ -84,9 +90,22 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     /// Gets the types of the species in the save's game, or <see langword="null"/> when they aren't known.
     /// </summary>
     /// <remarks>
-    /// The list uses them to filter and sort by type. The row never shows them, so they don't reveal anything.
+    /// The list uses them to filter and sort by type. The row shows them only as <see cref="TypeBadges"/>, when
+    /// <see cref="ShowsData"/> is <see langword="true"/>, so they don't reveal anything.
     /// </remarks>
     public SpeciesTypes? Types { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the detail panel shows the species' Pokédex entry and reference data: when it's caught,
+    /// or when its name is shown while "Show all species data" is on.
+    /// </summary>
+    public bool ShowsData => IsCaught || (showAllSpeciesData && ShowsIdentity);
+
+    /// <summary>
+    /// Gets the type badges shown at the end of the row, which are empty unless <see cref="ShowsData"/> is <see langword="true"/>.
+    /// </summary>
+    public IReadOnlyList<PokemonTypeBadge> TypeBadges =>
+        ShowsData && Types is { } types ? [.. types.All.Select(type => new PokemonTypeBadge(type))] : [];
 
     /// <summary>
     /// Gets the line shown below the name while a completion goal is selected, for example
@@ -179,7 +198,23 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     /// Sets the types of the species in the save's game.
     /// </summary>
     /// <param name="types">The types, or <see langword="null"/> when they aren't known.</param>
-    public void SetTypes(SpeciesTypes? types) => Types = types;
+    public void SetTypes(SpeciesTypes? types)
+    {
+        Types = types;
+        OnPropertyChanged(nameof(TypeBadges));
+    }
+
+    /// <summary>
+    /// Sets the "Show all species data" option, which decides whether the row shows the types of a species that isn't caught.
+    /// </summary>
+    /// <param name="showAll"><see langword="true"/> when the option is on.</param>
+    public void SetShowAllSpeciesData(bool showAll)
+    {
+        if (SetProperty(ref showAllSpeciesData, showAll, nameof(ShowsData)))
+        {
+            OnPropertyChanged(nameof(TypeBadges));
+        }
+    }
 
     /// <summary>
     /// Sets the line shown below the name.
@@ -196,6 +231,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
         if (SetProperty(ref displayNumber, number, nameof(DisplayNumber)))
         {
             OnPropertyChanged(nameof(NumberText));
+            OnPropertyChanged(nameof(DetailNumberText));
             OnPropertyChanged(nameof(AccessibleName));
         }
     }
@@ -211,6 +247,8 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
             OnPropertyChanged(nameof(IsRevealedUnseen));
             OnPropertyChanged(nameof(DisplayName));
             OnPropertyChanged(nameof(AccessibleName));
+            OnPropertyChanged(nameof(ShowsData));
+            OnPropertyChanged(nameof(TypeBadges));
         }
     }
 
@@ -236,6 +274,8 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
             OnPropertyChanged(nameof(ShowsIdentity));
             OnPropertyChanged(nameof(IsRevealedUnseen));
             OnPropertyChanged(nameof(DisplayName));
+            OnPropertyChanged(nameof(ShowsData));
+            OnPropertyChanged(nameof(TypeBadges));
         }
 
         if (becameCaught)

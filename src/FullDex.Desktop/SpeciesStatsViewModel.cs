@@ -18,6 +18,17 @@ internal sealed record SpeciesStatRow(string Label, int Value, string ValueText)
     public static double MaximumValue => 255;
 
     /// <summary>
+    /// Gets the key of the brush that colors the bar by value: below 50, below 80, below 110, and 110 or more.
+    /// </summary>
+    public string BarBrushKey => Value switch
+    {
+        < 50 => "PokedexStatLowBrush",
+        < 80 => "PokedexStatMediumBrush",
+        < 110 => "PokedexStatHighBrush",
+        _ => "PokedexStatTopBrush"
+    };
+
+    /// <summary>
     /// Gets the name and value that assistive technologies announce for the row.
     /// </summary>
     public string AccessibleName => $"{Label}: {ValueText}";

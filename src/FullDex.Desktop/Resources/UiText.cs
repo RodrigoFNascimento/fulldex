@@ -428,11 +428,17 @@ public static class UiText
     /// <summary>Gets the category placeholder shown for species that aren't caught.</summary>
     public static string UnknownSpeciesCategory => Get(nameof(UnknownSpeciesCategory));
 
-    /// <summary>Gets the abbreviated height label in the species info card.</summary>
+    /// <summary>Gets the height label in the species info card.</summary>
     public static string HeightLabel => Get(nameof(HeightLabel));
 
-    /// <summary>Gets the abbreviated weight label in the species info card.</summary>
+    /// <summary>Gets the weight label in the species info card.</summary>
     public static string WeightLabel => Get(nameof(WeightLabel));
+
+    /// <summary>Gets the progress state label in the species info card.</summary>
+    public static string StateLabel => Get(nameof(StateLabel));
+
+    /// <summary>Gets the format of the number in the species info card, with a zero-padded number placeholder.</summary>
+    public static string DetailNumberFormat => Get(nameof(DetailNumberFormat));
 
     /// <summary>Gets the height name announced by assistive technologies.</summary>
     public static string HeightAccessibleName => Get(nameof(HeightAccessibleName));
