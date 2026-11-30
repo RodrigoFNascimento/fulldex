@@ -71,7 +71,8 @@ public partial class MainWindow : Window
             encounterChanceProvider: encounterChanceProvider,
             saveHistoryStore: saveHistoryStore);
         InitializeComponent();
-        ShowSpriteRow(true);
+        // The window may already be marked short, since its size can change while the markup loads.
+        ShowSpriteRow(!Classes.Contains("short"));
 
         ApplyTheme(ViewModel.Theme);
         ViewModel.PropertyChanged += (_, args) =>
@@ -114,7 +115,13 @@ public partial class MainWindow : Window
     /// <param name="showsSprite">Whether the sprite is drawn above the card.</param>
     private void ShowSpriteRow(bool showsSprite)
     {
-        var row = DetailGrid.RowDefinitions[0];
+        // The size can change while InitializeComponent loads the markup, before the grid's field is set. The constructor
+        // sizes the row once it's loaded.
+        if (DetailGrid?.RowDefinitions[0] is not { } row)
+        {
+            return;
+        }
+
         row.MinHeight = showsSprite ? SpriteRowMinHeight : ShortCardGap;
         row.MaxHeight = showsSprite ? SpriteRowMaxHeight : ShortCardGap;
     }
