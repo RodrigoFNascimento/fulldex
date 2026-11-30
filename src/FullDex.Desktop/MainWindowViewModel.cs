@@ -29,6 +29,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private string seenChangeText = string.Empty;
     private string caughtChangeText = string.Empty;
     private SpeciesListOption<AppTheme> selectedTheme;
+    private bool showsSpeciesGrid;
     private string changeSinceLastSession = string.Empty;
     private SaveGame? saveSingleGame;
     private Dictionary<string, SaveGame> chosenGames;
@@ -151,6 +152,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         var preferences = preferencesStore?.Load() ?? UserPreferences.Default;
         showUnseenSpecies = preferences.ShowUnseenSpecies;
         showAllSpeciesData = preferences.ShowAllSpeciesData;
+        showsSpeciesGrid = preferences.ShowSpeciesGrid;
         Themes =
         [
             new(AppTheme.System, UiText.ThemeSystem),
@@ -1201,6 +1203,39 @@ internal sealed class MainWindowViewModel : ObservableObject
     public AppTheme Theme => selectedTheme.Value;
 
     /// <summary>
+    /// Gets or sets a value indicating whether the species show as a grid of tiles instead of a list, which is
+    /// remembered between launches.
+    /// </summary>
+    public bool ShowsSpeciesGrid
+    {
+        get => showsSpeciesGrid;
+        set
+        {
+            if (SetProperty(ref showsSpeciesGrid, value))
+            {
+                OnPropertyChanged(nameof(ShowsSpeciesList));
+                SavePreferences();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the species show as a list. Setting it to <see langword="false"/> does
+    /// nothing, because the view switch only ever chooses a view.
+    /// </summary>
+    public bool ShowsSpeciesList
+    {
+        get => !showsSpeciesGrid;
+        set
+        {
+            if (value)
+            {
+                ShowsSpeciesGrid = false;
+            }
+        }
+    }
+
+    /// <summary>
     /// Gets or sets a value indicating whether the names and sprites of unseen species are shown.
     /// </summary>
     public bool ShowUnseenSpecies
@@ -1780,7 +1815,13 @@ internal sealed class MainWindowViewModel : ObservableObject
             : null;
 
     private void SavePreferences() =>
-        preferencesStore?.Save(new UserPreferences(ShowUnseenSpecies, ShowAllSpeciesData, RecentSaves.Paths, chosenGames, Theme));
+        preferencesStore?.Save(new UserPreferences(
+            ShowUnseenSpecies,
+            ShowAllSpeciesData,
+            RecentSaves.Paths,
+            chosenGames,
+            Theme,
+            ShowsSpeciesGrid));
 
     private void CancelPokedexViewLoad()
     {

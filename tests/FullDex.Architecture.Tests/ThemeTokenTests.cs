@@ -48,7 +48,7 @@ public sealed partial class ThemeTokenTests
         var resources = document.Descendants()
             .Where(element => element.Name.LocalName is "Styles.Resources" or "Window.Resources")
             .SelectMany(element => element.Descendants())
-            .Where(element => element.Name.LocalName is "SolidColorBrush" or "DrawingBrush"
+            .Where(element => element.Name.LocalName is "SolidColorBrush" or "DrawingBrush" or "DropShadowEffect"
                 || element.Ancestors().Any(ancestor => ancestor.Name.LocalName == "DrawingBrush"))
             .ToHashSet();
 
@@ -167,6 +167,7 @@ public sealed partial class ThemeTokenTests
     private static bool IsAllowedColorValue(string value) =>
         value.StartsWith("{DynamicResource ", StringComparison.Ordinal)
         || value.StartsWith("{Binding", StringComparison.Ordinal)
+        || value.StartsWith("{TemplateBinding", StringComparison.Ordinal)
         || value == "Transparent";
 
     private static string[] GetThemeKeys(XDocument theme, string variant) =>

@@ -74,10 +74,16 @@ public partial class MainWindow : Window
             {
                 ApplyTheme(ViewModel.Theme);
             }
+            else if (args.PropertyName == nameof(MainWindowViewModel.ShowsSpeciesGrid))
+            {
+                ScrollSelectionIntoView();
+            }
         };
     }
 
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;
+
+    private ListBox VisibleSpeciesList => ViewModel.ShowsSpeciesGrid ? SpeciesGrid : SpeciesList;
 
     /// <summary>
     /// Loads a save file and updates the window status.
@@ -149,8 +155,8 @@ public partial class MainWindow : Window
     /// <remarks>
     /// Ctrl+O (Cmd+O on macOS) opens the file picker, and Ctrl+F (Cmd+F) focuses the search box. Ctrl+Tab and
     /// Ctrl+Shift+Tab switch detail tabs anywhere, and
-    /// Left and Right switch them from the species list. Enter in the species list moves to the detail tabs, and
-    /// Escape returns to the species list. Arrow, page, Home, and End keys scroll a focused detail tab.
+    /// Left and Right switch them from the species list, but not from the grid, where they move between tiles. Enter in
+    /// the species list or grid moves to the detail tabs, and Escape returns to the list or grid. Arrow, page, Home, and End keys scroll a focused detail tab.
     /// </remarks>
     /// <param name="e">The key event data.</param>
     protected override void OnKeyDown(KeyEventArgs e)
@@ -183,12 +189,13 @@ public partial class MainWindow : Window
     private bool HandleProgressKey(KeyEventArgs e)
     {
         var focused = FocusManager?.GetFocusedElement() as Visual;
-        var inSpeciesList = focused is not null && SpeciesList.IsVisualAncestorOf(focused);
+        var inSpeciesRows = focused is not null && SpeciesList.IsVisualAncestorOf(focused);
+        var inSpeciesList = inSpeciesRows || (focused is not null && SpeciesGrid.IsVisualAncestorOf(focused));
         var inDetailTabs = focused is not null && DetailTabList.IsVisualAncestorOf(focused);
 
         var isTabShortcut = e.Key == Key.Tab
             && (e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift));
-        var isListArrow = inSpeciesList && e.KeyModifiers == KeyModifiers.None && e.Key is Key.Left or Key.Right;
+        var isListArrow = inSpeciesRows && e.KeyModifiers == KeyModifiers.None && e.Key is Key.Left or Key.Right;
         if (isTabShortcut || isListArrow)
         {
             var forward = isTabShortcut ? !e.KeyModifiers.HasFlag(KeyModifiers.Shift) : e.Key == Key.Right;
@@ -217,7 +224,7 @@ public partial class MainWindow : Window
 
         if (e.Key == Key.Escape && !inSpeciesList)
         {
-            return FocusSelectedItem(SpeciesList);
+            return FocusSelectedItem(VisibleSpeciesList);
         }
 
         return focused is ScrollViewer scrollViewer
@@ -265,6 +272,19 @@ public partial class MainWindow : Window
             : listBox.Focus(NavigationMethod.Tab);
     }
 
+    private void ScrollSelectionIntoView() =>
+        // The view that was hidden lays out its items only once it's shown, so wait for that layout pass.
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                var speciesList = VisibleSpeciesList;
+                if (speciesList.SelectedItem is { } item)
+                {
+                    speciesList.ScrollIntoView(item);
+                }
+            },
+            DispatcherPriority.Loaded);
+
     private void SearchBox_OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape && !string.IsNullOrEmpty(SearchBox.Text))
@@ -274,7 +294,7 @@ public partial class MainWindow : Window
         }
         else if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
         {
-            e.Handled = FocusSelectedItem(SpeciesList);
+            e.Handled = FocusSelectedItem(VisibleSpeciesList);
         }
     }
 

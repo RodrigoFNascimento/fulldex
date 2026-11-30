@@ -408,6 +408,8 @@
   <data name="RemoveMoveFilter" xml:space="preserve"><value>Remove the move filter</value></data>
   <data name="RemoveAbilityFilter" xml:space="preserve"><value>Remove the ability filter</value></data>
   <data name="MoreActions" xml:space="preserve"><value>More actions</value></data>
+  <data name="ListView" xml:space="preserve"><value>List view</value></data>
+  <data name="GridView" xml:space="preserve"><value>Grid view</value></data>
   <data name="ExportMissingHint" xml:space="preserve"><value>The species of this view you haven't caught, as CSV or text</value></data>
   <data name="WatchingSave" xml:space="preserve"><value>Watching the save for changes</value></data>
 </root>

@@ -31,6 +31,7 @@
 					<SolidColorBrush x:Key="PokedexMapManyBrush" Color="#8C141B" />
 					<!-- The slight shadow under what's raised above the screen, such as the detail card. -->
 					<BoxShadows x:Key="PokedexRaisedShadow">0 1 2 0 #29000000, 0 3 8 0 #1A000000</BoxShadows>
+					<DropShadowEffect x:Key="PokedexRaisedEffect" OffsetX="0" OffsetY="2" BlurRadius="6" Color="#59000000" />
 				</ResourceDictionary>
 				<ResourceDictionary x:Key="Dark">
 					<SolidColorBrush x:Key="PokedexShellBrush" Color="#B22B33" />
@@ -57,6 +58,7 @@
 					<SolidColorBrush x:Key="PokedexMapFewBrush" Color="#73343A" />
 					<SolidColorBrush x:Key="PokedexMapManyBrush" Color="#FF8F95" />
 					<BoxShadows x:Key="PokedexRaisedShadow">0 1 2 0 #73000000, 0 4 10 0 #59000000</BoxShadows>
+					<DropShadowEffect x:Key="PokedexRaisedEffect" OffsetX="0" OffsetY="3" BlurRadius="8" Color="#99000000" />
 				</ResourceDictionary>
 			</ResourceDictionary.ThemeDictionaries>
 
@@ -415,6 +417,115 @@
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
 	</Style>
 
+	<!-- The grid view's tiles have a cut top-right corner, the sprite at 2x, the number, and the name. -->
+	<Style Selector="ListBox.speciesGrid">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Padding" Value="14,4,14,14" />
+	</Style>
+	<Style Selector="ListBox.speciesGrid ListBoxItem">
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="Margin" Value="0" />
+		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+		<Setter Property="VerticalContentAlignment" Value="Stretch" />
+		<!-- The focus ring follows the tile's cut corner. -->
+		<Setter Property="FocusAdorner">
+			<FocusAdornerTemplate>
+				<Grid ColumnDefinitions="*,18"
+					  RowDefinitions="18,*"
+					  Margin="-2">
+					<Border Grid.RowSpan="2"
+							BorderThickness="2,2,0,2"
+							CornerRadius="10,0,0,10"
+							BorderBrush="{DynamicResource PokedexFocusBrush}" />
+					<Path Grid.Column="1"
+						  Data="M0,0 L1,1"
+						  Stretch="Fill"
+						  Stroke="{DynamicResource PokedexFocusBrush}"
+						  StrokeThickness="2" />
+					<Border Grid.Row="1"
+							Grid.Column="1"
+							BorderThickness="0,0,2,2"
+							CornerRadius="0,0,10,0"
+							BorderBrush="{DynamicResource PokedexFocusBrush}" />
+				</Grid>
+			</FocusAdornerTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="ListBox.speciesGrid ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+	<Style Selector="ListBox.speciesGrid ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+	<Style Selector="ListBox.speciesGrid ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+	<Style Selector="ListBox.speciesGrid ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+	<Style Selector="ListBox.speciesGrid ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="Transparent" />
+	</Style>
+	<Style Selector="Border.tileFill">
+		<Setter Property="Background" Value="{DynamicResource PokedexRowBrush}" />
+	</Style>
+	<Style Selector="Path.tileFill">
+		<Setter Property="Fill" Value="{DynamicResource PokedexRowBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:pointerover Border.tileFill">
+		<Setter Property="Background" Value="{DynamicResource PokedexHoverBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:pointerover Path.tileFill">
+		<Setter Property="Fill" Value="{DynamicResource PokedexHoverBrush}" />
+	</Style>
+	<!-- The selected tile is black with an accent bar at the bottom. It is the only raised tile, and its shadow
+	     follows the cut corner, so it needs an effect. -->
+	<Style Selector="ListBoxItem:selected Border.tileFill">
+		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:selected Path.tileFill">
+		<Setter Property="Fill" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:selected Grid.tileShape">
+		<Setter Property="Effect" Value="{DynamicResource PokedexRaisedEffect}" />
+	</Style>
+	<Style Selector="Border.tileSelection">
+		<Setter Property="IsVisible" Value="False" />
+		<Setter Property="Height" Value="4" />
+		<Setter Property="VerticalAlignment" Value="Bottom" />
+		<Setter Property="CornerRadius" Value="0,0,8,8" />
+		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:selected Border.tileSelection">
+		<Setter Property="IsVisible" Value="True" />
+	</Style>
+	<Style Selector="StackPanel.tileContent">
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="Margin" Value="8,8,8,10" />
+	</Style>
+	<Style Selector="StackPanel.tileContent.notSeen">
+		<Setter Property="Opacity" Value="0.55" />
+	</Style>
+	<Style Selector="ListBoxItem:selected StackPanel.tileContent.notSeen">
+		<Setter Property="Opacity" Value="1" />
+	</Style>
+	<Style Selector="TextBlock.tileNumber">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="TextBlock.tileName">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="Margin" Value="0,1,0,0" />
+	</Style>
+	<Style Selector="ListBoxItem:selected TextBlock.tileNumber, ListBoxItem:selected TextBlock.tileName">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+	</Style>
+
 	<!-- The list toolbar, the completion goals, and the catch planner's messages and map sit on the list's screen, above the species. -->
 	<Style Selector="WrapPanel.toolbar">
 		<Setter Property="Margin" Value="14,12,14,6" />
@@ -555,6 +666,48 @@
 		<Setter Property="Fill" Value="{DynamicResource PokedexTextBrush}" />
 	</Style>
 
+	<!-- The list and grid view switch: two square buttons with pixel icons on a surface, the chosen one on ink. -->
+	<Style Selector="Border.viewSwitch">
+		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="3" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="RadioButton.viewSwitch">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Width" Value="30" />
+		<Setter Property="Height" Value="26" />
+		<Setter Property="Padding" Value="0" />
+		<Setter Property="Cursor" Value="Hand" />
+		<Setter Property="Template">
+			<ControlTemplate>
+				<Border Background="{TemplateBinding Background}"
+						CornerRadius="4">
+					<ContentPresenter Content="{TemplateBinding Content}"
+									  HorizontalAlignment="Center"
+									  VerticalAlignment="Center" />
+				</Border>
+			</ControlTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="RadioButton.viewSwitch Path.toolIconGlyph">
+		<Setter Property="Fill" Value="{DynamicResource PokedexText3Brush}" />
+	</Style>
+	<Style Selector="RadioButton.viewSwitch:pointerover">
+		<Setter Property="Background" Value="{DynamicResource PokedexHoverBrush}" />
+	</Style>
+	<Style Selector="RadioButton.viewSwitch:pointerover Path.toolIconGlyph">
+		<Setter Property="Fill" Value="{DynamicResource PokedexTextBrush}" />
+	</Style>
+	<Style Selector="RadioButton.viewSwitch:checked">
+		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="RadioButton.viewSwitch:checked Path.toolIconGlyph">
+		<Setter Property="Fill" Value="{DynamicResource PokedexOnAccentBrush}" />
+	</Style>
+
 	<!-- The status line at the bottom of the list, which replaces the bottom bar. -->
 	<Style Selector="Border.statusLine">
 		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
@@ -616,6 +769,12 @@
 	</Style>
 	<Style Selector="ListBoxItem:selected StackPanel.newTag Path">
 		<Setter Property="Fill" Value="{DynamicResource PokedexOnInkGoldBrush}" />
+	</Style>
+	<!-- On a tile, "NEW" sits in the top-right corner, left of the cut. -->
+	<Style Selector="StackPanel.newTag.tileNewTag">
+		<Setter Property="HorizontalAlignment" Value="Right" />
+		<Setter Property="VerticalAlignment" Value="Top" />
+		<Setter Property="Margin" Value="0,8,18,0" />
 	</Style>
 
 	<Style Selector=":is(Image).revealedUnseen">

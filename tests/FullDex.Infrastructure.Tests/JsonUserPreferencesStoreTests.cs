@@ -83,6 +83,24 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         // Assert
         Assert.True(preferences.ShowUnseenSpecies);
         Assert.False(preferences.ShowAllSpeciesData);
+        Assert.False(preferences.ShowSpeciesGrid);
+    }
+
+    /// <summary>Verifies that the grid view choice is saved and loaded.</summary>
+    [Fact]
+    public void Species_grid_option_loads_in_a_new_store()
+    {
+        // Arrange
+        var saved = new UserPreferences(ShowUnseenSpecies: false, ShowSpeciesGrid: true);
+        new JsonUserPreferencesStore(FilePath).Save(saved);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(saved, preferences);
+        Assert.True(preferences.ShowSpeciesGrid);
     }
 
     /// <summary>Verifies that the recent saves are saved and loaded in order.</summary>

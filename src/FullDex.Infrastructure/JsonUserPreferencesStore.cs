@@ -44,7 +44,8 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
                 document?.ShowAllSpeciesData ?? UserPreferences.Default.ShowAllSpeciesData,
                 document?.RecentSaves?.OfType<string>().Where(path => !string.IsNullOrWhiteSpace(path)).ToArray(),
                 ReadSaveGames(document?.SaveGames),
-                ReadTheme(document?.Theme));
+                ReadTheme(document?.Theme),
+                document?.ShowSpeciesGrid ?? UserPreferences.Default.ShowSpeciesGrid);
         }
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException
@@ -65,7 +66,8 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
                 preferences.ShowAllSpeciesData,
                 preferences.RecentSaves.ToArray(),
                 preferences.SaveGames.ToDictionary(entry => entry.Key, entry => (string?)entry.Value.ToString()),
-                preferences.Theme.ToString()),
+                preferences.Theme.ToString(),
+                preferences.ShowSpeciesGrid),
             SerializerOptions);
         var temporaryPath = $"{filePath}.{Guid.NewGuid():N}.tmp";
         try
@@ -125,5 +127,6 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
         bool? ShowAllSpeciesData,
         string?[]? RecentSaves,
         Dictionary<string, string?>? SaveGames,
-        string? Theme);
+        string? Theme,
+        bool? ShowSpeciesGrid);
 }

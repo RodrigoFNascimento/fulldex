@@ -590,6 +590,42 @@
 									  ItemsSource="{Binding SortOrders}"
 									  SelectedItem="{Binding SelectedSortOrder}"
 									  automation:AutomationProperties.Name="{x:Static resources:UiText.SortOrder}" />
+							<!-- The list and grid view switch: two pixel icons, with the chosen view on ink. -->
+							<Border Classes="viewSwitch">
+								<StackPanel Orientation="Horizontal"
+											Spacing="2">
+									<RadioButton Classes="viewSwitch"
+												 GroupName="SpeciesView"
+												 IsChecked="{Binding ShowsSpeciesList}"
+												 automation:AutomationProperties.Name="{x:Static resources:UiText.ListView}">
+										<!-- Three rows of a dot and a line on an 8-pixel grid. -->
+										<Viewbox Width="16"
+												 Height="16"
+												 Stretch="Fill">
+											<Canvas Width="8"
+													Height="8">
+												<Path Classes="toolIconGlyph"
+													  Data="M0,0 H2 V2 H0 Z M3,0 H8 V2 H3 Z M0,3 H2 V5 H0 Z M3,3 H8 V5 H3 Z M0,6 H2 V8 H0 Z M3,6 H8 V8 H3 Z" />
+											</Canvas>
+										</Viewbox>
+									</RadioButton>
+									<RadioButton Classes="viewSwitch"
+												 GroupName="SpeciesView"
+												 IsChecked="{Binding ShowsSpeciesGrid}"
+												 automation:AutomationProperties.Name="{x:Static resources:UiText.GridView}">
+										<!-- Four squares on an 8-pixel grid. -->
+										<Viewbox Width="16"
+												 Height="16"
+												 Stretch="Fill">
+											<Canvas Width="8"
+													Height="8">
+												<Path Classes="toolIconGlyph"
+													  Data="M0,0 H3 V3 H0 Z M5,0 H8 V3 H5 Z M0,5 H3 V8 H0 Z M5,5 H8 V8 H5 Z" />
+											</Canvas>
+										</Viewbox>
+									</RadioButton>
+								</StackPanel>
+							</Border>
 							<Button Classes="toolIcon"
 									automation:AutomationProperties.Name="{x:Static resources:UiText.MoreActions}">
 								<!-- Three pixel dots on a 14 by 2 grid. -->
@@ -659,94 +695,166 @@
 								<TextBlock Text="{x:Static resources:UiText.NoMatchingSpecies}"
 										   TextWrapping="Wrap" />
 							</Border>
-							<ListBox x:Name="SpeciesList"
-									 Classes="species"
-									 IsVisible="{Binding !HasNoMatches}"
-									 ItemsSource="{Binding VisibleSpecies}"
-									 SelectedItem="{Binding SelectedSpecies}"
-									 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesStates}">
-								<ListBox.ItemTemplate>
-									<DataTemplate x:DataType="local:SpeciesStateViewModel">
-										<!-- An angled row: sprite at 1x, marker, number, name, and the types the detail panel shows. -->
-										<Grid Height="56"
-											  automation:AutomationProperties.Name="{Binding AccessibleName}">
-											<Grid ColumnDefinitions="*,18">
-												<Border Classes="rowFill" />
-												<Path Grid.Column="1"
-													  Classes="rowFill"
-													  Data="M0,0 L1,0 L0,1 Z"
-													  Stretch="Fill" />
-											</Grid>
-											<Grid Classes="rowSelection"
-												  Width="176"
-												  HorizontalAlignment="Left"
-												  ColumnDefinitions="*,18">
-												<Border Classes="rowSelection" />
-												<Path Grid.Column="1"
-													  Classes="rowSelection"
-													  Data="M0,0 L1,0 L0,1 Z"
-													  Stretch="Fill" />
-											</Grid>
-											<Grid Classes="rowContent"
-												  Classes.notSeen="{Binding IsNotSeen}"
-												  ColumnDefinitions="68,10,20,10,44,36,*,Auto"
-												  Margin="6,0,34,0">
-												<Image Grid.Column="0"
-													   Source="{Binding Sprite}"
-													   IsVisible="{Binding ShowsIdentity}"
-													   Classes.revealedUnseen="{Binding IsRevealedUnseen}"
-													   RenderOptions.BitmapInterpolationMode="None"
-													   Width="68"
-													   Height="56"
-													   Stretch="Uniform" />
-												<ContentControl Grid.Column="2"
-																Content="{Binding}"
-																ContentTemplate="{StaticResource SpeciesProgressMarker}"
-																VerticalAlignment="Center" />
-												<TextBlock Grid.Column="4"
-														   Classes="rowNumber"
-														   Text="{Binding NumberText}" />
-												<StackPanel Grid.Column="6"
-															VerticalAlignment="Center">
-													<!-- A left-aligned grid keeps "NEW" right after the name while a long name is trimmed. -->
-													<Grid ColumnDefinitions="*,Auto"
-														  HorizontalAlignment="Left">
-														<TextBlock Classes="rowText"
-																   Text="{Binding DisplayName}"
+							<Panel IsVisible="{Binding !HasNoMatches}">
+								<ListBox x:Name="SpeciesList"
+										 Classes="species"
+										 IsVisible="{Binding ShowsSpeciesList}"
+										 ItemsSource="{Binding VisibleSpecies}"
+										 SelectedItem="{Binding SelectedSpecies}"
+										 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesStates}">
+									<ListBox.ItemTemplate>
+										<DataTemplate x:DataType="local:SpeciesStateViewModel">
+											<!-- An angled row: sprite at 1x, marker, number, name, and the types the detail panel shows. -->
+											<Grid Height="56"
+												  automation:AutomationProperties.Name="{Binding AccessibleName}">
+												<Grid ColumnDefinitions="*,18">
+													<Border Classes="rowFill" />
+													<Path Grid.Column="1"
+														  Classes="rowFill"
+														  Data="M0,0 L1,0 L0,1 Z"
+														  Stretch="Fill" />
+												</Grid>
+												<Grid Classes="rowSelection"
+													  Width="176"
+													  HorizontalAlignment="Left"
+													  ColumnDefinitions="*,18">
+													<Border Classes="rowSelection" />
+													<Path Grid.Column="1"
+														  Classes="rowSelection"
+														  Data="M0,0 L1,0 L0,1 Z"
+														  Stretch="Fill" />
+												</Grid>
+												<Grid Classes="rowContent"
+													  Classes.notSeen="{Binding IsNotSeen}"
+													  ColumnDefinitions="68,10,20,10,44,36,*,Auto"
+													  Margin="6,0,34,0">
+													<Image Grid.Column="0"
+														   Source="{Binding Sprite}"
+														   IsVisible="{Binding ShowsIdentity}"
+														   Classes.revealedUnseen="{Binding IsRevealedUnseen}"
+														   RenderOptions.BitmapInterpolationMode="None"
+														   Width="68"
+														   Height="56"
+														   Stretch="Uniform" />
+													<ContentControl Grid.Column="2"
+																	Content="{Binding}"
+																	ContentTemplate="{StaticResource SpeciesProgressMarker}"
+																	VerticalAlignment="Center" />
+													<TextBlock Grid.Column="4"
+															   Classes="rowNumber"
+															   Text="{Binding NumberText}" />
+													<StackPanel Grid.Column="6"
+																VerticalAlignment="Center">
+														<!-- A left-aligned grid keeps "NEW" right after the name while a long name is trimmed. -->
+														<Grid ColumnDefinitions="*,Auto"
+															  HorizontalAlignment="Left">
+															<TextBlock Classes="rowText"
+																	   Text="{Binding DisplayName}"
+																	   TextTrimming="CharacterEllipsis" />
+															<StackPanel Grid.Column="1"
+																		Classes="newTag"
+																		IsVisible="{Binding IsNewlyCaught}">
+																<!-- A pixel star on a 7-pixel grid. -->
+																<Viewbox Width="9"
+																		 Height="9"
+																		 Stretch="Fill">
+																	<Path Data="M3,0 H4 V2 H5 V3 H7 V4 H5 V5 H4 V7 H3 V5 H2 V4 H0 V3 H2 V2 H3 Z" />
+																</Viewbox>
+																<TextBlock Text="{x:Static resources:UiText.NewBadge}" />
+															</StackPanel>
+														</Grid>
+														<TextBlock Classes="rowNote"
+																   IsVisible="{Binding HasPlanNote}"
+																   Text="{Binding PlanNote}"
 																   TextTrimming="CharacterEllipsis" />
-														<StackPanel Grid.Column="1"
-																	Classes="newTag"
-																	IsVisible="{Binding IsNewlyCaught}">
-															<!-- A pixel star on a 7-pixel grid. -->
-															<Viewbox Width="9"
-																	 Height="9"
-																	 Stretch="Fill">
-																<Path Data="M3,0 H4 V2 H5 V3 H7 V4 H5 V5 H4 V7 H3 V5 H2 V4 H0 V3 H2 V2 H3 Z" />
-															</Viewbox>
-															<TextBlock Text="{x:Static resources:UiText.NewBadge}" />
-														</StackPanel>
-													</Grid>
-													<TextBlock Classes="rowNote"
-															   IsVisible="{Binding HasPlanNote}"
-															   Text="{Binding PlanNote}"
+													</StackPanel>
+													<ItemsControl Grid.Column="7"
+																  ItemsSource="{Binding TypeBadges}"
+																  ItemTemplate="{StaticResource SmallTypeBadge}"
+																  VerticalAlignment="Center"
+																  Margin="10,0,0,0">
+														<ItemsControl.ItemsPanel>
+															<ItemsPanelTemplate>
+																<StackPanel Orientation="Horizontal" Spacing="6" />
+															</ItemsPanelTemplate>
+														</ItemsControl.ItemsPanel>
+													</ItemsControl>
+												</Grid>
+											</Grid>
+										</DataTemplate>
+									</ListBox.ItemTemplate>
+								</ListBox>
+								<!-- The grid shows the same species as tiles, and creates tiles only for the rows in view. -->
+								<ListBox x:Name="SpeciesGrid"
+										 Classes="speciesGrid"
+										 IsVisible="{Binding ShowsSpeciesGrid}"
+										 ItemsSource="{Binding VisibleSpecies}"
+										 SelectedItem="{Binding SelectedSpecies}"
+										 automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesStates}">
+									<ListBox.ItemsPanel>
+										<ItemsPanelTemplate>
+											<local:VirtualizingTileGrid />
+										</ItemsPanelTemplate>
+									</ListBox.ItemsPanel>
+									<ListBox.ItemTemplate>
+										<DataTemplate x:DataType="local:SpeciesStateViewModel">
+											<!-- A tile with a cut top-right corner: the marker, the sprite at 2x, the number, and the name. -->
+											<Grid automation:AutomationProperties.Name="{Binding AccessibleName}">
+												<Grid Classes="tileShape"
+													  ColumnDefinitions="*,16"
+													  RowDefinitions="16,*">
+													<Border Grid.RowSpan="2"
+															Classes="tileFill"
+															CornerRadius="8,0,0,8" />
+													<Path Grid.Column="1"
+														  Classes="tileFill"
+														  Data="M0,0 L1,1 L0,1 Z"
+														  Stretch="Fill" />
+													<Border Grid.Row="1"
+															Grid.Column="1"
+															Classes="tileFill"
+															CornerRadius="0,0,8,0" />
+													<Border Grid.Row="1"
+															Grid.ColumnSpan="2"
+															Classes="tileSelection" />
+												</Grid>
+												<ContentControl Content="{Binding}"
+																ContentTemplate="{StaticResource SpeciesProgressMarker}"
+																HorizontalAlignment="Left"
+																VerticalAlignment="Top"
+																Margin="8" />
+												<StackPanel Classes="newTag tileNewTag"
+															IsVisible="{Binding IsNewlyCaught}">
+													<Viewbox Width="9"
+															 Height="9"
+															 Stretch="Fill">
+														<Path Data="M3,0 H4 V2 H5 V3 H7 V4 H5 V5 H4 V7 H3 V5 H2 V4 H0 V3 H2 V2 H3 Z" />
+													</Viewbox>
+													<TextBlock Text="{x:Static resources:UiText.NewBadge}" />
+												</StackPanel>
+												<StackPanel Classes="tileContent"
+															Classes.notSeen="{Binding IsNotSeen}">
+													<Panel Width="136"
+														   Height="112">
+														<Image Source="{Binding Sprite}"
+															   IsVisible="{Binding ShowsIdentity}"
+															   Classes.revealedUnseen="{Binding IsRevealedUnseen}"
+															   RenderOptions.BitmapInterpolationMode="None"
+															   Width="136"
+															   Height="112"
+															   Stretch="Uniform" />
+													</Panel>
+													<TextBlock Classes="tileNumber"
+															   Text="{Binding NumberText}" />
+													<TextBlock Classes="tileName"
+															   Text="{Binding DisplayName}"
 															   TextTrimming="CharacterEllipsis" />
 												</StackPanel>
-												<ItemsControl Grid.Column="7"
-															  ItemsSource="{Binding TypeBadges}"
-															  ItemTemplate="{StaticResource SmallTypeBadge}"
-															  VerticalAlignment="Center"
-															  Margin="10,0,0,0">
-													<ItemsControl.ItemsPanel>
-														<ItemsPanelTemplate>
-															<StackPanel Orientation="Horizontal" Spacing="6" />
-														</ItemsPanelTemplate>
-													</ItemsControl.ItemsPanel>
-												</ItemsControl>
 											</Grid>
-										</Grid>
-									</DataTemplate>
-								</ListBox.ItemTemplate>
-							</ListBox>
+										</DataTemplate>
+									</ListBox.ItemTemplate>
+								</ListBox>
+							</Panel>
 						</Panel>
 					</DockPanel>
 				</Border>

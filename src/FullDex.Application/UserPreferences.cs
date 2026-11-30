@@ -13,12 +13,14 @@ namespace FullDex.Application;
 /// <see langword="null"/> for none.
 /// </param>
 /// <param name="Theme">The color theme of the interface.</param>
+/// <param name="ShowSpeciesGrid">A value indicating whether the species show as a grid of tiles instead of a list.</param>
 public sealed record UserPreferences(
     bool ShowUnseenSpecies,
     bool ShowAllSpeciesData = false,
     IReadOnlyList<string>? RecentSaves = null,
     IReadOnlyDictionary<string, SaveGame>? SaveGames = null,
-    AppTheme Theme = AppTheme.System)
+    AppTheme Theme = AppTheme.System,
+    bool ShowSpeciesGrid = false)
 {
     /// <summary>
     /// Gets the preferences used on first launch, or when saved preferences can't be read.
@@ -36,7 +38,7 @@ public sealed record UserPreferences(
     public IReadOnlyDictionary<string, SaveGame> SaveGames { get; init; } = SaveGames ?? new Dictionary<string, SaveGame>();
 
     /// <summary>
-    /// Determines whether two sets of preferences have the same options and theme, the same recent saves in the same
+    /// Determines whether two sets of preferences have the same options, theme, and species view, the same recent saves in the same
     /// order, and the same chosen games.
     /// </summary>
     /// <param name="other">The preferences to compare with.</param>
@@ -46,6 +48,7 @@ public sealed record UserPreferences(
         && ShowUnseenSpecies == other.ShowUnseenSpecies
         && ShowAllSpeciesData == other.ShowAllSpeciesData
         && Theme == other.Theme
+        && ShowSpeciesGrid == other.ShowSpeciesGrid
         && RecentSaves.SequenceEqual(other.RecentSaves, StringComparer.Ordinal)
         && SaveGames.Count == other.SaveGames.Count
         && SaveGames.All(entry => other.SaveGames.TryGetValue(entry.Key, out var game) && game == entry.Value);
@@ -54,7 +57,7 @@ public sealed record UserPreferences(
     /// Gets a hash code that agrees with <see cref="Equals(UserPreferences?)"/>.
     /// </summary>
     /// <returns>The hash code.</returns>
-    public override int GetHashCode() => HashCode.Combine(ShowUnseenSpecies, ShowAllSpeciesData, Theme, RecentSaves.Count);
+    public override int GetHashCode() => HashCode.Combine(ShowUnseenSpecies, ShowAllSpeciesData, Theme, ShowSpeciesGrid, RecentSaves.Count);
 }
 
 /// <summary>

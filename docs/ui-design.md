@@ -55,20 +55,22 @@ Adapt for the desktop:
 
 Every part of the window works without a mouse. The keys extend the existing handling in `MainWindow` and don't go through an input-action layer, as [ADR 0002](adr/0002-desktop-only-until-a-port-is-planned.md) decides. On a Steam Deck, Steam Input can map the controls to these keys.
 
-- Tab moves through the top bar (the save button and the settings button), the list toolbar (the Pokédex view, the search box, the state buttons, the Filter button and the filter chips, the sort order, and the more actions button), the completion goals, the species list, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
+- Tab moves through the top bar (the save button and the settings button), the list toolbar (the Pokédex view, the search box, the state buttons, the Filter button and the filter chips, the sort order, the list and grid view switch, and the more actions button), the completion goals, the species list or grid, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
 - In the species list, Up and Down move through the species, and Left and Right switch the detail tab, so one hand can browse and compare.
+- In the grid, Up and Down move by a row, and Left and Right move to the previous or next tile, continuing on the row before or after, so they don't switch the detail tab. Down from a tile above the gap at the end of a short last row moves to the last tile. Home, End, Page Up, and Page Down work in both views.
+- Tab reaches the view switch's two buttons, and Space or Enter chooses the focused view. Switching keeps the selected species and scrolls it into view.
 - In the detail tab bar, Left and Right switch tabs. Ctrl+Tab and Ctrl+Shift+Tab switch tabs from anywhere, wrapping around at either end.
 - When the content of a tab has focus, Up, Down, Page Up, Page Down, Home, and End scroll it. Tab moves on to the evolution stages, which Enter or Space selects.
-- Enter moves forward: from the search box to the species list, and from the species list to the detail tabs. Escape moves back: in the search box it clears the text, and anywhere else, or in an empty search box, it returns to the species list.
+- Enter moves forward: from the search box to the species list or grid, and from there to the detail tabs. Escape moves back: in the search box it clears the text, and anywhere else, or in an empty search box, it returns to the species list or grid.
 - Ctrl+F (Cmd+F on macOS) focuses the search box, and the box shows the shortcut. Ctrl+O (Cmd+O) opens the file picker, as Open another save does.
 - Enter or Space on the save button opens its menu, and focus moves to the chosen game, or to the first recent save or Open another save when the save records its game. Tab moves through the menu, and Escape closes it and returns focus to the button.
 - Enter or Space on the settings button opens its menu, and focus moves to the chosen theme. Left and Right choose the theme, Tab moves to the two spoiler switches, Space turns a switch on or off, and Escape closes the menu.
 - Choosing a filter in the Filter menu adds its chip and opens the chip's drop-down. A chip's remove button returns focus to the Filter button, or to the search box when every filter is added.
-- The control with keyboard focus has a 2-pixel ring in the Focus token, 2 pixels outside the control, defined once in `PokedexTheme.axaml`. On a species row, the ring follows the row's slanted end. It appears only when focus moves with the keyboard. The search box shows focus with its own thicker border instead.
+- The control with keyboard focus has a 2-pixel ring in the Focus token, 2 pixels outside the control, defined once in `PokedexTheme.axaml`. On a species row, the ring follows the row's slanted end, and on a tile it follows the cut corner. It appears only when focus moves with the keyboard. The search box shows focus with its own thicker border instead.
 
 ## Preferences
 
-The theme and the "Show unseen Pokémon" and "Show all species data" options are saved as soon as they change and restored on the next launch. On first launch the theme is System, which follows the operating system's light or dark setting, and both options are off. A theme that isn't System, Light, or Dark, as in a file edited by hand, loads System. `MainWindow` applies the theme by setting the application's `RequestedThemeVariant`, so the window switches while it runs.
+The theme, the "Show unseen Pokémon" and "Show all species data" options, and the choice between the list and the grid are saved as soon as they change and restored on the next launch. On first launch the theme is System, which follows the operating system's light or dark setting, both options are off, and the species show as a list. A theme that isn't System, Light, or Dark, as in a file edited by hand, loads System. `MainWindow` applies the theme by setting the application's `RequestedThemeVariant`, so the window switches while it runs.
 
 `JsonUserPreferencesStore` in `src/FullDex.Infrastructure` stores the options in `preferences.json` under the `FullDex` folder of the local application data folder, next to the PokéAPI cache. Delete the file to reset the options. The desktop depends only on the `IUserPreferencesStore` port. The recent saves are stored in the same file. Add future options to `UserPreferences` and the same file. An option missing from an older file loads its default.
 
@@ -117,7 +119,7 @@ When a save opens that FullDex read in an earlier session, the caught and seen c
 
 ## List tools
 
-Above the species list, a toolbar holds, in this order: the Pokédex view drop-down (see [Regional Pokédex](#regional-pokédex)), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button, the filter chips, the Sort drop-down, and a **⋯** button for more actions. It wraps onto more rows when the list column is narrow. Below it, the Goal drop-down and its Place drop-down stay on a row of their own until the Planner screen takes them over.
+Above the species list, a toolbar holds, in this order: the Pokédex view drop-down (see [Regional Pokédex](#regional-pokédex)), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button, the filter chips, the Sort drop-down, the list and grid view switch (see [Grid view](#grid-view)), and a **⋯** button for more actions. It wraps onto more rows when the list column is narrow. Below it, the Goal drop-down and its Place drop-down stay on a row of their own until the Planner screen takes them over.
 
 + Filter opens a menu of the filters the save has and that aren't added yet. Choosing one adds a chip with the filter's drop-down, which opens at once, followed by a button that removes the chip and stops filtering by it. The button hides when every filter the save has is added. A new save removes the chips; a reload and choosing the save's game keep them. The filters are:
 
@@ -130,6 +132,12 @@ Above the species list, a toolbar holds, in this order: the Pokédex view drop-d
 The filters combine with the search and the state filter. Selecting an evolution stage that the filters hide clears them, as it clears the search. A new save resets them, and a reload keeps them. Choosing the save's game rebuilds the species index and keeps the chosen move and ability.
 
 The move list comes from the learnsets in PKHeX.Core, so its names match the Moves tab. The ability names come from the PKHeX.Core text in the app's language, not from PokéAPI as in the Info tab, so that the list appears at once without a request for each of a game's 160 to 230 abilities. The PKHeX.Core text uses the games' short names, so a few names can differ from the Info tab's: in Spanish, Static is "Elec. Estática" in the filter. `SpeciesGameIndex` reads the moves and abilities of every species with its locations.
+
+### Grid view
+
+The view switch shows the species as a list of rows or as a grid of tiles. Both views list the same species in the same order, follow the search, filters, sort order, and goal, and share the selected species. Each tile has a cut top-right corner and shows the marker in the top-left corner, the sprite at 2×, the number, and the name, with the "NEW" tag in the top-right corner. Tiles don't show type badges or the goals' second line, so a goal's note for a species shows in the list only. A species not seen shows `?????` and leaves the sprite's space empty, as its row does. The selected tile is black with an accent bar at the bottom and the raised shadow.
+
+The columns are at least 148 pixels wide and share the list column's width, so the 760-pixel minimum window shows one or two. `VirtualizingTileGrid` in `src/FullDex.Desktop` lays out the tiles and creates them only for the rows in view and one row on either side, like the list's virtualizing panel, and keeps the focused tile when it scrolls out of view so Tab returns to it.
 
 ### Ready to evolve
 
@@ -449,7 +457,7 @@ Until the redesign's other items replace the current layout, a few tokens serve 
 | On gold | `#FFFFFF` | `#1B1C20` | Text on gold, such as the gain badges. |
 | Map few, Map many | `#EDB0B3`, `#8C141B` | `#73343A`, `#FF8F95` | Map places with one, and with five or more, species. |
 
-The raised shadow, `PokedexRaisedShadow`, is a theme resource too, stronger in the dark theme. The detail card and the error banner use it.
+The raised shadow, `PokedexRaisedShadow`, is a theme resource too, stronger in the dark theme. The detail card and the error banner use it. `PokedexRaisedEffect` is the same shadow as a `DropShadowEffect`, for the selected grid tile, whose cut corner a `BoxShadow` can't follow.
 
 The type badges, the stat bar colors, and the caught marker's pixel Poké Ball are the same in both themes. The architecture tests check that the light and dark themes define the same tokens and that `MainWindow.axaml` and the theme's styles use colors only through `DynamicResource`.
 
@@ -472,7 +480,7 @@ Type badges keep one color per type with white text, darkened so it meets 4.5:1:
 - **List** on the right, with a toolbar on top: the Pokédex view drop-down (for example National or Kanto), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button that adds type, generation, move, and ability filters as removable chips, the Sort drop-down after the chips, the list and grid view switch, and a **⋯** menu with **Export missing species…**. See [List tools](#list-tools).
 - **Rows** keep the angled shape: sprite, marker, number, name, and the type badges of species whose data is shown. Species not seen are dimmed. The selected row is black, with its sprite, marker, and number on an accent block that ends in a slant, and no shadow.
 - **Markers:** a pixel Poké Ball for caught, a filled dot for seen, and a ring for not seen, so they differ by shape, not only by color.
-- **Grid view:** tiles with a cut corner, the sprite at 2×, the number, and the name, with the marker in the top-left corner. The selected tile is black with an accent bar at the bottom.
+- **Grid view:** tiles with a cut corner, the sprite at 2×, the number, and the name, with the marker in the top-left corner. The selected tile is black with an accent bar at the bottom. See [Grid view](#grid-view) for what's built.
 - **"NEW"** is gold text with a pixel star after the name, not a badge, so it can't be mistaken for a type. It keeps its current meaning: caught since the save was opened.
 - Species not seen stay hidden as `?????` with no sprite. Silhouettes were tried and left out, because the list looks cleaner without them.
 - A status line at the bottom of the list replaces the bottom bar, for example "Reloaded the save after it changed · 2 newly caught", with "Watching the save for changes" on the right.
@@ -504,7 +512,7 @@ At widths up to 1,000 pixels, the top bar hides the "caught" and "seen" labels, 
 
 ### Keyboard
 
-The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the control, and follows the slant of slanted controls. The rows, tiles, evolution stages, goals, places, and menu items can all take focus. The grid view needs Up, Down, Left, and Right, and the navigation needs shortcuts, such as Ctrl+1 for the Pokédex and Ctrl+2 for the Planner; record both in [Keyboard navigation](#keyboard-navigation) when they're built.
+The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the control, and follows the slant of slanted controls. The rows, tiles, evolution stages, goals, places, and menu items can all take focus. The grid view's arrow keys are recorded in [Keyboard navigation](#keyboard-navigation). The navigation needs shortcuts, such as Ctrl+1 for the Pokédex and Ctrl+2 for the Planner; record them there when they're built.
 
 ### Rendering in Avalonia
 
@@ -519,7 +527,7 @@ The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the con
 - A flyout's content sits in the logical tree under the button that opens it, so a descendant style such as `Border.bar TextBlock` reaches the text of the top bar's menus too. Put menu styles, such as `FlyoutPresenter.menu TextBlock`, later in the theme than the bar's styles, so they win.
 - A menu's `TextBlock` style also overrides the color that a list item passes to its label through its content presenter. Give the labels of segmented buttons their own `TextBlock` color rules, including one for the selected button, as `ListBox.segmented ListBoxItem:selected TextBlock` does.
 - In Avalonia 11.3, `WrapPanel` has `ItemsAlignment="End"`, which right-aligns each wrapped row, as the top bar's groups are, and `ItemSpacing` and `LineSpacing`, which space the items without a margin on each one.
-- A theme value that isn't a brush, such as a shadow, can be a token too: `PokedexRaisedShadow` is a `BoxShadows` resource in both theme dictionaries, applied with `{DynamicResource PokedexRaisedShadow}`. The token test counts it like a brush, so define it in both the `Light` and the `Dark` dictionary.
+- A theme value that isn't a brush, such as a shadow, can be a token too: `PokedexRaisedShadow` is a `BoxShadows` resource in both theme dictionaries, applied with `{DynamicResource PokedexRaisedShadow}`, and `PokedexRaisedEffect` is a `DropShadowEffect`. The token test counts them like brushes, so define them in both the `Light` and the `Dark` dictionary.
 - Pixel icons and markers are `Path` shapes drawn on a small grid, one unit per pixel, in a `Canvas` of the grid's size inside a `Viewbox` with `Stretch="Fill"` and a size that's a whole multiple of the grid, such as 20 × 20 for a 10-pixel grid. The whole-number scale keeps their edges square.
 - Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml). The detail column needs about 400 pixels of height, more than a 520-pixel window leaves once the top bar takes its share, so the content area clips instead of painting over the top bar until the small-window layout moves the sprite into the card. Anything that makes the top bar taller leaves less room for it, so check the window at its 760 × 520 minimum after changing it.
 - Presentation state: `MainWindowViewModel`, `SpeciesStateViewModel`, and `SpeciesInfoViewModel` in `src/FullDex.Desktop`.

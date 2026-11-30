@@ -827,6 +827,12 @@ public static class UiText
     /// <summary>Gets the accessible name of the list toolbar's more actions button.</summary>
     public static string MoreActions => Get(nameof(MoreActions));
 
+    /// <summary>Gets the accessible name of the view switch's list button.</summary>
+    public static string ListView => Get(nameof(ListView));
+
+    /// <summary>Gets the accessible name of the view switch's grid button.</summary>
+    public static string GridView => Get(nameof(GridView));
+
     /// <summary>Gets the explanation below the Export missing species menu item.</summary>
     public static string ExportMissingHint => Get(nameof(ExportMissingHint));
 

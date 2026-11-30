@@ -408,6 +408,8 @@
   <data name="RemoveMoveFilter" xml:space="preserve"><value>Quitar el filtro de movimiento</value></data>
   <data name="RemoveAbilityFilter" xml:space="preserve"><value>Quitar el filtro de habilidad</value></data>
   <data name="MoreActions" xml:space="preserve"><value>Más acciones</value></data>
+  <data name="ListView" xml:space="preserve"><value>Vista de lista</value></data>
+  <data name="GridView" xml:space="preserve"><value>Vista de cuadrícula</value></data>
   <data name="ExportMissingHint" xml:space="preserve"><value>Las especies de esta vista que no has capturado, como CSV o texto</value></data>
   <data name="WatchingSave" xml:space="preserve"><value>Vigilando los cambios de la partida</value></data>
 </root>
