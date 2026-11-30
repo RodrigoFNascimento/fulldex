@@ -21,17 +21,13 @@ internal sealed class MainWindowViewModel : ObservableObject
     private readonly Dictionary<(int SpeciesId, GameFamily? Game, string Language), SpeciesDetails> loadedDetails = [];
     private SpeciesLearnset? selectedSpeciesLearnset;
     private CancellationTokenSource? speciesInfoCancellation;
-    private GameFamily? saveFamily;
-    private SaveFileReadResult? loadedSave;
+    private LoadedSave? loadedSave;
     private readonly ISaveHistoryStore? saveHistoryStore;
-    private PokedexProgress? lastSessionProgress;
-    private SaveIdentity? lastSessionIdentity;
     private string seenChangeText = string.Empty;
     private string caughtChangeText = string.Empty;
     private SpeciesListOption<AppTheme> selectedTheme;
     private bool showsSpeciesGrid;
     private string changeSinceLastSession = string.Empty;
-    private SaveGame? saveSingleGame;
     private Dictionary<string, SaveGame> chosenGames;
     private IReadOnlyList<SpeciesListOption<SaveGame?>> gameChoices = [];
     private SpeciesListOption<SaveGame?>? selectedGameChoice;
@@ -1473,10 +1469,8 @@ internal sealed class MainWindowViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(result);
 
         var progress = result.Progress;
-        loadedSave = result;
-        RecordSessionProgress(result);
-        saveFamily = result.Family;
-        UpdateGameChoices(result);
+        loadedSave = LoadedSave.Open(result, chosenGames, saveHistoryStore, loadedSave);
+        UpdateGameChoices(loadedSave);
         SetDiagnosticSummary(string.Empty);
         HasProgress = true;
         UpdateSaveButton(result);
@@ -1587,19 +1581,13 @@ internal sealed class MainWindowViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(result);
 
-        if (loadedSave is not { } previous
-            || previous.Kind != result.Kind
-            || previous.Family != result.Family
-            || previous.Game != result.Game
-            || previous.Progress.TotalSpecies != result.Progress.TotalSpecies
-            || previous.Identity != result.Identity)
+        if (loadedSave is not { } save || !save.IsSameSave(result))
         {
             ShowProgress(result);
             return 0;
         }
 
-        loadedSave = result;
-        RecordSessionProgress(result);
+        save.Reload(result);
         SetDiagnosticSummary(string.Empty);
         var progress = result.Progress;
         var newlyCaught = 0;
@@ -1673,29 +1661,9 @@ internal sealed class MainWindowViewModel : ObservableObject
                 ? SpeciesProgressState.Seen
                 : SpeciesProgressState.NotSeen;
 
-    private void RecordSessionProgress(SaveFileReadResult result)
-    {
-        if (result.Identity is not { } identity || saveHistoryStore is null)
-        {
-            lastSessionIdentity = null;
-            lastSessionProgress = null;
-            return;
-        }
-
-        // The baseline is the progress recorded by an earlier session, so it's loaded once per save in each session,
-        // while every read records the latest progress for the next session.
-        if (identity != lastSessionIdentity)
-        {
-            lastSessionIdentity = identity;
-            lastSessionProgress = saveHistoryStore.Load(identity);
-        }
-
-        saveHistoryStore.Save(identity, result.Progress);
-    }
-
     private void UpdateSessionChanges()
     {
-        if (lastSessionProgress is not { } baseline)
+        if (loadedSave is not { LastSessionProgress: not null } save)
         {
             SeenChangeText = string.Empty;
             CaughtChangeText = string.Empty;
@@ -1704,8 +1672,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         var culture = CultureInfo.CurrentCulture;
-        var seen = viewSpecies.Count(row => !row.IsNotSeen && !baseline.SeenSpecies.Contains(row.SpeciesId));
-        var caught = viewSpecies.Count(row => row.IsCaught && !baseline.CaughtSpecies.Contains(row.SpeciesId));
+        var (seen, caught) = save.CountChangesSinceLastSession(viewSpecies.Select(row => row.SpeciesId));
         SeenChangeText = seen > 0 ? string.Format(culture, UiText.ChangeCountFormat, seen) : string.Empty;
         CaughtChangeText = caught > 0 ? string.Format(culture, UiText.ChangeCountFormat, caught) : string.Empty;
         var parts = new List<string>(2);
@@ -1796,7 +1763,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         (int SpeciesId, GameFamily? Game, string Language) key =
-            (row.SpeciesId, saveFamily, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+            (row.SpeciesId, loadedSave?.Family, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
         if (loadedDetails.TryGetValue(key, out var loaded))
         {
             SelectedSpeciesInfo = SpeciesInfoViewModel.FromDetails(loaded, culture);
@@ -1864,17 +1831,17 @@ internal sealed class MainWindowViewModel : ObservableObject
             && SpeciesMovesViewModel.HasMoves(learnset)
                 ? learnset
                 : null;
-        selectedSpeciesArea = source?.Provider.GetLocations(source.Value.SpeciesId, source.Value.Game, language, saveSingleGame) is { } locations
+        selectedSpeciesArea = source?.Provider.GetLocations(source.Value.SpeciesId, source.Value.Game, language, loadedSave?.Game) is { } locations
             ? new SpeciesAreaSource(
                 source.Value.SpeciesId,
                 source.Value.Game,
-                saveSingleGame,
+                loadedSave?.Game,
                 locations,
                 source.Value.Provider.GetRegionMap(source.Value.Game),
                 source.Value.Provider.GetRegionalForm(source.Value.SpeciesId, source.Value.Game))
             : null;
         SelectedSpeciesEvolution = SelectedSpecies is { } selected
-            && source?.Provider.GetEvolutionChain(source.Value.SpeciesId, source.Value.Game, language, saveSingleGame) is { } chain
+            && source?.Provider.GetEvolutionChain(source.Value.SpeciesId, source.Value.Game, language, loadedSave?.Game) is { } chain
                 ? SpeciesEvolutionViewModel.FromChain(
                     chain,
                     selected.SpeciesId,
@@ -1942,7 +1909,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private async Task ShowMovesAsync()
     {
         var learnset = IsMovesTabSelected ? selectedSpeciesLearnset : null;
-        if (!await MovesTab.ShowAsync(learnset, saveFamily))
+        if (!await MovesTab.ShowAsync(learnset, loadedSave?.Family))
         {
             StatusMessage = UiText.MoveDataUnavailable;
         }
@@ -1957,7 +1924,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         species.FirstOrDefault(row => row.SpeciesId == speciesId)?.ProgressState ?? SpeciesProgressState.NotSeen;
 
     private SpeciesGameDataSource? GetSelectedGameDataSource() =>
-        SelectedSpecies is { } row && ShowsSpeciesData(row) && saveFamily is { } game && gameDataProvider is not null
+        SelectedSpecies is { } row && ShowsSpeciesData(row) && loadedSave?.Family is { } game && gameDataProvider is not null
             ? new SpeciesGameDataSource(gameDataProvider, row.SpeciesId, game)
             : null;
 
@@ -2006,7 +1973,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private void ResetListTools(PokedexProgress progress, SaveFileReadResult result)
     {
-        rewards = result.Family is { } family ? PokedexRewards.For(family, saveSingleGame) : [];
+        rewards = result.Family is { } family ? PokedexRewards.For(family, loadedSave?.Game) : [];
         TypeFilters = result.Family is { } typeFamily && gameDataProvider is not null
             ? [new(null, UiText.AllTypes), .. TypeChart.ForGame(typeFamily).Types.Select(type => new SpeciesListOption<PokemonType?>(type, UiText.Get($"Type{type}")))]
             : [new(null, UiText.AllTypes)];
@@ -2057,7 +2024,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         gameIndexCancellation?.Cancel();
         gameIndexCancellation?.Dispose();
         gameIndexCancellation = null;
-        if (saveFamily is not { } game || gameDataProvider is not { } provider)
+        if (loadedSave?.Family is not { } game || gameDataProvider is not { } provider)
         {
             GameIndex = Task.FromResult<SpeciesGameIndex?>(null);
             return;
@@ -2067,7 +2034,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         var token = gameIndexCancellation.Token;
         var speciesIds = Species.Select(row => row.SpeciesId).ToArray();
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        var saveGame = saveSingleGame;
+        var saveGame = loadedSave?.Game;
         GameIndex = Task.Run<SpeciesGameIndex?>(
             () => SpeciesGameIndex.Build(provider, speciesIds, game, language, saveGame, token),
             token);
@@ -2112,9 +2079,9 @@ internal sealed class MainWindowViewModel : ObservableObject
     private static IReadOnlyList<SpeciesListOption<int?>> CreateNameFilters(string allLabel, IReadOnlyList<GameObjectName> names, StringComparer comparer) =>
         [new(null, allLabel), .. names.OrderBy(name => name.Name, comparer).Select(name => new SpeciesListOption<int?>(name.Id, name.Name))];
 
-    private void UpdateGameChoices(SaveFileReadResult result)
+    private void UpdateGameChoices(LoadedSave save)
     {
-        var games = result.Game is null && result.Family is { } family ? family.GetUnrecordedGames() : [];
+        var games = save.GameChoices;
         var choices = games.Count == 2
             ? new List<SpeciesListOption<SaveGame?>>
             {
@@ -2127,21 +2094,18 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         GameChoices = choices;
-        var chosen = result.Identity is { } identity && chosenGames.TryGetValue(identity.Key, out var game) ? game : (SaveGame?)null;
-        selectedGameChoice = choices.FirstOrDefault(choice => choice.Value == chosen) ?? choices.FirstOrDefault();
+        selectedGameChoice = choices.FirstOrDefault(choice => choice.Value == save.ChosenGame) ?? choices.FirstOrDefault();
         OnPropertyChanged(nameof(SelectedGameChoice));
-        saveSingleGame = result.Game ?? selectedGameChoice?.Value;
     }
 
     private void ApplyGameChoice(SaveGame? game)
     {
-        if (loadedSave is not { } save || save.Game is not null || saveSingleGame == game)
+        if (loadedSave is not { } save || !save.ChooseGame(game))
         {
             return;
         }
 
-        saveSingleGame = game;
-        if (save.Identity is { } identity)
+        if (save.Result.Identity is { } identity)
         {
             if (game is { } chosen)
             {
@@ -2155,8 +2119,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             SavePreferences();
         }
 
-        rewards = save.Family is { } family ? PokedexRewards.For(family, saveSingleGame) : [];
-        UpdateSaveButton(save);
+        rewards = save.Family is { } family ? PokedexRewards.For(family, save.Game) : [];
+        UpdateSaveButton(save.Result);
         FindReadyEvolutions();
         BuildGameIndex();
         UpdateSummaries();
@@ -2167,7 +2131,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private void UpdateSaveButton(SaveFileReadResult save)
     {
         var culture = CultureInfo.CurrentCulture;
-        var game = GameDisplayNames.Describe(save.Kind, save.Family, saveSingleGame, culture);
+        var game = GameDisplayNames.Describe(save.Kind, save.Family, loadedSave?.Game, culture);
         SaveTitle = save.Identity is { TrainerName.Length: > 0 } named ? named.TrainerName : UiText.UnnamedSave;
         SaveDetail = save.Identity is { } identity
             ? string.Format(culture, UiText.SaveDetailFormat, game, FormatTrainerId(identity, culture))
@@ -2190,7 +2154,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private void FindReadyEvolutions()
     {
-        if (saveFamily is not { } game || gameDataProvider is not { } provider)
+        if (loadedSave is not { Family: { } game } save || gameDataProvider is not { } provider)
         {
             readyEvolutions = new Dictionary<int, ReadyEvolution>();
             return;
@@ -2201,7 +2165,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         readyEvolutions = ReadyEvolutions.Find(
             states.Keys,
             speciesId => states.GetValueOrDefault(speciesId, SpeciesProgressState.NotSeen),
-            speciesId => provider.GetEvolutionChain(speciesId, game, language, saveSingleGame));
+            speciesId => provider.GetEvolutionChain(speciesId, game, language, save.Game));
     }
 
     // The goals are built in the order the Planner lists them. A new save starts on Ready to evolve, which needs no
@@ -2227,7 +2191,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             }
         }
 
-        if (saveFamily is not null && gameDataProvider is not null)
+        if (loadedSave?.Family is not null && gameDataProvider is not null)
         {
             var ready = viewSpecies.Count(row => readyEvolutions.ContainsKey(row.SpeciesId));
             options.Add(CreateCountGoal(SpeciesGoal.ReadyToEvolve, UiText.GoalReadyToEvolve, UiText.GoalReadyToEvolveFormat, ready, culture));
@@ -2245,7 +2209,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             var viewIds = viewSpecies.Select(row => row.SpeciesId).ToArray();
             foreach (var reward in rewards.Where(reward => reward.Pokedex == viewPokedex))
             {
-                var progress = reward.Measure(viewIds, save.Progress);
+                var progress = reward.Measure(viewIds, save.Result.Progress);
                 needs[reward] = progress.StillNeeded.ToHashSet();
                 options.Add(CreateRewardGoal(reward, progress, culture));
             }
@@ -2360,7 +2324,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private RegionMap? GetPlannerRegionMap()
     {
-        if (saveFamily is not { } game || gameDataProvider is null)
+        if (loadedSave?.Family is not { } game || gameDataProvider is null)
         {
             return null;
         }
