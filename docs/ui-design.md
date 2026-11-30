@@ -554,6 +554,8 @@ The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the con
 - Keep the species list and the grid virtualized. Avalonia 11.3 has no virtualizing grid or wrap panel, so the grid subclasses `VirtualizingPanel`. A new container goes through the item container generator in this order: `CreateContainer`, `PrepareItemContainer`, `AddInternalChild`, then `ItemContainerPrepared`. Keep the container that is the list's `KeyboardNavigation.GetTabOnceActiveElement` when it scrolls out of view, or Tab loses its place in the list.
 - A style can set `Grid.Row`, `Grid.Column`, and their spans, so one grid can switch layouts by class, as the Planner's `Window.compact` and `fullWidth` styles do. A value set in the markup wins over the style, so leave those properties out of the markup of an element that a style moves.
 - Several list boxes can bind `SelectedItem` to one property, as the Planner's goal groups do. The lists that don't hold the chosen item send `null` back, so the property's setter must ignore `null`.
+- A `Button` has no `BoxShadow` property. Set the shadow on its template's content presenter, `/template/ ContentPresenter#PART_ContentPresenter`, as `Button.primary` does.
+- A drag that moves from one control to another raises DragLeave on the first and DragEnter, not DragOver, on the next. An overlay shown while a file is dragged, like `DropOverlay`, must be shown on DragEnter as well as DragOver, or it flickers, and must set `IsHitTestVisible="False"`, so the drag keeps reaching the window below it.
 
 ## Where things live
 
