@@ -389,12 +389,14 @@
 						<Button x:Name="SettingsButton"
 								Classes="shellButton settings barGroup"
 								automation:AutomationProperties.Name="{x:Static resources:UiText.SettingsMenu}">
-							<!-- A pixel icon of three sliders, drawn with straight lines on a 16-pixel grid. -->
+							<!-- A pixel icon of three sliders, drawn on the mockup's 10-by-11 grid at 1.8 pixels a cell:
+								 each line is one cell thick and nine long, with a knob one cell wide and three tall.
+								 F1 fills with the nonzero rule, so a knob that overlaps its line stays solid instead of leaving a hole. -->
 							<Path Classes="shellIcon"
-								  Width="16"
-								  Height="16"
+								  Width="18"
+								  Height="19.8"
 								  VerticalAlignment="Center"
-								  Data="M0,2 H16 V4 H0 Z M10,0 H13 V6 H10 Z M0,7 H16 V9 H0 Z M3,5 H6 V11 H3 Z M0,12 H16 V14 H0 Z M8,10 H11 V16 H8 Z" />
+								  Data="F1 M0,1.8 H16.2 V3.6 H0 Z M3.6,0 H5.4 V5.4 H3.6 Z M0,9 H16.2 V10.8 H0 Z M10.8,7.2 H12.6 V12.6 H10.8 Z M0,16.2 H16.2 V18 H0 Z M5.4,14.4 H7.2 V19.8 H5.4 Z" />
 							<Button.Flyout>
 								<Flyout Placement="BottomEdgeAlignedRight"
 										FlyoutPresenterClasses="menu"
