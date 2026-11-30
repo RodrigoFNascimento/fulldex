@@ -33,7 +33,7 @@ public sealed class EmulatorSaveLocatorTests : IDisposable
         var locator = new EmulatorSaveLocator([new EmulatorSaveFolder("RetroArch", saves)]);
 
         // Act
-        var candidates = locator.FindCandidates();
+        var candidates = locator.FindCandidates(TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal([black, emerald], candidates.Select(candidate => candidate.Path).Order());
@@ -52,7 +52,7 @@ public sealed class EmulatorSaveLocatorTests : IDisposable
         var locator = new EmulatorSaveLocator([new EmulatorSaveFolder("Citra", sdmc)]);
 
         // Act
-        var candidate = Assert.Single(locator.FindCandidates());
+        var candidate = Assert.Single(locator.FindCandidates(TestContext.Current.CancellationToken));
 
         // Assert
         Assert.Equal(main, candidate.Path);
@@ -76,7 +76,7 @@ public sealed class EmulatorSaveLocatorTests : IDisposable
         ]);
 
         // Act
-        var candidates = locator.FindCandidates();
+        var candidates = locator.FindCandidates(TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal([newer, older], candidates.Select(candidate => candidate.Path));

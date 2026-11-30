@@ -127,7 +127,7 @@ public sealed class CatchableNowViewTests
         // Assert
         Assert.Empty(viewModel.PlannerSpecies);
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenDataFormat, 251), viewModel.PlannerHiddenNote);
-        await chances.DidNotReceiveWithAnyArgs().GetChancesAsync(default, default, default, default, default);
+        await chances.DidNotReceiveWithAnyArgs().GetChancesAsync(default, default, default, default, TestContext.Current.CancellationToken);
     }
 
     /// <summary>Verifies that the goal offers its places with counts, maps them, and lists the species of the chosen one.</summary>
