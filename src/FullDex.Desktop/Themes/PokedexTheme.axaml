@@ -1072,10 +1072,12 @@
 	</Style>
 
 	<!-- The detail tabs are underlined: the open tab has a slanted accent marker below its name. -->
+	<!-- Tabs that don't fit the panel, as in a small window or a longer language, scroll sideways instead of being cut off. -->
 	<Style Selector="ListBox.detailTabs">
 		<Setter Property="Background" Value="Transparent" />
 		<Setter Property="Padding" Value="0" />
 		<Setter Property="Margin" Value="14,12,14,0" />
+		<Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
 	</Style>
 	<Style Selector="ListBox.detailTabs ListBoxItem">
 		<Setter Property="Padding" Value="0" />
@@ -1462,6 +1464,61 @@
 	     button's second line, so the navigation and the readout share one row. -->
 	<Style Selector="Window.compact TextBlock.countName, Window.compact local|SegmentedBar.progressBar, Window.compact Button.shellButton TextBlock.saveDetail">
 		<Setter Property="IsVisible" Value="False" />
+	</Style>
+
+	<!-- The Pokédex screen's detail panel shares the width with the list, and narrows to 310 pixels in a small window. -->
+	<Style Selector="Border.detailPanel">
+		<Setter Property="Grid.Column" Value="1" />
+	</Style>
+	<Style Selector="Border.speciesPanel">
+		<Setter Property="Grid.Column" Value="2" />
+	</Style>
+	<Style Selector="Window.compact Border.detailPanel">
+		<Setter Property="Grid.Column" Value="0" />
+		<Setter Property="Width" Value="310" />
+	</Style>
+	<Style Selector="Window.compact Border.speciesPanel">
+		<Setter Property="Grid.Column" Value="1" />
+		<Setter Property="Grid.ColumnSpan" Value="2" />
+	</Style>
+
+	<!-- In a small window, the state buttons become a drop-down, and the Pokédex rows leave out their type badges. -->
+	<Style Selector="ComboBox.stateFilterPicker">
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
+	<Style Selector="Window.compact ComboBox.stateFilterPicker">
+		<Setter Property="IsVisible" Value="True" />
+	</Style>
+	<Style Selector="Window.compact ListBox.stateFilters, Window.compact ListBox.species:not(.planner) ItemsControl.rowTypes">
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
+	<!-- The narrower search box and drop-downs keep the Pokédex view, the search box, and the state drop-down on the
+	     toolbar's first row, and the filters, the sort order, and the view switch on the second, at the 760-pixel minimum. -->
+	<Style Selector="Window.compact TextBox.search">
+		<Setter Property="Width" Value="164" />
+	</Style>
+	<Style Selector="Window.compact ComboBox.listTool">
+		<Setter Property="MinWidth" Value="100" />
+	</Style>
+	<Style Selector="Window.compact ListBox.detailTabs ListBoxItem TextBlock">
+		<Setter Property="Margin" Value="8,7,8,9" />
+	</Style>
+
+	<!-- In a short window, the sprite moves into the card at 2x, and the card's name gets smaller to leave it room. -->
+	<Style Selector="Panel.cardSprite">
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
+	<Style Selector="Window.short Panel.cardSprite">
+		<Setter Property="IsVisible" Value="True" />
+	</Style>
+	<Style Selector="Window.short Panel.spriteStage">
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
+	<Style Selector="Window.short Border.detailCard">
+		<Setter Property="Padding" Value="18,14" />
+	</Style>
+	<Style Selector="Window.short Border.detailCard TextBlock.cardName">
+		<Setter Property="FontSize" Value="22" />
 	</Style>
 	<Style Selector="ListBox.species.planner">
 		<Setter Property="Padding" Value="6,0,6,14" />

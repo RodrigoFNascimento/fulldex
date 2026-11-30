@@ -567,11 +567,12 @@
 				<!-- The screens sit inside the red shell, with shell-colored gaps around and between them. -->
 				<Panel IsVisible="{Binding HasProgress}"
 					   Margin="10,4,10,10">
+					<!-- The detail panel takes the second column, or the first at a fixed width in a small window, so the
+					     theme moves the panels by class and leaves their columns out of the markup. -->
 					<Grid IsVisible="{Binding ShowsPokedex}"
-						  ColumnDefinitions="5*,7*">
+						  ColumnDefinitions="Auto,5*,7*">
 						<!-- The species list comes before the detail panel so that Tab reaches it right after the search bar. -->
-						<Border Grid.Column="1"
-								Classes="screen">
+						<Border Classes="screen speciesPanel">
 							<DockPanel>
 								<!-- The status line replaces the bottom bar. It's docked first so the list fills the space above it. -->
 								<Border DockPanel.Dock="Bottom"
@@ -623,7 +624,7 @@
 											</Border>
 										</TextBox.InnerRightContent>
 									</TextBox>
-									<ListBox Classes="segmented"
+									<ListBox Classes="segmented stateFilters"
 											 ItemsSource="{Binding StateFilters}"
 											 SelectedItem="{Binding SelectedStateFilter}"
 											 automation:AutomationProperties.Name="{x:Static resources:UiText.StateFilter}">
@@ -638,6 +639,17 @@
 											</DataTemplate>
 										</ListBox.ItemTemplate>
 									</ListBox>
+									<!-- In a small window, the state buttons become this drop-down. -->
+									<ComboBox Classes="listTool stateFilterPicker"
+											  ItemsSource="{Binding StateFilters}"
+											  SelectedItem="{Binding SelectedStateFilter}"
+											  automation:AutomationProperties.Name="{x:Static resources:UiText.StateFilter}">
+										<ComboBox.ItemTemplate>
+											<DataTemplate x:DataType="local:SpeciesStateFilterOption">
+												<TextBlock Text="{Binding Label}" />
+											</DataTemplate>
+										</ComboBox.ItemTemplate>
+									</ComboBox>
 									<!-- Filter adds a chip for each filter, whose drop-down chooses the value. -->
 									<Button x:Name="AddFilterButton"
 											Classes="addFilter"
@@ -904,18 +916,20 @@
 							</DockPanel>
 						</Border>
 
-						<Border Grid.Column="0"
-								Classes="screen"
+						<Border Classes="screen detailPanel"
 								Margin="0,0,10,0">
-							<Grid>
+							<!-- MainWindow keeps the first row between 64 and 150 pixels for the sprite, or narrows it to a gap above the card
+							     in a short window. -->
+							<Grid x:Name="DetailGrid">
 								<Grid.RowDefinitions>
-									<RowDefinition Height="*" MinHeight="64" MaxHeight="150" />
+									<RowDefinition Height="*" />
 									<RowDefinition Height="Auto" />
 									<RowDefinition Height="Auto" />
 									<RowDefinition Height="*" MinHeight="84" />
 								</Grid.RowDefinitions>
 								<!-- The sprite overlaps the top edge of the card, at the largest whole-number scale up to 3x that fits. -->
 								<Panel Grid.Row="0"
+									   Classes="spriteStage"
 									   ZIndex="1">
 									<local:PixelSprite Source="{Binding SelectedSpecies.Sprite, FallbackValue={x:Null}}"
 													   IsVisible="{Binding SelectedSpecies.ShowsIdentity, FallbackValue=False}"
@@ -940,20 +954,47 @@
 								</Panel>
 								<Border Grid.Row="1"
 										Classes="detailCard">
-									<StackPanel>
-										<Grid ColumnDefinitions="*,Auto">
-											<TextBlock Classes="cardNumber"
-													   Text="{Binding SelectedSpecies.DetailNumberText, FallbackValue={x:Null}}" />
-											<ContentControl Grid.Column="1"
-															Content="{Binding SelectedSpecies}"
-															ContentTemplate="{StaticResource SpeciesProgressMarker}"
-															VerticalAlignment="Center" />
-										</Grid>
-										<TextBlock Classes="cardName"
-												   Text="{Binding SelectedSpecies.DisplayName, FallbackValue={x:Null}}" />
-										<TextBlock Classes="cardCategory"
-												   Text="{Binding SelectedSpeciesInfo.Category}" />
-										<ItemsControl ItemsSource="{Binding SelectedSpeciesInfo.Types}"
+									<Grid ColumnDefinitions="Auto,*"
+										  RowDefinitions="Auto,Auto,Auto">
+										<!-- In a short window, the sprite moves into the card at 2x, beside the number, name, and category.
+										     The sprites have empty space around the Pokémon, so the negative margin keeps the card short. -->
+										<Panel Classes="cardSprite"
+											   Width="136"
+											   Height="112"
+											   Margin="-12,-14,4,-14"
+											   VerticalAlignment="Center">
+											<Image Source="{Binding SelectedSpecies.Sprite, FallbackValue={x:Null}}"
+												   IsVisible="{Binding SelectedSpecies.ShowsIdentity, FallbackValue=False}"
+												   Classes.revealedUnseen="{Binding SelectedSpecies.IsRevealedUnseen, FallbackValue=False}"
+												   RenderOptions.BitmapInterpolationMode="None"
+												   Stretch="Uniform"
+												   automation:AutomationProperties.Name="{Binding SelectedSpecies.AccessibleName, FallbackValue={x:Null}}" />
+											<Viewbox Width="40"
+													 Height="40"
+													 Stretch="Fill"
+													 IsVisible="{Binding !SelectedSpecies.ShowsIdentity, FallbackValue=False}">
+												<Path Classes="unknownSprite"
+													  Data="M2,0 H6 V1 H7 V3 H6 V4 H5 V6 H3 V4 H4 V3 H5 V1 H3 V2 H1 V1 H2 Z M3,7 H5 V8 H3 Z" />
+											</Viewbox>
+										</Panel>
+										<StackPanel Grid.Column="1"
+													VerticalAlignment="Center">
+											<Grid ColumnDefinitions="*,Auto">
+												<TextBlock Classes="cardNumber"
+														   Text="{Binding SelectedSpecies.DetailNumberText, FallbackValue={x:Null}}" />
+												<ContentControl Grid.Column="1"
+																Content="{Binding SelectedSpecies}"
+																ContentTemplate="{StaticResource SpeciesProgressMarker}"
+																VerticalAlignment="Center" />
+											</Grid>
+											<TextBlock Classes="cardName"
+													   Text="{Binding SelectedSpecies.DisplayName, FallbackValue={x:Null}}" />
+											<TextBlock Classes="cardCategory"
+													   Text="{Binding SelectedSpeciesInfo.Category}" />
+										</StackPanel>
+										<ItemsControl Grid.Row="1"
+													  Grid.ColumnSpan="2"
+													  ItemsSource="{Binding SelectedSpeciesInfo.Types}"
 													  ItemTemplate="{StaticResource TypeBadge}"
 													  Margin="4,10,0,0"
 													  MinHeight="24"
@@ -964,7 +1005,9 @@
 												</ItemsPanelTemplate>
 											</ItemsControl.ItemsPanel>
 										</ItemsControl>
-										<Border Classes="measures">
+										<Border Grid.Row="2"
+												Grid.ColumnSpan="2"
+												Classes="measures">
 											<Grid ColumnDefinitions="*,*,*">
 												<StackPanel automation:AutomationProperties.Name="{x:Static resources:UiText.HeightAccessibleName}">
 													<TextBlock Classes="measureValue"
@@ -990,7 +1033,7 @@
 												</StackPanel>
 											</Grid>
 										</Border>
-									</StackPanel>
+									</Grid>
 								</Border>
 								<ListBox x:Name="DetailTabList"
 										 Grid.Row="2"

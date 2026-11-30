@@ -16,6 +16,10 @@ namespace FullDex.Desktop;
 public partial class MainWindow : Window
 {
     private const double CompactWidth = 1000;
+    private const double ShortHeight = 640;
+    private const double SpriteRowMinHeight = 64;
+    private const double SpriteRowMaxHeight = 150;
+    private const double ShortCardGap = 14;
     private const int SaveReloadAttempts = 4;
     private static readonly TimeSpan SaveSettleDelay = TimeSpan.FromMilliseconds(500);
     private static readonly TimeSpan SaveRetryDelay = TimeSpan.FromSeconds(1);
@@ -67,6 +71,7 @@ public partial class MainWindow : Window
             encounterChanceProvider: encounterChanceProvider,
             saveHistoryStore: saveHistoryStore);
         InitializeComponent();
+        ShowSpriteRow(true);
 
         ApplyTheme(ViewModel.Theme);
         ViewModel.PropertyChanged += (_, args) =>
@@ -83,7 +88,8 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Marks the window as compact at widths up to 1,000 pixels, where the theme switches to the small-window layout.
+    /// Marks the window as compact at widths up to 1,000 pixels, and as short at heights up to 640 pixels, where the theme
+    /// switches to the small-window layout.
     /// </summary>
     /// <param name="change">The property change.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -92,7 +98,25 @@ public partial class MainWindow : Window
         if (change.Property == ClientSizeProperty)
         {
             Classes.Set("compact", ClientSize.Width <= CompactWidth);
+            var isShort = ClientSize.Height <= ShortHeight;
+            if (Classes.Contains("short") != isShort)
+            {
+                Classes.Set("short", isShort);
+                ShowSpriteRow(!isShort);
+            }
         }
+    }
+
+    /// <summary>
+    /// Sizes the detail panel's first row for the sprite above the card, or, once the theme moves the sprite into the card
+    /// in a short window, to a gap above it. A row definition can't be styled, so the window sets it.
+    /// </summary>
+    /// <param name="showsSprite">Whether the sprite is drawn above the card.</param>
+    private void ShowSpriteRow(bool showsSprite)
+    {
+        var row = DetailGrid.RowDefinitions[0];
+        row.MinHeight = showsSprite ? SpriteRowMinHeight : ShortCardGap;
+        row.MaxHeight = showsSprite ? SpriteRowMaxHeight : ShortCardGap;
     }
 
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;

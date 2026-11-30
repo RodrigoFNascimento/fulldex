@@ -125,7 +125,7 @@ When a save opens that FullDex read in an earlier session, the caught and seen c
 
 ## List tools
 
-Above the species list, a toolbar holds, in this order: the Pokédex view drop-down (see [Regional Pokédex](#regional-pokédex)), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button, the filter chips, the Sort drop-down, the list and grid view switch (see [Grid view](#grid-view)), and a **⋯** button for more actions. It wraps onto more rows when the list column is narrow.
+Above the species list, a toolbar holds, in this order: the Pokédex view drop-down (see [Regional Pokédex](#regional-pokédex)), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button, the filter chips, the Sort drop-down, the list and grid view switch (see [Grid view](#grid-view)), and a **⋯** button for more actions. It wraps onto more rows when the list column is narrow. At widths up to 1,000 pixels, the state buttons become a drop-down with the same four choices, and the search box narrows, so at the 760-pixel minimum the toolbar takes two rows until filter chips are added.
 
 + Filter opens a menu of the filters the save has and that aren't added yet. Choosing one adds a chip with the filter's drop-down, which opens at once, followed by a button that removes the chip and stops filtering by it. The button hides when every filter the save has is added. A new save removes the chips; a reload and choosing the save's game keep them. The filters are:
 
@@ -334,7 +334,7 @@ Each tab keeps its place when the selection changes, so you can compare species.
 
 `SpeciesDetailTab` lists the tabs in display order, and `MainWindowViewModel.DetailTabs` holds the tabs shown for the selected species. Info holds the Pokédex description box, followed by reference data rows. Stats holds the base stats and type effectiveness.
 
-The tab content sits on the screen below a separator line, and scrolls when it's taller than the space left under the info card. The space above the card shares the leftover height with the tab content and keeps between 64 and 150 pixels. The sprite in it overlaps the card by 38 pixels and is drawn at the largest whole-number scale up to 3× that fits, so a short window shows it at 2× or 1×. `PixelSprite` in `src/FullDex.Desktop` chooses the scale.
+The tab content sits on the screen below a separator line, and scrolls when it's taller than the space left under the info card. The space above the card shares the leftover height with the tab content and keeps between 64 and 150 pixels. The sprite in it overlaps the card by 38 pixels and is drawn at the largest whole-number scale up to 3× that fits. `PixelSprite` in `src/FullDex.Desktop` chooses the scale. At heights up to 640 pixels, the sprite moves into the card instead, as described in [Small windows](#small-windows). Tabs that don't fit the panel's width, as in a small window or in Spanish, scroll sideways instead of being cut off.
 
 The per-game reference data comes from `PkhexSpeciesGameDataProvider` in `src/FullDex.Infrastructure`. The desktop depends only on the `ISpeciesGameDataProvider` port, and each later item adds its data to that port.
 
@@ -539,7 +539,13 @@ There are no status lights in the top bar: they could only be explained in a too
 
 At widths up to 1,000 pixels, the top bar hides the "caught" and "seen" labels, the progress bar, and the save button's second line; the detail panel narrows to 310 pixels; the state buttons become a drop-down; the rows hide their type badges; and the Planner puts the map above the place list and the species list. At heights up to 640 pixels, the sprite moves into the card at 2×, beside the number, name, and category, with the type badges on a full-width row below. At the 760 × 520 minimum, the toolbar takes two rows and the tab content keeps about 190 pixels.
 
-The compact top bar and the Planner's stacked map are built: `MainWindow` adds the `compact` class to the window at widths up to 1,000 pixels, and the theme's `Window.compact` styles apply them. The rest of this layout follows with the [roadmap](roadmap.md#interface-redesign).
+This is built. `MainWindow` adds the `compact` class to the window at widths up to 1,000 pixels and the `short` class at heights up to 640 pixels, and the theme's `Window.compact` and `Window.short` styles apply the layout:
+
+- The detail panel and the species list switch columns by class, as the Planner's panels do: the Pokédex grid has an `Auto` column for the 310-pixel panel and the two shared columns for the wide layout.
+- The state drop-down binds the same filter as the state buttons, and only one of them is shown. The rows leave out their type badges in the Pokédex list only; the Planner's full-width list keeps them, because it has the room.
+- In a short window, the card's name is smaller, so it fits beside the 2× sprite in the 310-pixel panel. A row definition can't be styled, so `MainWindow` narrows the detail panel's sprite row to a 14-pixel gap above the card.
+
+At 760 × 520, the tab content keeps about 180 pixels.
 
 ### Keyboard
 
@@ -565,7 +571,7 @@ The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the con
 - In Avalonia 11.3, `WrapPanel` has `ItemsAlignment="End"`, which right-aligns each wrapped row, as the top bar's groups are, and `ItemSpacing` and `LineSpacing`, which space the items without a margin on each one.
 - A theme value that isn't a brush, such as a shadow, can be a token too: `PokedexRaisedShadow` is a `BoxShadows` resource in both theme dictionaries, applied with `{DynamicResource PokedexRaisedShadow}`, and `PokedexRaisedEffect` is a `DropShadowEffect`. The token test counts them like brushes, so define them in both the `Light` and the `Dark` dictionary.
 - Pixel icons and markers are `Path` shapes drawn on a small grid, one unit per pixel, in a `Canvas` of the grid's size inside a `Viewbox` with `Stretch="Fill"` and a size that's a whole multiple of the grid, such as 20 × 20 for a 10-pixel grid. The whole-number scale keeps their edges square.
-- Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml). The detail column needs about 400 pixels of height, more than a 520-pixel window leaves once the top bar takes its share, so the content area clips instead of painting over the top bar until the small-window layout moves the sprite into the card. Anything that makes the top bar taller leaves less room for it, so check the window at its 760 × 520 minimum after changing it.
+- Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml). The detail column needs about 400 pixels of height with the sprite above the card, more than a 520-pixel window leaves once the top bar takes its share, so short windows move the sprite into the card, and the content area clips instead of painting over the top bar. Anything that makes the top bar or the card taller leaves less room for the tab content, so check the window at its 760 × 520 minimum after changing it.
 - Presentation state: `MainWindowViewModel`, `SpeciesStateViewModel`, and `SpeciesInfoViewModel` in `src/FullDex.Desktop`.
 - Detail tab state: `MainWindowViewModel` decides which tabs the selected species has and builds the Stats, Evolution, and Area content. A tab that loads its own data has its own view model: `InfoTabViewModel` holds the Info tab's reference data rows and loads the ability names, and `MovesTabViewModel` loads move power and categories while the Moves tab is open. Give a new tab its own view model when it downloads or caches data.
 - Height and weight formatting: `SpeciesMeasurements` in `src/FullDex.Desktop`.

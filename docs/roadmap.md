@@ -156,7 +156,7 @@ Each item builds part of the approved [redesign](ui-design.md#redesign) and upda
 - [x] Add a grid view, with a switch between list and grid, arrow keys in all four directions, and a virtualized grid. See [UI design](ui-design.md#grid-view).
 - [x] Add navigation between the Pokédex and a new Planner screen. Move the planner goals and rewards from the Goal drop-down to the Planner, with the region map, the place list, and the species list side by side, and a Turn on button in the hidden-species note.
 - [x] Redesign the welcome screen, with the found saves as cards, and add an overlay while a file is dragged over the window.
-- [ ] Adapt the rest of the layout to small windows: the narrower detail panel, the sprite inside the card in short windows, the state drop-down, and the rows without type badges. The compact top bar and the Planner's stacked map came with the Planner screen, because the navigation and the side-by-side Planner didn't fit at the 760-pixel minimum without them.
+- [x] Adapt the rest of the layout to small windows: the narrower detail panel, the sprite inside the card in short windows, the state drop-down, and the rows without type badges. The compact top bar and the Planner's stacked map came with the Planner screen, because the navigation and the side-by-side Planner didn't fit at the 760-pixel minimum without them.
 
 ## Completion tools
 
