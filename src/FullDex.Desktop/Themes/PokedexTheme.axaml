@@ -1,5 +1,6 @@
 <Styles xmlns="https://github.com/avaloniaui"
-		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+		xmlns:local="using:FullDex.Desktop">
 	<Styles.Resources>
 		<ResourceDictionary>
 			<!-- Every color is a named token with a light and a dark value, so views use DynamicResource and follow the
@@ -130,7 +131,7 @@
 	<Style Selector="Border.titleTab">
 		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
 	</Style>
-	<Style Selector="Path.titleTab">
+	<Style Selector="local|SlantedEdge.titleTab">
 		<Setter Property="Fill" Value="{DynamicResource PokedexInkBrush}" />
 	</Style>
 	<Style Selector="TextBlock.titleText">

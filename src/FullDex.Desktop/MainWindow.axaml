@@ -64,10 +64,9 @@
 				<Grid DockPanel.Dock="Left"
 					  ColumnDefinitions="*,24">
 					<Border Classes="titleTab" />
-					<Path Grid.Column="1"
-						  Classes="titleTab"
-						  Data="M0,0 L1,0 L0,1 Z"
-						  Stretch="Fill" />
+					<!-- The slant asks for no height, so the groups decide the bar's height. -->
+					<local:SlantedEdge Grid.Column="1"
+									   Classes="titleTab" />
 					<TextBlock Classes="titleText"
 							   Text="{x:Static resources:UiText.AppTitle}" />
 				</Grid>
