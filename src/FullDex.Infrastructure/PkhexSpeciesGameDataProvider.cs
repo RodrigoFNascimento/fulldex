@@ -134,7 +134,32 @@ public sealed class PkhexSpeciesGameDataProvider : ISpeciesGameDataProvider
         GetForm(speciesId, game) == AlolanForm ? RegionalForm.Alolan : null;
 
     /// <inheritdoc />
+    public string? GetFormName(int speciesId, int form, GameFamily game, string languageCode)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(languageCode);
+        if (!HasSpecies(speciesId, game) || form < 0)
+        {
+            return null;
+        }
+
+        var strings = GameInfo.GetStrings(languageCode.ToLowerInvariant());
+        var names = FormConverter.GetFormList((ushort)speciesId, strings.types, strings.forms, GameInfo.GenderSymbolASCII, GetContext(game));
+        return form < names.Length && !string.IsNullOrWhiteSpace(names[form]) ? names[form] : null;
+    }
+
+    /// <inheritdoc />
     public RegionMap? GetRegionMap(GameFamily game) => SchematicRegionMaps.Create(game);
+
+    private static EntityContext GetContext(GameFamily game) => game.GetGeneration() switch
+    {
+        1 => EntityContext.Gen1,
+        2 => EntityContext.Gen2,
+        3 => EntityContext.Gen3,
+        4 => EntityContext.Gen4,
+        5 => EntityContext.Gen5,
+        6 => EntityContext.Gen6,
+        _ => EntityContext.Gen7
+    };
 
     /// <summary>
     /// Gets the form whose data the save's game shows for a species: its regional form when the game marks one as the

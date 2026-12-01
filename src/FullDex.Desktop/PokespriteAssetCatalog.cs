@@ -31,6 +31,58 @@ internal static class PokespriteAssetCatalog
         return slug.Length == 0 ? null : $"{BaseUrl}{slug}{suffix}.png";
     }
 
+    /// <summary>
+    /// Gets the regular PokéSprite URL of one of a species' forms.
+    /// </summary>
+    /// <param name="name">The species display name.</param>
+    /// <param name="form">The form number, where 0 is the regular form.</param>
+    /// <param name="englishFormName">The form's English name, for example "Sandy" or "Poké Ball", or <see langword="null"/> when it has none.</param>
+    /// <returns>
+    /// The external sprite URL, which is the species' own sprite for its regular form, or <see langword="null"/> when the
+    /// name is empty.
+    /// </returns>
+    /// <remarks>
+    /// PokéSprite names a form's sprite after the species and the form, such as <c>burmy-sandy.png</c>. A few names differ
+    /// from the games' form names, such as Pikachu's caps and Genesect's drives. Vivillon's own sprite shows the Meadow
+    /// pattern, not Icy Snow, which is its form 0.
+    /// </remarks>
+    public static string? GetFormSpriteUrl(string name, int form, string? englishFormName)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+
+        var slug = CreateSlug(name);
+        if (slug.Length == 0)
+        {
+            return null;
+        }
+
+        // Unown's last two forms are named with punctuation, which a slug drops.
+        var formSlug = englishFormName switch
+        {
+            "!" => "exclamation",
+            "?" => "question",
+            _ => CreateSlug(englishFormName ?? string.Empty)
+        };
+        var suffix = GetFormSuffix(slug, form, formSlug);
+        return $"{BaseUrl}{slug}{(suffix.Length == 0 ? string.Empty : $"-{suffix}")}.png";
+    }
+
+    private static string GetFormSuffix(string speciesSlug, int form, string formSlug) => (speciesSlug, formSlug) switch
+    {
+        ("vivillon", "meadow") => string.Empty,
+        ("vivillon", _) => formSlug,
+        _ when form == 0 || formSlug.Length == 0 => string.Empty,
+        ("pikachu", "original" or "hoenn" or "sinnoh" or "unova" or "kalos" or "alola" or "partner" or "world") => $"{formSlug}-cap",
+        ("pichu", "spiky") => "spiky-eared",
+        ("basculin", _) => $"{formSlug}-striped",
+        ("genesect", "water") => "douse",
+        ("genesect", "electric") => "shock",
+        ("genesect", "fire") => "burn",
+        ("genesect", "ice") => "chill",
+        ("minior", _) when formSlug.StartsWith("c-", StringComparison.Ordinal) => formSlug[2..],
+        _ => formSlug
+    };
+
     private static string CreateSlug(string name)
     {
         var slug = RemoveAccents(name.Trim().ToLowerInvariant())

@@ -139,6 +139,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         AreaTab = new AreaTabViewModel(encounterChanceProvider, timeProvider);
         SpeciesInfoDownloadDelay = TimeSpan.FromMilliseconds(150);
         this.spriteLoader = spriteLoader ?? new PokespriteImageLoader();
+        FormsTab = new FormsTabViewModel(this.spriteLoader);
         StateFilters =
         [
             new(SpeciesStateFilter.All, UiText.AllSpecies),
@@ -1230,6 +1231,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     public InfoTabViewModel InfoTab { get; }
 
     /// <summary>
+    /// Gets the forms of the selected species shown in the Forms tab.
+    /// </summary>
+    public FormsTabViewModel FormsTab { get; }
+
+    /// <summary>
     /// Gets the tabs of the detail panel that have data for the selected species, in display order.
     /// </summary>
     public IReadOnlyList<SpeciesDetailTabOption> DetailTabs
@@ -1294,6 +1300,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// Gets a value indicating whether the Evolution tab is shown in the detail panel.
     /// </summary>
     public bool IsEvolutionTabSelected => SelectedDetailTab?.Tab == SpeciesDetailTab.Evolution;
+
+    /// <summary>
+    /// Gets a value indicating whether the Forms tab is shown in the detail panel.
+    /// </summary>
+    public bool IsFormsTabSelected => SelectedDetailTab?.Tab == SpeciesDetailTab.Forms;
 
     /// <summary>
     /// Gets the task that completes when the entry and ability names of the most recently selected species have been shown.
@@ -1486,6 +1497,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         foreach (var row in rows)
         {
             row.SetShowAllSpeciesData(ShowAllSpeciesData);
+            row.SetForms(progress.Forms.GetValueOrDefault(row.SpeciesId));
         }
 
         Species = rows;
@@ -1599,6 +1611,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             {
                 newlyCaught++;
             }
+
+            row.SetForms(progress.Forms.GetValueOrDefault(row.SpeciesId));
 
             if (wasNotSeen && !row.IsNotSeen && row.Sprite is null)
             {
@@ -1850,6 +1864,20 @@ internal sealed class MainWindowViewModel : ObservableObject
                     GetSpeciesProgressState,
                     culture)
                 : null;
+        // Forms are progress, not reference data, so the tab follows the name: it's shown whenever the name is.
+        var showsForms = false;
+        if (SelectedSpecies is { ShowsIdentity: true, Forms: { } selectedForms } formsRow
+            && loadedSave?.Family is { } formsGame
+            && gameDataProvider is { } formsProvider)
+        {
+            FormsTab.Show(formsRow.SpeciesId, formsRow.Name, selectedForms, formsGame, formsProvider, ShowUnseenSpecies);
+            showsForms = true;
+        }
+        else
+        {
+            FormsTab.Clear();
+        }
+
         var tabs = new List<SpeciesDetailTabOption>();
         if (SelectedSpecies is not null)
         {
@@ -1873,6 +1901,11 @@ internal sealed class MainWindowViewModel : ObservableObject
             {
                 tabs.Add(SpeciesDetailTabOption.For(SpeciesDetailTab.Area));
             }
+
+            if (showsForms)
+            {
+                tabs.Add(SpeciesDetailTabOption.For(SpeciesDetailTab.Forms));
+            }
         }
 
         if (!tabs.SequenceEqual(DetailTabs))
@@ -1892,6 +1925,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             OnPropertyChanged(nameof(IsEvolutionTabSelected));
             OnPropertyChanged(nameof(IsMovesTabSelected));
             OnPropertyChanged(nameof(IsAreaTabSelected));
+            OnPropertyChanged(nameof(IsFormsTabSelected));
         }
 
         MovesChange = ShowMovesAsync();

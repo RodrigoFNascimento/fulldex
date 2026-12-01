@@ -19,6 +19,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     private bool isNewlyCaught;
     private bool showAllSpeciesData;
     private string planNote = string.Empty;
+    private SpeciesForms? forms;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SpeciesStateViewModel"/> class.
@@ -130,6 +131,24 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     public bool HasPlanNote => PlanNote.Length > 0;
 
     /// <summary>
+    /// Gets the forms the save records for the species, or <see langword="null"/> when the game doesn't record its forms.
+    /// </summary>
+    public SpeciesForms? Forms => forms;
+
+    /// <summary>
+    /// Gets the count of forms seen shown next to the name, for example "14/28 forms", or an empty string when the
+    /// species has no recorded forms or its name is hidden.
+    /// </summary>
+    public string FormCountText => forms is { } recorded && ShowsIdentity
+        ? string.Format(CultureInfo.CurrentCulture, UiText.FormCountFormat, recorded.SeenCount, recorded.Forms.Count)
+        : string.Empty;
+
+    /// <summary>
+    /// Gets a value indicating whether the row shows a count of forms seen.
+    /// </summary>
+    public bool HasFormCount => FormCountText.Length > 0;
+
+    /// <summary>
     /// Gets the localized progress state for the species.
     /// </summary>
     public string State => ProgressState switch
@@ -167,6 +186,11 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
                 NumberText,
                 ShowsIdentity ? Name : UiText.UnknownSpeciesAccessibleName,
                 IsNewlyCaught ? UiText.NewlyCaught : State);
+            if (HasFormCount)
+            {
+                name = $"{name}, {FormCountText}";
+            }
+
             return HasPlanNote ? $"{name}. {PlanNote}" : name;
         }
     }
@@ -217,6 +241,16 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     }
 
     /// <summary>
+    /// Sets the forms the save records for the species.
+    /// </summary>
+    /// <param name="recorded">The forms, or <see langword="null"/> when the game doesn't record the species' forms.</param>
+    public void SetForms(SpeciesForms? recorded)
+    {
+        forms = recorded;
+        OnFormsChanged();
+    }
+
+    /// <summary>
     /// Sets the line shown below the name.
     /// </summary>
     /// <param name="note">The line, or an empty string to show none.</param>
@@ -249,6 +283,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
             OnPropertyChanged(nameof(AccessibleName));
             OnPropertyChanged(nameof(ShowsData));
             OnPropertyChanged(nameof(TypeBadges));
+            OnFormsChanged();
         }
     }
 
@@ -276,6 +311,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
             OnPropertyChanged(nameof(DisplayName));
             OnPropertyChanged(nameof(ShowsData));
             OnPropertyChanged(nameof(TypeBadges));
+            OnFormsChanged();
         }
 
         if (becameCaught)
@@ -286,5 +322,13 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
         OnPropertyChanged(nameof(IsNewlyCaught));
         OnPropertyChanged(nameof(AccessibleName));
         return becameCaught;
+    }
+
+    private void OnFormsChanged()
+    {
+        OnPropertyChanged(nameof(Forms));
+        OnPropertyChanged(nameof(FormCountText));
+        OnPropertyChanged(nameof(HasFormCount));
+        OnPropertyChanged(nameof(AccessibleName));
     }
 }

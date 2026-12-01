@@ -154,6 +154,16 @@ public interface ISpeciesGameDataProvider
     RegionalForm? GetRegionalForm(int speciesId, GameFamily game);
 
     /// <summary>
+    /// Gets the localized name of a species' form from the text bundled with the provider, without a network request.
+    /// </summary>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="form">The form number, as <see cref="SpeciesForms.Forms"/> lists it.</param>
+    /// <param name="game">The family of the save's game, whose generation names some forms differently, such as Pikachu's.</param>
+    /// <param name="languageCode">The two-letter code of the preferred language. English is used when the language has no text.</param>
+    /// <returns>The form name, for example "Sandy Cloak" or "B", or <see langword="null"/> when the provider has no name for the form.</returns>
+    string? GetFormName(int speciesId, int form, GameFamily game, string languageCode);
+
+    /// <summary>
     /// Gets the schematic map of the save's region.
     /// </summary>
     /// <param name="game">The family of the save's game.</param>

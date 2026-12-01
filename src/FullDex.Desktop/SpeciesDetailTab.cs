@@ -21,5 +21,8 @@ internal enum SpeciesDetailTab
     Evolution,
 
     /// <summary>The save's game locations where the species is found.</summary>
-    Area
+    Area,
+
+    /// <summary>The forms the save records for the species, each seen or not seen.</summary>
+    Forms
 }

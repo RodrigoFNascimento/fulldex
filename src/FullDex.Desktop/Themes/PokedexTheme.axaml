@@ -510,6 +510,10 @@
 	<Style Selector="ListBoxItem:selected TextBlock.rowNote">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
 	</Style>
+	<Style Selector="TextBlock.rowForms">
+		<Setter Property="Margin" Value="8,0,0,0" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
 
 	<!-- The grid view's tiles have a cut top-right corner, the sprite at 2x, the number, and the name. -->
 	<Style Selector="ListBox.speciesGrid">
@@ -1208,6 +1212,10 @@
 		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
 		<Setter Property="BorderBrush" Value="{DynamicResource PokedexAccentBrush}" />
 		<Setter Property="BorderThickness" Value="0,0,0,2" />
+	</Style>
+	<Style Selector="Border.statsBox TextBlock.formName">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontSize" Value="12.5" />
 	</Style>
 	<Style Selector="Border.statsBox TextBlock.stageName">
 		<Setter Property="FontSize" Value="14" />

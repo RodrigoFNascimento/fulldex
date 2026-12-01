@@ -83,4 +83,38 @@ public sealed class PokespriteAssetCatalogTests
         // Assert
         Assert.Null(url);
     }
+
+    /// <summary>Verifies that a form maps to its PokéSprite sprite, including the forms whose sprite names differ from the games' form names.</summary>
+    /// <param name="name">The species name.</param>
+    /// <param name="form">The form number.</param>
+    /// <param name="formName">The form's English name.</param>
+    /// <param name="expectedFile">The expected sprite file.</param>
+    [Theory]
+    [InlineData("Burmy", 0, "Plant", "burmy.png")]
+    [InlineData("Burmy", 1, "Sandy", "burmy-sandy.png")]
+    [InlineData("Unown", 26, "!", "unown-exclamation.png")]
+    [InlineData("Unown", 27, "?", "unown-question.png")]
+    [InlineData("Vivillon", 0, "Icy Snow", "vivillon-icy-snow.png")]
+    [InlineData("Vivillon", 6, "Meadow", "vivillon.png")]
+    [InlineData("Vivillon", 19, "Poké Ball", "vivillon-poke-ball.png")]
+    [InlineData("Pikachu", 4, "Ph.D.", "pikachu-phd.png")]
+    [InlineData("Pikachu", 1, "Original", "pikachu-original-cap.png")]
+    [InlineData("Pichu", 1, "Spiky", "pichu-spiky-eared.png")]
+    [InlineData("Basculin", 1, "Blue", "basculin-blue-striped.png")]
+    [InlineData("Genesect", 1, "Water", "genesect-douse.png")]
+    [InlineData("Minior", 7, "C-Red", "minior-red.png")]
+    [InlineData("Oricorio", 2, "Pa’u", "oricorio-pau.png")]
+    [InlineData("Zygarde", 1, "10%", "zygarde-10.png")]
+    [InlineData("Rattata", 1, "Alola", "rattata-alola.png")]
+    public void Maps_form_to_its_sprite_url(string name, int form, string formName, string expectedFile)
+    {
+        // Arrange
+        const string baseUrl = "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/";
+
+        // Act
+        var url = FullDex.Desktop.PokespriteAssetCatalog.GetFormSpriteUrl(name, form, formName);
+
+        // Assert
+        Assert.Equal(baseUrl + expectedFile, url);
+    }
 }

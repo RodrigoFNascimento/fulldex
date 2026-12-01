@@ -308,7 +308,7 @@ When a caught species is selected, or any species whose name is shown while "Sho
 
 ## Forms
 
-This section records the design for [tracking forms](roadmap.md#collection-model), which isn't built yet. It replaces the earlier decision not to show forms.
+This section records how [forms](roadmap.md#collection-model) are tracked. It replaces the earlier decision not to show forms.
 
 - The list keeps one row per species, as it does for [Alolan forms](#decisions). A species whose forms the save records shows how many of them are seen next to its name, for example "14/28 forms", and the detail panel adds a Forms tab that lists each form with the seen or not-seen marker. Species stay identified by their number, and the seen forms are extra data on the species' progress.
 - A form that isn't seen shows as `?????` with no sprite, as an unseen species does in the list, and the count still includes it, so "14/28 forms" tells the player how many are missing but not which. Turning on "Show unseen Pokémon" reveals the names and faded sprites of the unseen forms, so players who want a full checklist get one.
@@ -318,7 +318,10 @@ This section records the design for [tracking forms](roadmap.md#collection-model
   - Diamond and Pearl record the forms of Unown, Deoxys, Burmy, Wormadam, Shellos, and Gastrodon. Platinum adds Rotom, Giratina, and Shaymin, and HeartGold and SoulSilver also add Pichu.
   - Black, White, Black 2, White 2, and the Nintendo 3DS games record the forms of every species that has them.
 - Only forms a Pokémon keeps outside battle count, such as Unown's letters, Burmy's cloaks, Deoxys's and Rotom's forms, Vivillon's patterns, and Oricorio's styles. Mega Evolutions, Primal Reversion, and other forms that last only for a battle are left out, and so are differences between male and female Pokémon, which aren't forms.
-- A species hidden as `?????` shows no form count and no Forms tab, so forms never reveal more than the list.
+- A species hidden as `?????` shows no form count and no Forms tab, so forms never reveal more than the list. Forms are progress, not reference data, so the tab follows the name and doesn't depend on "Show all species data".
+- Forms that look the same as another form are left out too: Zygarde with Power Construct, Rockruff with Own Tempo, and the forms Ultra Sun and Ultra Moon record for Mothim, Scatterbug, and Spewpa. Meowstic's female form is a difference between male and female Pokémon, and Minior counts only its core colors, because its Meteor Form lasts only for a battle. Totem Pokémon aren't counted.
+- The Forms tab is the last tab. It shows each form as a tile with its sprite, the seen marker, and its name, and wraps the tiles to the panel's width. The row shows the count after the name and "NEW", and the grid view's tiles don't show it.
+- The saves record forms differently in each generation. `PkhexFormProgress` in `src/FullDex.Infrastructure` reads them: Generation IV saves keep a list of the forms seen, in the order they were seen; Generation V and VI saves keep a flag for each form; and Generation VII saves keep each form's flags as an entry after the last species, where the regular form's entry is the species' own, so a Sun or Moon species seen only in another form may also show its regular form as seen. Form names come from the text bundled with PKHeX.Core, in the save's generation, so Pikachu's forms are its costumes in Omega Ruby and Alpha Sapphire and its caps in Sun and Moon. `PokespriteAssetCatalog.GetFormSpriteUrl` maps each form to its PokéSprite sprite, and `FormsTabViewModel` loads the sprites and keeps them for the session.
 
 ## Species reference data
 

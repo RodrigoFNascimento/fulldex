@@ -21,6 +21,7 @@ internal sealed record SpeciesDetailTabOption(SpeciesDetailTab Tab, string Label
         SpeciesDetailTab.Moves => UiText.MovesTab,
         SpeciesDetailTab.Evolution => UiText.EvolutionTab,
         SpeciesDetailTab.Area => UiText.AreaTab,
+        SpeciesDetailTab.Forms => UiText.FormsTab,
         _ => throw new ArgumentOutOfRangeException(nameof(tab), tab, null)
     });
 

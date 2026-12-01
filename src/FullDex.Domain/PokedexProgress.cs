@@ -13,4 +13,13 @@ public sealed record PokedexProgress(
     int CaughtCount,
     int TotalSpecies,
     IReadOnlySet<int> SeenSpecies,
-    IReadOnlySet<int> CaughtSpecies);
+    IReadOnlySet<int> CaughtSpecies)
+{
+    /// <summary>
+    /// Gets the forms the save records for each species that has more than one, keyed by species identifier.
+    /// </summary>
+    /// <remarks>
+    /// The dictionary is empty for games that record no forms, and leaves out species whose forms the game doesn't record.
+    /// </remarks>
+    public IReadOnlyDictionary<int, SpeciesForms> Forms { get; init; } = new Dictionary<int, SpeciesForms>();
+}

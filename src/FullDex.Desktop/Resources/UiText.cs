@@ -146,6 +146,15 @@ public static class UiText
     /// <summary>Gets the label of the Area tab.</summary>
     public static string AreaTab => Get(nameof(AreaTab));
 
+    /// <summary>Gets the label of the Forms tab.</summary>
+    public static string FormsTab => Get(nameof(FormsTab));
+
+    /// <summary>Gets the accessible name of the list of a species' forms.</summary>
+    public static string SpeciesFormsList => Get(nameof(SpeciesFormsList));
+
+    /// <summary>Gets the format of the count of forms seen, shown next to a species' name, for example "14/28 forms".</summary>
+    public static string FormCountFormat => Get(nameof(FormCountFormat));
+
     /// <summary>Gets the accessible name of the base stats list.</summary>
     public static string BaseStats => Get(nameof(BaseStats));
 

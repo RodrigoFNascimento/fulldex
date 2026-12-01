@@ -115,6 +115,9 @@
   <data name="MovesTab" xml:space="preserve"><value>Moves</value></data>
   <data name="EvolutionTab" xml:space="preserve"><value>Evolution</value></data>
   <data name="AreaTab" xml:space="preserve"><value>Area</value></data>
+  <data name="FormsTab" xml:space="preserve"><value>Forms</value></data>
+  <data name="SpeciesFormsList" xml:space="preserve"><value>Forms</value></data>
+  <data name="FormCountFormat" xml:space="preserve"><value>{0}/{1} forms</value></data>
   <data name="BaseStats" xml:space="preserve"><value>Base stats</value></data>
   <data name="HitPointsStat" xml:space="preserve"><value>HP</value></data>
   <data name="AttackStat" xml:space="preserve"><value>Attack</value></data>
