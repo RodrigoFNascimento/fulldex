@@ -87,6 +87,12 @@ Reading saves from a console requires a console that runs homebrew applications.
 
 FullDex opens the file read-only and never writes to it. Close the emulator or the game before copying the file, so that the save is complete.
 
+## Forms
+
+X, Y, Omega Ruby, and Alpha Sapphire saves keep a seen flag for each form, as the Generation V saves do: `Zukan6.GetFormIndex` returns the first flag of a species and its number of forms, and each form has one flag for regular and one for shiny Pokémon. These saves also record Mega Evolutions as forms, which FullDex leaves out.
+
+Sun, Moon, Ultra Sun, and Ultra Moon saves keep each form's four seen flags (male, female, shiny male, and shiny female) as an entry after the last species. `Zukan7.GetEntryIndex` gives the entry of a form, and the regular form's entry is the species' own. PKHeX.Core's own Pokédex code sets the species' entry when the player sees any of its forms, so a species seen only in another form may also show its regular form as seen. This hasn't been checked against a save from the console. Ultra Sun and Ultra Moon also record forms for species that look the same in every form, such as Mothim, Scatterbug, and Spewpa, which FullDex leaves out.
+
 ## Implementation boundary
 
 The adapter accepts Nintendo 3DS saves through PKHeX.Core, while repository tests use synthetic shape fixtures and boundary cases. A synthetic save that PKHeX.Core creates from scratch has no `BEEF` magic number or block lengths and identifiers in its block table, so the test fixtures add them before detection. Real save files aren't committed; any legally distributable fixture requires provenance and redistribution-rights documentation under the [legal and data policy](legal-and-data.md).

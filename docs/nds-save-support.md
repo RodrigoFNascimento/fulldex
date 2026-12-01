@@ -68,6 +68,14 @@ Return a malformed-data outcome when a future parser has identified a supported 
 
 File extensions, filenames, language, region, and release labels are not detection rules. A file with a valid-looking extension but an unsupported or invalid payload remains unsupported or malformed according to the rules above.
 
+## Forms
+
+Generation IV saves keep the forms seen as a list in the order the player saw them, with `0xFF` in the unused slots. Use the length of the list that PKHeX.Core's `Zukan4.GetForms` returns as the number of forms, not the personal table's form count: the Generation IV personal tables list Unown as a single form, although the save has 28 slots for it. HeartGold and SoulSilver list Pichu as male, female, or Spiky-eared, so its male and female entries are both its regular form.
+
+A save that PKHeX.Core creates from scratch fills these slots with zeros instead of `0xFF`, so every species reads as having seen its first form. FullDex counts a form as seen only when the save also records its species as seen, which keeps such saves correct. Tests set a species' forms with `Zukan4.SetForms`, which fills the slots it doesn't use with `0xFF`.
+
+Generation V saves keep a seen flag for each form, one set for regular and one for shiny Pokémon. `Zukan5.GetFormIndex` returns the first flag of a species and its number of forms, in that order. Arceus and Genesect have no form flags in Black, White, Black 2, or White 2.
+
 ## Implementation boundary
 
 The implementation accepts Generation IV and Generation V saves through the PKHeX.Core adapter, while repository tests use synthetic shape fixtures and boundary cases. Real save files are not committed; any legally distributable fixture requires provenance and redistribution-rights documentation under the [legal and data policy](legal-and-data.md).
