@@ -372,6 +372,13 @@ The Forms tab marks each form the player owns, with the same box icon, so player
 
 `StoredPokemon` in `src/FullDex.Domain` holds each Pokémon's species, form, and place, and `PokedexProgress.StoredPokemon` lists them. `PkhexStoredPokemon` in `src/FullDex.Infrastructure` reads them.
 
+How PKHeX.Core 25.11.30 exposes the places:
+
+- The Day Cares come from `IDaycareStorage`, or `IDaycareMulti` in Omega Ruby and Alpha Sapphire. Their slots hold raw data, which `SaveFile.GetStoredSlot` reads correctly in every generation.
+- The other places come from `SaveFile.GetExtraSlots`, typed by `StorageSlotType`. Poké Pelago is returned only with `all: true`.
+- The extra `Daycare` slot is the Route 5 Day Care in FireRed and LeafGreen, but the Day Care's egg in Gold, Silver, and Crystal, so only the first counts.
+- The `Misc` slots are the Pokéwalker, the Pokémon Global Link, the event slot of X, Y, Omega Ruby, and Alpha Sapphire, and the Battle Agency rentals, so none of them counts.
+
 ### Suggestions from owned Pokémon
 
 These follow [Where it is](#where-it-is), as their own roadmap item, and count the Pokémon in every place that counts as owned.
@@ -623,6 +630,8 @@ This is built. `MainWindow` adds the `compact` class to the window at widths up 
 
 At 760 × 520, the tab content keeps about 180 pixels.
 
+The card's number line is the tightest part of a short window: the number, the owned icon, and the marker share it beside the sprite. Check anything added to it at 760 × 520.
+
 ### Keyboard
 
 The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the control, and follows the slant of slanted controls. The rows, tiles, evolution stages, goals, places, and menu items can all take focus. The grid view's arrow keys are recorded in [Keyboard navigation](#keyboard-navigation). The navigation's shortcuts, Ctrl+1 for the Pokédex and Ctrl+2 for the Planner, are recorded there too.
@@ -634,7 +643,7 @@ The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the con
 - Menus and drop-downs open in Avalonia's popup layer, so a panel can't clip them.
 - A `Path` with `Stretch="Fill"` asks for all the height it's offered. That's safe where the height is fixed, as in the species rows, but in a bar whose height comes from its content, such as the top bar, it makes the bar as tall as the window. Draw such a shape with a control that asks for no height and fills whatever the layout gives it, like `SlantedEdge` in `src/FullDex.Desktop`.
 - Keep the species list and the grid virtualized. Avalonia 11.3 has no virtualizing grid or wrap panel, so the grid subclasses `VirtualizingPanel`. A new container goes through the item container generator in this order: `CreateContainer`, `PrepareItemContainer`, `AddInternalChild`, then `ItemContainerPrepared`. Keep the container that is the list's `KeyboardNavigation.GetTabOnceActiveElement` when it scrolls out of view, or Tab loses its place in the list.
-- A style can set `Grid.Row`, `Grid.Column`, and their spans, so one grid can switch layouts by class, as the Planner's `Window.compact` and `fullWidth` styles do. A value set in the markup wins over the style, so leave those properties out of the markup of an element that a style moves.
+- A style can set `Grid.Row`, `Grid.Column`, and their spans, so one grid can switch layouts by class, as the Planner's `Window.compact` and `fullWidth` styles do. A value set in the markup wins over the style, so leave those properties out of the markup of an element that a style moves. The same goes for `IsVisible`: the card's owned count has no `IsVisible` in the markup, so `Window.short` can hide it.
 - Several list boxes can bind `SelectedItem` to one property, as the Planner's goal groups do. The lists that don't hold the chosen item send `null` back, so the property's setter must ignore `null`.
 - A `Button` has no `BoxShadow` property. Set the shadow on its template's content presenter, `/template/ ContentPresenter#PART_ContentPresenter`, as `Button.primary` does.
 - A drag that moves from one control to another raises DragLeave on the first and DragEnter, not DragOver, on the next. An overlay shown while a file is dragged, like `DropOverlay`, must be shown on DragEnter as well as DragOver, or it flickers, and must set `IsHitTestVisible="False"`, so the drag keeps reaching the window below it.

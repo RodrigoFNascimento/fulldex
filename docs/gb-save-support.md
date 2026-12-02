@@ -46,6 +46,10 @@ Red, Blue, and Yellow share one save format. PKHeX.Core tells Yellow apart by th
 
 Gold, Silver, and Crystal share one save format, but Crystal moves the party and box lists, so PKHeX.Core tells Crystal apart by where those lists are. Gold and Silver saves don't record which of the two created them. The platform is Game Boy Color, because Crystal runs only on the Game Boy Color, and Gold and Silver are made for it.
 
+### Boxes
+
+The boxes of all six games are lists with no gaps, not grids: a Pokémon put in a later slot of an empty box becomes its first, and the Pokémon after one that leaves move up. A slot is therefore a position in the list, such as "12th", not a row and column. PKHeX.Core unpacks every box, including the ones these games keep in separate banks, so the adapter reads all of them, not only the current box. Red, Blue, and Yellow have 12 boxes of 20; Gold, Silver, and Crystal have 14 boxes of 20.
+
 ## Rejection rules
 
 Return an unsupported-format outcome when:
