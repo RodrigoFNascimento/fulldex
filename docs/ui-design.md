@@ -57,7 +57,7 @@ Adapt for the desktop:
 Every part of the window works without a mouse. The keys extend the existing handling in `MainWindow` and don't go through an input-action layer, as [ADR 0002](adr/0002-desktop-only-until-a-port-is-planned.md) decides. On a Steam Deck, Steam Input can map the controls to these keys.
 
 - Tab moves through the top bar (the navigation, the save button, and the settings button), the list toolbar (the Pokédex view, the search box, the state buttons, the Filter button and the filter chips, the sort order, the list and grid view switch, and the more actions button), the species list or grid, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
-- Ctrl+1 (Cmd+1 on macOS) shows the Pokédex screen and Ctrl+2 (Cmd+2) the [Planner](#planner), and focus moves to the selected species or goal. The navigation buttons don't show the shortcuts, because nothing is shown only in a tooltip.
+- Ctrl+1 (Cmd+1 on macOS) shows the Pokédex screen and Ctrl+2 (Cmd+2) the [Planner](#planner), and focus moves to the selected species or goal. Ctrl+3 (Cmd+3) will show the [Collection](#collection-screen). The navigation buttons don't show the shortcuts, because nothing is shown only in a tooltip.
 - On the Planner screen, Tab moves through the top bar, each group of goals, the list of places, and the species list. Up and Down move through a group's goals, the places, and the species, and Enter opens the focused species in the Pokédex screen, with focus on it.
 - In the species list, Up and Down move through the species, and Left and Right switch the detail tab, so one hand can browse and compare.
 - In the grid, Up and Down move by a row, and Left and Right move to the previous or next tile, continuing on the row before or after, so they don't switch the detail tab. Down from a tile above the gap at the end of a short last row moves to the last tile. Home, End, Page Up, and Page Down work in both views.
@@ -310,8 +310,8 @@ When a caught species is selected, or any species whose name is shown while "Sho
 
 This section records how [forms](roadmap.md#collection-model) are tracked. It replaces the earlier decision not to show forms.
 
-- The list keeps one row per species, as it does for [Alolan forms](#decisions). A species whose forms the save records shows how many of them are seen next to its name, for example "14/28 forms", and the detail panel adds a Forms tab that lists each form with the seen or not-seen marker. Species stay identified by their number, and the seen forms are extra data on the species' progress.
-- A form that isn't seen shows as `?????` with no sprite, as an unseen species does in the list, and the count still includes it, so "14/28 forms" tells the player how many are missing but not which. Turning on "Show unseen Pokémon" reveals the names and faded sprites of the unseen forms, so players who want a full checklist get one.
+- The list keeps one row per species, as it does for [Alolan forms](#decisions). A species whose forms the save records has a Forms tab in the detail panel, which lists each form with the seen or not-seen marker under a heading that counts them, for example "14/28 forms seen". Species stay identified by their number, and the seen forms are extra data on the species' progress.
+- A form that isn't seen shows as `?????` with no sprite, as an unseen species does in the list, and the count still includes it, so "14/28 forms seen" tells the player how many are missing but not which. Turning on "Show unseen Pokémon" reveals the names and faded sprites of the unseen forms, so players who want a full checklist get one.
 - A form is seen or not seen. The saves record which forms were seen, but record caught only for the whole species, so a form is never shown as caught. [Owned Pokémon](#owned-forms) add which forms the player owns.
 - Only the forms the save's game records are shown, and a species whose forms the game doesn't record has no count and no Forms tab:
   - Red, Blue, Yellow, Gold, Silver, and Crystal record no forms. Ruby, Sapphire, Emerald, FireRed, and LeafGreen record only the first Unown and Spinda seen, so they show no forms either.
@@ -320,12 +320,14 @@ This section records how [forms](roadmap.md#collection-model) are tracked. It re
 - Only forms a Pokémon keeps outside battle count, such as Unown's letters, Burmy's cloaks, Deoxys's and Rotom's forms, Vivillon's patterns, and Oricorio's styles. Mega Evolutions, Primal Reversion, and other forms that last only for a battle are left out, and so are differences between male and female Pokémon, which aren't forms.
 - A species hidden as `?????` shows no form count and no Forms tab, so forms never reveal more than the list. Forms are progress, not reference data, so the tab follows the name and doesn't depend on "Show all species data".
 - Forms that look the same as another form are left out too: Zygarde with Power Construct, Rockruff with Own Tempo, and the forms Ultra Sun and Ultra Moon record for Mothim, Scatterbug, and Spewpa. Meowstic's female form is a difference between male and female Pokémon, and Minior counts only its core colors, because its Meteor Form lasts only for a battle. Totem Pokémon aren't counted.
-- The Forms tab is the last tab. It shows each form as a tile with its sprite, the seen marker, and its name, and wraps the tiles to the panel's width. The row shows the count after the name and "NEW", and the grid view's tiles don't show it.
+- The Forms tab is the last tab. It shows each form as a tile with its sprite, the seen marker, and its name, and wraps the tiles to the panel's width. The rows and the grid view's tiles don't show the count, to keep the list quiet; it was on the rows at first, as [Owned on the Pokédex screen](#owned-on-the-pokédex-screen) explains.
 - The saves record forms differently in each generation. `PkhexFormProgress` in `src/FullDex.Infrastructure` reads them: Generation IV saves keep a list of the forms seen, in the order they were seen; Generation V and VI saves keep a flag for each form; and Generation VII saves keep each form's flags as an entry after the last species, where the regular form's entry is the species' own, so a Sun or Moon species seen only in another form may also show its regular form as seen. Form names come from the text bundled with PKHeX.Core, in the save's generation, so Pikachu's forms are its costumes in Omega Ruby and Alpha Sapphire and its caps in Sun and Moon. `PokespriteAssetCatalog.GetFormSpriteUrl` maps each form to its PokéSprite sprite, and `FormsTabViewModel` loads the sprites and keeps them for the session.
 
 ## Owned Pokémon
 
 This section records how the [collection model](roadmap.md#collection-model) shows the Pokémon the player owns now, and where they are. The saves record seen and caught for the whole game, but a caught species may have been traded away or released, so FullDex also reads the Pokémon the save holds.
+
+Two questions get two screens. The Pokédex screen answers "What has my game recorded?" and stays quiet: seen, caught, and the species' data. The [Collection screen](#collection-screen) answers "What do I have, how many, and where?", for players who want that detail.
 
 ### What counts as owned
 
@@ -346,27 +348,38 @@ There's no official definition. Living-dex players use the term for a save that 
 - X, Y, Omega Ruby, and Alpha Sapphire keep one more slot for a Pokémon a character holds during an event. What it holds and whether the player gets it back needs checking against real saves before it counts.
 - PKHeX.Core reads every place in the table. The party, the boxes, and the Day Care come from the save itself, and the other places from its extra slots, where PKHeX.Core 25.11.30 calls some of them `Misc`.
 
-### Pokédex screen
+### Owned on the Pokédex screen
 
-- Owned is extra data on the species' progress, not a fourth marker: the seen and caught markers stay as they are, and owned shows beside them. An owned species is caught, so owned follows no spoiler option.
-- The row of an owned species shows a pixel box icon after the name and "NEW", followed by the count when the player owns more than one, for example "×3". A screen reader announces "owned" or "3 owned" after the state. The grid view's tiles leave it out, as they do the form count.
-- The detail card shows the same icon and count before the marker, on the number's line, and the state column keeps only the state. In a short window, where the sprite sits beside the number, the card shows the icon without the count.
-- The Filter menu adds an **Owned** chip, whose drop-down chooses Owned or Not owned. Not owned lists the species of the view the player doesn't own, whatever their marker, so it's the living dex's checklist. Owned isn't a state button, because the state buttons match one marker each.
+- Owned is extra data on the species' progress, not a fourth marker: the seen and caught markers stay as they are. An owned species is caught, so owned follows no spoiler option.
+- The rows don't show owned. The detail card shows a pixel box icon before the marker, on the number's line, followed by the count when the player owns more than one, for example "×3", and a screen reader announces "owned" or "3 owned" after the state. In a short window, where the sprite sits beside the number, the card shows the icon without the count.
+- The Filter menu adds an **Owned** chip, whose drop-down chooses Owned or Not owned. Not owned lists the species of the view the player doesn't own, whatever their marker. Owned isn't a state button, because the state buttons match one marker each.
+- The first version showed the box icon and count on the rows, after the name, and the form count beside them. It made the list noisy, and the alternatives each had a cost: next to the name it reads as part of the name, a slanted tag looks like a type, a badge on the sprite pulls attention from the sprite, and a quiet edge doesn't say what it means. The options are in `design-references/mockups/owned-01.html`. The rows went back to the sprite, marker, number, name, "NEW", and types, and the detail moved to the Collection screen.
+
+### Collection screen
+
+The navigation's **Collection** button, after Planner, shows what the player owns for the species of the current Pokédex view, in that view's order. Ctrl+3 (Cmd+3) shows it. It's there for every save, because every game has a party and boxes.
+
+- The header says "212 of 386 species owned · 540 Pokémon", with the search box and **All**, **Owned**, and **Not owned** buttons. All is chosen first, so the gaps show in Pokédex order. Not owned is the living dex's checklist.
+- The list has one row per species, with no slant and no type badges: a small sprite, the marker, the number, and the name, then three plain-text columns: how many the player owns, where they are, and the forms owned out of those the game records, for example "2/3 forms", for species with forms. A species the player doesn't own is dimmed and its columns are empty. Species not seen stay hidden as `?????`, as on the Pokédex screen.
+- The where column names each place once, in the game's order, for example "Party · Box 3 · Day Care", with box names as the player set them, and ends with "+2 more" when they don't fit.
+- The panel on the right shows the selected species: its sprite, name, and count, then the [Where it is](#where-it-is) list and an **Open in Pokédex** button. Enter on a row does the same.
+- At widths up to 1,000 pixels, the forms column is hidden and the panel narrows to 310 pixels. At the 760 × 520 minimum, the where column is trimmed and the panel keeps the full list.
+- The mockup is `design-references/mockups/collection-01.html`.
 
 ### Where it is
 
-The Info tab of an owned species starts with a **Where it is** box that lists each Pokémon of the species, so players find it without searching every box:
+The Collection screen's panel lists each Pokémon of the selected species, so players find it without searching every box:
 
 - "In the party", "At the Day Care", "In the Battle Box", "At Poké Pelago", or "Fused with Kyurem".
 - For a box, its name as the player set it, then the slot as the game shows it: "Box 7 · row 2, column 6" for the 6-by-5 boxes of Generation III and later, and "Box 3 · 12th" for the 20-slot lists of Red, Blue, Yellow, Gold, Silver, and Crystal.
 - A form or a shiny Pokémon adds it, for example "Box 2 · row 1, column 3 · Sandy Cloak". Levels, nicknames, and other details aren't shown, because the players' question is where, not which.
 - The places follow the game's order: party, boxes in order, then the other places.
 
-A dedicated screen for the boxes was built and then dropped before it was released: arranging the view's species 30 to a box repeated the grid view with the Owned filter, and showing the game's own boxes repeats the PC. A **Storage** screen comes back only if players ask for it, and then it shows every place in the table, not only the boxes, and points out the Pokémon that are out of National Pokédex order for players who sort their living dex.
+A Boxes screen that arranged the view's species 30 to a box was built and dropped before it was released, because it repeated the grid view with the Owned filter. The Collection screen doesn't redraw boxes, which the game's PC already shows: it lists what the Pokédex screen leaves out, across the whole save.
 
 ### Owned forms
 
-The Forms tab marks each form the player owns, with the same box icon, so players can build a form living dex. A form is still seen or not seen as [Forms](#forms) describes, and owned shows beside it. A Pokémon of any form makes its species owned.
+The Forms tab marks each form the player owns, with the same box icon, and the Collection screen's forms column counts them, so players can build a form living dex. A form is still seen or not seen as [Forms](#forms) describes, and owned shows beside it. A Pokémon of any form makes its species owned.
 
 ### Where it lives in the code
 
@@ -381,7 +394,7 @@ How PKHeX.Core 25.11.30 exposes the places:
 
 ### Suggestions from owned Pokémon
 
-These follow [Where it is](#where-it-is), as their own roadmap item, and count the Pokémon in every place that counts as owned.
+These follow the [Collection screen](#collection-screen), as their own roadmap item, and count the Pokémon in every place that counts as owned.
 
 - **Ready to evolve** counts only a previous stage the player owns now, and its line says "You have Kadabra · Trade". A caught Kadabra the player no longer has doesn't make Alakazam ready.
 - **Ready to breed** is a new goal in How to get them, for Generation II and later games. It lists the missing first-stage species that a Pokémon the player owns can hatch, with a line such as "Breed your Raichu", or "Breed your Magnemite with a Ditto" when the parent is genderless or male only. When the player owns no Ditto, the line says "Breed your Magnemite · needs a Ditto". Species in the Undiscovered egg group aren't listed.
@@ -574,7 +587,7 @@ Type badges keep one color per type with white text, darkened so it meets 4.5:1:
 ### Shell and navigation
 
 - The top bar holds, from left to right: the "FullDex" title on a black tab with a slanted edge, the navigation, the progress readout, the save button, and the settings button. See [Top bar](#top-bar) for what's built.
-- The navigation lists only the screens that exist: Pokédex and Planner. Saves is added with the [collection model](roadmap.md#collection-model) item that needs it. A Storage screen was considered and set aside, as [Where it is](#where-it-is) explains.
+- The navigation lists only the screens that exist: Pokédex and Planner. [Collection](#collection-screen) and Saves are added with the [collection model](roadmap.md#collection-model) items that build them.
 - The progress readout shows the caught count with a Poké Ball marker, the seen count with a seen marker, a segmented bar with caught and seen segments, and the completion percentage of the current Pokédex view.
 - The save button shows the loaded save: the trainer name, and below it the game and trainer ID. Its menu shows the save's path, the game choice for saves that don't record their game (see [Choosing the game](#choosing-the-game)), the recent saves, and **Open another save…**.
 - The settings button opens a menu with the theme, the two spoiler options as switches with a one-line explanation each, and **About FullDex and credits**, which lists the [third-party credits](legal-and-data.md#third-party-credits).
