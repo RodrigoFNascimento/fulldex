@@ -485,6 +485,7 @@ public partial class MainWindow : Window
             SpeciesFilterChip.Type => TypeChipPicker,
             SpeciesFilterChip.Generation => GenerationChipPicker,
             SpeciesFilterChip.Move => MoveChipPicker,
+            SpeciesFilterChip.Owned => OwnedChipPicker,
             _ => AbilityChipPicker
         };
         Dispatcher.UIThread.Post(() =>

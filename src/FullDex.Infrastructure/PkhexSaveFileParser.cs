@@ -293,7 +293,11 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         var progress = PokedexProgressMapper.Map(seenFlags, caughtFlags);
         return new SaveFileReadResult(
             kind,
-            progress with { Forms = PkhexFormProgress.Read(save, progress.SeenSpecies) },
+            progress with
+            {
+                Forms = PkhexFormProgress.Read(save, progress.SeenSpecies),
+                StoredPokemon = PkhexStoredPokemon.Read(save)
+            },
             family,
             GetGame(save),
             GetIdentity(kind, family, save));

@@ -21,10 +21,12 @@ public sealed class FilterChipViewTests
 
         // Act
         viewModel.AddFilter(SpeciesFilterChip.Generation);
+        viewModel.AddFilter(SpeciesFilterChip.Owned);
 
         // Assert
         Assert.True(offeredBefore);
         Assert.True(viewModel.ShowsGenerationChip);
+        Assert.True(viewModel.ShowsOwnedChip);
         Assert.False(viewModel.CanAddGenerationFilter);
         Assert.False(viewModel.CanAddFilter);
     }

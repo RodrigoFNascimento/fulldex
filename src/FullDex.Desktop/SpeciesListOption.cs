@@ -32,7 +32,10 @@ internal enum SpeciesFilterChip
     Move,
 
     /// <summary>The ability the listed species must be able to have.</summary>
-    Ability
+    Ability,
+
+    /// <summary>Whether the player owns the listed species now.</summary>
+    Owned
 }
 
 /// <summary>

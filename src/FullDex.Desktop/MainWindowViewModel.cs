@@ -80,6 +80,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SpeciesListOption<int?>? selectedMoveFilter;
     private IReadOnlyList<SpeciesListOption<int?>> abilityFilters = [new(null, UiText.AllAbilities)];
     private SpeciesListOption<int?>? selectedAbilityFilter;
+    private SpeciesListOption<bool?>? selectedOwnedFilter;
     private IReadOnlyList<SpeciesListOption<SpeciesSortOrder>> sortOrders = [new(SpeciesSortOrder.Number, UiText.SortByNumber)];
     private SpeciesListOption<SpeciesSortOrder>? selectedSortOrder;
     private IReadOnlyList<SpeciesGoalOption> goals = [];
@@ -324,6 +325,28 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets the owned filters offered above the species list: every species, the owned ones, and the ones the player
+    /// doesn't own.
+    /// </summary>
+    public IReadOnlyList<SpeciesListOption<bool?>> OwnedFilters { get; } =
+        [new(null, UiText.OwnedOrNot), new(true, UiText.OwnedOnly), new(false, UiText.NotOwned)];
+
+    /// <summary>
+    /// Gets or sets whether the player must own the listed species now.
+    /// </summary>
+    public SpeciesListOption<bool?>? SelectedOwnedFilter
+    {
+        get => selectedOwnedFilter;
+        set
+        {
+            if (value is not null && SetProperty(ref selectedOwnedFilter, value))
+            {
+                ApplySearch();
+            }
+        }
+    }
+
+    /// <summary>
     /// Gets the orders the species list can be sorted in.
     /// </summary>
     public IReadOnlyList<SpeciesListOption<SpeciesSortOrder>> SortOrders
@@ -550,6 +573,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool ShowsAbilityChip => HasAbilityFilter && addedFilters.Contains(SpeciesFilterChip.Ability);
 
     /// <summary>
+    /// Gets a value indicating whether the owned filter shows as a chip in the list toolbar.
+    /// </summary>
+    public bool ShowsOwnedChip => addedFilters.Contains(SpeciesFilterChip.Owned);
+
+    /// <summary>
     /// Gets a value indicating whether the Filter menu offers the type filter.
     /// </summary>
     public bool CanAddTypeFilter => HasTypeFilter && !ShowsTypeChip;
@@ -570,9 +598,15 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool CanAddAbilityFilter => HasAbilityFilter && !ShowsAbilityChip;
 
     /// <summary>
+    /// Gets a value indicating whether the Filter menu offers the owned filter.
+    /// </summary>
+    public bool CanAddOwnedFilter => !ShowsOwnedChip;
+
+    /// <summary>
     /// Gets a value indicating whether the Filter button has a filter to add.
     /// </summary>
-    public bool CanAddFilter => CanAddTypeFilter || CanAddGenerationFilter || CanAddMoveFilter || CanAddAbilityFilter;
+    public bool CanAddFilter =>
+        CanAddTypeFilter || CanAddGenerationFilter || CanAddMoveFilter || CanAddAbilityFilter || CanAddOwnedFilter;
 
     /// <summary>
     /// Shows a filter as a chip in the list toolbar, where its drop-down chooses the value.
@@ -606,6 +640,9 @@ internal sealed class MainWindowViewModel : ObservableObject
             case SpeciesFilterChip.Ability:
                 SelectedAbilityFilter = AbilityFilters[0];
                 break;
+            case SpeciesFilterChip.Owned:
+                SelectedOwnedFilter = OwnedFilters[0];
+                break;
         }
 
         if (addedFilters.Remove(filter))
@@ -620,10 +657,12 @@ internal sealed class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowsGenerationChip));
         OnPropertyChanged(nameof(ShowsMoveChip));
         OnPropertyChanged(nameof(ShowsAbilityChip));
+        OnPropertyChanged(nameof(ShowsOwnedChip));
         OnPropertyChanged(nameof(CanAddTypeFilter));
         OnPropertyChanged(nameof(CanAddGenerationFilter));
         OnPropertyChanged(nameof(CanAddMoveFilter));
         OnPropertyChanged(nameof(CanAddAbilityFilter));
+        OnPropertyChanged(nameof(CanAddOwnedFilter));
         OnPropertyChanged(nameof(CanAddFilter));
     }
 
@@ -1465,6 +1504,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             SelectedGenerationFilter = GenerationFilters[0];
             SelectedMoveFilter = MoveFilters[0];
             SelectedAbilityFilter = AbilityFilters[0];
+            SelectedOwnedFilter = OwnedFilters[0];
         }
 
         SelectedSpecies = row;
@@ -1494,10 +1534,12 @@ internal sealed class MainWindowViewModel : ObservableObject
             }
         }
 
+        var owned = progress.CountOwned();
         foreach (var row in rows)
         {
             row.SetShowAllSpeciesData(ShowAllSpeciesData);
             row.SetForms(progress.Forms.GetValueOrDefault(row.SpeciesId));
+            row.SetOwnedCount(owned.GetValueOrDefault(row.SpeciesId));
         }
 
         Species = rows;
@@ -1604,6 +1646,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         var progress = result.Progress;
         var newlyCaught = 0;
         var newlySeen = new List<SpeciesStateViewModel>();
+        var owned = progress.CountOwned();
         foreach (var row in Species)
         {
             var wasNotSeen = row.IsNotSeen;
@@ -1613,6 +1656,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             }
 
             row.SetForms(progress.Forms.GetValueOrDefault(row.SpeciesId));
+            row.SetOwnedCount(owned.GetValueOrDefault(row.SpeciesId));
 
             if (wasNotSeen && !row.IsNotSeen && row.Sprite is null)
             {
@@ -2038,6 +2082,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         selectedGenerationFilter = GenerationFilters[0];
         selectedMoveFilter = MoveFilters[0];
         selectedAbilityFilter = AbilityFilters[0];
+        selectedOwnedFilter = OwnedFilters[0];
         selectedSortOrder = SortOrders[0];
         selectedGoal = null;
         selectedPlannerSpecies = null;
@@ -2048,6 +2093,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(SelectedGenerationFilter));
         OnPropertyChanged(nameof(SelectedMoveFilter));
         OnPropertyChanged(nameof(SelectedAbilityFilter));
+        OnPropertyChanged(nameof(SelectedOwnedFilter));
         OnPropertyChanged(nameof(SelectedSortOrder));
         OnPropertyChanged(nameof(SelectedGoal));
         OnPropertyChanged(nameof(SelectedPlannerSpecies));
@@ -2781,7 +2827,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             selectedSortOrder?.Value ?? SpeciesSortOrder.Number,
             ShowAllSpeciesData,
             selectedMoveFilter?.Value is { } moveId ? gameIndex?.GetSpeciesWithMove(moveId) : null,
-            selectedAbilityFilter?.Value is { } abilityId ? gameIndex?.GetSpeciesWithAbility(abilityId) : null));
+            selectedAbilityFilter?.Value is { } abilityId ? gameIndex?.GetSpeciesWithAbility(abilityId) : null,
+            selectedOwnedFilter?.Value));
         VisibleSpecies = matches;
         SelectedSpecies = previousSelection is not null && matches.Contains(previousSelection)
             ? previousSelection

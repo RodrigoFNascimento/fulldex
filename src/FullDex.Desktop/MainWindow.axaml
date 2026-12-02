@@ -101,7 +101,7 @@
 					<StackPanel Grid.Column="6"
 								VerticalAlignment="Center">
 						<!-- A left-aligned grid keeps "NEW" and the form count right after the name while a long name is trimmed. -->
-						<Grid ColumnDefinitions="*,Auto,Auto"
+						<Grid ColumnDefinitions="*,Auto,Auto,Auto"
 							  HorizontalAlignment="Left">
 							<TextBlock Classes="rowText"
 									   Text="{Binding DisplayName}"
@@ -117,7 +117,24 @@
 								</Viewbox>
 								<TextBlock Text="{x:Static resources:UiText.NewBadge}" />
 							</StackPanel>
-							<TextBlock Grid.Column="2"
+							<!-- The box icon of an owned species, with the count when the player owns more than one. -->
+							<StackPanel Grid.Column="2"
+										Classes="ownedTag"
+										IsVisible="{Binding IsOwned}">
+								<Viewbox Width="16"
+										 Height="16"
+										 Stretch="Fill">
+									<Canvas Width="8"
+											Height="8">
+										<Path Classes="ownedIcon"
+											  Data="F0 M0,1 H8 V3 H7 V8 H1 V3 H0 Z M2,3 H6 V7 H2 Z M3,4 H5 V5 H3 Z" />
+									</Canvas>
+								</Viewbox>
+								<TextBlock Classes="rowNote"
+										   IsVisible="{Binding HasOwnedCount}"
+										   Text="{Binding OwnedCountText}" />
+							</StackPanel>
+							<TextBlock Grid.Column="3"
 									   Classes="rowNote rowForms"
 									   IsVisible="{Binding HasFormCount}"
 									   Text="{Binding FormCountText}" />
@@ -683,6 +700,10 @@
 														  IsVisible="{Binding CanAddAbilityFilter}"
 														  Tag="{x:Static local:SpeciesFilterChip.Ability}"
 														  Click="AddFilterItem_OnClick" />
+												<MenuItem Header="{x:Static resources:UiText.FilterOwnedOption}"
+														  IsVisible="{Binding CanAddOwnedFilter}"
+														  Tag="{x:Static local:SpeciesFilterChip.Owned}"
+														  Click="AddFilterItem_OnClick" />
 											</MenuFlyout>
 										</Button.Flyout>
 									</Button>
@@ -758,6 +779,25 @@
 													Tag="{x:Static local:SpeciesFilterChip.Ability}"
 													Click="RemoveFilterButton_OnClick"
 													automation:AutomationProperties.Name="{x:Static resources:UiText.RemoveAbilityFilter}">
+												<Path Classes="removeIcon"
+													  Width="8"
+													  Height="8"
+													  Data="M0,0 L8,8 M8,0 L0,8" />
+											</Button>
+										</StackPanel>
+									</Border>
+									<Border Classes="chip"
+											IsVisible="{Binding ShowsOwnedChip}">
+										<StackPanel Orientation="Horizontal">
+											<ComboBox x:Name="OwnedChipPicker"
+													  Classes="chipPicker"
+													  ItemsSource="{Binding OwnedFilters}"
+													  SelectedItem="{Binding SelectedOwnedFilter}"
+													  automation:AutomationProperties.Name="{x:Static resources:UiText.OwnedFilter}" />
+											<Button Classes="chipRemove"
+													Tag="{x:Static local:SpeciesFilterChip.Owned}"
+													Click="RemoveFilterButton_OnClick"
+													automation:AutomationProperties.Name="{x:Static resources:UiText.RemoveOwnedFilter}">
 												<Path Classes="removeIcon"
 													  Width="8"
 													  Height="8"
@@ -985,10 +1025,27 @@
 										</Panel>
 										<StackPanel Grid.Column="1"
 													VerticalAlignment="Center">
-											<Grid ColumnDefinitions="*,Auto">
+											<Grid ColumnDefinitions="*,Auto,Auto">
 												<TextBlock Classes="cardNumber"
 														   Text="{Binding SelectedSpecies.DetailNumberText, FallbackValue={x:Null}}" />
-												<ContentControl Grid.Column="1"
+												<!-- How many the player owns, before the marker, where it fits in the narrow panel too. -->
+												<StackPanel Grid.Column="1"
+															Classes="ownedTag cardOwned"
+															IsVisible="{Binding SelectedSpecies.IsOwned, FallbackValue=False}">
+													<Viewbox Width="16"
+															 Height="16"
+															 Stretch="Fill">
+														<Canvas Width="8"
+																Height="8">
+															<Path Classes="ownedIcon"
+																  Data="F0 M0,1 H8 V3 H7 V8 H1 V3 H0 Z M2,3 H6 V7 H2 Z M3,4 H5 V5 H3 Z" />
+														</Canvas>
+													</Viewbox>
+													<!-- A short window hides the count, which the row still shows, so the number keeps its room beside the sprite. -->
+													<TextBlock Classes="rowNote"
+															   Text="{Binding SelectedSpecies.OwnedCountText, FallbackValue={x:Null}}" />
+												</StackPanel>
+												<ContentControl Grid.Column="2"
 																Content="{Binding SelectedSpecies}"
 																ContentTemplate="{StaticResource SpeciesProgressMarker}"
 																VerticalAlignment="Center" />
@@ -1499,8 +1556,7 @@
 								</Grid>
 							</DockPanel>
 						</Border>
-					</Grid>
-				</Panel>
+					</Grid>				</Panel>
 			</Panel>
 		</DockPanel>
 		<!-- While a file is dragged over the window, a dark overlay with a dashed frame says what dropping it does. It

@@ -431,4 +431,13 @@
   <data name="TurnOn" xml:space="preserve"><value>Activar</value></data>
   <data name="TurnOnShowAllSpeciesData" xml:space="preserve"><value>Activar Mostrar todos los datos de especies</value></data>
   <data name="TurnOnShowUnseenSpecies" xml:space="preserve"><value>Activar Mostrar Pokémon no vistos</value></data>
+  <data name="OwnedState" xml:space="preserve"><value>En tu poder</value></data>
+  <data name="OwnedCountFormat" xml:space="preserve"><value>{0} en tu poder</value></data>
+  <data name="OwnedMultiplierFormat" xml:space="preserve"><value>×{0}</value></data>
+  <data name="FilterOwnedOption" xml:space="preserve"><value>En tu poder</value></data>
+  <data name="OwnedFilter" xml:space="preserve"><value>Filtrar por Pokémon en tu poder</value></data>
+  <data name="RemoveOwnedFilter" xml:space="preserve"><value>Quitar el filtro de Pokémon en tu poder</value></data>
+  <data name="OwnedOrNot" xml:space="preserve"><value>En tu poder o no</value></data>
+  <data name="OwnedOnly" xml:space="preserve"><value>En tu poder</value></data>
+  <data name="NotOwned" xml:space="preserve"><value>No en tu poder</value></data>
 </root>

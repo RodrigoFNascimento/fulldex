@@ -896,6 +896,33 @@ public static class UiText
     /// <summary>Gets the accessible name of the button that turns on Show unseen Pokémon.</summary>
     public static string TurnOnShowUnseenSpecies => Get(nameof(TurnOnShowUnseenSpecies));
 
+    /// <summary>Gets the detail card's state for a species the player owns one of.</summary>
+    public static string OwnedState => Get(nameof(OwnedState));
+
+    /// <summary>Gets the owned count of a species the player owns more than one of, with a count placeholder.</summary>
+    public static string OwnedCountFormat => Get(nameof(OwnedCountFormat));
+
+    /// <summary>Gets the owned count after a row's box icon, with a count placeholder.</summary>
+    public static string OwnedMultiplierFormat => Get(nameof(OwnedMultiplierFormat));
+
+    /// <summary>Gets the Filter menu item that adds the owned filter.</summary>
+    public static string FilterOwnedOption => Get(nameof(FilterOwnedOption));
+
+    /// <summary>Gets the accessible name of the owned filter.</summary>
+    public static string OwnedFilter => Get(nameof(OwnedFilter));
+
+    /// <summary>Gets the accessible name of the button that removes the owned filter.</summary>
+    public static string RemoveOwnedFilter => Get(nameof(RemoveOwnedFilter));
+
+    /// <summary>Gets the owned filter option that lists every species.</summary>
+    public static string OwnedOrNot => Get(nameof(OwnedOrNot));
+
+    /// <summary>Gets the owned filter option that lists the owned species.</summary>
+    public static string OwnedOnly => Get(nameof(OwnedOnly));
+
+    /// <summary>Gets the owned filter option that lists the species the player doesn't own.</summary>
+    public static string NotOwned => Get(nameof(NotOwned));
+
     /// <summary>Gets a localized resource value for the current UI culture.</summary>
     /// <param name="key">The resource key.</param>
     /// <returns>The localized resource value, or the key when no value exists.</returns>

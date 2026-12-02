@@ -22,4 +22,16 @@ public sealed record PokedexProgress(
     /// The dictionary is empty for games that record no forms, and leaves out species whose forms the game doesn't record.
     /// </remarks>
     public IReadOnlyDictionary<int, SpeciesForms> Forms { get; init; } = new Dictionary<int, SpeciesForms>();
+
+    /// <summary>
+    /// Gets the Pokémon the player owns now, in the game's order: the party, each box in order, then the other places.
+    /// </summary>
+    public IReadOnlyList<StoredPokemon> StoredPokemon { get; init; } = [];
+
+    /// <summary>
+    /// Counts the Pokémon the player owns of each species.
+    /// </summary>
+    /// <returns>The number of stored Pokémon of each owned species, keyed by species identifier.</returns>
+    public IReadOnlyDictionary<int, int> CountOwned() =>
+        StoredPokemon.GroupBy(pokemon => pokemon.SpeciesId).ToDictionary(group => group.Key, group => group.Count());
 }
