@@ -168,7 +168,7 @@ The goals follow the Pokédex view chosen on the Pokédex screen, and the specie
 
 ### Ready to evolve
 
-The Ready to evolve goal lists the species of the current view that aren't caught but whose previous stage is caught, with a line below the name, for example "You've caught Kadabra · Trade". Only the stage right before counts, so a caught Charmander makes Charmeleon ready, not Charizard, and every branch of a caught Eevee is ready. The methods come from the Evolution tab's family for the save's game. FullDex doesn't read the boxes yet, so the line says "You've caught", not "You have", because a caught species may have been traded away. A screen reader announces the line after the row.
+The Ready to evolve goal lists the species of the current view that aren't caught but whose previous stage is caught, with a line below the name, for example "You've caught Kadabra · Trade". Only the stage right before counts, so a caught Charmander makes Charmeleon ready, not Charizard, and every branch of a caught Eevee is ready. The methods come from the Evolution tab's family for the save's game. The goal doesn't use the [owned Pokémon](#owned-pokémon) yet, so the line says "You've caught", not "You have", because a caught species may have been traded away. A screen reader announces the line after the row.
 
 ### Diploma and Shiny Charm
 
@@ -312,7 +312,7 @@ This section records how [forms](roadmap.md#collection-model) are tracked. It re
 
 - The list keeps one row per species, as it does for [Alolan forms](#decisions). A species whose forms the save records shows how many of them are seen next to its name, for example "14/28 forms", and the detail panel adds a Forms tab that lists each form with the seen or not-seen marker. Species stay identified by their number, and the seen forms are extra data on the species' progress.
 - A form that isn't seen shows as `?????` with no sprite, as an unseen species does in the list, and the count still includes it, so "14/28 forms" tells the player how many are missing but not which. Turning on "Show unseen Pokémon" reveals the names and faded sprites of the unseen forms, so players who want a full checklist get one.
-- A form is seen or not seen. The saves record which forms were seen, but record caught only for the whole species, so a form is never shown as caught. Once FullDex reads the boxes and party, a form also shows whether the player owns one now.
+- A form is seen or not seen. The saves record which forms were seen, but record caught only for the whole species, so a form is never shown as caught. [Owned Pokémon](#owned-forms) add which forms the player owns.
 - Only the forms the save's game records are shown, and a species whose forms the game doesn't record has no count and no Forms tab:
   - Red, Blue, Yellow, Gold, Silver, and Crystal record no forms. Ruby, Sapphire, Emerald, FireRed, and LeafGreen record only the first Unown and Spinda seen, so they show no forms either.
   - Diamond and Pearl record the forms of Unown, Deoxys, Burmy, Wormadam, Shellos, and Gastrodon. Platinum adds Rotom, Giratina, and Shaymin, and HeartGold and SoulSilver also add Pichu.
@@ -322,6 +322,62 @@ This section records how [forms](roadmap.md#collection-model) are tracked. It re
 - Forms that look the same as another form are left out too: Zygarde with Power Construct, Rockruff with Own Tempo, and the forms Ultra Sun and Ultra Moon record for Mothim, Scatterbug, and Spewpa. Meowstic's female form is a difference between male and female Pokémon, and Minior counts only its core colors, because its Meteor Form lasts only for a battle. Totem Pokémon aren't counted.
 - The Forms tab is the last tab. It shows each form as a tile with its sprite, the seen marker, and its name, and wraps the tiles to the panel's width. The row shows the count after the name and "NEW", and the grid view's tiles don't show it.
 - The saves record forms differently in each generation. `PkhexFormProgress` in `src/FullDex.Infrastructure` reads them: Generation IV saves keep a list of the forms seen, in the order they were seen; Generation V and VI saves keep a flag for each form; and Generation VII saves keep each form's flags as an entry after the last species, where the regular form's entry is the species' own, so a Sun or Moon species seen only in another form may also show its regular form as seen. Form names come from the text bundled with PKHeX.Core, in the save's generation, so Pikachu's forms are its costumes in Omega Ruby and Alpha Sapphire and its caps in Sun and Moon. `PokespriteAssetCatalog.GetFormSpriteUrl` maps each form to its PokéSprite sprite, and `FormsTabViewModel` loads the sprites and keeps them for the session.
+
+## Owned Pokémon
+
+This section records how the [collection model](roadmap.md#collection-model) shows the Pokémon the player owns now, and where they are. The saves record seen and caught for the whole game, but a caught species may have been traded away or released, so FullDex also reads the Pokémon the save holds.
+
+### What counts as owned
+
+There's no official definition. Living-dex players use the term for a save that holds one of every species at the same time, usually sorted in the PC boxes, and some add rules of their own: every form (a form living dex), every species shiny, or each species from the game it debuted in (an origin dex). See [Living Pokédex](https://bulbapedia.bulbagarden.net/wiki/Living_Pok%C3%A9dex) on Bulbapedia. FullDex follows the common part of those rules: a species is **owned** when the player can take a Pokémon of it out of a place in the game itself, with no online service and no other device.
+
+| Place | Games | Counts |
+| --- | --- | --- |
+| Party and boxes | All | Yes. |
+| Day Care | All, two Day Cares in Omega Ruby and Alpha Sapphire, and the Route 5 Day Care too in FireRed and LeafGreen | Yes. The egg the Day Care holds doesn't. |
+| Battle Box | Black, White, Black 2, White 2, X, Y, Omega Ruby, Alpha Sapphire | Yes. |
+| Poké Pelago | Sun, Moon, Ultra Sun, Ultra Moon | Yes. |
+| Fused with Kyurem or Necrozma | Reshiram or Zekrom in Black 2, White 2, and the Nintendo 3DS games; Solgaleo or Lunala in Ultra Sun and Ultra Moon | Yes. The DNA Splicers or N-Solarizer separate them in the game. |
+| GTS, Pokémon Global Link, Pokéwalker | Generation IV to VII; Black, White, Black 2, White 2; HeartGold, SoulSilver | No. They depend on an online service or another device, and the online services have closed. |
+| Battle Agency rentals | Ultra Sun, Ultra Moon | No. They aren't the player's Pokémon. |
+| Pokémon Bank, Pokémon HOME, other saves | | No. The save doesn't hold them. |
+
+- Eggs never count, wherever they are, because they haven't hatched.
+- X, Y, Omega Ruby, and Alpha Sapphire keep one more slot for a Pokémon a character holds during an event. What it holds and whether the player gets it back needs checking against real saves before it counts.
+- PKHeX.Core reads every place in the table. The party, the boxes, and the Day Care come from the save itself, and the other places from its extra slots, where PKHeX.Core 25.11.30 calls some of them `Misc`.
+
+### Pokédex screen
+
+- Owned is extra data on the species' progress, not a fourth marker: the seen and caught markers stay as they are, and owned shows beside them. An owned species is caught, so owned follows no spoiler option.
+- The row of an owned species shows a pixel box icon after the name and "NEW", followed by the count when the player owns more than one, for example "×3". A screen reader announces "owned" or "3 owned" after the state. The grid view's tiles leave it out, as they do the form count.
+- The detail card shows the same icon and count before the marker, on the number's line, and the state column keeps only the state. In a short window, where the sprite sits beside the number, the card shows the icon without the count.
+- The Filter menu adds an **Owned** chip, whose drop-down chooses Owned or Not owned. Not owned lists the species of the view the player doesn't own, whatever their marker, so it's the living dex's checklist. Owned isn't a state button, because the state buttons match one marker each.
+
+### Where it is
+
+The Info tab of an owned species starts with a **Where it is** box that lists each Pokémon of the species, so players find it without searching every box:
+
+- "In the party", "At the Day Care", "In the Battle Box", "At Poké Pelago", or "Fused with Kyurem".
+- For a box, its name as the player set it, then the slot as the game shows it: "Box 7 · row 2, column 6" for the 6-by-5 boxes of Generation III and later, and "Box 3 · 12th" for the 20-slot lists of Red, Blue, Yellow, Gold, Silver, and Crystal.
+- A form or a shiny Pokémon adds it, for example "Box 2 · row 1, column 3 · Sandy Cloak". Levels, nicknames, and other details aren't shown, because the players' question is where, not which.
+- The places follow the game's order: party, boxes in order, then the other places.
+
+A dedicated screen for the boxes was built and then dropped before it was released: arranging the view's species 30 to a box repeated the grid view with the Owned filter, and showing the game's own boxes repeats the PC. A **Storage** screen comes back only if players ask for it, and then it shows every place in the table, not only the boxes, and points out the Pokémon that are out of National Pokédex order for players who sort their living dex.
+
+### Owned forms
+
+The Forms tab marks each form the player owns, with the same box icon, so players can build a form living dex. A form is still seen or not seen as [Forms](#forms) describes, and owned shows beside it. A Pokémon of any form makes its species owned.
+
+### Where it lives in the code
+
+`StoredPokemon` in `src/FullDex.Domain` holds each Pokémon's species, form, and place, and `PokedexProgress.StoredPokemon` lists them. `PkhexStoredPokemon` in `src/FullDex.Infrastructure` reads them.
+
+### Suggestions from owned Pokémon
+
+These follow [Where it is](#where-it-is), as their own roadmap item, and count the Pokémon in every place that counts as owned.
+
+- **Ready to evolve** counts only a previous stage the player owns now, and its line says "You have Kadabra · Trade". A caught Kadabra the player no longer has doesn't make Alakazam ready.
+- **Ready to breed** is a new goal in How to get them, for Generation II and later games. It lists the missing first-stage species that a Pokémon the player owns can hatch, with a line such as "Breed your Raichu", or "Breed your Magnemite with a Ditto" when the parent is genderless or male only. When the player owns no Ditto, the line says "Breed your Magnemite · needs a Ditto". Species in the Undiscovered egg group aren't listed.
 
 ## Species reference data
 
@@ -511,7 +567,7 @@ Type badges keep one color per type with white text, darkened so it meets 4.5:1:
 ### Shell and navigation
 
 - The top bar holds, from left to right: the "FullDex" title on a black tab with a slanted edge, the navigation, the progress readout, the save button, and the settings button. See [Top bar](#top-bar) for what's built.
-- The navigation lists only the screens that exist: Pokédex and Planner. Boxes and Saves are added with the [collection model](roadmap.md#collection-model) items that need them.
+- The navigation lists only the screens that exist: Pokédex and Planner. Saves is added with the [collection model](roadmap.md#collection-model) item that needs it. A Storage screen was considered and set aside, as [Where it is](#where-it-is) explains.
 - The progress readout shows the caught count with a Poké Ball marker, the seen count with a seen marker, a segmented bar with caught and seen segments, and the completion percentage of the current Pokédex view.
 - The save button shows the loaded save: the trainer name, and below it the game and trainer ID. Its menu shows the save's path, the game choice for saves that don't record their game (see [Choosing the game](#choosing-the-game)), the recent saves, and **Open another save…**.
 - The settings button opens a menu with the theme, the two spoiler options as switches with a one-line explanation each, and **About FullDex and credits**, which lists the [third-party credits](legal-and-data.md#third-party-credits).
