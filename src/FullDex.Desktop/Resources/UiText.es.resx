@@ -431,10 +431,46 @@
   <data name="TurnOn" xml:space="preserve"><value>Activar</value></data>
   <data name="TurnOnShowAllSpeciesData" xml:space="preserve"><value>Activar Mostrar todos los datos de especies</value></data>
   <data name="TurnOnShowUnseenSpecies" xml:space="preserve"><value>Activar Mostrar Pokémon no vistos</value></data>
-  <data name="FilterOwnedOption" xml:space="preserve"><value>En tu poder</value></data>
   <data name="OwnedFilter" xml:space="preserve"><value>Filtrar por Pokémon en tu poder</value></data>
-  <data name="RemoveOwnedFilter" xml:space="preserve"><value>Quitar el filtro de Pokémon en tu poder</value></data>
-  <data name="OwnedOrNot" xml:space="preserve"><value>En tu poder o no</value></data>
   <data name="OwnedOnly" xml:space="preserve"><value>En tu poder</value></data>
   <data name="NotOwned" xml:space="preserve"><value>No en tu poder</value></data>
+  <data name="NavigationCollection" xml:space="preserve"><value>Colección</value></data>
+  <data name="CollectionSummaryFormat" xml:space="preserve"><value>{0} de {1} especies en tu poder · {2} Pokémon</value></data>
+  <data name="CollectionList" xml:space="preserve"><value>Pokémon en tu poder, por especie</value></data>
+  <data name="CollectionColumnNumber" xml:space="preserve"><value>N.º</value></data>
+  <data name="CollectionColumnName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="CollectionColumnHave" xml:space="preserve"><value>Tienes</value></data>
+  <data name="CollectionColumnWhere" xml:space="preserve"><value>Dónde</value></data>
+  <data name="CollectionColumnForms" xml:space="preserve"><value>Formas</value></data>
+  <data name="CollectionMoreFormat" xml:space="preserve"><value>+{0} más</value></data>
+  <data name="CollectionFormsFormat" xml:space="preserve"><value>{0}/{1} formas</value></data>
+  <data name="CollectionYouHaveFormat" xml:space="preserve"><value>Tienes {0}</value></data>
+  <data name="CollectionYouHaveNone" xml:space="preserve"><value>No tienes ninguno</value></data>
+  <data name="CollectionWhereItIs" xml:space="preserve"><value>Dónde está</value></data>
+  <data name="CollectionCaughtNotHeldFormat" xml:space="preserve"><value>Capturaste {0}, pero la partida no tiene ninguno ahora: puede que lo intercambiaras, lo evolucionaras o lo liberaras.</value></data>
+  <data name="CollectionNotCaughtFormat" xml:space="preserve"><value>Aún no has capturado {0}.</value></data>
+  <data name="CollectionNotSeen" xml:space="preserve"><value>Aún no lo has visto.</value></data>
+  <data name="OpenInPokedex" xml:space="preserve"><value>Abrir en la Pokédex</value></data>
+  <data name="CollectionRowOwnedAccessibleFormat" xml:space="preserve"><value>{0}, tienes {1}: {2}</value></data>
+  <data name="CollectionRowNotOwnedAccessibleFormat" xml:space="preserve"><value>{0}, no tienes ninguno</value></data>
+  <data name="CollectionPlaceParty" xml:space="preserve"><value>Equipo</value></data>
+  <data name="CollectionPlaceDayCare" xml:space="preserve"><value>Guardería</value></data>
+  <data name="CollectionPlaceBattleBox" xml:space="preserve"><value>Caja Lucha</value></data>
+  <data name="CollectionPlacePokePelago" xml:space="preserve"><value>Poké Resort</value></data>
+  <data name="CollectionPlaceFused" xml:space="preserve"><value>Fusionado</value></data>
+  <data name="BoxDefaultNameFormat" xml:space="preserve"><value>Caja {0}</value></data>
+  <data name="BoxSlotGridFormat" xml:space="preserve"><value>fila {0}, columna {1}</value></data>
+  <data name="OrdinalOneFormat" xml:space="preserve"><value>{0}.º</value></data>
+  <data name="OrdinalTwoFormat" xml:space="preserve"><value>{0}.º</value></data>
+  <data name="OrdinalFewFormat" xml:space="preserve"><value>{0}.º</value></data>
+  <data name="OrdinalOtherFormat" xml:space="preserve"><value>{0}.º</value></data>
+  <data name="CollectionShiny" xml:space="preserve"><value>Variocolor</value></data>
+  <data name="WhereParty" xml:space="preserve"><value>En el equipo</value></data>
+  <data name="WhereDayCare" xml:space="preserve"><value>En la Guardería</value></data>
+  <data name="WhereRoute5DayCare" xml:space="preserve"><value>En la Guardería de la Ruta 5</value></data>
+  <data name="WhereBattleResortDayCare" xml:space="preserve"><value>En la Guardería del Área Batalla</value></data>
+  <data name="WhereBattleBox" xml:space="preserve"><value>En la Caja Lucha</value></data>
+  <data name="WherePokePelago" xml:space="preserve"><value>En el Poké Resort</value></data>
+  <data name="WhereFusedWithKyurem" xml:space="preserve"><value>Fusionado con Kyurem</value></data>
+  <data name="WhereFusedWithNecrozma" xml:space="preserve"><value>Fusionado con Necrozma</value></data>
 </root>

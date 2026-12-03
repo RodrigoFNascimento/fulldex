@@ -12,8 +12,9 @@ namespace FullDex.Domain;
 /// Route 5 Day Care in FireRed and LeafGreen; and 0 for the other places.
 /// </param>
 /// <param name="Slot">The slot in the place, counting from 0.</param>
+/// <param name="IsShiny">Whether the Pokémon is shiny.</param>
 /// <remarks>Eggs aren't stored Pokémon, because they haven't hatched.</remarks>
-public sealed record StoredPokemon(int SpeciesId, int Form, StoragePlace Place, int Group = 0, int Slot = 0);
+public sealed record StoredPokemon(int SpeciesId, int Form, StoragePlace Place, int Group = 0, int Slot = 0, bool IsShiny = false);
 
 /// <summary>
 /// Identifies a place of the game that holds Pokémon the player owns.

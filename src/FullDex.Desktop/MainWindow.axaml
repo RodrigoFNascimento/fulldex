@@ -57,6 +57,66 @@
 				<TextBlock Text="{Binding BadgeText}" />
 			</Border>
 		</DataTemplate>
+		<!-- A flat Collection row: a small sprite, the marker, the number, the name, and plain-text columns for how many the
+		     player has, where they are, and the forms owned. The forms column is Auto, so a small window hides it and the
+		     header and the rows stay aligned. -->
+		<DataTemplate x:Key="CollectionRow"
+					  x:DataType="local:CollectionRowViewModel">
+			<Grid Classes="collectionColumns"
+				  Classes.notOwned="{Binding IsNotOwned}"
+				  ColumnDefinitions="48,26,44,1.1*,44,2*,Auto"
+				  automation:AutomationProperties.Name="{Binding AccessibleName}">
+				<Border Classes="collectionSelectionBar" />
+				<!-- The sprite stays at 1x, as pixel art scales only by whole numbers, and the row clips the empty space around it. -->
+				<Panel Grid.Column="0"
+					   Classes="dim"
+					   ClipToBounds="True">
+					<Image Source="{Binding Species.Sprite}"
+						   IsVisible="{Binding Species.ShowsIdentity}"
+						   Classes.revealedUnseen="{Binding Species.IsRevealedUnseen}"
+						   RenderOptions.BitmapInterpolationMode="None"
+						   Width="68"
+						   Height="56"
+						   Margin="-10,-10,-10,-6"
+						   Stretch="Uniform" />
+				</Panel>
+				<ContentControl Grid.Column="1"
+								Content="{Binding Species}"
+								ContentTemplate="{StaticResource SpeciesProgressMarker}"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center" />
+				<TextBlock Grid.Column="2"
+						   Classes="collectionNumber dim"
+						   Text="{Binding Species.NumberText}" />
+				<TextBlock Grid.Column="3"
+						   Classes="collectionName"
+						   Text="{Binding Species.DisplayName}" />
+				<TextBlock Grid.Column="4"
+						   Classes="collectionCount"
+						   Text="{Binding CountText}" />
+				<TextBlock Grid.Column="5"
+						   Classes="collectionPlaces"
+						   Text="{Binding PlacesText}" />
+				<TextBlock Grid.Column="6"
+						   Classes="collectionForms"
+						   Text="{Binding FormsText}" />
+			</Grid>
+		</DataTemplate>
+		<!-- One Pokémon of the selected species in the Collection panel: the place, then the slot, the form, and shiny. -->
+		<DataTemplate x:Key="CollectionPlaceItem"
+					  x:DataType="local:CollectionPlace">
+			<Border Classes="collectionPlace"
+					automation:AutomationProperties.Name="{Binding AccessibleName}">
+				<StackPanel>
+					<TextBlock Classes="collectionPlaceTitle"
+							   Text="{Binding Title}" />
+					<TextBlock Classes="collectionPlaceDetail"
+							   IsVisible="{Binding HasDetail}"
+							   Text="{Binding Detail}" />
+				</StackPanel>
+			</Border>
+		</DataTemplate>
+
 		<DataTemplate x:Key="SpeciesRow"
 					  x:DataType="local:SpeciesStateViewModel">
 			<!-- An angled row: sprite at 1x, marker, number, name, and the types the detail panel shows. -->
@@ -199,9 +259,16 @@
 						</RadioButton>
 						<RadioButton Classes="navigation"
 									 GroupName="Screen"
+									 IsVisible="{Binding HasPlanner}"
 									 IsChecked="{Binding ShowsPlanner}"
 									 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationPlanner}">
 							<TextBlock Text="{x:Static resources:UiText.NavigationPlanner}" />
+						</RadioButton>
+						<RadioButton Classes="navigation"
+									 GroupName="Screen"
+									 IsChecked="{Binding ShowsCollection}"
+									 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationCollection}">
+							<TextBlock Text="{x:Static resources:UiText.NavigationCollection}" />
 						</RadioButton>
 					</StackPanel>
 					<!-- The readout, the save button, and the settings button keep to the right, and wrap onto a second row
@@ -679,10 +746,6 @@
 														  IsVisible="{Binding CanAddAbilityFilter}"
 														  Tag="{x:Static local:SpeciesFilterChip.Ability}"
 														  Click="AddFilterItem_OnClick" />
-												<MenuItem Header="{x:Static resources:UiText.FilterOwnedOption}"
-														  IsVisible="{Binding CanAddOwnedFilter}"
-														  Tag="{x:Static local:SpeciesFilterChip.Owned}"
-														  Click="AddFilterItem_OnClick" />
 											</MenuFlyout>
 										</Button.Flyout>
 									</Button>
@@ -758,25 +821,6 @@
 													Tag="{x:Static local:SpeciesFilterChip.Ability}"
 													Click="RemoveFilterButton_OnClick"
 													automation:AutomationProperties.Name="{x:Static resources:UiText.RemoveAbilityFilter}">
-												<Path Classes="removeIcon"
-													  Width="8"
-													  Height="8"
-													  Data="M0,0 L8,8 M8,0 L0,8" />
-											</Button>
-										</StackPanel>
-									</Border>
-									<Border Classes="chip"
-											IsVisible="{Binding ShowsOwnedChip}">
-										<StackPanel Orientation="Horizontal">
-											<ComboBox x:Name="OwnedChipPicker"
-													  Classes="chipPicker"
-													  ItemsSource="{Binding OwnedFilters}"
-													  SelectedItem="{Binding SelectedOwnedFilter}"
-													  automation:AutomationProperties.Name="{x:Static resources:UiText.OwnedFilter}" />
-											<Button Classes="chipRemove"
-													Tag="{x:Static local:SpeciesFilterChip.Owned}"
-													Click="RemoveFilterButton_OnClick"
-													automation:AutomationProperties.Name="{x:Static resources:UiText.RemoveOwnedFilter}">
 												<Path Classes="removeIcon"
 													  Width="8"
 													  Height="8"
@@ -1523,7 +1567,143 @@
 								</Grid>
 							</DockPanel>
 						</Border>
-					</Grid>				</Panel>
+					</Grid>
+
+					<!-- The Collection: what the player owns of each species of the view, and where. The list comes before the panel so
+					     that Tab reaches it right after the search box and the buttons. -->
+					<Grid IsVisible="{Binding ShowsCollection}"
+						  ColumnDefinitions="Auto,*">
+						<Border Grid.Column="1"
+								Classes="screen">
+							<DockPanel>
+								<WrapPanel DockPanel.Dock="Top"
+										   Classes="toolbar">
+									<TextBox x:Name="CollectionSearchBox"
+											 Classes="search"
+											 Text="{Binding Collection.SearchText}"
+											 Watermark="{x:Static resources:UiText.SearchSpeciesPlaceholder}"
+											 automation:AutomationProperties.Name="{x:Static resources:UiText.SearchSpecies}"
+											 KeyDown="CollectionSearchBox_OnKeyDown">
+										<TextBox.InnerLeftContent>
+											<Path Classes="searchIcon"
+												  Width="14"
+												  Height="14"
+												  Stretch="Uniform"
+												  Margin="10,0,0,0"
+												  VerticalAlignment="Center"
+												  Data="M6,1 A5,5 0 1 1 5.99,1 Z M9.6,9.6 L14,14" />
+										</TextBox.InnerLeftContent>
+									</TextBox>
+									<!-- The options show their labels through ToString, so the list needs no item template. -->
+									<ListBox Classes="segmented"
+											 ItemsSource="{Binding Collection.Filters}"
+											 SelectedItem="{Binding Collection.SelectedFilter}"
+											 automation:AutomationProperties.Name="{x:Static resources:UiText.OwnedFilter}">
+										<ListBox.ItemsPanel>
+											<ItemsPanelTemplate>
+												<StackPanel Orientation="Horizontal" Spacing="3" />
+											</ItemsPanelTemplate>
+										</ListBox.ItemsPanel>
+									</ListBox>
+									<TextBlock Classes="collectionSummary"
+											   Text="{Binding Collection.Summary}" />
+								</WrapPanel>
+								<Grid DockPanel.Dock="Top"
+									  Classes="collectionColumns collectionHeader"
+									  ColumnDefinitions="48,26,44,1.1*,44,2*,Auto">
+									<TextBlock Grid.Column="2"
+											   Text="{x:Static resources:UiText.CollectionColumnNumber}" />
+									<TextBlock Grid.Column="3"
+											   Text="{x:Static resources:UiText.CollectionColumnName}" />
+									<TextBlock Grid.Column="4"
+											   Classes="collectionCount"
+											   Text="{x:Static resources:UiText.CollectionColumnHave}" />
+									<TextBlock Grid.Column="5"
+											   Classes="collectionPlaces"
+											   Text="{x:Static resources:UiText.CollectionColumnWhere}" />
+									<TextBlock Grid.Column="6"
+											   Classes="collectionForms"
+											   Text="{x:Static resources:UiText.CollectionColumnForms}" />
+								</Grid>
+								<Panel>
+									<Border Classes="card"
+											IsVisible="{Binding Collection.HasNoMatches}"
+											HorizontalAlignment="Center"
+											VerticalAlignment="Center">
+										<TextBlock Text="{x:Static resources:UiText.NoMatchingSpecies}"
+												   TextWrapping="Wrap" />
+									</Border>
+									<!-- Enter opens the selected species in the Pokédex screen, as the panel's button does. -->
+									<ListBox x:Name="CollectionList"
+											 Classes="collection"
+											 IsVisible="{Binding !Collection.HasNoMatches}"
+											 ItemsSource="{Binding Collection.Rows}"
+											 SelectedItem="{Binding Collection.SelectedRow}"
+											 ItemTemplate="{StaticResource CollectionRow}"
+											 automation:AutomationProperties.Name="{x:Static resources:UiText.CollectionList}" />
+								</Panel>
+							</DockPanel>
+						</Border>
+
+						<!-- The panel shows the selected species: its sprite at 2x, number, name, and count, then where each Pokémon of it is. -->
+						<Border Classes="screen collectionPanel"
+								Margin="0,0,10,0">
+							<!-- The Where it is list can be long, so the panel scrolls with the keyboard, as the detail tabs' content does. -->
+							<ScrollViewer Classes="tabContent">
+								<StackPanel Classes="collectionPanelContent"
+											IsVisible="{Binding Collection.HasSelection}">
+									<Grid ColumnDefinitions="Auto,*"
+										  RowDefinitions="Auto,Auto,Auto">
+										<!-- The sprites have empty space around the Pokémon, so the negative margin keeps the heading short. -->
+										<Panel Grid.RowSpan="3"
+											   Width="136"
+											   Height="112"
+											   Margin="-16,-16,4,-16"
+											   VerticalAlignment="Center">
+											<Image Source="{Binding Collection.SelectedRow.Species.Sprite, FallbackValue={x:Null}}"
+												   IsVisible="{Binding Collection.SelectedRow.Species.ShowsIdentity, FallbackValue=False}"
+												   Classes.revealedUnseen="{Binding Collection.SelectedRow.Species.IsRevealedUnseen, FallbackValue=False}"
+												   RenderOptions.BitmapInterpolationMode="None"
+												   Stretch="Uniform" />
+										</Panel>
+										<TextBlock Grid.Column="1"
+												   Classes="collectionPanelNumber"
+												   Text="{Binding Collection.SelectedRow.Species.NumberText, FallbackValue={x:Null}}" />
+										<TextBlock Grid.Row="1"
+												   Grid.Column="1"
+												   Classes="collectionPanelName"
+												   Text="{Binding Collection.SelectedRow.Species.DisplayName, FallbackValue={x:Null}}" />
+										<TextBlock Grid.Row="2"
+												   Grid.Column="1"
+												   Classes="collectionPanelHave"
+												   Text="{Binding Collection.SelectedRow.HaveText, FallbackValue={x:Null}}" />
+									</Grid>
+									<StackPanel Spacing="6"
+												IsVisible="{Binding Collection.SelectedRow.IsOwned, FallbackValue=False}">
+										<TextBlock Classes="collectionSubhead"
+												   Text="{x:Static resources:UiText.CollectionWhereItIs}" />
+										<ItemsControl ItemsSource="{Binding Collection.SelectedRow.Places, FallbackValue={x:Null}}"
+													  ItemTemplate="{StaticResource CollectionPlaceItem}">
+											<ItemsControl.ItemsPanel>
+												<ItemsPanelTemplate>
+													<StackPanel Spacing="4" />
+												</ItemsPanelTemplate>
+											</ItemsControl.ItemsPanel>
+										</ItemsControl>
+									</StackPanel>
+									<TextBlock Classes="collectionNote"
+											   IsVisible="{Binding Collection.SelectedRow.IsNotOwned, FallbackValue=False}"
+											   Text="{Binding Collection.SelectedRow.NotOwnedNote, FallbackValue={x:Null}}" />
+									<Button Classes="primary"
+											HorizontalAlignment="Left"
+											Content="{x:Static resources:UiText.OpenInPokedex}"
+											automation:AutomationProperties.Name="{x:Static resources:UiText.OpenInPokedex}"
+											Click="OpenCollectionSpeciesButton_OnClick" />
+								</StackPanel>
+							</ScrollViewer>
+						</Border>
+					</Grid>
+				</Panel>
 			</Panel>
 		</DockPanel>
 		<!-- While a file is dragged over the window, a dark overlay with a dashed frame says what dropping it does. It

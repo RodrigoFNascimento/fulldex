@@ -29,6 +29,13 @@ public sealed record PokedexProgress(
     public IReadOnlyList<StoredPokemon> StoredPokemon { get; init; } = [];
 
     /// <summary>
+    /// Gets the names of the PC boxes as the player set them, in box order, with an empty name for a box that keeps the
+    /// game's default name.
+    /// </summary>
+    /// <remarks>The list is empty for games whose boxes can't be named, such as Red, Blue, and Yellow.</remarks>
+    public IReadOnlyList<string> BoxNames { get; init; } = [];
+
+    /// <summary>
     /// Counts the Pokémon the player owns of each species.
     /// </summary>
     /// <returns>The number of stored Pokémon of each owned species, keyed by species identifier.</returns>

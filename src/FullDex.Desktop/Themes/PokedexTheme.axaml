@@ -417,8 +417,11 @@
 		<!-- The focus ring follows the row's slanted end. -->
 		<Setter Property="FocusAdorner">
 			<FocusAdornerTemplate>
+				<!-- The ring lies 2 pixels outside the row, so the adorner layer mustn't clip it to the row's bounds, or only
+				     the slanted end shows. -->
 				<Grid ColumnDefinitions="*,20"
-					  Margin="-2">
+					  Margin="-2"
+					  AdornerLayer.IsClipEnabled="False">
 					<Border BorderThickness="2,2,0,2"
 							BorderBrush="{DynamicResource PokedexFocusBrush}" />
 					<Path Grid.Column="1"
@@ -526,7 +529,8 @@
 			<FocusAdornerTemplate>
 				<Grid ColumnDefinitions="*,18"
 					  RowDefinitions="18,*"
-					  Margin="-2">
+					  Margin="-2"
+					  AdornerLayer.IsClipEnabled="False">
 					<Border Grid.RowSpan="2"
 							BorderThickness="2,2,0,2"
 							CornerRadius="10,0,0,10"
@@ -1560,5 +1564,162 @@
 	<Style Selector="Border.message Button.noteAction TextBlock">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
 		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+
+	<!-- The Collection screen: flat rows with plain-text columns, and a panel that lists where each Pokémon is. -->
+	<Style Selector="Border.collectionPanel">
+		<Setter Property="Width" Value="360" />
+	</Style>
+	<Style Selector="Window.compact Border.collectionPanel">
+		<Setter Property="Width" Value="310" />
+	</Style>
+	<Style Selector="StackPanel.collectionPanelContent">
+		<Setter Property="Margin" Value="18" />
+		<Setter Property="Spacing" Value="12" />
+	</Style>
+	<Style Selector="TextBlock.collectionPanelNumber">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+	<Style Selector="TextBlock.collectionPanelName">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontSize" Value="22" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+	<Style Selector="TextBlock.collectionPanelHave">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="13.5" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+	<Style Selector="TextBlock.collectionSubhead">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="Margin" Value="0,6,0,0" />
+	</Style>
+	<Style Selector="Border.collectionPlace">
+		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="12,8" />
+	</Style>
+	<Style Selector="TextBlock.collectionPlaceTitle">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontSize" Value="13.5" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+	<Style Selector="TextBlock.collectionPlaceDetail">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+	<Style Selector="TextBlock.collectionNote">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="LineHeight" Value="20" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+	<Style Selector="TextBlock.collectionSummary">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Margin" Value="4,0,0,0" />
+	</Style>
+	<!-- The header and the rows share their columns, and the header's margin matches the list's padding and the rows'. -->
+	<Style Selector="Grid.collectionColumns">
+		<Setter Property="ColumnSpacing" Value="10" />
+	</Style>
+	<Style Selector="Grid.collectionHeader">
+		<Setter Property="Margin" Value="18,0,26,4" />
+		<Setter Property="Height" Value="22" />
+	</Style>
+	<Style Selector="Grid.collectionHeader TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="ListBox.collection">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Padding" Value="14,0,14,14" />
+	</Style>
+	<Style Selector="ListBox.collection ListBoxItem">
+		<Setter Property="Padding" Value="4,0,12,0" />
+		<Setter Property="Margin" Value="0,0,0,3" />
+		<Setter Property="Height" Value="40" />
+		<Setter Property="MinHeight" Value="0" />
+		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
+		<Setter Property="VerticalContentAlignment" Value="Stretch" />
+	</Style>
+	<Style Selector="ListBox.collection ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexRowBrush}" />
+		<Setter Property="CornerRadius" Value="4" />
+	</Style>
+	<Style Selector="ListBox.collection ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexHoverBrush}" />
+	</Style>
+	<Style Selector="ListBox.collection ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.collection ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.collection ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter, ListBox.collection ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<!-- The selected row has an accent bar at its left edge, inside the row's padding. -->
+	<Style Selector="Border.collectionSelectionBar">
+		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
+		<Setter Property="Width" Value="4" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="Margin" Value="-4,0,0,0" />
+		<Setter Property="CornerRadius" Value="4,0,0,4" />
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
+	<Style Selector="ListBoxItem:selected Border.collectionSelectionBar">
+		<Setter Property="IsVisible" Value="True" />
+	</Style>
+	<Style Selector="Grid.collectionColumns TextBlock">
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+	</Style>
+	<Style Selector="TextBlock.collectionNumber">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="13.5" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+	<Style Selector="TextBlock.collectionName">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="FontWeight" Value="Medium" />
+	</Style>
+	<Style Selector="ListBox.collection TextBlock.collectionCount">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+	<Style Selector="TextBlock.collectionCount">
+		<Setter Property="TextAlignment" Value="Right" />
+	</Style>
+	<Style Selector="ListBox.collection TextBlock.collectionPlaces, ListBox.collection TextBlock.collectionForms">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="13" />
+	</Style>
+	<Style Selector="TextBlock.collectionForms">
+		<Setter Property="Width" Value="76" />
+	</Style>
+	<!-- At widths up to 1,000 pixels the forms column is hidden, and its Auto column takes no room. -->
+	<Style Selector="Window.compact TextBlock.collectionForms">
+		<Setter Property="IsVisible" Value="False" />
+	</Style>
+	<Style Selector="ListBoxItem:selected TextBlock.collectionName, ListBoxItem:selected TextBlock.collectionCount">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:selected TextBlock.collectionNumber, ListBoxItem:selected TextBlock.collectionPlaces, ListBoxItem:selected TextBlock.collectionForms">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnInkMutedBrush}" />
+	</Style>
+	<!-- A species the player doesn't own is dimmed, except its marker and name. -->
+	<Style Selector="Grid.collectionColumns.notOwned > :is(Control).dim">
+		<Setter Property="Opacity" Value="0.5" />
+	</Style>
+	<Style Selector="ListBoxItem:selected Grid.collectionColumns.notOwned > :is(Control).dim">
+		<Setter Property="Opacity" Value="1" />
 	</Style>
 </Styles>

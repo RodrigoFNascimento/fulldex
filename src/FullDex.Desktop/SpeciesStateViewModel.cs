@@ -20,7 +20,6 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     private bool showAllSpeciesData;
     private string planNote = string.Empty;
     private SpeciesForms? forms;
-    private int ownedCount;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SpeciesStateViewModel"/> class.
@@ -150,16 +149,6 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     public bool HasFormCount => FormCountText.Length > 0;
 
     /// <summary>
-    /// Gets the number of Pokémon of the species in the save's party and boxes.
-    /// </summary>
-    public int OwnedCount => ownedCount;
-
-    /// <summary>
-    /// Gets a value indicating whether the player owns at least one Pokémon of the species now.
-    /// </summary>
-    public bool IsOwned => ownedCount > 0;
-
-    /// <summary>
     /// Gets the localized progress state for the species.
     /// </summary>
     public string State => ProgressState switch
@@ -259,18 +248,6 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     {
         forms = recorded;
         OnFormsChanged();
-    }
-
-    /// <summary>
-    /// Sets the number of Pokémon of the species in the save's party and boxes.
-    /// </summary>
-    /// <param name="count">The number of stored Pokémon of the species.</param>
-    public void SetOwnedCount(int count)
-    {
-        if (SetProperty(ref ownedCount, count, nameof(OwnedCount)))
-        {
-            OnPropertyChanged(nameof(IsOwned));
-        }
     }
 
     /// <summary>

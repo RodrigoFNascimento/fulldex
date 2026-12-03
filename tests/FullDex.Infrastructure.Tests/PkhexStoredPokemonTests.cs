@@ -218,12 +218,70 @@ public sealed class PkhexStoredPokemonTests
         Assert.Equal([new StoredPokemon((int)Species.Vulpix, 1, StoragePlace.Box, 31, 29)], pokemon);
     }
 
+    /// <summary>Verifies that a shiny Pokémon is reported as shiny.</summary>
+    [Fact]
+    public void Reads_whether_a_pokemon_is_shiny()
+    {
+        // Arrange
+        var save = new SAV4HGSS();
+        var shiny = CreatePokemon(save, Species.Gyarados);
+        shiny.SetShiny();
+        shiny.RefreshChecksum();
+        save.SetBoxSlotAtIndex(shiny, 0, 0);
+        save.SetBoxSlotAtIndex(CreatePokemon(save, Species.Magikarp), 0, 1);
+
+        // Act
+        var pokemon = PkhexStoredPokemon.Read(save);
+
+        // Assert
+        Assert.Equal(
+            [
+                new StoredPokemon((int)Species.Gyarados, 0, StoragePlace.Box, 0, 0, IsShiny: true),
+                new StoredPokemon((int)Species.Magikarp, 0, StoragePlace.Box, 0, 1)
+            ],
+            pokemon);
+    }
+
+    /// <summary>Verifies that the box names come as the player set them, with an empty name for a box left blank.</summary>
+    [Fact]
+    public void Reads_the_box_names()
+    {
+        // Arrange
+        var save = new SAV5B2W2();
+        ((IBoxDetailName)save).SetBoxName(1, "Legends");
+
+        // Act
+        var names = PkhexStoredPokemon.ReadBoxNames(save);
+
+        // Assert
+        Assert.Equal(save.BoxCount, names.Count);
+        Assert.Equal(string.Empty, names[0]);
+        Assert.Equal("Legends", names[1]);
+    }
+
+    /// <summary>Verifies that a Red or Blue save has no box names, because those games can't name their boxes.</summary>
+    [Fact]
+    public void Red_and_blue_have_no_box_names()
+    {
+        // Arrange
+        var save = SyntheticGameBoySaves.Create(isYellow: false);
+
+        // Act
+        var names = PkhexStoredPokemon.ReadBoxNames(save);
+
+        // Assert
+        Assert.Empty(names);
+    }
+
     private static PKM CreatePokemon(SaveFile save, Species species, byte form = 0)
     {
         var pokemon = save.BlankPKM;
         pokemon.Species = (ushort)species;
         pokemon.Form = form;
         pokemon.CurrentLevel = 5;
+
+        // A blank Pokémon's personality value and trainer ID are all zeros, which makes it shiny.
+        pokemon.SetUnshiny();
         pokemon.RefreshChecksum();
         return pokemon;
     }

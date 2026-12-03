@@ -80,7 +80,10 @@ public sealed class DesktopQualityChecks
         Assert.True(searchIndex >= 0 && listIndex > searchIndex && tabsIndex > listIndex);
     }
 
-    /// <summary>Verifies every detail tab's content can take keyboard focus, so it can be scrolled with the keyboard.</summary>
+    /// <summary>
+    /// Verifies every detail tab's content and the Collection panel can take keyboard focus, so they can be scrolled with
+    /// the keyboard.
+    /// </summary>
     [Fact]
     public void Detail_tab_content_scrolls_with_the_keyboard()
     {
@@ -96,7 +99,7 @@ public sealed class DesktopQualityChecks
             .ToArray();
 
         // Assert
-        Assert.Equal(6, scrollViewers.Length);
+        Assert.Equal(7, scrollViewers.Length);
         Assert.All(scrollViewers, classes => Assert.Equal("tabContent", classes));
     }
 

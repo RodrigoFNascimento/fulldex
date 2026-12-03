@@ -56,8 +56,7 @@ internal static class SpeciesSearch
                 && (filter.Generation is not { } generation || SpeciesGenerations.GetGeneration(row.SpeciesId) == generation)
                 && (filter.Species is not { } allowed || allowed.Contains(row.SpeciesId))
                 && MatchesShownData(row, filter.MoveSpecies, filter.ShowAllSpeciesData)
-                && MatchesShownData(row, filter.AbilitySpecies, filter.ShowAllSpeciesData)
-                && (filter.Owned is not { } owned || row.IsOwned == owned));
+                && MatchesShownData(row, filter.AbilitySpecies, filter.ShowAllSpeciesData));
         return (filter.Order switch
         {
             SpeciesSortOrder.Type => matches
@@ -130,7 +129,6 @@ internal static class SpeciesSearch
 /// <param name="ShowAllSpeciesData">The "Show all species data" option, which decides whose types, moves, and abilities the filters can match.</param>
 /// <param name="MoveSpecies">The species that learn the chosen move, or <see langword="null"/> for any move.</param>
 /// <param name="AbilitySpecies">The species that can have the chosen ability, or <see langword="null"/> for any ability.</param>
-/// <param name="Owned">Whether the player must own the listed species now, or <see langword="null"/> for either.</param>
 internal sealed record SpeciesListFilter(
     string? Query = null,
     SpeciesStateFilter State = SpeciesStateFilter.All,
@@ -140,5 +138,4 @@ internal sealed record SpeciesListFilter(
     SpeciesSortOrder Order = SpeciesSortOrder.Number,
     bool ShowAllSpeciesData = false,
     IReadOnlySet<int>? MoveSpecies = null,
-    IReadOnlySet<int>? AbilitySpecies = null,
-    bool? Owned = null);
+    IReadOnlySet<int>? AbilitySpecies = null);

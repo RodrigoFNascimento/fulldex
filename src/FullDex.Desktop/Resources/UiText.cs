@@ -896,23 +896,131 @@ public static class UiText
     /// <summary>Gets the accessible name of the button that turns on Show unseen Pokémon.</summary>
     public static string TurnOnShowUnseenSpecies => Get(nameof(TurnOnShowUnseenSpecies));
 
-    /// <summary>Gets the Filter menu item that adds the owned filter.</summary>
-    public static string FilterOwnedOption => Get(nameof(FilterOwnedOption));
-
-    /// <summary>Gets the accessible name of the owned filter.</summary>
+    /// <summary>Gets the accessible name of the Collection screen's All, Owned, and Not owned buttons.</summary>
     public static string OwnedFilter => Get(nameof(OwnedFilter));
 
-    /// <summary>Gets the accessible name of the button that removes the owned filter.</summary>
-    public static string RemoveOwnedFilter => Get(nameof(RemoveOwnedFilter));
-
-    /// <summary>Gets the owned filter option that lists every species.</summary>
-    public static string OwnedOrNot => Get(nameof(OwnedOrNot));
-
-    /// <summary>Gets the owned filter option that lists the owned species.</summary>
+    /// <summary>Gets the Collection screen button that lists the owned species.</summary>
     public static string OwnedOnly => Get(nameof(OwnedOnly));
 
-    /// <summary>Gets the owned filter option that lists the species the player doesn't own.</summary>
+    /// <summary>Gets the Collection screen button that lists the species the player doesn't own.</summary>
     public static string NotOwned => Get(nameof(NotOwned));
+
+    /// <summary>Gets the navigation button of the Collection screen.</summary>
+    public static string NavigationCollection => Get(nameof(NavigationCollection));
+
+    /// <summary>Gets the Collection screen's count, with owned species, view species, and owned Pokémon placeholders.</summary>
+    public static string CollectionSummaryFormat => Get(nameof(CollectionSummaryFormat));
+
+    /// <summary>Gets the accessible name of the Collection screen's list.</summary>
+    public static string CollectionList => Get(nameof(CollectionList));
+
+    /// <summary>Gets the heading of the Collection list's number column.</summary>
+    public static string CollectionColumnNumber => Get(nameof(CollectionColumnNumber));
+
+    /// <summary>Gets the heading of the Collection list's name column.</summary>
+    public static string CollectionColumnName => Get(nameof(CollectionColumnName));
+
+    /// <summary>Gets the heading of the Collection list's count column.</summary>
+    public static string CollectionColumnHave => Get(nameof(CollectionColumnHave));
+
+    /// <summary>Gets the heading of the Collection list's places column.</summary>
+    public static string CollectionColumnWhere => Get(nameof(CollectionColumnWhere));
+
+    /// <summary>Gets the heading of the Collection list's forms column.</summary>
+    public static string CollectionColumnForms => Get(nameof(CollectionColumnForms));
+
+    /// <summary>Gets the end of the where column when more places hold the species, with a count placeholder.</summary>
+    public static string CollectionMoreFormat => Get(nameof(CollectionMoreFormat));
+
+    /// <summary>Gets the forms owned out of those recorded, with owned and recorded placeholders.</summary>
+    public static string CollectionFormsFormat => Get(nameof(CollectionFormsFormat));
+
+    /// <summary>Gets the Collection panel's count, with a count placeholder.</summary>
+    public static string CollectionYouHaveFormat => Get(nameof(CollectionYouHaveFormat));
+
+    /// <summary>Gets the Collection panel's count when the player owns none of the species.</summary>
+    public static string CollectionYouHaveNone => Get(nameof(CollectionYouHaveNone));
+
+    /// <summary>Gets the heading of the Collection panel's list of places.</summary>
+    public static string CollectionWhereItIs => Get(nameof(CollectionWhereItIs));
+
+    /// <summary>Gets the Collection panel's note for a caught species the save doesn't hold, with a name placeholder.</summary>
+    public static string CollectionCaughtNotHeldFormat => Get(nameof(CollectionCaughtNotHeldFormat));
+
+    /// <summary>Gets the Collection panel's note for a species seen but not caught, with a name placeholder.</summary>
+    public static string CollectionNotCaughtFormat => Get(nameof(CollectionNotCaughtFormat));
+
+    /// <summary>Gets the Collection panel's note for a species not seen.</summary>
+    public static string CollectionNotSeen => Get(nameof(CollectionNotSeen));
+
+    /// <summary>Gets the Collection panel's button that shows the species in the Pokédex screen.</summary>
+    public static string OpenInPokedex => Get(nameof(OpenInPokedex));
+
+    /// <summary>Gets the accessible name of an owned Collection row, with name, count, and places placeholders.</summary>
+    public static string CollectionRowOwnedAccessibleFormat => Get(nameof(CollectionRowOwnedAccessibleFormat));
+
+    /// <summary>Gets the accessible name of a Collection row the player owns none of, with a name placeholder.</summary>
+    public static string CollectionRowNotOwnedAccessibleFormat => Get(nameof(CollectionRowNotOwnedAccessibleFormat));
+
+    /// <summary>Gets the short name of the party in the Collection list.</summary>
+    public static string CollectionPlaceParty => Get(nameof(CollectionPlaceParty));
+
+    /// <summary>Gets the short name of a Day Care in the Collection list.</summary>
+    public static string CollectionPlaceDayCare => Get(nameof(CollectionPlaceDayCare));
+
+    /// <summary>Gets the short name of the Battle Box in the Collection list.</summary>
+    public static string CollectionPlaceBattleBox => Get(nameof(CollectionPlaceBattleBox));
+
+    /// <summary>Gets the short name of Poké Pelago in the Collection list.</summary>
+    public static string CollectionPlacePokePelago => Get(nameof(CollectionPlacePokePelago));
+
+    /// <summary>Gets the short name of a Pokémon fused with Kyurem or Necrozma in the Collection list.</summary>
+    public static string CollectionPlaceFused => Get(nameof(CollectionPlaceFused));
+
+    /// <summary>Gets the name of a box the player didn't rename, with a box number placeholder.</summary>
+    public static string BoxDefaultNameFormat => Get(nameof(BoxDefaultNameFormat));
+
+    /// <summary>Gets a slot of a 6-by-5 box, with row and column placeholders.</summary>
+    public static string BoxSlotGridFormat => Get(nameof(BoxSlotGridFormat));
+
+    /// <summary>Gets an ordinal ending in 1, except 11, with a number placeholder.</summary>
+    public static string OrdinalOneFormat => Get(nameof(OrdinalOneFormat));
+
+    /// <summary>Gets an ordinal ending in 2, except 12, with a number placeholder.</summary>
+    public static string OrdinalTwoFormat => Get(nameof(OrdinalTwoFormat));
+
+    /// <summary>Gets an ordinal ending in 3, except 13, with a number placeholder.</summary>
+    public static string OrdinalFewFormat => Get(nameof(OrdinalFewFormat));
+
+    /// <summary>Gets any other ordinal, with a number placeholder.</summary>
+    public static string OrdinalOtherFormat => Get(nameof(OrdinalOtherFormat));
+
+    /// <summary>Gets the detail of a shiny Pokémon in the Collection panel.</summary>
+    public static string CollectionShiny => Get(nameof(CollectionShiny));
+
+    /// <summary>Gets the Collection panel's line for a Pokémon in the party.</summary>
+    public static string WhereParty => Get(nameof(WhereParty));
+
+    /// <summary>Gets the Collection panel's line for a Pokémon at the Day Care.</summary>
+    public static string WhereDayCare => Get(nameof(WhereDayCare));
+
+    /// <summary>Gets the Collection panel's line for a Pokémon at the Route 5 Day Care of FireRed and LeafGreen.</summary>
+    public static string WhereRoute5DayCare => Get(nameof(WhereRoute5DayCare));
+
+    /// <summary>Gets the Collection panel's line for a Pokémon at the Battle Resort Day Care of Omega Ruby and Alpha Sapphire.</summary>
+    public static string WhereBattleResortDayCare => Get(nameof(WhereBattleResortDayCare));
+
+    /// <summary>Gets the Collection panel's line for a Pokémon in the Battle Box.</summary>
+    public static string WhereBattleBox => Get(nameof(WhereBattleBox));
+
+    /// <summary>Gets the Collection panel's line for a Pokémon at Poké Pelago.</summary>
+    public static string WherePokePelago => Get(nameof(WherePokePelago));
+
+    /// <summary>Gets the Collection panel's line for a Pokémon fused with Kyurem.</summary>
+    public static string WhereFusedWithKyurem => Get(nameof(WhereFusedWithKyurem));
+
+    /// <summary>Gets the Collection panel's line for a Pokémon fused with Necrozma.</summary>
+    public static string WhereFusedWithNecrozma => Get(nameof(WhereFusedWithNecrozma));
 
     /// <summary>Gets a localized resource value for the current UI culture.</summary>
     /// <param name="key">The resource key.</param>

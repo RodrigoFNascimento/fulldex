@@ -228,17 +228,18 @@ public partial class MainWindow : Window
             return;
         }
 
-        if (isCommand && e.Key is Key.D1 or Key.NumPad1 or Key.D2 or Key.NumPad2 && ViewModel.HasNavigation)
+        if (isCommand && ViewModel.HasNavigation && GetShortcutScreen(e.Key) is { } shortcutScreen)
         {
-            ShowScreen(planner: e.Key is Key.D2 or Key.NumPad2);
+            ShowScreen(shortcutScreen);
             e.Handled = true;
             return;
         }
 
-        if (isCommand && e.Key == Key.F && SearchBox.IsEffectivelyVisible)
+        var searchBox = CollectionSearchBox.IsEffectivelyVisible ? CollectionSearchBox : SearchBox;
+        if (isCommand && e.Key == Key.F && searchBox.IsEffectivelyVisible)
         {
-            SearchBox.Focus(NavigationMethod.Tab);
-            SearchBox.SelectAll();
+            searchBox.Focus(NavigationMethod.Tab);
+            searchBox.SelectAll();
             e.Handled = true;
             return;
         }
@@ -291,7 +292,16 @@ public partial class MainWindow : Window
             return true;
         }
 
-        if (e.Key == Key.Escape && !inSpeciesList)
+        if (e.Key == Key.Enter
+            && focused is not null
+            && CollectionList.IsVisualAncestorOf(focused)
+            && ViewModel.Collection.SelectedRow is { } collectionRow)
+        {
+            OpenInPokedex(collectionRow.Species);
+            return true;
+        }
+
+        if (e.Key == Key.Escape && !inSpeciesList && ViewModel.ShowsPokedex)
         {
             return FocusSelectedItem(VisibleSpeciesList);
         }
@@ -328,7 +338,8 @@ public partial class MainWindow : Window
         }
     }
 
-    private static bool FocusSelectedItem(ListBox listBox)
+    // Focus moved by a key draws the focus ring; focus moved after a click or tap doesn't, as the theme intends.
+    private static bool FocusSelectedItem(ListBox listBox, NavigationMethod method = NavigationMethod.Tab)
     {
         if (!listBox.IsEffectivelyVisible || listBox.SelectedItem is not { } item)
         {
@@ -337,28 +348,46 @@ public partial class MainWindow : Window
 
         listBox.ScrollIntoView(item);
         return listBox.ContainerFromItem(item) is { } container
-            ? container.Focus(NavigationMethod.Tab)
-            : listBox.Focus(NavigationMethod.Tab);
+            ? container.Focus(method)
+            : listBox.Focus(method);
     }
 
-    // A shortcut moves focus to the screen it shows, because the control that had focus is hidden with the other screen.
-    private void ShowScreen(bool planner)
+    private AppScreen? GetShortcutScreen(Key key) => key switch
     {
-        if (planner)
+        Key.D1 or Key.NumPad1 => AppScreen.Pokedex,
+        Key.D2 or Key.NumPad2 when ViewModel.HasPlanner => AppScreen.Planner,
+        Key.D3 or Key.NumPad3 => AppScreen.Collection,
+        _ => null
+    };
+
+    // A shortcut moves focus to the screen it shows, because the control that had focus is hidden with the other screen.
+    private void ShowScreen(AppScreen screen)
+    {
+        switch (screen)
         {
-            ViewModel.ShowsPlanner = true;
-        }
-        else
-        {
-            ViewModel.ShowsPokedex = true;
+            case AppScreen.Planner:
+                ViewModel.ShowsPlanner = true;
+                break;
+            case AppScreen.Collection:
+                ViewModel.ShowsCollection = true;
+                break;
+            default:
+                ViewModel.ShowsPokedex = true;
+                break;
         }
 
         Dispatcher.UIThread.Post(
             () =>
             {
-                if (!planner)
+                if (screen == AppScreen.Pokedex)
                 {
                     FocusSelectedItem(VisibleSpeciesList);
+                    return;
+                }
+
+                if (screen == AppScreen.Collection)
+                {
+                    FocusSelectedItem(CollectionList);
                     return;
                 }
 
@@ -370,7 +399,7 @@ public partial class MainWindow : Window
             DispatcherPriority.Loaded);
     }
 
-    private void OpenInPokedex(SpeciesStateViewModel species)
+    private void OpenInPokedex(SpeciesStateViewModel species, NavigationMethod method = NavigationMethod.Tab)
     {
         if (!ViewModel.OpenInPokedex(species.SpeciesId))
         {
@@ -378,7 +407,7 @@ public partial class MainWindow : Window
         }
 
         // The Pokédex list lays out once its screen is shown, so wait for that layout pass before focusing the species.
-        Dispatcher.UIThread.Post(() => FocusSelectedItem(VisibleSpeciesList), DispatcherPriority.Loaded);
+        Dispatcher.UIThread.Post(() => FocusSelectedItem(VisibleSpeciesList, method), DispatcherPriority.Loaded);
     }
 
     private void PlannerList_OnTapped(object? sender, TappedEventArgs e)
@@ -387,7 +416,30 @@ public partial class MainWindow : Window
             && source.FindAncestorOfType<ListBoxItem>(includeSelf: true) is { DataContext: SpeciesStateViewModel species })
         {
             e.Handled = true;
-            OpenInPokedex(species);
+            OpenInPokedex(species, NavigationMethod.Pointer);
+        }
+    }
+
+    private void OpenCollectionSpeciesButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (ViewModel.Collection.SelectedRow is { } row)
+        {
+            // A click leaves the focus ring off; Space or Enter on the focused button keeps it.
+            OpenInPokedex(row.Species, sender is Button { IsPointerOver: true } ? NavigationMethod.Pointer : NavigationMethod.Tab);
+        }
+    }
+
+    private void CollectionSearchBox_OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && !string.IsNullOrEmpty(CollectionSearchBox.Text))
+        {
+            CollectionSearchBox.Text = string.Empty;
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
+        {
+            e.Handled = FocusSelectedItem(CollectionList);
         }
     }
 
@@ -485,7 +537,6 @@ public partial class MainWindow : Window
             SpeciesFilterChip.Type => TypeChipPicker,
             SpeciesFilterChip.Generation => GenerationChipPicker,
             SpeciesFilterChip.Move => MoveChipPicker,
-            SpeciesFilterChip.Owned => OwnedChipPicker,
             _ => AbilityChipPicker
         };
         Dispatcher.UIThread.Post(() =>

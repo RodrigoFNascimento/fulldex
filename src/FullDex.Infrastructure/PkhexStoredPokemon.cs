@@ -95,6 +95,35 @@ internal static class PkhexStoredPokemon
             return;
         }
 
-        pokemon.Add(new StoredPokemon(stored.Species, stored.Form, place, group, slot));
+        pokemon.Add(new StoredPokemon(stored.Species, stored.Form, place, group, slot, stored.IsShiny));
     }
+
+    /// <summary>
+    /// Reads the names the player gave the PC boxes.
+    /// </summary>
+    /// <param name="save">The parsed save file.</param>
+    /// <returns>
+    /// One name per box, in box order, with an empty name for a box whose name is blank or unreadable, or no names when
+    /// the game's boxes can't be named.
+    /// </returns>
+    /// <remarks>
+    /// A box the player never renamed may read as blank or as unused characters rather than the game's default name, so
+    /// the caller shows its own default for an empty name.
+    /// </remarks>
+    public static IReadOnlyList<string> ReadBoxNames(SaveFile save)
+    {
+        ArgumentNullException.ThrowIfNull(save);
+
+        // Red, Blue, and Yellow can't name their boxes, but PKHeX.Core reads them with its English default names.
+        if (save is not (IBoxDetailName and IBoxDetailNameRead named))
+        {
+            return [];
+        }
+
+        return [.. Enumerable.Range(0, save.BoxCount).Select(box => CleanBoxName(named.GetBoxName(box)))];
+    }
+
+    // Unused characters read as U+FFFF in Generation IV and as nothing or spaces in other games.
+    private static string CleanBoxName(string name) =>
+        new string([.. name.Where(character => character != '￿' && !char.IsControl(character))]).Trim();
 }

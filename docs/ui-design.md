@@ -57,7 +57,8 @@ Adapt for the desktop:
 Every part of the window works without a mouse. The keys extend the existing handling in `MainWindow` and don't go through an input-action layer, as [ADR 0002](adr/0002-desktop-only-until-a-port-is-planned.md) decides. On a Steam Deck, Steam Input can map the controls to these keys.
 
 - Tab moves through the top bar (the navigation, the save button, and the settings button), the list toolbar (the Pokédex view, the search box, the state buttons, the Filter button and the filter chips, the sort order, the list and grid view switch, and the more actions button), the species list or grid, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
-- Ctrl+1 (Cmd+1 on macOS) shows the Pokédex screen and Ctrl+2 (Cmd+2) the [Planner](#planner), and focus moves to the selected species or goal. Ctrl+3 (Cmd+3) will show the [Collection](#collection-screen). The navigation buttons don't show the shortcuts, because nothing is shown only in a tooltip.
+- Ctrl+1 (Cmd+1 on macOS) shows the Pokédex screen and Ctrl+2 (Cmd+2) the [Planner](#planner), and Ctrl+3 (Cmd+3) the [Collection](#collection-screen), and focus moves to the selected species or goal. Ctrl+2 does nothing for a save without goals to plan, whose navigation has no Planner button.
+- On the Collection screen, Tab moves through the search box, the All, Owned, and Not owned buttons, the list, the panel, and its **Open in Pokédex** button. Ctrl+F focuses its search box, Escape clears it, Enter in it moves to the selected row, and Enter on a row opens the species in the Pokédex screen. The navigation buttons don't show the shortcuts, because nothing is shown only in a tooltip.
 - On the Planner screen, Tab moves through the top bar, each group of goals, the list of places, and the species list. Up and Down move through a group's goals, the places, and the species, and Enter opens the focused species in the Pokédex screen, with focus on it.
 - In the species list, Up and Down move through the species, and Left and Right switch the detail tab, so one hand can browse and compare.
 - In the grid, Up and Down move by a row, and Left and Right move to the previous or next tile, continuing on the row before or after, so they don't switch the detail tab. Down from a tile above the gap at the end of a short last row moves to the last tile. Home, End, Page Up, and Page Down work in both views.
@@ -352,19 +353,20 @@ There's no official definition. Living-dex players use the term for a save that 
 
 - Owned is extra data on the species' progress, not a fourth marker: the seen and caught markers stay as they are. An owned species is caught, so owned follows no spoiler option.
 - Neither the rows nor the detail card show owned, and screen readers don't announce it there: how many the player owns and where belong to the Collection screen. A box icon on the card was tried and removed, because it didn't say what it meant and repeated the Collection screen. The rows' accessible names still include the forms seen, which the Forms tab shows.
-- The Filter menu adds an **Owned** chip, whose drop-down chooses Owned or Not owned. Not owned lists the species of the view the player doesn't own, whatever their marker. Owned isn't a state button, because the state buttons match one marker each. The chip is there only until the Collection screen is built, whose All, Owned, and Not owned buttons replace it, and it leaves the Pokédex screen then.
+- The Pokédex screen has no Owned filter. An **Owned** chip in the Filter menu came first and left when the Collection screen's All, Owned, and Not owned buttons replaced it. Owned isn't a state button either, because the state buttons match one marker each.
 - The first version showed the box icon and count on the rows, after the name, and the form count beside them. It made the list noisy, and the alternatives each had a cost: next to the name it reads as part of the name, a slanted tag looks like a type, a badge on the sprite pulls attention from the sprite, and a quiet edge doesn't say what it means. The options are in `design-references/mockups/owned-01.html`. The rows went back to the sprite, marker, number, name, "NEW", and types, and the detail moved to the Collection screen.
 
 ### Collection screen
 
-The navigation's **Collection** button, after Planner, shows what the player owns for the species of the current Pokédex view, in that view's order. Ctrl+3 (Cmd+3) shows it. It's there for every save, because every game has a party and boxes.
+The navigation's **Collection** button, after Planner, shows what the player owns for the species of the current Pokédex view, in that view's order. Ctrl+3 (Cmd+3) shows it. It's there for every save, because every game has a party and boxes, so the navigation shows whenever a save is open, and the Planner button only for a save with goals to plan.
 
 - The header says "212 of 386 species owned · 540 Pokémon", with the search box and **All**, **Owned**, and **Not owned** buttons. All is chosen first, so the gaps show in Pokédex order. Not owned is the living dex's checklist.
-- The list has one row per species, with no slant and no type badges: a small sprite, the marker, the number, and the name, then three plain-text columns: how many the player owns, where they are, and the forms owned out of those the game records, for example "2/3 forms", for species with forms. A species the player doesn't own is dimmed and its columns are empty. Species not seen stay hidden as `?????`, as on the Pokédex screen.
-- The where column names each place once, in the game's order, for example "Party · Box 3 · Day Care", with box names as the player set them, and ends with "+2 more" when they don't fit.
-- The panel on the right shows the selected species: its sprite, name, and count, then the [Where it is](#where-it-is) list and an **Open in Pokédex** button. Enter on a row does the same.
+- The list has one row per species, with no slant and no type badges: the sprite at 1×, clipped to the 40-pixel row, the marker, the number, and the name, then three plain-text columns: how many the player owns, where they are, and the forms owned out of those the game records, for example "2/3 forms", for species with forms. A species the player doesn't own has its sprite and number dimmed and its columns empty; its marker and name stay, as in the mockup. The selected row is on ink with an accent bar at its left edge. Species not seen stay hidden as `?????`, as on the Pokédex screen.
+- The where column names each place once, in the game's order, for example "Party · Box 3 · Day Care", with box names as the player set them, or "Box 3" for a box that keeps its default name, and ends with "+2 more" when they don't fit.
+- The panel on the left, where the Pokédex screen has its detail panel, shows the selected species: its sprite at 2×, number, name, and count, for example "You have 3 · 2/3 forms", then the [Where it is](#where-it-is) list and an **Open in Pokédex** button. Enter on a row does the same. For a species the player owns none of, a note replaces the list: "You caught Kadabra, but the save doesn't hold one now: it may have been traded, evolved, or released.", "You haven't caught Kadabra.", or "Not seen yet." The panel scrolls with the keyboard, as the detail tabs' content does.
+- The search box matches as the Pokédex screen's does and never matches a hidden name. The Collection keeps its own search and buttons; a new save resets them, and a reload keeps them and the selected species.
 - At widths up to 1,000 pixels, the forms column is hidden and the panel narrows to 310 pixels. At the 760 × 520 minimum, the where column is trimmed and the panel keeps the full list.
-- The mockup is `design-references/mockups/collection-01.html`.
+- The mockup is `design-references/mockups/collection-01.html`. It shows the sprites at about 0.6×; they stay at 1× instead, because pixel art scales only by whole numbers and the smaller sprites were hard to recognize.
 
 ### Where it is
 
@@ -383,13 +385,15 @@ The Collection screen shows the forms the player owns, so players can build a fo
 
 ### Where it lives in the code
 
-`StoredPokemon` in `src/FullDex.Domain` holds each Pokémon's species, form, and place, and `PokedexProgress.StoredPokemon` lists them. `PkhexStoredPokemon` in `src/FullDex.Infrastructure` reads them.
+`StoredPokemon` in `src/FullDex.Domain` holds each Pokémon's species, form, place, and whether it's shiny, `PokedexProgress.StoredPokemon` lists them, and `PokedexProgress.BoxNames` holds the box names. `PkhexStoredPokemon` in `src/FullDex.Infrastructure` reads both. `CollectionViewModel` and `CollectionRowViewModel` in `src/FullDex.Desktop` build the Collection screen, and `StoredPokemonPlaces` words each place.
 
 How PKHeX.Core 25.11.30 exposes the places:
 
 - The Day Cares come from `IDaycareStorage`, or `IDaycareMulti` in Omega Ruby and Alpha Sapphire. Their slots hold raw data, which `SaveFile.GetStoredSlot` reads correctly in every generation.
 - The other places come from `SaveFile.GetExtraSlots`, typed by `StorageSlotType`. Poké Pelago is returned only with `all: true`.
 - The extra `Daycare` slot is the Route 5 Day Care in FireRed and LeafGreen, but the Day Care's egg in Gold, Silver, and Crystal, so only the first counts.
+- Box names come from `IBoxDetailNameRead`. A box the player never renamed reads as blank, as spaces, or, in Generation IV, as U+FFFF characters, so those read as an empty name. Red, Blue, and Yellow can't name boxes, but PKHeX.Core reads them with English default names, so only saves that are also `IBoxDetailName` report names.
+- A blank `PKM` that PKHeX.Core creates has a personality value and trainer ID of 0, which makes it shiny; tests call `SetUnshiny` on the Pokémon they build.
 - The `Misc` slots are the Pokéwalker, the Pokémon Global Link, the event slot of X, Y, Omega Ruby, and Alpha Sapphire, and the Battle Agency rentals, so none of them counts.
 
 ### Suggestions from owned Pokémon
@@ -587,7 +591,7 @@ Type badges keep one color per type with white text, darkened so it meets 4.5:1:
 ### Shell and navigation
 
 - The top bar holds, from left to right: the "FullDex" title on a black tab with a slanted edge, the navigation, the progress readout, the save button, and the settings button. See [Top bar](#top-bar) for what's built.
-- The navigation lists only the screens that exist: Pokédex and Planner. [Collection](#collection-screen) and Saves are added with the [collection model](roadmap.md#collection-model) items that build them.
+- The navigation lists only the screens that exist: Pokédex, Planner, and [Collection](#collection-screen). Saves is added with the [collection model](roadmap.md#collection-model) item that builds it.
 - The progress readout shows the caught count with a Poké Ball marker, the seen count with a seen marker, a segmented bar with caught and seen segments, and the completion percentage of the current Pokédex view.
 - The save button shows the loaded save: the trainer name, and below it the game and trainer ID. Its menu shows the save's path, the game choice for saves that don't record their game (see [Choosing the game](#choosing-the-game)), the recent saves, and **Open another save…**.
 - The settings button opens a menu with the theme, the two spoiler options as switches with a one-line explanation each, and **About FullDex and credits**, which lists the [third-party credits](legal-and-data.md#third-party-credits).

@@ -80,11 +80,10 @@ internal sealed class MainWindowViewModel : ObservableObject
     private SpeciesListOption<int?>? selectedMoveFilter;
     private IReadOnlyList<SpeciesListOption<int?>> abilityFilters = [new(null, UiText.AllAbilities)];
     private SpeciesListOption<int?>? selectedAbilityFilter;
-    private SpeciesListOption<bool?>? selectedOwnedFilter;
     private IReadOnlyList<SpeciesListOption<SpeciesSortOrder>> sortOrders = [new(SpeciesSortOrder.Number, UiText.SortByNumber)];
     private SpeciesListOption<SpeciesSortOrder>? selectedSortOrder;
     private IReadOnlyList<SpeciesGoalOption> goals = [];
-    private bool showsPlanner;
+    private AppScreen screen;
     private IReadOnlyList<SpeciesStateViewModel> plannerSpecies = [];
     private SpeciesStateViewModel? selectedPlannerSpecies;
     private readonly HashSet<SpeciesFilterChip> addedFilters = [];
@@ -141,6 +140,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         SpeciesInfoDownloadDelay = TimeSpan.FromMilliseconds(150);
         this.spriteLoader = spriteLoader ?? new PokespriteImageLoader();
         FormsTab = new FormsTabViewModel(this.spriteLoader);
+        Collection = new CollectionViewModel();
         StateFilters =
         [
             new(SpeciesStateFilter.All, UiText.AllSpecies),
@@ -325,28 +325,6 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Gets the owned filters offered above the species list: every species, the owned ones, and the ones the player
-    /// doesn't own.
-    /// </summary>
-    public IReadOnlyList<SpeciesListOption<bool?>> OwnedFilters { get; } =
-        [new(null, UiText.OwnedOrNot), new(true, UiText.OwnedOnly), new(false, UiText.NotOwned)];
-
-    /// <summary>
-    /// Gets or sets whether the player must own the listed species now.
-    /// </summary>
-    public SpeciesListOption<bool?>? SelectedOwnedFilter
-    {
-        get => selectedOwnedFilter;
-        set
-        {
-            if (value is not null && SetProperty(ref selectedOwnedFilter, value))
-            {
-                ApplySearch();
-            }
-        }
-    }
-
-    /// <summary>
     /// Gets the orders the species list can be sorted in.
     /// </summary>
     public IReadOnlyList<SpeciesListOption<SpeciesSortOrder>> SortOrders
@@ -441,24 +419,28 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool HasPlanner => Goals.Count > 0;
 
     /// <summary>
-    /// Gets a value indicating whether the top bar shows the navigation between the Pokédex and the Planner, which
-    /// needs an open save with a goal to plan.
+    /// Gets a value indicating whether the top bar shows the navigation between the screens, which needs an open save.
+    /// Every save has the Collection screen, because every game has a party and boxes.
     /// </summary>
-    public bool HasNavigation => HasProgress && HasPlanner;
+    public bool HasNavigation => HasProgress;
 
     /// <summary>
-    /// Gets or sets a value indicating whether the Planner screen is shown instead of the Pokédex screen. Setting it to
-    /// <see langword="true"/> does nothing while the save has no goal to plan.
+    /// Gets or sets a value indicating whether the Planner screen is shown. Setting it to <see langword="true"/> does
+    /// nothing while the save has no goal to plan, and setting it to <see langword="false"/> while it's shown shows the
+    /// Pokédex screen.
     /// </summary>
     public bool ShowsPlanner
     {
-        get => showsPlanner;
+        get => screen == AppScreen.Planner;
         set
         {
-            if ((!value || HasPlanner) && SetProperty(ref showsPlanner, value))
+            if (value && HasPlanner)
             {
-                OnPropertyChanged(nameof(ShowsPokedex));
-                ApplySearch();
+                ShowScreen(AppScreen.Planner);
+            }
+            else if (!value && screen == AppScreen.Planner)
+            {
+                ShowScreen(AppScreen.Pokedex);
             }
         }
     }
@@ -469,14 +451,49 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// </summary>
     public bool ShowsPokedex
     {
-        get => !showsPlanner;
+        get => screen == AppScreen.Pokedex;
         set
         {
             if (value)
             {
-                ShowsPlanner = false;
+                ShowScreen(AppScreen.Pokedex);
             }
         }
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the Collection screen is shown. Setting it to <see langword="false"/>
+    /// does nothing, because the navigation only ever chooses a screen.
+    /// </summary>
+    public bool ShowsCollection
+    {
+        get => screen == AppScreen.Collection;
+        set
+        {
+            if (value)
+            {
+                ShowScreen(AppScreen.Collection);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the Collection screen: what the player owns of each species of the current Pokédex view, and where.
+    /// </summary>
+    public CollectionViewModel Collection { get; }
+
+    private void ShowScreen(AppScreen shown)
+    {
+        if (screen == shown)
+        {
+            return;
+        }
+
+        screen = shown;
+        OnPropertyChanged(nameof(ShowsPokedex));
+        OnPropertyChanged(nameof(ShowsPlanner));
+        OnPropertyChanged(nameof(ShowsCollection));
+        ApplySearch();
     }
 
     /// <summary>
@@ -548,7 +565,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     // The goals apply only on the Planner screen, so the Pokédex screen lists every species and loads no rates.
-    private SpeciesGoalOption? ActiveGoal => showsPlanner ? selectedGoal : null;
+    private SpeciesGoalOption? ActiveGoal => ShowsPlanner ? selectedGoal : null;
 
     private SpeciesGoalOption[] GetGoals(SpeciesGoalGroup group) => Goals.Where(goal => goal.Group == group).ToArray();
 
@@ -573,11 +590,6 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool ShowsAbilityChip => HasAbilityFilter && addedFilters.Contains(SpeciesFilterChip.Ability);
 
     /// <summary>
-    /// Gets a value indicating whether the owned filter shows as a chip in the list toolbar.
-    /// </summary>
-    public bool ShowsOwnedChip => addedFilters.Contains(SpeciesFilterChip.Owned);
-
-    /// <summary>
     /// Gets a value indicating whether the Filter menu offers the type filter.
     /// </summary>
     public bool CanAddTypeFilter => HasTypeFilter && !ShowsTypeChip;
@@ -598,15 +610,10 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool CanAddAbilityFilter => HasAbilityFilter && !ShowsAbilityChip;
 
     /// <summary>
-    /// Gets a value indicating whether the Filter menu offers the owned filter.
-    /// </summary>
-    public bool CanAddOwnedFilter => !ShowsOwnedChip;
-
-    /// <summary>
     /// Gets a value indicating whether the Filter button has a filter to add.
     /// </summary>
     public bool CanAddFilter =>
-        CanAddTypeFilter || CanAddGenerationFilter || CanAddMoveFilter || CanAddAbilityFilter || CanAddOwnedFilter;
+        CanAddTypeFilter || CanAddGenerationFilter || CanAddMoveFilter || CanAddAbilityFilter;
 
     /// <summary>
     /// Shows a filter as a chip in the list toolbar, where its drop-down chooses the value.
@@ -640,9 +647,6 @@ internal sealed class MainWindowViewModel : ObservableObject
             case SpeciesFilterChip.Ability:
                 SelectedAbilityFilter = AbilityFilters[0];
                 break;
-            case SpeciesFilterChip.Owned:
-                SelectedOwnedFilter = OwnedFilters[0];
-                break;
         }
 
         if (addedFilters.Remove(filter))
@@ -657,12 +661,10 @@ internal sealed class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowsGenerationChip));
         OnPropertyChanged(nameof(ShowsMoveChip));
         OnPropertyChanged(nameof(ShowsAbilityChip));
-        OnPropertyChanged(nameof(ShowsOwnedChip));
         OnPropertyChanged(nameof(CanAddTypeFilter));
         OnPropertyChanged(nameof(CanAddGenerationFilter));
         OnPropertyChanged(nameof(CanAddMoveFilter));
         OnPropertyChanged(nameof(CanAddAbilityFilter));
-        OnPropertyChanged(nameof(CanAddOwnedFilter));
         OnPropertyChanged(nameof(CanAddFilter));
     }
 
@@ -1504,7 +1506,6 @@ internal sealed class MainWindowViewModel : ObservableObject
             SelectedGenerationFilter = GenerationFilters[0];
             SelectedMoveFilter = MoveFilters[0];
             SelectedAbilityFilter = AbilityFilters[0];
-            SelectedOwnedFilter = OwnedFilters[0];
         }
 
         SelectedSpecies = row;
@@ -1534,12 +1535,10 @@ internal sealed class MainWindowViewModel : ObservableObject
             }
         }
 
-        var owned = progress.CountOwned();
         foreach (var row in rows)
         {
             row.SetShowAllSpeciesData(ShowAllSpeciesData);
             row.SetForms(progress.Forms.GetValueOrDefault(row.SpeciesId));
-            row.SetOwnedCount(owned.GetValueOrDefault(row.SpeciesId));
         }
 
         Species = rows;
@@ -1646,7 +1645,6 @@ internal sealed class MainWindowViewModel : ObservableObject
         var progress = result.Progress;
         var newlyCaught = 0;
         var newlySeen = new List<SpeciesStateViewModel>();
-        var owned = progress.CountOwned();
         foreach (var row in Species)
         {
             var wasNotSeen = row.IsNotSeen;
@@ -1656,7 +1654,6 @@ internal sealed class MainWindowViewModel : ObservableObject
             }
 
             row.SetForms(progress.Forms.GetValueOrDefault(row.SpeciesId));
-            row.SetOwnedCount(owned.GetValueOrDefault(row.SpeciesId));
 
             if (wasNotSeen && !row.IsNotSeen && row.Sprite is null)
             {
@@ -1763,6 +1760,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         ApplySearch();
+        Collection.RefreshNames();
     }
 
     private async Task ApplyPokedexViewAsync(PokedexViewOption option)
@@ -2047,6 +2045,24 @@ internal sealed class MainWindowViewModel : ObservableObject
         OnPropertyChanged(nameof(ProgressAccessibleName));
         UpdateSessionChanges();
         UpdateGoals();
+        UpdateCollection();
+    }
+
+    private void UpdateCollection()
+    {
+        if (loadedSave is not { } save)
+        {
+            return;
+        }
+
+        var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        Collection.Show(
+            viewSpecies,
+            save.Result.Progress,
+            save.Family,
+            (speciesId, form) => save.Family is { } game && gameDataProvider is { } provider
+                ? provider.GetFormName(speciesId, form, game, language)
+                : null);
     }
 
     private void ResetListTools(PokedexProgress progress, SaveFileReadResult result)
@@ -2082,18 +2098,17 @@ internal sealed class MainWindowViewModel : ObservableObject
         selectedGenerationFilter = GenerationFilters[0];
         selectedMoveFilter = MoveFilters[0];
         selectedAbilityFilter = AbilityFilters[0];
-        selectedOwnedFilter = OwnedFilters[0];
         selectedSortOrder = SortOrders[0];
         selectedGoal = null;
         selectedPlannerSpecies = null;
         selectedPlace = null;
+        Collection.ResetFilters();
         addedFilters.Clear();
         NotifyFilterChips();
         OnPropertyChanged(nameof(SelectedTypeFilter));
         OnPropertyChanged(nameof(SelectedGenerationFilter));
         OnPropertyChanged(nameof(SelectedMoveFilter));
         OnPropertyChanged(nameof(SelectedAbilityFilter));
-        OnPropertyChanged(nameof(SelectedOwnedFilter));
         OnPropertyChanged(nameof(SelectedSortOrder));
         OnPropertyChanged(nameof(SelectedGoal));
         OnPropertyChanged(nameof(SelectedPlannerSpecies));
@@ -2307,9 +2322,9 @@ internal sealed class MainWindowViewModel : ObservableObject
             ?? options.FirstOrDefault(option => option.Goal == SpeciesGoal.ReadyToEvolve)
             ?? options.FirstOrDefault();
         OnPropertyChanged(nameof(SelectedGoal));
-        if (showsPlanner && !HasPlanner)
+        if (ShowsPlanner && !HasPlanner)
         {
-            showsPlanner = false;
+            screen = AppScreen.Pokedex;
             OnPropertyChanged(nameof(ShowsPlanner));
             OnPropertyChanged(nameof(ShowsPokedex));
         }
@@ -2827,8 +2842,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             selectedSortOrder?.Value ?? SpeciesSortOrder.Number,
             ShowAllSpeciesData,
             selectedMoveFilter?.Value is { } moveId ? gameIndex?.GetSpeciesWithMove(moveId) : null,
-            selectedAbilityFilter?.Value is { } abilityId ? gameIndex?.GetSpeciesWithAbility(abilityId) : null,
-            selectedOwnedFilter?.Value));
+            selectedAbilityFilter?.Value is { } abilityId ? gameIndex?.GetSpeciesWithAbility(abilityId) : null));
         VisibleSpecies = matches;
         SelectedSpecies = previousSelection is not null && matches.Contains(previousSelection)
             ? previousSelection

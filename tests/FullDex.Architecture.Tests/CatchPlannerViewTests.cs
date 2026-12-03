@@ -324,7 +324,10 @@ public sealed class CatchPlannerViewTests
         Assert.Equal(UiText.TurnOnShowUnseenSpecies, viewModel.TurnOnHiddenSpeciesAccessibleName);
     }
 
-    /// <summary>Verifies that a save without goals to plan offers no Planner screen.</summary>
+    /// <summary>
+    /// Verifies that a save without goals to plan offers no Planner screen, but keeps the navigation to the Collection
+    /// screen.
+    /// </summary>
     [Fact]
     public void A_save_without_goals_has_no_planner()
     {
@@ -336,7 +339,8 @@ public sealed class CatchPlannerViewTests
         viewModel.ShowsPlanner = true;
 
         // Assert
-        Assert.False(viewModel.HasNavigation);
+        Assert.True(viewModel.HasNavigation);
+        Assert.False(viewModel.HasPlanner);
         Assert.False(viewModel.ShowsPlanner);
         Assert.True(viewModel.ShowsPokedex);
     }
