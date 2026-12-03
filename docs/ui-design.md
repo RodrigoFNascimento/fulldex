@@ -153,7 +153,7 @@ The columns are at least 148 pixels wide and share the list column's width, so t
 The navigation's **Planner** button shows the Planner screen, which lists the species a completion goal needs. Its left column lists the goals in three groups, each goal with its count:
 
 - **Where to catch**: [Catchable now](#catchable-now) and [Missing by place](#missing-species-by-place), once the species index is built. Catchable now shows `…` until its rates are loaded.
-- **How to get them**: [Ready to evolve](#ready-to-evolve), then [Obtainable in this save and From other games or events](#how-to-get-a-species) once the species index is built.
+- **How to get them**: [Ready to evolve](#ready-to-evolve), [Ready to breed](#ready-to-breed) in Generation II and later games, then [Obtainable in this save and From other games or events](#how-to-get-a-species) once the species index is built.
 - **Rewards**: the [diplomas and Shiny Charm](#diploma-and-shiny-charm) of the current Pokédex view, each with its progress, for example "140/150 caught" or "Complete", and a segmented bar of 20 segments.
 
 The goals follow the Pokédex view chosen on the Pokédex screen, and the species keep that view's order.
@@ -169,7 +169,11 @@ The goals follow the Pokédex view chosen on the Pokédex screen, and the specie
 
 ### Ready to evolve
 
-The Ready to evolve goal lists the species of the current view that aren't caught but whose previous stage is caught, with a line below the name, for example "You've caught Kadabra · Trade". Only the stage right before counts, so a caught Charmander makes Charmeleon ready, not Charizard, and every branch of a caught Eevee is ready. The methods come from the Evolution tab's family for the save's game. The goal doesn't use the [owned Pokémon](#owned-pokémon) yet, so the line says "You've caught", not "You have", because a caught species may have been traded away. A screen reader announces the line after the row.
+The Ready to evolve goal lists the species of the current view that aren't caught but whose previous stage the player [owns](#owned-pokémon) now, with a line below the name, for example "You have Kadabra · Trade". A caught Kadabra the save no longer holds doesn't make Alakazam ready, because it may have been traded away. Only the stage right before counts, so an owned Charmander makes Charmeleon ready, not Charizard, and every branch of an owned Eevee is ready. The methods come from the Evolution tab's family for the save's game. A screen reader announces the line after the row.
+
+### Ready to breed
+
+The Ready to breed goal, in Generation II and later games, lists the first-stage species of the current view that aren't caught and that a Pokémon of their family the player owns can hatch, with a line such as "Breed your Raichu". A parent in the Undiscovered egg group, such as Nidoqueen, can't breed. A genderless or male-only parent needs a Ditto: the line says "Breed your Magnemite with a Ditto" when the player owns one, and "Breed your Magnemite · needs a Ditto" when not. A parent that needs no Ditto is preferred, then the earlier stage. The rules match the Bred from line of [How to get a species](#how-to-get-a-species), so incense babies aren't told apart, and the gender of the owned Pokémon isn't checked. The names follow the list, as in Ready to evolve, because an owned species' Evolution tab already shows its first stage. `ReadyBreedings` in `src/FullDex.Desktop` finds them.
 
 ### Diploma and Shiny Charm
 
@@ -200,7 +204,7 @@ The [catch planner](roadmap.md#catch-planner) answers what to catch next and whe
 - **Places and methods follow the Area tab.** A suggestion says where a species is found, how to get it, or when it can be caught only when the species' detail panel shows its reference data: when it's caught, or when its name is shown while "Show all species data" is on. `SpeciesSearch.ShowsData` already makes this check for the type filter. Missing species aren't caught, so with "Show all species data" off the planner places none of them.
 - **Hidden species are counted, not placed.** The planner says how many missing species the options hide, for example "3 more with Show all species data", once for the whole view. It doesn't count them per place, because a count on Union Cave would say that something missing lives there. The region map colors each place by the species it can show.
 - **Filters match only species whose data is shown**, as the type filter does. The move, ability, "Obtainable in this save", and catchable-now filters leave the other species out, instead of listing them as `?????`.
-- **What a caught species' panel shows stays available.** A caught species' Evolution tab already shows its evolutions and their methods, so Ready to evolve keeps saying "You've caught Kadabra · Trade" for a missing Alakazam whatever the options, with Alakazam's name following the list.
+- **What a caught species' panel shows stays available.** A caught species' Evolution tab already shows its evolutions and their methods, so Ready to evolve keeps saying "You have Kadabra · Trade" for a missing Alakazam whatever the options, and Ready to breed keeps naming the owned parent, with Alakazam's name following the list.
 
 An export of planner results follows the same rules, as [Exporting missing species](#exporting-missing-species) does.
 
@@ -402,10 +406,7 @@ How PKHeX.Core 25.11.30 exposes the places:
 
 ### Suggestions from owned Pokémon
 
-These follow the [Collection screen](#collection-screen), as their own roadmap item, and count the Pokémon in every place that counts as owned.
-
-- **Ready to evolve** counts only a previous stage the player owns now, and its line says "You have Kadabra · Trade". A caught Kadabra the player no longer has doesn't make Alakazam ready.
-- **Ready to breed** is a new goal in How to get them, for Generation II and later games. It lists the missing first-stage species that a Pokémon the player owns can hatch, with a line such as "Breed your Raichu", or "Breed your Magnemite with a Ditto" when the parent is genderless or male only. When the player owns no Ditto, the line says "Breed your Magnemite · needs a Ditto". Species in the Undiscovered egg group aren't listed.
+[Ready to evolve](#ready-to-evolve) and [Ready to breed](#ready-to-breed) count the Pokémon in every place that counts as owned, so they say "You have Kadabra" and "Breed your Raichu" rather than "You've caught".
 
 ## Species reference data
 

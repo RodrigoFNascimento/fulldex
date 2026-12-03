@@ -55,8 +55,11 @@ internal enum SpeciesSortOrder
 /// </summary>
 internal enum SpeciesGoal
 {
-    /// <summary>Species not caught yet whose previous evolution stage is caught.</summary>
+    /// <summary>Species not caught yet whose previous evolution stage the player owns.</summary>
     ReadyToEvolve,
+
+    /// <summary>First-stage species not caught yet that a Pokémon the player owns can hatch.</summary>
+    ReadyToBreed,
 
     /// <summary>Species a Pokédex completion reward still needs.</summary>
     Reward,
@@ -82,7 +85,7 @@ internal enum SpeciesGoalGroup
     /// <summary>Where to catch the missing species: Catchable now and Missing by place.</summary>
     WhereToCatch,
 
-    /// <summary>How to get the missing species: Ready to evolve, Obtainable in this save, and From other games or events.</summary>
+    /// <summary>How to get the missing species: Ready to evolve, Ready to breed, Obtainable in this save, and From other games or events.</summary>
     HowToGet,
 
     /// <summary>The Pokédex rewards of the current view, such as the diploma and the Shiny Charm.</summary>

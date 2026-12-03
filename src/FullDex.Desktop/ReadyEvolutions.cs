@@ -3,9 +3,9 @@ using FullDex.Application;
 namespace FullDex.Desktop;
 
 /// <summary>
-/// Describes an evolution the player can do now: a species not caught yet whose previous stage is caught.
+/// Describes an evolution the player can do now: a species not caught yet whose previous stage the player owns.
 /// </summary>
-/// <param name="FromSpeciesId">The caught previous stage.</param>
+/// <param name="FromSpeciesId">The owned previous stage.</param>
 /// <param name="Conditions">The ways the previous stage evolves into the species.</param>
 internal sealed record ReadyEvolution(int FromSpeciesId, IReadOnlyList<EvolutionCondition> Conditions);
 
@@ -15,23 +15,27 @@ internal sealed record ReadyEvolution(int FromSpeciesId, IReadOnlyList<Evolution
 internal static class ReadyEvolutions
 {
     /// <summary>
-    /// Finds the species that aren't caught but whose previous evolution stage is.
+    /// Finds the species that aren't caught but whose previous evolution stage the player owns now.
     /// </summary>
     /// <remarks>
-    /// Each family is read once. Only the stage right before a species counts, so a caught Charmander makes Charmeleon
-    /// ready, not Charizard.
+    /// Each family is read once. Only the stage right before a species counts, so an owned Charmander makes Charmeleon
+    /// ready, not Charizard. A caught previous stage the save no longer holds doesn't count, because it may have been
+    /// traded away.
     /// </remarks>
     /// <param name="speciesIds">The species of the save.</param>
     /// <param name="getState">Gets how far the save has progressed with a species.</param>
+    /// <param name="ownedSpeciesIds">The species the player owns now.</param>
     /// <param name="getChain">Gets the evolution family of a species in the save's game, or <see langword="null"/>.</param>
     /// <returns>The ready evolutions, by the species they evolve into.</returns>
     public static IReadOnlyDictionary<int, ReadyEvolution> Find(
         IEnumerable<int> speciesIds,
         Func<int, SpeciesProgressState> getState,
+        IReadOnlySet<int> ownedSpeciesIds,
         Func<int, EvolutionChain?> getChain)
     {
         ArgumentNullException.ThrowIfNull(speciesIds);
         ArgumentNullException.ThrowIfNull(getState);
+        ArgumentNullException.ThrowIfNull(ownedSpeciesIds);
         ArgumentNullException.ThrowIfNull(getChain);
 
         var species = speciesIds.ToHashSet();
@@ -58,7 +62,7 @@ internal static class ReadyEvolutions
                     || !species.Contains(stage.SpeciesId)
                     || getState(stage.SpeciesId) == SpeciesProgressState.Caught
                     || chain.FindParent(stage.SpeciesId) is not { } parent
-                    || getState(parent.SpeciesId) != SpeciesProgressState.Caught)
+                    || !ownedSpeciesIds.Contains(parent.SpeciesId))
                 {
                     continue;
                 }

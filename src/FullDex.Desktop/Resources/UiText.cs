@@ -584,11 +584,23 @@ public static class UiText
     /// <summary>Gets the word that says a reward counts seen species.</summary>
     public static string RewardCountSeen => Get(nameof(RewardCountSeen));
 
-    /// <summary>Gets the line that names the caught previous stage of a ready evolution, with a species name placeholder.</summary>
+    /// <summary>Gets the line that names the owned previous stage of a ready evolution, with a species name placeholder.</summary>
     public static string ReadyToEvolveFromFormat => Get(nameof(ReadyToEvolveFromFormat));
 
-    /// <summary>Gets the line below a ready evolution's name, with caught stage and method placeholders.</summary>
+    /// <summary>Gets the line below a ready evolution's name, with owned stage and method placeholders.</summary>
     public static string ReadyToEvolveNoteFormat => Get(nameof(ReadyToEvolveNoteFormat));
+
+    /// <summary>Gets the completion goal option of the species the player can hatch now, with a count placeholder.</summary>
+    public static string GoalReadyToBreedFormat => Get(nameof(GoalReadyToBreedFormat));
+
+    /// <summary>Gets the line below a species ready to breed, with parent and Ditto name placeholders.</summary>
+    public static string ReadyToBreedFormat => Get(nameof(ReadyToBreedFormat));
+
+    /// <summary>Gets the line below a species ready to breed from a parent that needs the player's Ditto, with parent and Ditto name placeholders.</summary>
+    public static string ReadyToBreedWithDittoFormat => Get(nameof(ReadyToBreedWithDittoFormat));
+
+    /// <summary>Gets the line below a species ready to breed from a parent that needs a Ditto the player doesn't own, with parent and Ditto name placeholders.</summary>
+    public static string ReadyToBreedNeedsDittoFormat => Get(nameof(ReadyToBreedNeedsDittoFormat));
 
     /// <summary>Gets the accessible name of the type filter.</summary>
     public static string TypeFilter => Get(nameof(TypeFilter));
@@ -859,6 +871,9 @@ public static class UiText
 
     /// <summary>Gets the name of the Ready to evolve goal.</summary>
     public static string GoalReadyToEvolve => Get(nameof(GoalReadyToEvolve));
+
+    /// <summary>Gets the name of the Ready to breed goal.</summary>
+    public static string GoalReadyToBreed => Get(nameof(GoalReadyToBreed));
 
     /// <summary>Gets the name of the Obtainable in this save goal.</summary>
     public static string GoalObtainable => Get(nameof(GoalObtainable));

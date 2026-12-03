@@ -302,8 +302,12 @@
   <data name="GoalRewardCompleteFormat" xml:space="preserve"><value>{0}: complete</value></data>
   <data name="RewardCountCaught" xml:space="preserve"><value>caught</value></data>
   <data name="RewardCountSeen" xml:space="preserve"><value>seen</value></data>
-  <data name="ReadyToEvolveFromFormat" xml:space="preserve"><value>You've caught {0}</value></data>
+  <data name="ReadyToEvolveFromFormat" xml:space="preserve"><value>You have {0}</value></data>
   <data name="ReadyToEvolveNoteFormat" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="GoalReadyToBreedFormat" xml:space="preserve"><value>Ready to breed ({0})</value></data>
+  <data name="ReadyToBreedFormat" xml:space="preserve"><value>Breed your {0}</value></data>
+  <data name="ReadyToBreedWithDittoFormat" xml:space="preserve"><value>Breed your {0} with a {1}</value></data>
+  <data name="ReadyToBreedNeedsDittoFormat" xml:space="preserve"><value>Breed your {0} · needs a {1}</value></data>
   <data name="TypeFilter" xml:space="preserve"><value>Filter by type</value></data>
   <data name="GenerationFilter" xml:space="preserve"><value>Filter by generation</value></data>
   <data name="MoveFilter" xml:space="preserve"><value>Filter by move</value></data>
@@ -419,6 +423,7 @@
   <data name="GoalGroupHowToGet" xml:space="preserve"><value>How to get them</value></data>
   <data name="GoalGroupRewards" xml:space="preserve"><value>Rewards</value></data>
   <data name="GoalReadyToEvolve" xml:space="preserve"><value>Ready to evolve</value></data>
+  <data name="GoalReadyToBreed" xml:space="preserve"><value>Ready to breed</value></data>
   <data name="GoalObtainable" xml:space="preserve"><value>Obtainable in this save</value></data>
   <data name="GoalElsewhere" xml:space="preserve"><value>From other games or events</value></data>
   <data name="GoalPlace" xml:space="preserve"><value>Missing by place</value></data>

@@ -72,6 +72,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private IReadOnlyList<PokedexReward> rewards = [];
     private RegionalPokedex? viewPokedex;
     private IReadOnlyDictionary<int, ReadyEvolution> readyEvolutions = new Dictionary<int, ReadyEvolution>();
+    private IReadOnlyDictionary<int, ReadyBreeding> readyBreedings = new Dictionary<int, ReadyBreeding>();
     private IReadOnlyDictionary<PokedexReward, IReadOnlySet<int>> rewardNeeds = new Dictionary<PokedexReward, IReadOnlySet<int>>();
     private IReadOnlyList<SpeciesListOption<PokemonType?>> typeFilters = [new(null, UiText.AllTypes)];
     private SpeciesListOption<PokemonType?>? selectedTypeFilter;
@@ -2286,15 +2287,24 @@ internal sealed class MainWindowViewModel : ObservableObject
         if (loadedSave is not { Family: { } game } save || gameDataProvider is not { } provider)
         {
             readyEvolutions = new Dictionary<int, ReadyEvolution>();
+            readyBreedings = new Dictionary<int, ReadyBreeding>();
             return;
         }
 
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         var states = Species.ToDictionary(row => row.SpeciesId, row => row.ProgressState);
-        readyEvolutions = ReadyEvolutions.Find(
-            states.Keys,
-            speciesId => states.GetValueOrDefault(speciesId, SpeciesProgressState.NotSeen),
-            speciesId => provider.GetEvolutionChain(speciesId, game, language, save.Game));
+        var owned = save.Result.Progress.StoredPokemon.Select(pokemon => pokemon.SpeciesId).ToHashSet();
+        Func<int, SpeciesProgressState> getState = speciesId => states.GetValueOrDefault(speciesId, SpeciesProgressState.NotSeen);
+        Func<int, EvolutionChain?> getChain = speciesId => provider.GetEvolutionChain(speciesId, game, language, save.Game);
+        readyEvolutions = ReadyEvolutions.Find(states.Keys, getState, owned, getChain);
+        readyBreedings = game.GetGeneration() >= 2
+            ? ReadyBreedings.Find(
+                states.Keys,
+                getState,
+                owned,
+                getChain,
+                speciesId => BreedingParent.Create(provider.GetBreedingData(speciesId, game)?.EggGroups, provider.GetGenderRatio(speciesId, game)))
+            : new Dictionary<int, ReadyBreeding>();
     }
 
     // The goals are built in the order the Planner lists them. A new save starts on Ready to evolve, which needs no
@@ -2324,6 +2334,11 @@ internal sealed class MainWindowViewModel : ObservableObject
         {
             var ready = viewSpecies.Count(row => readyEvolutions.ContainsKey(row.SpeciesId));
             options.Add(CreateCountGoal(SpeciesGoal.ReadyToEvolve, UiText.GoalReadyToEvolve, UiText.GoalReadyToEvolveFormat, ready, culture));
+            if (loadedSave.Family.Value.GetGeneration() >= 2)
+            {
+                var breedable = viewSpecies.Count(row => readyBreedings.ContainsKey(row.SpeciesId));
+                options.Add(CreateCountGoal(SpeciesGoal.ReadyToBreed, UiText.GoalReadyToBreed, UiText.GoalReadyToBreedFormat, breedable, culture));
+            }
         }
 
         if (gameIndex is not null)
@@ -2503,6 +2518,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private IReadOnlySet<int>? GetGoalSpecies() => ActiveGoal switch
     {
         { Goal: SpeciesGoal.ReadyToEvolve } => readyEvolutions.Keys.ToHashSet(),
+        { Goal: SpeciesGoal.ReadyToBreed } => readyBreedings.Keys.ToHashSet(),
         { Goal: SpeciesGoal.Reward, Reward: { } reward } => rewardNeeds.GetValueOrDefault(reward) ?? new HashSet<int>(),
         { Goal: SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere } goal => GetPlannerSpecies(goal.Goal),
         { Goal: SpeciesGoal.Place } => selectedPlace?.MissingSpeciesIds.ToHashSet() ?? [],
@@ -2521,6 +2537,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             {
                 SpeciesGoal.ReadyToEvolve when readyEvolutions.TryGetValue(row.SpeciesId, out var evolution) =>
                     FormatReadyEvolution(evolution, culture),
+                SpeciesGoal.ReadyToBreed when readyBreedings.TryGetValue(row.SpeciesId, out var breeding) =>
+                    FormatReadyBreeding(breeding, culture),
                 SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere when !row.IsCaught
                     && ShowsSpeciesData(row)
                     && gameIndex?.GetAcquisition(row.SpeciesId) is { } acquisition =>
@@ -2616,12 +2634,23 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private string FormatReadyEvolution(ReadyEvolution evolution, CultureInfo culture)
     {
-        // Until FullDex reads the boxes, a caught species may have been traded away, so the note says "You've caught".
-        var caught = string.Format(culture, UiText.ReadyToEvolveFromFormat, GetListedSpeciesName(evolution.FromSpeciesId));
+        var owned = string.Format(culture, UiText.ReadyToEvolveFromFormat, GetListedSpeciesName(evolution.FromSpeciesId));
         var methods = string.Join(
             UiText.EvolutionConditionSeparator,
             evolution.Conditions.Select(condition => SpeciesEvolutionViewModel.FormatCondition(condition, GetListedSpeciesName, culture)));
-        return methods.Length > 0 ? string.Format(culture, UiText.ReadyToEvolveNoteFormat, caught, methods) : caught;
+        return methods.Length > 0 ? string.Format(culture, UiText.ReadyToEvolveNoteFormat, owned, methods) : owned;
+    }
+
+    // For example "Breed your Raichu", "Breed your Magnemite with a Ditto", or "Breed your Magnemite · needs a Ditto".
+    private string FormatReadyBreeding(ReadyBreeding breeding, CultureInfo culture)
+    {
+        var format = breeding.Partner switch
+        {
+            BreedingPartner.Ditto => UiText.ReadyToBreedWithDittoFormat,
+            BreedingPartner.MissingDitto => UiText.ReadyToBreedNeedsDittoFormat,
+            _ => UiText.ReadyToBreedFormat
+        };
+        return string.Format(culture, format, GetListedSpeciesName(breeding.ParentSpeciesId), GetListedSpeciesName(ReadyBreedings.Ditto));
     }
 
     private static string ToRomanNumeral(int generation) => generation switch

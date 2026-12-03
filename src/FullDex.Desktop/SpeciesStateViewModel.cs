@@ -110,7 +110,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
 
     /// <summary>
     /// Gets the line shown below the name while a completion goal is selected, for example
-    /// "You've caught Kadabra · Trade", or an empty string.
+    /// "You have Kadabra · Trade", or an empty string.
     /// </summary>
     public string PlanNote
     {

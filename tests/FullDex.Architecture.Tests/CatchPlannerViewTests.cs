@@ -248,7 +248,7 @@ public sealed class CatchPlannerViewTests
         Assert.True(viewModel.HasNavigation);
         Assert.False(viewModel.ShowsPokedex);
         Assert.Equal([SpeciesGoal.Place], viewModel.WhereToCatchGoals.Select(goal => goal.Goal));
-        Assert.Equal([SpeciesGoal.ReadyToEvolve, SpeciesGoal.Obtainable, SpeciesGoal.Elsewhere], viewModel.HowToGetGoals.Select(goal => goal.Goal));
+        Assert.Equal([SpeciesGoal.ReadyToEvolve, SpeciesGoal.ReadyToBreed, SpeciesGoal.Obtainable, SpeciesGoal.Elsewhere], viewModel.HowToGetGoals.Select(goal => goal.Goal));
         var reward = Assert.Single(viewModel.RewardGoals);
         Assert.True(reward.HasProgressBar);
         Assert.Equal(SpeciesGoal.ReadyToEvolve, viewModel.SelectedGoal?.Goal);
@@ -378,7 +378,10 @@ public sealed class CatchPlannerViewTests
 
     private static SaveFileReadResult CreateResult(int[] caught, int[] seen) => new(
         SaveFileKind.GameBoyAdvance,
-        new PokedexProgress(seen.Length, caught.Length, 151, seen.ToHashSet(), caught.ToHashSet()),
+        new PokedexProgress(seen.Length, caught.Length, 151, seen.ToHashSet(), caught.ToHashSet())
+        {
+            StoredPokemon = [.. caught.Select((speciesId, slot) => new StoredPokemon(speciesId, 0, StoragePlace.Box, Slot: slot))]
+        },
         GameFamily.FireRedLeafGreen,
         Identity: Identity);
 }

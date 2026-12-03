@@ -20,6 +20,11 @@ public sealed class PlanningHelpersViewTests
     private const int Abra = 63;
     private const int Kadabra = 64;
     private const int Alakazam = 65;
+    private const int Pikachu = 25;
+    private const int Raichu = 26;
+    private const int Magnemite = 81;
+    private const int Ditto = 132;
+    private const int Pichu = 172;
 
     private static readonly EvolutionChain AbraFamily = new(
     [
@@ -28,7 +33,14 @@ public sealed class PlanningHelpersViewTests
         new EvolutionStage(Alakazam, 2, [new EvolutionCondition(EvolutionTrigger.Trade)])
     ]);
 
-    /// <summary>Verifies that the ready-to-evolve goal lists species whose previous stage is caught, with the method.</summary>
+    private static readonly EvolutionChain PikachuFamily = new(
+    [
+        new EvolutionStage(Pichu, 0, []),
+        new EvolutionStage(Pikachu, 1, [new EvolutionCondition(EvolutionTrigger.Friendship)]),
+        new EvolutionStage(Raichu, 2, [new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Thunder Stone")])
+    ]);
+
+    /// <summary>Verifies that the ready-to-evolve goal lists species whose previous stage is owned, with the method.</summary>
     [Fact]
     public async Task Ready_to_evolve_goal_lists_evolutions_with_their_method()
     {
@@ -54,6 +66,119 @@ public sealed class PlanningHelpersViewTests
         Assert.Equal(expected, row.PlanNote);
         Assert.EndsWith(expected, row.AccessibleName, StringComparison.Ordinal);
         Assert.Equal(string.Format(culture, UiText.GoalReadyToEvolveFormat, 1), goal.Label);
+    }
+
+    /// <summary>Verifies that a caught previous stage the save no longer holds doesn't make an evolution ready.</summary>
+    [Fact]
+    public async Task Ready_to_evolve_goal_needs_an_owned_previous_stage()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        viewModel.ShowsPlanner = true;
+
+        // Act
+        viewModel.ShowProgress(CreateResult(caught: [Abra, Kadabra], seen: [Abra, Kadabra], owned: [Abra]));
+        await viewModel.GameIndexApplied;
+        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
+
+        // Assert
+        Assert.Empty(viewModel.PlannerSpecies);
+        Assert.Equal("0", viewModel.SelectedGoal?.Count);
+    }
+
+    /// <summary>Verifies that the ready-to-breed goal lists the first stage an owned Pokémon can hatch.</summary>
+    [Fact]
+    public async Task Ready_to_breed_goal_lists_the_species_an_owned_pokemon_can_hatch()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        viewModel.ShowProgress(CreateResult(caught: [Raichu], seen: [Raichu], total: 386, owned: [Raichu]));
+        await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
+
+        // Act
+        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToBreed);
+
+        // Assert
+        var row = Assert.Single(viewModel.PlannerSpecies);
+        Assert.Equal(Pichu, row.SpeciesId);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.ReadyToBreedFormat, "Raichu", "Ditto"), row.PlanNote);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.GoalReadyToBreedFormat, 1), viewModel.SelectedGoal?.Label);
+    }
+
+    /// <summary>Verifies that Red, Blue, and Yellow saves, which have no breeding, have no ready-to-breed goal.</summary>
+    [Fact]
+    public async Task Generation_one_save_has_no_ready_to_breed_goal()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+
+        // Act
+        viewModel.ShowProgress(CreateResult(caught: [Abra], seen: [Abra]) with { Kind = SaveFileKind.GameBoy, Family = GameFamily.RedBlue });
+        await viewModel.GameIndexApplied;
+
+        // Assert
+        Assert.Contains(viewModel.Goals, option => option.Goal == SpeciesGoal.ReadyToEvolve);
+        Assert.DoesNotContain(viewModel.Goals, option => option.Goal == SpeciesGoal.ReadyToBreed);
+    }
+
+    /// <summary>Verifies that a genderless parent of another stage needs a Ditto, and the note says whether the player owns one.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Genderless_later_stage_needs_a_ditto(bool ownsDitto)
+    {
+        // Arrange
+        const int magneton = 82;
+        var chain = new EvolutionChain([new EvolutionStage(Magnemite, 0, []), new EvolutionStage(magneton, 1, [])]);
+        var owned = ownsDitto ? new HashSet<int> { magneton, Ditto } : [magneton];
+
+        // Act
+        var ready = ReadyBreedings.Find(
+            [Magnemite, magneton, Ditto],
+            speciesId => owned.Contains(speciesId) ? SpeciesProgressState.Caught : SpeciesProgressState.NotSeen,
+            owned,
+            speciesId => speciesId == Ditto ? null : chain,
+            _ => new BreedingParent(NeedsDitto: true));
+
+        // Assert
+        var breeding = Assert.Single(ready);
+        Assert.Equal(Magnemite, breeding.Key);
+        Assert.Equal(new ReadyBreeding(magneton, ownsDitto ? BreedingPartner.Ditto : BreedingPartner.MissingDitto), breeding.Value);
+    }
+
+    /// <summary>Verifies that a parent in the Undiscovered egg group can't breed.</summary>
+    [Fact]
+    public void Undiscovered_parent_cannot_breed()
+    {
+        // Arrange
+        var undiscovered = new SpeciesEggGroups(EggGroup.Undiscovered);
+
+        // Act
+        var parent = BreedingParent.Create(undiscovered, GenderRatio.FromGameValue(254));
+
+        // Assert
+        Assert.Null(parent);
+    }
+
+    /// <summary>Verifies that a parent that needs no Ditto is preferred over an earlier one that does.</summary>
+    [Fact]
+    public void Parent_that_needs_no_ditto_is_preferred()
+    {
+        // Arrange
+        var chain = PikachuFamily;
+        var owned = new HashSet<int> { Pikachu, Raichu };
+
+        // Act
+        var ready = ReadyBreedings.Find(
+            [Pichu, Pikachu, Raichu],
+            speciesId => owned.Contains(speciesId) ? SpeciesProgressState.Caught : SpeciesProgressState.NotSeen,
+            owned,
+            _ => chain,
+            speciesId => new BreedingParent(NeedsDitto: speciesId == Pikachu));
+
+        // Assert
+        Assert.Equal(new ReadyBreeding(Raichu, BreedingPartner.Any), ready[Pichu]);
     }
 
     /// <summary>Verifies that the evolution note disappears when the goal is cleared.</summary>
@@ -191,7 +316,7 @@ public sealed class PlanningHelpersViewTests
         Assert.DoesNotContain(viewModel.SortOrders, option => option.Value == SpeciesSortOrder.Generation);
     }
 
-    /// <summary>Verifies that every branch of a family is ready when the shared previous stage is caught.</summary>
+    /// <summary>Verifies that every branch of a family is ready when the shared previous stage is owned.</summary>
     [Fact]
     public void Every_branch_of_a_caught_stage_is_ready()
     {
@@ -210,9 +335,10 @@ public sealed class PlanningHelpersViewTests
             [135] = SpeciesProgressState.NotSeen,
             [136] = SpeciesProgressState.Caught
         };
+        var owned = states.Where(state => state.Value == SpeciesProgressState.Caught).Select(state => state.Key).ToHashSet();
 
         // Act
-        var ready = ReadyEvolutions.Find(states.Keys, speciesId => states[speciesId], _ => chain);
+        var ready = ReadyEvolutions.Find(states.Keys, speciesId => states[speciesId], owned, _ => chain);
 
         // Assert
         Assert.Equal([134, 135], ready.Keys.Order());
@@ -227,20 +353,30 @@ public sealed class PlanningHelpersViewTests
             Abra => "Abra",
             Kadabra => "Kadabra",
             Alakazam => "Alakazam",
+            Raichu => "Raichu",
+            Ditto => "Ditto",
             var speciesId => $"Species {speciesId}"
         });
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
         gameDataProvider
             .GetEvolutionChain(Arg.Is<int>(speciesId => speciesId >= Abra && speciesId <= Alakazam), GameFamily.FireRedLeafGreen, Arg.Any<string>(), Arg.Any<SaveGame?>())
             .Returns(AbraFamily);
+        gameDataProvider
+            .GetEvolutionChain(Arg.Is<int>(speciesId => speciesId == Pichu || speciesId == Pikachu || speciesId == Raichu), GameFamily.FireRedLeafGreen, Arg.Any<string>(), Arg.Any<SaveGame?>())
+            .Returns(PikachuFamily);
+        gameDataProvider.GetBreedingData(Raichu, GameFamily.FireRedLeafGreen).Returns(new SpeciesBreedingData(new SpeciesEggGroups(EggGroup.Field, EggGroup.Fairy), 2560));
+        gameDataProvider.GetGenderRatio(Raichu, GameFamily.FireRedLeafGreen).Returns(GenderRatio.FromGameValue(127));
         gameDataProvider.GetTypes(Bulbasaur, GameFamily.FireRedLeafGreen).Returns(new SpeciesTypes(PokemonType.Grass, PokemonType.Poison));
         gameDataProvider.GetTypes(Charmander, GameFamily.FireRedLeafGreen).Returns(new SpeciesTypes(PokemonType.Fire));
         gameDataProvider.GetTypes(Squirtle, GameFamily.FireRedLeafGreen).Returns(new SpeciesTypes(PokemonType.Water));
         return new MainWindowViewModel(names, gameDataProvider: gameDataProvider);
     }
 
-    private static SaveFileReadResult CreateResult(int[] caught, int[] seen, int total = 151) => new(
+    private static SaveFileReadResult CreateResult(int[] caught, int[] seen, int total = 151, int[]? owned = null) => new(
         SaveFileKind.GameBoyAdvance,
-        new PokedexProgress(seen.Length, caught.Length, total, seen.ToHashSet(), caught.ToHashSet()),
+        new PokedexProgress(seen.Length, caught.Length, total, seen.ToHashSet(), caught.ToHashSet())
+        {
+            StoredPokemon = [.. (owned ?? caught).Select((speciesId, slot) => new StoredPokemon(speciesId, 0, StoragePlace.Box, Slot: slot))]
+        },
         GameFamily.FireRedLeafGreen);
 }

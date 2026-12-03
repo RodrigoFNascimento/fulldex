@@ -302,8 +302,12 @@
   <data name="GoalRewardCompleteFormat" xml:space="preserve"><value>{0}: completo</value></data>
   <data name="RewardCountCaught" xml:space="preserve"><value>atrapados</value></data>
   <data name="RewardCountSeen" xml:space="preserve"><value>vistos</value></data>
-  <data name="ReadyToEvolveFromFormat" xml:space="preserve"><value>Has atrapado a {0}</value></data>
+  <data name="ReadyToEvolveFromFormat" xml:space="preserve"><value>Tienes a {0}</value></data>
   <data name="ReadyToEvolveNoteFormat" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="GoalReadyToBreedFormat" xml:space="preserve"><value>Listos para criar ({0})</value></data>
+  <data name="ReadyToBreedFormat" xml:space="preserve"><value>Cría a tu {0}</value></data>
+  <data name="ReadyToBreedWithDittoFormat" xml:space="preserve"><value>Cría a tu {0} con un {1}</value></data>
+  <data name="ReadyToBreedNeedsDittoFormat" xml:space="preserve"><value>Cría a tu {0} · necesita un {1}</value></data>
   <data name="TypeFilter" xml:space="preserve"><value>Filtrar por tipo</value></data>
   <data name="GenerationFilter" xml:space="preserve"><value>Filtrar por generación</value></data>
   <data name="MoveFilter" xml:space="preserve"><value>Filtrar por movimiento</value></data>
@@ -419,6 +423,7 @@
   <data name="GoalGroupHowToGet" xml:space="preserve"><value>Cómo conseguirlos</value></data>
   <data name="GoalGroupRewards" xml:space="preserve"><value>Recompensas</value></data>
   <data name="GoalReadyToEvolve" xml:space="preserve"><value>Listos para evolucionar</value></data>
+  <data name="GoalReadyToBreed" xml:space="preserve"><value>Listos para criar</value></data>
   <data name="GoalObtainable" xml:space="preserve"><value>Obtenibles en esta partida</value></data>
   <data name="GoalElsewhere" xml:space="preserve"><value>De otros juegos o eventos</value></data>
   <data name="GoalPlace" xml:space="preserve"><value>Faltantes por lugar</value></data>
