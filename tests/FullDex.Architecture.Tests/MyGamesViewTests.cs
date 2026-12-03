@@ -168,7 +168,7 @@ public sealed class MyGamesViewTests
         // Assert
         gameData.Received().GetTypes(1, GameFamily.BlackWhite);
         gameData.DidNotReceive().GetTypes(Arg.Any<int>(), GameFamily.FireRedLeafGreen);
-        Assert.False(viewModel.HasPlanner);
+        Assert.Equal([SpeciesGoal.InMyGames], viewModel.Goals.Select(goal => goal.Goal));
     }
 
     /// <summary>Verifies that no save means All my games isn't shown.</summary>

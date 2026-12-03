@@ -74,7 +74,10 @@ internal enum SpeciesGoal
     Place,
 
     /// <summary>Species not caught yet with a wild encounter that happens at the computer's current time and season.</summary>
-    CatchableNow
+    CatchableNow,
+
+    /// <summary>Species not caught yet in All my games that one of the player's games can get.</summary>
+    InMyGames
 }
 
 /// <summary>
@@ -85,7 +88,7 @@ internal enum SpeciesGoalGroup
     /// <summary>Where to catch the missing species: Catchable now and Missing by place.</summary>
     WhereToCatch,
 
-    /// <summary>How to get the missing species: Ready to evolve, Ready to breed, Obtainable in this save, and From other games or events.</summary>
+    /// <summary>How to get the missing species: Ready to evolve, Ready to breed, Obtainable in this save, From other games or events, and In my games.</summary>
     HowToGet,
 
     /// <summary>The Pokédex rewards of the current view, such as the diploma and the Shiny Charm.</summary>

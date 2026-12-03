@@ -428,6 +428,14 @@
   <data name="GoalElsewhere" xml:space="preserve"><value>De otros juegos o eventos</value></data>
   <data name="GoalPlace" xml:space="preserve"><value>Faltantes por lugar</value></data>
   <data name="GoalCountLoading" xml:space="preserve"><value>…</value></data>
+  <data name="GoalInMyGames" xml:space="preserve"><value>En mis juegos</value></data>
+  <data name="GoalInMyGamesFormat" xml:space="preserve"><value>En mis juegos ({0})</value></data>
+  <data name="GoalInMyOtherGames" xml:space="preserve"><value>En mis otros juegos</value></data>
+  <data name="GoalInMyOtherGamesFormat" xml:space="preserve"><value>En mis otros juegos ({0})</value></data>
+  <data name="MyGameCatchFormat" xml:space="preserve"><value>Atrápalo en {0}</value></data>
+  <data name="MyGameGetFormat" xml:space="preserve"><value>Consíguelo en {0}</value></data>
+  <data name="MyGameEvolveFormat" xml:space="preserve"><value>Evoluciónalo en {0}</value></data>
+  <data name="MyGameBreedFormat" xml:space="preserve"><value>Críalo en {0}</value></data>
   <data name="GoalRewardCountFormat" xml:space="preserve"><value>{0}/{1} {2}</value></data>
   <data name="RewardComplete" xml:space="preserve"><value>Completo</value></data>
   <data name="PlannerPlaces" xml:space="preserve"><value>Lugares</value></data>

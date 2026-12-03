@@ -27,6 +27,10 @@ internal sealed class MainWindowViewModel : ObservableObject
     // While All my games is shown, the combined saves, and the save whose game the detail panel takes its data from.
     private SaveCollection? shownGames;
     private CollectedSave? dataSave;
+
+    // While one save is shown, the other added saves that could be read, for the In my other games goal.
+    private SaveCollection? otherGames;
+    private SpeciesGameIndexCache? myGamesIndexes;
     private IReadOnlyList<RecentSaveViewModel> otherMyGames = [];
     private readonly ISaveHistoryStore? saveHistoryStore;
     private string seenChangeText = string.Empty;
@@ -141,6 +145,9 @@ internal sealed class MainWindowViewModel : ObservableObject
         this.regionalPokedexProvider = regionalPokedexProvider;
         this.speciesDetailsProvider = speciesDetailsProvider;
         this.gameDataProvider = gameDataProvider;
+        myGamesIndexes = gameDataProvider is null
+            ? null
+            : new SpeciesGameIndexCache(gameDataProvider, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
         InfoTab = new InfoTabViewModel(gameTextProvider);
         MovesTab = new MovesTabViewModel(moveDataProvider);
         AreaTab = new AreaTabViewModel(encounterChanceProvider, timeProvider);
@@ -413,8 +420,9 @@ internal sealed class MainWindowViewModel : ObservableObject
     public IReadOnlyList<SpeciesGoalOption> WhereToCatchGoals => GetGoals(SpeciesGoalGroup.WhereToCatch);
 
     /// <summary>
-    /// Gets the goals about how to get the missing species: Ready to evolve, Obtainable in this save, and From other
-    /// games or events.
+    /// Gets the goals about how to get the missing species: Ready to evolve, Ready to breed, Obtainable in this save,
+    /// and From other games or events, which becomes In my other games while other saves are added; or, in All my
+    /// games, In my games.
     /// </summary>
     public IReadOnlyList<SpeciesGoalOption> HowToGetGoals => GetGoals(SpeciesGoalGroup.HowToGet);
 
@@ -891,6 +899,12 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// Gets the task that completes when the most recent species index has been applied to the catch planner goals.
     /// </summary>
     internal Task GameIndexApplied { get; private set; } = Task.CompletedTask;
+
+    /// <summary>
+    /// Gets the task that completes when the species indexes of the added saves, which the In my games and In my other
+    /// games goals use, have been applied.
+    /// </summary>
+    internal Task MyGamesIndexApplied { get; private set; } = Task.CompletedTask;
 
     /// <summary>
     /// Gets the saves opened most recently, which the recent saves menu lists and the next launch reopens.
@@ -1621,6 +1635,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
         loadedSave = LoadedSave.Open(result, chosenGames, saveHistoryStore, loadedSave);
         SetShownGames(null);
+        otherGames = null;
         UpdateGameChoices(loadedSave);
         UpdateSaveButton(result);
         ShowNewProgress(result.Progress);
@@ -1654,9 +1669,37 @@ internal sealed class MainWindowViewModel : ObservableObject
         GameChoices = [];
         selectedGameChoice = null;
         OnPropertyChanged(nameof(SelectedGameChoice));
-        // The Collection screen stays shown; the Planner screen, which All my games doesn't have, gives way to the Pokédex.
+        otherGames = null;
         ShowCombinedProgress();
         return true;
+    }
+
+    /// <summary>
+    /// Gives the other added saves, so that the Planner's From other games or events goal becomes In my other games:
+    /// the missing species the open save can't get but another added save can.
+    /// </summary>
+    /// <remarks>
+    /// The species index of each save's game is built in the background. The saves are ignored while All my games is
+    /// shown, and the open save is left out when it's among them.
+    /// </remarks>
+    /// <param name="saves">The other added saves that could be read, each with its local path, in the order they were added.</param>
+    public void ShowMyOtherGames(IReadOnlyList<(string Path, SaveFileReadResult Result)> saves)
+    {
+        ArgumentNullException.ThrowIfNull(saves);
+        if (ShowsAllMyGames || loadedSave is null)
+        {
+            return;
+        }
+
+        var games = new SaveCollection(RecentSavesViewModel.PathComparer);
+        foreach (var (path, result) in saves.Where(save => SavePath is null || !RecentSavesViewModel.PathComparer.Equals(save.Path, SavePath)))
+        {
+            games.Add(path, LoadedSave.Open(result, chosenGames, historyStore: null));
+        }
+
+        otherGames = games.Saves.Count > 0 ? games : null;
+        BuildMyGamesIndexes();
+        ApplySearch();
     }
 
     /// <summary>
@@ -1681,6 +1724,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         var previousData = dataSave?.Save.Family;
         games.Add(path, LoadedSave.Open(result, chosenGames, historyStore: null));
         dataSave = FindDataSave(games);
+        BuildMyGamesIndexes();
         var progress = games.CombineProgress();
         if (dataSave?.Save.Family != previousData || progress.TotalSpecies != Species.Count)
         {
@@ -2363,6 +2407,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private void BuildGameIndex()
     {
+        BuildMyGamesIndexes();
         gameIndexCancellation?.Cancel();
         gameIndexCancellation?.Dispose();
         gameIndexCancellation = null;
@@ -2405,6 +2450,51 @@ internal sealed class MainWindowViewModel : ObservableObject
         UpdateMoveAndAbilityFilters(index);
         ApplySearch();
     }
+
+    // The indexes of the shown saves of All my games, or of the other added saves, are built once for each game and kept.
+    private void BuildMyGamesIndexes()
+    {
+        var games = MyGamesForPlanner;
+        if (games is null || myGamesIndexes is not { } cache)
+        {
+            MyGamesIndexApplied = Task.CompletedTask;
+            return;
+        }
+
+        var builds = games.Saves.Select(collected => cache.Get(collected.Save)).OfType<Task<SpeciesGameIndex>>().ToArray();
+        MyGamesIndexApplied = builds.All(build => build.IsCompleted) ? Task.CompletedTask : ApplyMyGamesIndexesAsync(games, builds);
+    }
+
+    private async Task ApplyMyGamesIndexesAsync(SaveCollection games, Task<SpeciesGameIndex>[] builds)
+    {
+        try
+        {
+            await Task.WhenAll(builds);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // A game whose index can't be built counts as one that can't get the species.
+        }
+
+        if (ReferenceEquals(games, MyGamesForPlanner))
+        {
+            ApplySearch();
+        }
+    }
+
+    // The added saves the Planner compares: every save in All my games, or the other added saves while one is shown.
+    private SaveCollection? MyGamesForPlanner => shownGames ?? otherGames;
+
+    // The added saves' indexes are ready when each save's game has a built index or none can be built.
+    private bool AreMyGamesIndexed(SaveCollection games) =>
+        myGamesIndexes is { } cache
+        && games.Saves.All(collected => collected.Save.Family is null || cache.Get(collected.Save) is { IsCompleted: true });
+
+    // The added saves whose game can get a species, each with how.
+    private IReadOnlyList<CollectedAcquisition> FindMyGamesThatCanGet(SaveCollection games, int speciesId) =>
+        myGamesIndexes is { } cache
+            ? games.FindSavesThatCanGet(speciesId, (collected, id) => cache.GetBuilt(collected.Save)?.GetAcquisition(id))
+            : [];
 
     // A rebuilt index, for example after choosing the save's game, keeps the chosen move and ability when it still has them.
     private void UpdateMoveAndAbilityFilters(SpeciesGameIndex? index)
@@ -2567,7 +2657,14 @@ internal sealed class MainWindowViewModel : ObservableObject
         if (gameIndex is not null)
         {
             options.Add(CreateCountGoal(SpeciesGoal.Obtainable, UiText.GoalObtainable, UiText.GoalObtainableFormat, GetPlannerSpecies(SpeciesGoal.Obtainable).Count, culture));
-            options.Add(CreateCountGoal(SpeciesGoal.Elsewhere, UiText.GoalElsewhere, UiText.GoalElsewhereFormat, GetPlannerSpecies(SpeciesGoal.Elsewhere).Count, culture));
+            options.Add(otherGames is { } others
+                ? CreateMyGamesGoal(SpeciesGoal.Elsewhere, UiText.GoalInMyOtherGames, UiText.GoalInMyOtherGamesFormat, others, culture)
+                : CreateCountGoal(SpeciesGoal.Elsewhere, UiText.GoalElsewhere, UiText.GoalElsewhereFormat, GetPlannerSpecies(SpeciesGoal.Elsewhere).Count, culture));
+        }
+
+        if (shownGames is { } games && myGamesIndexes is not null)
+        {
+            options.Add(CreateMyGamesGoal(SpeciesGoal.InMyGames, UiText.GoalInMyGames, UiText.GoalInMyGamesFormat, games, culture));
         }
 
         var needs = new Dictionary<PokedexReward, IReadOnlySet<int>>();
@@ -2605,17 +2702,40 @@ internal sealed class MainWindowViewModel : ObservableObject
     private static SpeciesGoalOption CreateCountGoal(SpeciesGoal goal, string name, string labelFormat, int count, CultureInfo culture) =>
         new(goal, null, string.Format(culture, labelFormat, count), name, count.ToString(culture));
 
-    // The planner places only the missing species whose detail panel shows their data, as the Area tab does.
-    private HashSet<int> GetPlannerSpecies(SpeciesGoal goal) =>
-        gameIndex is not { } index
-            ? []
-            : viewSpecies
-                .Where(row => !row.IsCaught
-                    && ShowsSpeciesData(row)
-                    && index.GetAcquisition(row.SpeciesId) is { } acquisition
-                    && acquisition.IsObtainable == (goal == SpeciesGoal.Obtainable))
-                .Select(row => row.SpeciesId)
-                .ToHashSet();
+    // The count of a goal that compares the added saves is known once their indexes are built.
+    private SpeciesGoalOption CreateMyGamesGoal(SpeciesGoal goal, string name, string labelFormat, SaveCollection games, CultureInfo culture) =>
+        AreMyGamesIndexed(games)
+            ? CreateCountGoal(goal, name, labelFormat, GetPlannerSpecies(goal).Count, culture)
+            : new(goal, null, name, name, UiText.GoalCountLoading);
+
+    // The planner places only the missing species whose detail panel shows their data, as the Area tab does. While
+    // other saves are added, From other games or events lists only the species one of them can get.
+    private HashSet<int> GetPlannerSpecies(SpeciesGoal goal)
+    {
+        if (goal == SpeciesGoal.InMyGames)
+        {
+            return shownGames is { } games && AreMyGamesIndexed(games)
+                ? viewSpecies
+                    .Where(row => !row.IsCaught && ShowsSpeciesData(row) && FindMyGamesThatCanGet(games, row.SpeciesId).Count > 0)
+                    .Select(row => row.SpeciesId)
+                    .ToHashSet()
+                : [];
+        }
+
+        if (gameIndex is not { } index || (goal == SpeciesGoal.Elsewhere && otherGames is { } pending && !AreMyGamesIndexed(pending)))
+        {
+            return [];
+        }
+
+        return viewSpecies
+            .Where(row => !row.IsCaught
+                && ShowsSpeciesData(row)
+                && index.GetAcquisition(row.SpeciesId) is { } acquisition
+                && acquisition.IsObtainable == (goal == SpeciesGoal.Obtainable)
+                && (goal == SpeciesGoal.Obtainable || otherGames is not { } others || FindMyGamesThatCanGet(others, row.SpeciesId).Count > 0))
+            .Select(row => row.SpeciesId)
+            .ToHashSet();
+    }
 
     // The places list only the missing species the planner can show, so a place with only hidden species isn't listed.
     private List<MissingPlaceOption> FindMissingPlaces(CultureInfo culture)
@@ -2706,7 +2826,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private void UpdatePlannerHiddenNote()
     {
-        if (ActiveGoal?.Goal is not (SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere or SpeciesGoal.Place or SpeciesGoal.CatchableNow))
+        if (ActiveGoal?.Goal is not (SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere or SpeciesGoal.Place or SpeciesGoal.CatchableNow or SpeciesGoal.InMyGames))
         {
             PlannerHiddenNote = string.Empty;
             return;
@@ -2743,7 +2863,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         { Goal: SpeciesGoal.ReadyToEvolve } => readyEvolutions.Keys.ToHashSet(),
         { Goal: SpeciesGoal.ReadyToBreed } => readyBreedings.Keys.ToHashSet(),
         { Goal: SpeciesGoal.Reward, Reward: { } reward } => rewardNeeds.GetValueOrDefault(reward) ?? new HashSet<int>(),
-        { Goal: SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere } goal => GetPlannerSpecies(goal.Goal),
+        { Goal: SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere or SpeciesGoal.InMyGames } goal => GetPlannerSpecies(goal.Goal),
         { Goal: SpeciesGoal.Place } => selectedPlace?.MissingSpeciesIds.ToHashSet() ?? [],
         { Goal: SpeciesGoal.CatchableNow } => selectedPlace?.MissingSpeciesIds.ToHashSet() ?? [],
         _ => null
@@ -2762,6 +2882,11 @@ internal sealed class MainWindowViewModel : ObservableObject
                     FormatReadyEvolution(evolution, culture),
                 SpeciesGoal.ReadyToBreed when readyBreedings.TryGetValue(row.SpeciesId, out var breeding) =>
                     FormatReadyBreeding(breeding, culture),
+                SpeciesGoal.Elsewhere or SpeciesGoal.InMyGames when !row.IsCaught
+                    && ShowsSpeciesData(row)
+                    && MyGamesForPlanner is { } games
+                    && FindMyGamesThatCanGet(games, row.SpeciesId) is { Count: > 0 } found =>
+                    FormatMyGamesAcquisitions(found, culture),
                 SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere when !row.IsCaught
                     && ShowsSpeciesData(row)
                     && gameIndex?.GetAcquisition(row.SpeciesId) is { } acquisition =>
@@ -2845,6 +2970,29 @@ internal sealed class MainWindowViewModel : ObservableObject
 
         return string.Join(UiText.PlanNoteSeparator, parts);
     }
+
+    // For example "Catch in Platinum · Evolve in HeartGold": the best way in each game, once for each game. A save that
+    // doesn't record its game names the game of its pair that has the species.
+    private static string FormatMyGamesAcquisitions(IReadOnlyList<CollectedAcquisition> found, CultureInfo culture) =>
+        string.Join(
+            UiText.PlanNoteSeparator,
+            found
+                .Select(item =>
+                {
+                    var save = item.Save.Save;
+                    var game = item.Acquisition.OnlyIn.Count > 0
+                        ? GameDisplayNames.Format(item.Acquisition.OnlyIn, culture)
+                        : GameDisplayNames.Describe(save.Result.Kind, save.Family, save.Game, culture);
+                    var format = item.Acquisition.Sources.First(source => source < SpeciesSource.VersionExclusive) switch
+                    {
+                        SpeciesSource.Wild => UiText.MyGameCatchFormat,
+                        SpeciesSource.Gift or SpeciesSource.InGameTrade => UiText.MyGameGetFormat,
+                        SpeciesSource.Breeding => UiText.MyGameBreedFormat,
+                        _ => UiText.MyGameEvolveFormat
+                    };
+                    return string.Format(culture, format, game);
+                })
+                .Distinct(StringComparer.Ordinal));
 
     private string FormatEvolutionSource(SpeciesAcquisition acquisition, CultureInfo culture)
     {

@@ -881,6 +881,30 @@ public static class UiText
     /// <summary>Gets the name of the From other games or events goal.</summary>
     public static string GoalElsewhere => Get(nameof(GoalElsewhere));
 
+    /// <summary>Gets the name of the In my games goal of All my games.</summary>
+    public static string GoalInMyGames => Get(nameof(GoalInMyGames));
+
+    /// <summary>Gets the completion goal option of the missing species one of the player's games can get, with a count placeholder.</summary>
+    public static string GoalInMyGamesFormat => Get(nameof(GoalInMyGamesFormat));
+
+    /// <summary>Gets the name of the In my other games goal, which replaces From other games or events while other saves are added.</summary>
+    public static string GoalInMyOtherGames => Get(nameof(GoalInMyOtherGames));
+
+    /// <summary>Gets the completion goal option of the missing species only the player's other games can get, with a count placeholder.</summary>
+    public static string GoalInMyOtherGamesFormat => Get(nameof(GoalInMyOtherGamesFormat));
+
+    /// <summary>Gets the line part saying that a game has a species in the wild, with a game name placeholder, for example "Catch in Platinum".</summary>
+    public static string MyGameCatchFormat => Get(nameof(MyGameCatchFormat));
+
+    /// <summary>Gets the line part saying that a game gives a species as a gift, a one-time encounter, or an in-game trade, with a game name placeholder.</summary>
+    public static string MyGameGetFormat => Get(nameof(MyGameGetFormat));
+
+    /// <summary>Gets the line part saying that a species can be evolved in a game, with a game name placeholder.</summary>
+    public static string MyGameEvolveFormat => Get(nameof(MyGameEvolveFormat));
+
+    /// <summary>Gets the line part saying that a species can be bred in a game, with a game name placeholder.</summary>
+    public static string MyGameBreedFormat => Get(nameof(MyGameBreedFormat));
+
     /// <summary>Gets the name of the Missing by place goal.</summary>
     public static string GoalPlace => Get(nameof(GoalPlace));
 

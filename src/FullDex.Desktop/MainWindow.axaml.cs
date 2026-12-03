@@ -820,6 +820,8 @@ public partial class MainWindow : Window
         {
             ViewModel.RecentSaves.Remember(path);
         }
+
+        await ShowMyOtherGamesAsync(path);
     }
 
     // Reads every added save and shows them combined. A save that's missing or can't be read is left out and named in
@@ -851,6 +853,33 @@ public partial class MainWindow : Window
         ViewModel.StatusMessage = leftOut.Count > 0
             ? $"{shown} {string.Format(UiText.MyGamesLeftOutFormat, string.Join(UiText.ListSeparator, leftOut))}"
             : shown;
+    }
+
+    // Reads the other added saves, so the Planner can say which of them can get the species the open save can't. A save
+    // that can't be read is left out quietly, because the open save is what's shown.
+    private async Task ShowMyOtherGamesAsync(string? openPath)
+    {
+        var comparer = RecentSavesViewModel.PathComparer;
+        var paths = ViewModel.MyGames.Paths.Where(added => openPath is null || !comparer.Equals(added, openPath)).ToArray();
+        if (paths.Length == 0)
+        {
+            return;
+        }
+
+        var saves = new List<(string Path, SaveFileReadResult Result)>();
+        foreach (var added in paths)
+        {
+            if (await ReadSaveAsync(added, CancellationToken.None) is { Succeeded: true, Result: { } result })
+            {
+                saves.Add((added, result));
+            }
+        }
+
+        // Another save or All my games may have opened while the saves were read.
+        if (!ViewModel.ShowsAllMyGames && comparer.Equals(ViewModel.SavePath ?? string.Empty, openPath ?? string.Empty))
+        {
+            ViewModel.ShowMyOtherGames(saves);
+        }
     }
 
     // Watches the shown saves: the open save, or every save of All my games.
