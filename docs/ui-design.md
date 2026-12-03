@@ -408,6 +408,34 @@ How PKHeX.Core 25.11.30 exposes the places:
 
 [Ready to evolve](#ready-to-evolve) and [Ready to breed](#ready-to-breed) count the Pokémon in every place that counts as owned, so they say "You have Kadabra" and "Breed your Raichu" rather than "You've caught".
 
+## All my games
+
+Players who keep several games want one National Pokédex across them, and to know which of their games can get a species they're missing. FullDex combines the saves the player adds to **my games**. The [roadmap](roadmap.md#collection-model) builds it in steps.
+
+### Adding a save
+
+- The save button's menu has **Add to my games** for the open save, or **Remove from my games** when it's added. Only a save with a local path can be added, as only those are [recent saves](#recent-saves).
+- The added saves are stored in `preferences.json` as `collectionSaves`, in the order they were added, apart from the five recent saves and without a limit, so opening other saves never pushes one out. Paths are compared as the recent saves' are, so one file is added once.
+- Two copies of one save, such as an emulator's save and a backup, can both be added. They do no harm, because the combined Pokédex counts each species once.
+
+### The combined Pokédex
+
+- Once two or more saves are added, the save button's menu shows **All my games** above the open save. Choosing it shows the combined collection on the Pokédex, Collection, and Planner screens, and choosing a save goes back to that save. The save button then reads "All my games", with the number of saves below it, for example "4 saves".
+- The combined collection uses the National Pokédex, up to the highest species number of the added saves. A species is seen when any save has seen it, caught when any save has caught it, and owned when any save holds one. The progress readout counts the National Pokédex, and the "NEW" tags and the gains since the last session aren't shown, because each save keeps its own history.
+- The Collection screen's where column and its panel name the save before each place, for example "LeafGreen · Box 3", so the player knows which game to open.
+- The detail panel shows each species' data as the game of the most recent generation among the added saves has it, because that game's data is closest to the species as it is now. Tabs that depend on one game, the Area tab and the Forms tab, show only in a single save.
+- An added save that's missing or can't be read when the combined collection opens is left out, and the status line names it. It stays added, because it may be on a drive that isn't connected. While the combined collection is shown, FullDex watches every added save and reloads it when it changes, as it does for one save.
+
+### Which of my games has it
+
+- Each missing species of the combined collection gets a line that names the player's games that can get it, with the same words as [How to get a species](#how-to-get-a-species), for example "Catch in Platinum · Evolve in HeartGold". A game counts when its species index finds the species obtainable there. A version exclusive counts only in its own game, and a save that doesn't record which game of its pair created it counts for the game the player chose.
+- The Planner's **From other games or events** goal becomes **In my other games** while one save is shown and others are added: it lists the species the open save can't get but another added save can, with that save's line.
+- The lines follow the [catch planner's spoiler rule](#catch-planner): a species the options hide is counted, not placed.
+
+### Where it lives in the code
+
+`SaveCollection` in `src/FullDex.Application` holds the added saves, each a `CollectedSave` with its path and its `LoadedSave`. It combines their progress into one `PokedexProgress`, and finds the saves that caught, own, or can get a species. `UserPreferences.CollectionSaves` holds the added paths.
+
 ## Species reference data
 
 This section records the design for the [species reference data](roadmap.md#species-reference-data) items so they can be built one at a time. The tabs and the "Show all species data" option are in place. Each later item adds its data and, where needed, its tab. The games don't show this data in their Pokédex. It's what players otherwise look up on wikis.

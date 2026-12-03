@@ -119,6 +119,44 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(saved, preferences);
     }
 
+    /// <summary>Verifies that the saves added to the player's games are saved and loaded in order.</summary>
+    [Fact]
+    public void Added_saves_load_in_a_new_store()
+    {
+        // Arrange
+        var saved = new UserPreferences(
+            ShowUnseenSpecies: false,
+            RecentSaves: [@"C:\Saves\emerald.sav"],
+            CollectionSaves: ["/home/player/saves/gold.sav", @"C:\Saves\emerald.sav"]);
+        new JsonUserPreferencesStore(FilePath).Save(saved);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(saved, preferences);
+        Assert.Equal(["/home/player/saves/gold.sav", @"C:\Saves\emerald.sav"], preferences.CollectionSaves);
+    }
+
+    /// <summary>Verifies that a file saved before added saves existed, or with empty entries, loads only real paths.</summary>
+    [Theory]
+    [InlineData("""{ "showUnseenSpecies": true }""", new string[0])]
+    [InlineData("""{ "collectionSaves": ["", null, "/saves/gold.sav"] }""", new[] { "/saves/gold.sav" })]
+    public void Added_saves_skip_missing_and_empty_entries(string content, string[] expected)
+    {
+        // Arrange
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(FilePath, content);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(expected, preferences.CollectionSaves);
+    }
+
     /// <summary>Verifies that the games chosen for saves load in a new store.</summary>
     [Fact]
     public void Chosen_games_load_in_a_new_store()

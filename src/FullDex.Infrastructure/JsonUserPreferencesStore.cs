@@ -42,10 +42,11 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
             return new UserPreferences(
                 document?.ShowUnseenSpecies ?? UserPreferences.Default.ShowUnseenSpecies,
                 document?.ShowAllSpeciesData ?? UserPreferences.Default.ShowAllSpeciesData,
-                document?.RecentSaves?.OfType<string>().Where(path => !string.IsNullOrWhiteSpace(path)).ToArray(),
+                ReadPaths(document?.RecentSaves),
                 ReadSaveGames(document?.SaveGames),
                 ReadTheme(document?.Theme),
-                document?.ShowSpeciesGrid ?? UserPreferences.Default.ShowSpeciesGrid);
+                document?.ShowSpeciesGrid ?? UserPreferences.Default.ShowSpeciesGrid,
+                ReadPaths(document?.CollectionSaves));
         }
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException
@@ -67,7 +68,8 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
                 preferences.RecentSaves.ToArray(),
                 preferences.SaveGames.ToDictionary(entry => entry.Key, entry => (string?)entry.Value.ToString()),
                 preferences.Theme.ToString(),
-                preferences.ShowSpeciesGrid),
+                preferences.ShowSpeciesGrid,
+                preferences.CollectionSaves.ToArray()),
             SerializerOptions);
         var temporaryPath = $"{filePath}.{Guid.NewGuid():N}.tmp";
         try
@@ -86,6 +88,9 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
             TryDelete(temporaryPath);
         }
     }
+
+    private static string[]? ReadPaths(string?[]? paths) =>
+        paths?.OfType<string>().Where(path => !string.IsNullOrWhiteSpace(path)).ToArray();
 
     private static Dictionary<string, SaveGame> ReadSaveGames(Dictionary<string, string?>? saveGames)
     {
@@ -128,5 +133,6 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
         string?[]? RecentSaves,
         Dictionary<string, string?>? SaveGames,
         string? Theme,
-        bool? ShowSpeciesGrid);
+        bool? ShowSpeciesGrid,
+        string?[]? CollectionSaves);
 }

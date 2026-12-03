@@ -3,7 +3,7 @@ using FullDex.Domain;
 namespace FullDex.Application;
 
 /// <summary>
-/// Contains the display options, theme, and recent saves that are remembered between launches.
+/// Contains the display options, theme, recent saves, and the saves added to the player's games that are remembered between launches.
 /// </summary>
 /// <param name="ShowUnseenSpecies">A value indicating whether the names and sprites of unseen species are shown.</param>
 /// <param name="ShowAllSpeciesData">A value indicating whether species that aren't caught show their Pokédex entry and reference data.</param>
@@ -14,13 +14,15 @@ namespace FullDex.Application;
 /// </param>
 /// <param name="Theme">The color theme of the interface.</param>
 /// <param name="ShowSpeciesGrid">A value indicating whether the species show as a grid of tiles instead of a list.</param>
+/// <param name="CollectionSaves">The local paths of the saves the player added to their games, in the order they were added, or <see langword="null"/> for none.</param>
 public sealed record UserPreferences(
     bool ShowUnseenSpecies,
     bool ShowAllSpeciesData = false,
     IReadOnlyList<string>? RecentSaves = null,
     IReadOnlyDictionary<string, SaveGame>? SaveGames = null,
     AppTheme Theme = AppTheme.System,
-    bool ShowSpeciesGrid = false)
+    bool ShowSpeciesGrid = false,
+    IReadOnlyList<string>? CollectionSaves = null)
 {
     /// <summary>
     /// Gets the preferences used on first launch, or when saved preferences can't be read.
@@ -38,8 +40,13 @@ public sealed record UserPreferences(
     public IReadOnlyDictionary<string, SaveGame> SaveGames { get; init; } = SaveGames ?? new Dictionary<string, SaveGame>();
 
     /// <summary>
-    /// Determines whether two sets of preferences have the same options, theme, and species view, the same recent saves in the same
-    /// order, and the same chosen games.
+    /// Gets the local paths of the saves the player added to their games, in the order they were added.
+    /// </summary>
+    public IReadOnlyList<string> CollectionSaves { get; init; } = CollectionSaves ?? [];
+
+    /// <summary>
+    /// Determines whether two sets of preferences have the same options, theme, and species view, the same recent saves and
+    /// added saves in the same order, and the same chosen games.
     /// </summary>
     /// <param name="other">The preferences to compare with.</param>
     /// <returns><see langword="true"/> when the preferences are equal.</returns>
@@ -50,6 +57,7 @@ public sealed record UserPreferences(
         && Theme == other.Theme
         && ShowSpeciesGrid == other.ShowSpeciesGrid
         && RecentSaves.SequenceEqual(other.RecentSaves, StringComparer.Ordinal)
+        && CollectionSaves.SequenceEqual(other.CollectionSaves, StringComparer.Ordinal)
         && SaveGames.Count == other.SaveGames.Count
         && SaveGames.All(entry => other.SaveGames.TryGetValue(entry.Key, out var game) && game == entry.Value);
 

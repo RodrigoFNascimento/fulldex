@@ -18,6 +18,9 @@ internal sealed class MainWindowViewModel : ObservableObject
     private readonly ISpeciesDetailsProvider? speciesDetailsProvider;
     private readonly ISpeciesGameDataProvider? gameDataProvider;
     private readonly IUserPreferencesStore? preferencesStore;
+
+    // Kept so that saving the other preferences doesn't forget the saves added to the player's games.
+    private readonly IReadOnlyList<string> collectionSaves;
     private readonly PokespriteImageLoader spriteLoader;
     private readonly Dictionary<(int SpeciesId, GameFamily? Game, string Language), SpeciesDetails> loadedDetails = [];
     private SpeciesLearnset? selectedSpeciesLearnset;
@@ -183,6 +186,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             }
         };
         chosenGames = new Dictionary<string, SaveGame>(preferences.SaveGames, StringComparer.Ordinal);
+        collectionSaves = preferences.CollectionSaves;
         selectedTypeFilter = typeFilters[0];
         selectedGenerationFilter = generationFilters[0];
         selectedMoveFilter = moveFilters[0];
@@ -2029,7 +2033,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             RecentSaves.Paths,
             chosenGames,
             Theme,
-            ShowsSpeciesGrid));
+            ShowsSpeciesGrid,
+            collectionSaves));
 
     private void CancelPokedexViewLoad()
     {

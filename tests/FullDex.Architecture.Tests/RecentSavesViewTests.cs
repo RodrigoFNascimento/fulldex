@@ -44,6 +44,25 @@ public sealed class RecentSavesViewTests
         preferencesStore.Received(1).Save(new UserPreferences(true, RecentSaves: [Rooted("a.sav"), Rooted("b.sav")]));
     }
 
+    /// <summary>Verifies that saving the recent saves keeps the saves added to the player's games.</summary>
+    [Fact]
+    public void Remembering_a_save_keeps_the_added_saves()
+    {
+        // Arrange
+        var preferencesStore = Substitute.For<IUserPreferencesStore>();
+        preferencesStore.Load().Returns(new UserPreferences(false, CollectionSaves: [Rooted("red.sav"), Rooted("gold.sav")]));
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>(), preferencesStore: preferencesStore);
+
+        // Act
+        viewModel.RecentSaves.Remember(Rooted("a.sav"));
+
+        // Assert
+        preferencesStore.Received(1).Save(new UserPreferences(
+            false,
+            RecentSaves: [Rooted("a.sav")],
+            CollectionSaves: [Rooted("red.sav"), Rooted("gold.sav")]));
+    }
+
     /// <summary>Verifies that reopening the save already at the top doesn't save the preferences again.</summary>
     [Fact]
     public void Remembering_the_latest_save_again_changes_nothing()
