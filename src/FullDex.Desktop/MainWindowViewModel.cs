@@ -3003,12 +3003,25 @@ internal sealed class MainWindowViewModel : ObservableObject
         return methods.Length > 0 ? string.Format(culture, UiText.SourceEvolutionMethodFormat, source, methods) : source;
     }
 
+    // For example "You have Pikachu · Use Thunder Stone (you have one)". An item counts in the bag, the PC, or held by an
+    // owned Pokémon of the open save; an evolution without its item stays listed, because the item can be found later.
     private string FormatReadyEvolution(ReadyEvolution evolution, CultureInfo culture)
     {
         var owned = string.Format(culture, UiText.ReadyToEvolveFromFormat, GetListedSpeciesName(evolution.FromSpeciesId));
+        var progress = loadedSave?.Result.Progress;
         var methods = string.Join(
             UiText.EvolutionConditionSeparator,
-            evolution.Conditions.Select(condition => SpeciesEvolutionViewModel.FormatCondition(condition, GetListedSpeciesName, culture)));
+            evolution.Conditions.Select(condition =>
+            {
+                var method = SpeciesEvolutionViewModel.FormatCondition(condition, GetListedSpeciesName, culture);
+                if (condition.ItemId is not { } itemId || progress is null)
+                {
+                    return method;
+                }
+
+                var format = progress.CountItem(itemId) > 0 ? UiText.ReadyToEvolveHasItemFormat : UiText.ReadyToEvolveNeedsItemFormat;
+                return string.Format(culture, format, method);
+            }));
         return methods.Length > 0 ? string.Format(culture, UiText.ReadyToEvolveNoteFormat, owned, methods) : owned;
     }
 

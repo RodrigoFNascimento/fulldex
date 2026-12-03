@@ -4,7 +4,8 @@ using PKHeX.Core;
 namespace FullDex.Infrastructure;
 
 /// <summary>
-/// Reads the Pokémon a save holds in the places of the game that count as owned.
+/// Reads the Pokémon a save holds in the places of the game that count as owned, with their held items, and the items
+/// the save holds.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -95,7 +96,31 @@ internal static class PkhexStoredPokemon
             return;
         }
 
-        pokemon.Add(new StoredPokemon(stored.Species, stored.Form, place, group, slot, stored.IsShiny));
+        // Generation I Pokémon keep their catch rate where later games keep the held item.
+        var heldItem = save.Generation > 1 ? stored.HeldItem : 0;
+        pokemon.Add(new StoredPokemon(stored.Species, stored.Form, place, group, slot, stored.IsShiny, heldItem));
+    }
+
+    /// <summary>
+    /// Reads the items in the bag and in the PC's item storage.
+    /// </summary>
+    /// <param name="save">The parsed save file.</param>
+    /// <returns>The count of each item, keyed by item identifier in the item numbering of the save's game.</returns>
+    /// <remarks>The PC's items count because the player can take them out at any PC, as with the boxes' Pokémon.</remarks>
+    public static IReadOnlyDictionary<int, int> ReadItems(SaveFile save)
+    {
+        ArgumentNullException.ThrowIfNull(save);
+
+        var items = new Dictionary<int, int>();
+        foreach (var item in save.Inventory.SelectMany(pouch => pouch.Items))
+        {
+            if (item.Index > 0 && item.Count > 0)
+            {
+                items[item.Index] = items.GetValueOrDefault(item.Index) + item.Count;
+            }
+        }
+
+        return items;
     }
 
     /// <summary>

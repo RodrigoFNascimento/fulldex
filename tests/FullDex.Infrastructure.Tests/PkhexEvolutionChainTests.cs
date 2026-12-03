@@ -28,9 +28,9 @@ public sealed class PkhexEvolutionChainTests
 
     /// <summary>Verifies that item names use the requested language and the generation's item numbering.</summary>
     [Theory]
-    [InlineData(GameFamily.RubySapphireEmerald, "en", "Thunder Stone")]
-    [InlineData(GameFamily.Black2White2, "es", "Piedra Trueno")]
-    public void Item_names_follow_language_and_generation(GameFamily game, string language, string expected)
+    [InlineData(GameFamily.RubySapphireEmerald, "en", "Thunder Stone", 96)]
+    [InlineData(GameFamily.Black2White2, "es", "Piedra Trueno", 83)]
+    public void Item_names_follow_language_and_generation(GameFamily game, string language, string expected, int expectedId)
     {
         // Arrange
         var provider = new PkhexSpeciesGameDataProvider();
@@ -40,7 +40,30 @@ public sealed class PkhexEvolutionChainTests
 
         // Assert
         var raichu = Assert.Single(chain!.Stages, stage => stage.SpeciesId == 26);
-        Assert.Equal([new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: expected)], raichu.Conditions);
+        Assert.Equal([new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: expected, ItemId: expectedId)], raichu.Conditions);
+    }
+
+    /// <summary>
+    /// Verifies that item identifiers follow the save's game, so Gold, Silver, and Crystal, which read the Generation III
+    /// table, number the Metal Coat as their bags do.
+    /// </summary>
+    [Theory]
+    [InlineData(GameFamily.Crystal, 143)]
+    [InlineData(GameFamily.FireRedLeafGreen, 199)]
+    [InlineData(GameFamily.HeartGoldSoulSilver, 233)]
+    public void Item_identifiers_follow_the_save_game(GameFamily game, int expectedId)
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var chain = provider.GetEvolutionChain(95, game, "en");
+
+        // Assert
+        var steelix = Assert.Single(chain!.Stages, stage => stage.SpeciesId == 208);
+        var condition = Assert.Single(steelix.Conditions);
+        Assert.Equal(EvolutionTrigger.TradeHoldingItem, condition.Trigger);
+        Assert.Equal(expectedId, condition.ItemId);
     }
 
     /// <summary>Verifies that Eevee's branches are limited to the save's generation and listed in species order.</summary>
@@ -209,8 +232,8 @@ public sealed class PkhexEvolutionChainTests
         Assert.Equal([new EvolutionCondition(EvolutionTrigger.Friendship)], meowth!.Stages[1].Conditions);
         Assert.Equal([new EvolutionCondition(EvolutionTrigger.LevelNight, 28)], cubone!.Stages[1].Conditions);
         var raichu = Assert.Single(pikachu!.Stages, stage => stage.SpeciesId == 26);
-        Assert.Equal([new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Thunder Stone")], raichu.Conditions);
-        Assert.Equal([new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Ice Stone")], vulpix!.Stages[1].Conditions);
+        Assert.Equal([new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Thunder Stone", ItemId: 83)], raichu.Conditions);
+        Assert.Equal([new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Ice Stone", ItemId: 849)], vulpix!.Stages[1].Conditions);
     }
 
     /// <summary>Verifies that Ultra Space's evolutions into regular forms are left out of Ultra Sun and Ultra Moon.</summary>

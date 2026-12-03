@@ -18,7 +18,8 @@ namespace FullDex.Infrastructure;
 /// adds the rain it needs. Each species follows the form the game shows, so Alolan Meowth evolves with friendship in Sun
 /// and Moon, and an evolution into a form the game doesn't show, such as Ultra Space's regular Marowak, is left out. When
 /// the save records its game, an evolution of the other game of the pair, such as Cosmoem into Lunala in a Sun save, is
-/// left out too. Item and move names come from the PKHeX.Core text of the requested language.
+/// left out too. Item and move names come from the PKHeX.Core text of the requested language, and item identifiers follow
+/// the save's game, so Gold, Silver, and Crystal convert the Generation III table's items to their own numbering.
 /// </remarks>
 internal static class PkhexEvolutionChains
 {
@@ -137,6 +138,17 @@ internal static class PkhexEvolutionChains
         || saveGame is not (SaveGame.Sun or SaveGame.Moon or SaveGame.UltraSun or SaveGame.UltraMoon)
         || method.Argument % 2 == (saveGame is SaveGame.Sun or SaveGame.UltraSun ? 0 : 1);
 
+    // Gold, Silver, and Crystal read the Generation III table, whose items are numbered like Generation III's. The
+    // conversion goes through the Generation IV numbering, because ItemConverter.GetItemForFormat gives wrong items from
+    // Generation III to II, such as 0 for the Metal Coat.
+    private static int? GetSaveItemId(int tableItemId, GameFamily game)
+    {
+        var itemId = game is GameFamily.GoldSilver or GameFamily.Crystal
+            ? ItemConverter.GetItemOld2(ItemConverter.GetItemFuture3((ushort)tableItemId))
+            : tableItemId;
+        return itemId > 0 ? itemId : null;
+    }
+
     private static EvolutionCondition? ToCondition(
         EvolutionMethod method,
         ushort species,
@@ -145,6 +157,8 @@ internal static class PkhexEvolutionChains
         IReadOnlyList<string> moveNames)
     {
         string? Item() => method.Argument < itemNames.Count ? itemNames[method.Argument] : null;
+        EvolutionCondition WithItem(EvolutionTrigger trigger) =>
+            new(trigger, ItemName: Item(), ItemId: GetSaveItemId(method.Argument, game));
         string? Move() => method.Argument < moveNames.Count ? moveNames[method.Argument] : null;
         int? Level() => method.Level > 0 ? method.Level : null;
 
@@ -156,13 +170,13 @@ internal static class PkhexEvolutionChains
             EvolutionType.LevelUpFriendshipMorning => new(EvolutionTrigger.FriendshipDay),
             EvolutionType.LevelUpFriendshipNight => new(EvolutionTrigger.FriendshipNight),
             EvolutionType.Trade => new(EvolutionTrigger.Trade),
-            EvolutionType.TradeHeldItem => new(EvolutionTrigger.TradeHoldingItem, ItemName: Item()),
+            EvolutionType.TradeHeldItem => WithItem(EvolutionTrigger.TradeHoldingItem),
             EvolutionType.TradeShelmetKarrablast => new(
                 EvolutionTrigger.TradeForSpecies,
                 OtherSpeciesId: TradePartners.TryGetValue(species, out var partner) ? partner : null),
-            EvolutionType.UseItem => new(EvolutionTrigger.UseItem, ItemName: Item()),
-            EvolutionType.UseItemMale => new(EvolutionTrigger.UseItemMale, ItemName: Item()),
-            EvolutionType.UseItemFemale => new(EvolutionTrigger.UseItemFemale, ItemName: Item()),
+            EvolutionType.UseItem => WithItem(EvolutionTrigger.UseItem),
+            EvolutionType.UseItemMale => WithItem(EvolutionTrigger.UseItemMale),
+            EvolutionType.UseItemFemale => WithItem(EvolutionTrigger.UseItemFemale),
             EvolutionType.LevelUpATK => new(EvolutionTrigger.LevelAttackHigher, Level()),
             EvolutionType.LevelUpAeqD => new(EvolutionTrigger.LevelAttackEqual, Level()),
             EvolutionType.LevelUpDEF => new(EvolutionTrigger.LevelDefenseHigher, Level()),
@@ -170,8 +184,8 @@ internal static class PkhexEvolutionChains
             EvolutionType.LevelUpNinjask => new(EvolutionTrigger.Level, Level()),
             EvolutionType.LevelUpShedinja => new(EvolutionTrigger.LevelWithEmptySlot, Level()),
             EvolutionType.LevelUpBeauty when game != GameFamily.FireRedLeafGreen => new(EvolutionTrigger.Beauty),
-            EvolutionType.LevelUpHeldItemDay => new(EvolutionTrigger.LevelHoldingItemDay, ItemName: Item()),
-            EvolutionType.LevelUpHeldItemNight => new(EvolutionTrigger.LevelHoldingItemNight, ItemName: Item()),
+            EvolutionType.LevelUpHeldItemDay => WithItem(EvolutionTrigger.LevelHoldingItemDay),
+            EvolutionType.LevelUpHeldItemNight => WithItem(EvolutionTrigger.LevelHoldingItemNight),
             EvolutionType.LevelUpKnowMove => new(EvolutionTrigger.LevelKnowingMove, MoveName: Move()),
             EvolutionType.LevelUpWithTeammate => new(EvolutionTrigger.LevelWithPartySpecies, OtherSpeciesId: method.Argument),
             EvolutionType.LevelUpMale => new(EvolutionTrigger.LevelMale, Level()),

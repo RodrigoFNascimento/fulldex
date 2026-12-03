@@ -57,13 +57,18 @@ public sealed record EvolutionStage(int SpeciesId, int Depth, IReadOnlyList<Evol
 /// <param name="MoveName">The localized name of the move the species must know, or <see langword="null"/>.</param>
 /// <param name="OtherSpeciesId">The species that must be in the party or traded for, or <see langword="null"/>.</param>
 /// <param name="MoveType">The type of the move the species must know, or <see langword="null"/>.</param>
+/// <param name="ItemId">
+/// The item used or held, in the item numbering of the save's game, so that it matches the save's bag and held items, or
+/// <see langword="null"/>.
+/// </param>
 public sealed record EvolutionCondition(
     EvolutionTrigger Trigger,
     int? Level = null,
     string? ItemName = null,
     string? MoveName = null,
     int? OtherSpeciesId = null,
-    PokemonType? MoveType = null);
+    PokemonType? MoveType = null,
+    int? ItemId = null);
 
 /// <summary>
 /// Identifies what makes a species evolve in Generation III to VII games.

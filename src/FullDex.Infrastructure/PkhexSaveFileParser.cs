@@ -297,7 +297,8 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
             {
                 Forms = PkhexFormProgress.Read(save, progress.SeenSpecies),
                 StoredPokemon = PkhexStoredPokemon.Read(save),
-                BoxNames = PkhexStoredPokemon.ReadBoxNames(save)
+                BoxNames = PkhexStoredPokemon.ReadBoxNames(save),
+                Items = PkhexStoredPokemon.ReadItems(save)
             },
             family,
             GetGame(save),

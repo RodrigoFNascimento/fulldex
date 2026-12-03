@@ -13,8 +13,19 @@ namespace FullDex.Domain;
 /// </param>
 /// <param name="Slot">The slot in the place, counting from 0.</param>
 /// <param name="IsShiny">Whether the Pokémon is shiny.</param>
+/// <param name="HeldItemId">
+/// The item the Pokémon holds, in the item numbering of the save's game, or 0 for none. Pokémon of Red, Blue, and Yellow
+/// hold no items.
+/// </param>
 /// <remarks>Eggs aren't stored Pokémon, because they haven't hatched.</remarks>
-public sealed record StoredPokemon(int SpeciesId, int Form, StoragePlace Place, int Group = 0, int Slot = 0, bool IsShiny = false);
+public sealed record StoredPokemon(
+    int SpeciesId,
+    int Form,
+    StoragePlace Place,
+    int Group = 0,
+    int Slot = 0,
+    bool IsShiny = false,
+    int HeldItemId = 0);
 
 /// <summary>
 /// Identifies a place of the game that holds Pokémon the player owns.

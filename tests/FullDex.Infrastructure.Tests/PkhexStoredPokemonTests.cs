@@ -242,6 +242,74 @@ public sealed class PkhexStoredPokemonTests
             pokemon);
     }
 
+    /// <summary>Verifies that each Pokémon comes with the item it holds.</summary>
+    [Fact]
+    public void Reads_the_held_items()
+    {
+        // Arrange
+        const int metalCoat = 233;
+        var save = new SAV4HGSS();
+        var onix = CreatePokemon(save, Species.Onix);
+        onix.HeldItem = metalCoat;
+        onix.RefreshChecksum();
+        save.SetPartySlotAtIndex(onix, 0);
+        save.SetBoxSlotAtIndex(CreatePokemon(save, Species.Pikachu), 0, 0);
+
+        // Act
+        var pokemon = PkhexStoredPokemon.Read(save);
+
+        // Assert
+        Assert.Equal(
+            [
+                new StoredPokemon((int)Species.Onix, 0, StoragePlace.Party, 0, 0, HeldItemId: metalCoat),
+                new StoredPokemon((int)Species.Pikachu, 0, StoragePlace.Box, 0, 0)
+            ],
+            pokemon);
+    }
+
+    /// <summary>
+    /// Verifies that a Red or Blue Pokémon holds no item, because those games keep the catch rate where later games keep
+    /// the held item.
+    /// </summary>
+    [Fact]
+    public void Red_and_blue_pokemon_hold_no_items()
+    {
+        // Arrange
+        var save = SyntheticGameBoySaves.Create(isYellow: false);
+        var pikachu = (PK1)CreatePokemon(save, Species.Pikachu);
+        pikachu.CatchRate = 190;
+        save.SetBoxSlotAtIndex(pikachu, 0, 0);
+
+        // Act
+        var pokemon = PkhexStoredPokemon.Read(save);
+
+        // Assert
+        Assert.Equal(0, Assert.Single(pokemon).HeldItemId);
+    }
+
+    /// <summary>Verifies that a Crystal save reports the items in its bag and in the PC, in the Generation II numbering.</summary>
+    [Fact]
+    public async Task Reads_the_bag_and_pc_items_of_a_crystal_save()
+    {
+        // Arrange
+        const int thunderStone = 23;
+        const int metalCoat = 143;
+        var parser = new PkhexSaveFileParser();
+        var save = SyntheticGameBoySaves.CreateGameBoyColor(isCrystal: true);
+        var pouches = save.Inventory;
+        pouches.Single(pouch => pouch.Type == InventoryType.Items).GiveItem(save, thunderStone, 2);
+        pouches.Single(pouch => pouch.Type == InventoryType.PCItems).GiveItem(save, metalCoat, 1);
+        pouches.Single(pouch => pouch.Type == InventoryType.PCItems).GiveItem(save, thunderStone, 1);
+        save.Inventory = pouches;
+        await using var saveFile = new MemoryStream(SyntheticGameBoySaves.Write(save));
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(new Dictionary<int, int> { [thunderStone] = 3, [metalCoat] = 1 }, result.Progress.Items);
+    }
+
     /// <summary>Verifies that the box names come as the player set them, with an empty name for a box left blank.</summary>
     [Fact]
     public void Reads_the_box_names()

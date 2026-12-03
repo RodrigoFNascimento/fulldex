@@ -105,7 +105,7 @@ public sealed class GenerationTwoSpeciesDataTests
         Assert.Equal(EvolutionTrigger.FriendshipNight, eevee.Stages.Single(stage => stage.SpeciesId == 197).Conditions.Single().Trigger);
         Assert.Equal(EvolutionTrigger.LevelAttackHigher, tyrogue.Stages.Single(stage => stage.SpeciesId == 106).Conditions.Single().Trigger);
         Assert.Contains(slowpoke.Stages, stage => stage.SpeciesId == 199
-            && stage.Conditions.Single() == new EvolutionCondition(EvolutionTrigger.TradeHoldingItem, ItemName: "King's Rock"));
+            && stage.Conditions.Single() == new EvolutionCondition(EvolutionTrigger.TradeHoldingItem, ItemName: "King's Rock", ItemId: 82));
         Assert.Equal([183, 184], marill.Stages.Select(stage => stage.SpeciesId));
     }
 

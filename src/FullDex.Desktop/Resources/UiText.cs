@@ -590,6 +590,12 @@ public static class UiText
     /// <summary>Gets the line below a ready evolution's name, with owned stage and method placeholders.</summary>
     public static string ReadyToEvolveNoteFormat => Get(nameof(ReadyToEvolveNoteFormat));
 
+    /// <summary>Gets the evolution method of a ready evolution whose item the player has, with a method placeholder.</summary>
+    public static string ReadyToEvolveHasItemFormat => Get(nameof(ReadyToEvolveHasItemFormat));
+
+    /// <summary>Gets the evolution method of a ready evolution whose item the player doesn't have, with a method placeholder.</summary>
+    public static string ReadyToEvolveNeedsItemFormat => Get(nameof(ReadyToEvolveNeedsItemFormat));
+
     /// <summary>Gets the completion goal option of the species the player can hatch now, with a count placeholder.</summary>
     public static string GoalReadyToBreedFormat => Get(nameof(GoalReadyToBreedFormat));
 

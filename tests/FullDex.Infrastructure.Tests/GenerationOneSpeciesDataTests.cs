@@ -113,7 +113,7 @@ public sealed class GenerationOneSpeciesDataTests
         // Assert
         Assert.Equal([133, 134, 135, 136], eevee.Stages.Select(stage => stage.SpeciesId).Order());
         Assert.Contains(eevee.Stages, stage => stage.SpeciesId == 136
-            && stage.Conditions.Single() == new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Fire Stone"));
+            && stage.Conditions.Single() == new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Fire Stone", ItemId: 32));
         Assert.Equal([25, 26], pikachu.Stages.Select(stage => stage.SpeciesId));
     }
 

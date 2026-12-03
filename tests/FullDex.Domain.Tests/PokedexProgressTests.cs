@@ -46,4 +46,35 @@ public sealed class PokedexProgressTests
         Assert.Equal(1, owned[2]);
         Assert.False(owned.ContainsKey(3));
     }
+
+    /// <summary>Verifies that an item counts in the bag and the PC and when an owned Pokémon holds it.</summary>
+    [Fact]
+    public void CountsAnItemInTheBagAndHeldByOwnedPokemon()
+    {
+        // Arrange
+        const int thunderStone = 96;
+        const int metalCoat = 199;
+        const int moonStone = 94;
+        var progress = new PokedexProgress(2, 2, 10, new HashSet<int> { 25, 95 }, new HashSet<int> { 25, 95 })
+        {
+            Items = new Dictionary<int, int> { [thunderStone] = 2 },
+            StoredPokemon =
+            [
+                new StoredPokemon(25, 0, StoragePlace.Party, HeldItemId: thunderStone),
+                new StoredPokemon(95, 0, StoragePlace.Box, HeldItemId: metalCoat)
+            ]
+        };
+
+        // Act
+        var thunderStones = progress.CountItem(thunderStone);
+        var metalCoats = progress.CountItem(metalCoat);
+        var moonStones = progress.CountItem(moonStone);
+        var noItem = progress.CountItem(0);
+
+        // Assert
+        Assert.Equal(3, thunderStones);
+        Assert.Equal(1, metalCoats);
+        Assert.Equal(0, moonStones);
+        Assert.Equal(0, noItem);
+    }
 }

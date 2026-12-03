@@ -25,6 +25,7 @@ public sealed class PlanningHelpersViewTests
     private const int Magnemite = 81;
     private const int Ditto = 132;
     private const int Pichu = 172;
+    private const int ThunderStone = 96;
 
     private static readonly EvolutionChain AbraFamily = new(
     [
@@ -37,7 +38,7 @@ public sealed class PlanningHelpersViewTests
     [
         new EvolutionStage(Pichu, 0, []),
         new EvolutionStage(Pikachu, 1, [new EvolutionCondition(EvolutionTrigger.Friendship)]),
-        new EvolutionStage(Raichu, 2, [new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Thunder Stone")])
+        new EvolutionStage(Raichu, 2, [new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Thunder Stone", ItemId: ThunderStone)])
     ]);
 
     /// <summary>Verifies that the ready-to-evolve goal lists species whose previous stage is owned, with the method.</summary>
@@ -66,6 +67,47 @@ public sealed class PlanningHelpersViewTests
         Assert.Equal(expected, row.PlanNote);
         Assert.EndsWith(expected, row.AccessibleName, StringComparison.Ordinal);
         Assert.Equal(string.Format(culture, UiText.GoalReadyToEvolveFormat, 1), goal.Label);
+    }
+
+    /// <summary>
+    /// Verifies that an item evolution says whether the player has the item, in the bag or held by an owned Pokémon, and
+    /// stays listed without it.
+    /// </summary>
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    public async Task Ready_to_evolve_goal_says_whether_the_player_has_the_item(bool inBag, bool held, bool hasItem)
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        var result = CreateResult(caught: [Pichu, Pikachu], seen: [Pichu, Pikachu], total: 386, owned: [Pikachu]);
+        var progress = result.Progress with
+        {
+            Items = inBag ? new Dictionary<int, int> { [ThunderStone] = 1 } : new Dictionary<int, int>(),
+            StoredPokemon =
+            [
+                new StoredPokemon(Pikachu, 0, StoragePlace.Party),
+                new StoredPokemon(Abra, 0, StoragePlace.Box, HeldItemId: held ? ThunderStone : 0)
+            ]
+        };
+        viewModel.ShowProgress(result with { Progress = progress });
+        await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
+
+        // Act
+        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
+
+        // Assert
+        var culture = CultureInfo.CurrentCulture;
+        var method = string.Format(culture, UiText.Get("EvolutionUseItem"), "Thunder Stone");
+        var expected = string.Format(
+            culture,
+            UiText.ReadyToEvolveNoteFormat,
+            string.Format(culture, UiText.ReadyToEvolveFromFormat, "Species 25"),
+            string.Format(culture, hasItem ? UiText.ReadyToEvolveHasItemFormat : UiText.ReadyToEvolveNeedsItemFormat, method));
+        var row = Assert.Single(viewModel.PlannerSpecies, row => row.SpeciesId == Raichu);
+        Assert.Equal(expected, row.PlanNote);
     }
 
     /// <summary>Verifies that a caught previous stage the save no longer holds doesn't make an evolution ready.</summary>

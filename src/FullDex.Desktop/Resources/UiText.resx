@@ -304,6 +304,8 @@
   <data name="RewardCountSeen" xml:space="preserve"><value>seen</value></data>
   <data name="ReadyToEvolveFromFormat" xml:space="preserve"><value>You have {0}</value></data>
   <data name="ReadyToEvolveNoteFormat" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="ReadyToEvolveHasItemFormat" xml:space="preserve"><value>{0} (you have one)</value></data>
+  <data name="ReadyToEvolveNeedsItemFormat" xml:space="preserve"><value>{0} (you don't have one yet)</value></data>
   <data name="GoalReadyToBreedFormat" xml:space="preserve"><value>Ready to breed ({0})</value></data>
   <data name="ReadyToBreedFormat" xml:space="preserve"><value>Breed your {0}</value></data>
   <data name="ReadyToBreedWithDittoFormat" xml:space="preserve"><value>Breed your {0} with a {1}</value></data>
