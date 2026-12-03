@@ -1040,6 +1040,36 @@ public static class UiText
     /// <summary>Gets the Collection panel's line for a Pokémon fused with Necrozma.</summary>
     public static string WhereFusedWithNecrozma => Get(nameof(WhereFusedWithNecrozma));
 
+    /// <summary>Gets the heading of the save menu's section that lists the saves added to the player's games.</summary>
+    public static string MyGamesHeading => Get(nameof(MyGamesHeading));
+
+    /// <summary>Gets the save menu item, and the save button's title, of the combined collection of the player's games.</summary>
+    public static string AllMyGames => Get(nameof(AllMyGames));
+
+    /// <summary>Gets the number of saves combined in All my games, with a count placeholder.</summary>
+    public static string SaveCountFormat => Get(nameof(SaveCountFormat));
+
+    /// <summary>Gets the save menu item that adds the open save to the player's games.</summary>
+    public static string AddToMyGames => Get(nameof(AddToMyGames));
+
+    /// <summary>Gets the save menu item that removes the open save from the player's games.</summary>
+    public static string RemoveFromMyGames => Get(nameof(RemoveFromMyGames));
+
+    /// <summary>Gets the status shown after the open save is added to the player's games, with a file name placeholder.</summary>
+    public static string AddedToMyGamesFormat => Get(nameof(AddedToMyGamesFormat));
+
+    /// <summary>Gets the status shown after the open save is removed from the player's games, with a file name placeholder.</summary>
+    public static string RemovedFromMyGamesFormat => Get(nameof(RemovedFromMyGamesFormat));
+
+    /// <summary>Gets the status shown when All my games opens, with a count placeholder.</summary>
+    public static string ShowingAllMyGamesFormat => Get(nameof(ShowingAllMyGamesFormat));
+
+    /// <summary>Gets the status that names the added saves left out of All my games, with a list placeholder.</summary>
+    public static string MyGamesLeftOutFormat => Get(nameof(MyGamesLeftOutFormat));
+
+    /// <summary>Gets the status shown when no added save can be read for All my games.</summary>
+    public static string MyGamesUnreadable => Get(nameof(MyGamesUnreadable));
+
     /// <summary>Gets a localized resource value for the current UI culture.</summary>
     /// <param name="key">The resource key.</param>
     /// <returns>The localized resource value, or the key when no value exists.</returns>

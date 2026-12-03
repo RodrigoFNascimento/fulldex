@@ -479,4 +479,14 @@
   <data name="WherePokePelago" xml:space="preserve"><value>En el Poké Resort</value></data>
   <data name="WhereFusedWithKyurem" xml:space="preserve"><value>Fusionado con Kyurem</value></data>
   <data name="WhereFusedWithNecrozma" xml:space="preserve"><value>Fusionado con Necrozma</value></data>
+  <data name="MyGamesHeading" xml:space="preserve"><value>Mis juegos</value></data>
+  <data name="AllMyGames" xml:space="preserve"><value>Todos mis juegos</value></data>
+  <data name="SaveCountFormat" xml:space="preserve"><value>{0} partidas</value></data>
+  <data name="AddToMyGames" xml:space="preserve"><value>Añadir a mis juegos</value></data>
+  <data name="RemoveFromMyGames" xml:space="preserve"><value>Quitar de mis juegos</value></data>
+  <data name="AddedToMyGamesFormat" xml:space="preserve"><value>{0} se añadió a tus juegos.</value></data>
+  <data name="RemovedFromMyGamesFormat" xml:space="preserve"><value>{0} se quitó de tus juegos.</value></data>
+  <data name="ShowingAllMyGamesFormat" xml:space="preserve"><value>Mostrando {0} partidas juntas.</value></data>
+  <data name="MyGamesLeftOutFormat" xml:space="preserve"><value>Se omitió porque no se encontró o no se pudo leer: {0}.</value></data>
+  <data name="MyGamesUnreadable" xml:space="preserve"><value>No se pudo leer ninguno de tus juegos, así que se sigue mostrando la partida abierta.</value></data>
 </root>

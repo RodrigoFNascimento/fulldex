@@ -420,10 +420,11 @@ Players who keep several games want one National Pokédex across them, and to kn
 
 ### The combined Pokédex
 
-- Once two or more saves are added, the save button's menu shows **All my games** above the open save. Choosing it shows the combined collection on the Pokédex, Collection, and Planner screens, and choosing a save goes back to that save. The save button then reads "All my games", with the number of saves below it, for example "4 saves".
-- The combined collection uses the National Pokédex, up to the highest species number of the added saves. A species is seen when any save has seen it, caught when any save has caught it, and owned when any save holds one. The progress readout counts the National Pokédex, and the "NEW" tags and the gains since the last session aren't shown, because each save keeps its own history.
+- Once two or more saves are added, the save button's menu has a **My games** section after the game choice: **All my games**, with the number of saves below it, then the added saves other than the open one, each with its file name and folder. Choosing All my games shows the combined collection on the Pokédex, Collection, and Planner screens, and choosing a save opens it, which leaves the combined collection. The save button then reads "All my games", with the number of saves below it, for example "4 saves", and its menu lists every added save and hides Add to and Remove from my games. While the section is shown, the recent saves leave out the added saves, so the menu lists each file once.
+- Until the [roadmap](roadmap.md#collection-model) adds the combined Collection screen and the In my other games goal, the combined collection shows only the Pokédex screen, without the navigation. Launching FullDex reopens the last save opened, not the combined collection.
+- The combined collection uses the National Pokédex, up to the highest species number of the added saves. A species is seen when any save has seen it, caught when any save has caught it, and owned when any save holds one. The progress readout counts the National Pokédex, and the "NEW" tags and the gains since the last session aren't shown, because each save keeps its own history. Reading the saves for the combined collection doesn't record them in the save history, so a save's gains compare with the last time it was opened on its own.
 - The Collection screen's where column and its panel name the save before each place, for example "LeafGreen · Box 3", so the player knows which game to open.
-- The detail panel shows each species' data as the game of the most recent generation among the added saves has it, because that game's data is closest to the species as it is now. Tabs that depend on one game, the Area tab and the Forms tab, show only in a single save.
+- The detail panel shows each species' data as the game of the most recent generation among the added saves has it, the first added among saves of that generation, because that game's data is closest to the species as it is now. The type filter and the regional forms follow that game too. Tabs that depend on one game, the Area tab and the Forms tab, show only in a single save, and so do the Pokédex rewards and the planner goals.
 - An added save that's missing or can't be read when the combined collection opens is left out, and the status line names it. It stays added, because it may be on a drive that isn't connected. While the combined collection is shown, FullDex watches every added save and reloads it when it changes, as it does for one save.
 
 ### Which of my games has it
@@ -434,7 +435,7 @@ Players who keep several games want one National Pokédex across them, and to kn
 
 ### Where it lives in the code
 
-`SaveCollection` in `src/FullDex.Application` holds the added saves, each a `CollectedSave` with its path and its `LoadedSave`. It combines their progress into one `PokedexProgress`, and finds the saves that caught, own, or can get a species. `UserPreferences.CollectionSaves` holds the added paths.
+`SaveCollection` in `src/FullDex.Application` holds the added saves, each a `CollectedSave` with its path and its `LoadedSave`. It combines their progress into one `PokedexProgress`, and finds the saves that caught, own, or can get a species. `UserPreferences.CollectionSaves` holds the added paths, and `MyGamesViewModel` in `src/FullDex.Desktop` keeps them for the save menu. `MainWindow` reads the added saves and watches them, and `MainWindowViewModel.ShowAllMyGames` shows a `SaveCollection` without a single `LoadedSave`: the detail panel takes its game from the collection's data save, and `ReloadMyGamesSave` updates the rows when one save changes.
 
 ## Species reference data
 

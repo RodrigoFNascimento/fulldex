@@ -26,10 +26,8 @@ public partial class MainWindow : Window
 
     private readonly SaveFileReader saveFileReader;
     private readonly ISaveFileLocator saveFileLocator;
-    private SaveFileWatcher? saveWatcher;
+    private readonly List<WatchedSave> watchedSaves = [];
     private CancellationTokenSource? reloadCancellation;
-    private bool isReloading;
-    private bool isReloadPending;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MainWindow"/> class.
@@ -484,6 +482,45 @@ public partial class MainWindow : Window
         await OpenFilePickerAsync();
     }
 
+    private async void AllMyGamesButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        e.Handled = true;
+        SaveButton.Flyout?.Hide();
+        await ShowAllMyGamesAsync();
+    }
+
+    private async void MyGameButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: RecentSaveViewModel save })
+        {
+            e.Handled = true;
+            SaveButton.Flyout?.Hide();
+            // An added save stays added when it's missing, because it may be on a drive that isn't connected.
+            await OpenRecentSaveAsync(save.Path, forgetWhenMissing: false);
+        }
+    }
+
+    private void AddToMyGamesButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        e.Handled = true;
+        ViewModel.AddToMyGames();
+        CloseSaveMenu();
+    }
+
+    private void RemoveFromMyGamesButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        e.Handled = true;
+        ViewModel.RemoveFromMyGames();
+        CloseSaveMenu();
+    }
+
+    // The item that was chosen hides itself, so return focus to the save button rather than lose it.
+    private void CloseSaveMenu()
+    {
+        SaveButton.Flyout?.Hide();
+        SaveButton.Focus(NavigationMethod.Tab);
+    }
+
     private async void RecentSaveButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (sender is Button { DataContext: RecentSaveViewModel save })
@@ -777,63 +814,114 @@ public partial class MainWindow : Window
             return;
         }
 
-        StopWatchingSave();
         ViewModel.SetSavePath(path);
+        StartWatchingSaves(path is null ? [] : [path]);
         if (path is not null)
         {
             ViewModel.RecentSaves.Remember(path);
-            StartWatchingSave(path);
         }
     }
 
-    private void StartWatchingSave(string path)
+    // Reads every added save and shows them combined. A save that's missing or can't be read is left out and named in
+    // the status line, and stays added.
+    private async Task ShowAllMyGamesAsync()
     {
-        try
+        var saves = new List<(string Path, SaveFileReadResult Result)>();
+        var leftOut = new List<string>();
+        foreach (var path in ViewModel.MyGames.Paths)
         {
-            reloadCancellation = new CancellationTokenSource();
-            saveWatcher = new SaveFileWatcher(path, SaveSettleDelay, () => Dispatcher.UIThread.Post(() => _ = ReloadWatchedSaveAsync()));
-            ViewModel.IsWatchingSave = true;
+            if (await ReadSaveAsync(path, CancellationToken.None) is { Succeeded: true, Result: { } result })
+            {
+                saves.Add((path, result));
+            }
+            else
+            {
+                leftOut.Add(Path.GetFileName(path));
+            }
         }
-        catch (Exception exception) when (exception is IOException
-            or ArgumentException
-            or UnauthorizedAccessException
-            or PlatformNotSupportedException)
+
+        if (!ViewModel.ShowAllMyGames(saves))
         {
-            // Reloading is a convenience, so a folder that can't be watched only leaves it off.
-            StopWatchingSave();
+            ViewModel.StatusMessage = UiText.MyGamesUnreadable;
+            return;
         }
+
+        StartWatchingSaves(saves.Select(save => save.Path));
+        var shown = string.Format(UiText.ShowingAllMyGamesFormat, saves.Count);
+        ViewModel.StatusMessage = leftOut.Count > 0
+            ? $"{shown} {string.Format(UiText.MyGamesLeftOutFormat, string.Join(UiText.ListSeparator, leftOut))}"
+            : shown;
+    }
+
+    // Watches the shown saves: the open save, or every save of All my games.
+    private void StartWatchingSaves(IEnumerable<string> paths)
+    {
+        StopWatchingSave();
+        reloadCancellation = new CancellationTokenSource();
+        foreach (var path in paths)
+        {
+            try
+            {
+                WatchedSave? watched = null;
+                var watcher = new SaveFileWatcher(
+                    path,
+                    SaveSettleDelay,
+                    () => Dispatcher.UIThread.Post(() =>
+                    {
+                        if (watched is not null)
+                        {
+                            _ = ReloadWatchedSaveAsync(watched);
+                        }
+                    }));
+                watched = new WatchedSave(watcher);
+                watchedSaves.Add(watched);
+            }
+            catch (Exception exception) when (exception is IOException
+                or ArgumentException
+                or UnauthorizedAccessException
+                or PlatformNotSupportedException)
+            {
+                // Reloading is a convenience, so a folder that can't be watched only leaves it off for that save.
+            }
+        }
+
+        ViewModel.IsWatchingSave = watchedSaves.Count > 0;
     }
 
     private void StopWatchingSave()
     {
-        saveWatcher?.Dispose();
-        saveWatcher = null;
+        foreach (var watched in watchedSaves)
+        {
+            watched.Watcher.Dispose();
+        }
+
+        watchedSaves.Clear();
         ViewModel.IsWatchingSave = false;
         reloadCancellation?.Cancel();
         reloadCancellation?.Dispose();
         reloadCancellation = null;
     }
 
-    private async Task ReloadWatchedSaveAsync()
+    private async Task ReloadWatchedSaveAsync(WatchedSave watched)
     {
-        if (isReloading)
+        if (watched.IsReloading)
         {
-            isReloadPending = true;
+            watched.IsReloadPending = true;
             return;
         }
 
-        isReloading = true;
+        watched.IsReloading = true;
         try
         {
             do
             {
-                isReloadPending = false;
-                if (saveWatcher is not { } watcher || reloadCancellation is not { } cancellation)
+                watched.IsReloadPending = false;
+                if (!watchedSaves.Contains(watched) || reloadCancellation is not { } cancellation)
                 {
                     return;
                 }
 
-                var path = watcher.Path;
+                var path = watched.Watcher.Path;
                 var reloader = new SaveFileReloader(token => ReadSaveAsync(path, token), SaveReloadAttempts, SaveRetryDelay);
                 SaveFileReadResult? result;
                 try
@@ -845,7 +933,7 @@ public partial class MainWindow : Window
                     return;
                 }
 
-                if (saveWatcher != watcher)
+                if (!watchedSaves.Contains(watched))
                 {
                     return;
                 }
@@ -857,16 +945,23 @@ public partial class MainWindow : Window
                     continue;
                 }
 
+                if (ViewModel.ShowsAllMyGames)
+                {
+                    ViewModel.ReloadMyGamesSave(path, result);
+                    ViewModel.StatusMessage = string.Format(UiText.SaveReloadedFormat, name);
+                    continue;
+                }
+
                 var newlyCaught = ViewModel.ReloadProgress(result);
                 ViewModel.StatusMessage = newlyCaught > 0
                     ? string.Format(UiText.SaveReloadedWithCatchesFormat, name, newlyCaught)
                     : string.Format(UiText.SaveReloadedFormat, name);
             }
-            while (isReloadPending);
+            while (watched.IsReloadPending);
         }
         finally
         {
-            isReloading = false;
+            watched.IsReloading = false;
         }
     }
 
@@ -882,5 +977,18 @@ public partial class MainWindow : Window
         {
             return null;
         }
+    }
+
+    // A watched save, with whether a reload is running and whether another change arrived meanwhile.
+    private sealed class WatchedSave(SaveFileWatcher watcher)
+    {
+        /// <summary>Gets the watcher of the save's file.</summary>
+        public SaveFileWatcher Watcher { get; } = watcher;
+
+        /// <summary>Gets or sets a value indicating whether the save is being read again.</summary>
+        public bool IsReloading { get; set; }
+
+        /// <summary>Gets or sets a value indicating whether the file changed again while it was being read.</summary>
+        public bool IsReloadPending { get; set; }
     }
 }

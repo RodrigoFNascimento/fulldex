@@ -382,8 +382,8 @@
 										   Text="{Binding CompletionTotalText}" />
 							</StackPanel>
 						</StackPanel>
-						<!-- The save button shows the open save, and its menu holds the path, the game choice, the recent saves,
-						     and Open another save. -->
+						<!-- The save button shows the open save, and its menu holds the path, the game choice, My games, the recent saves,
+						     Add to or Remove from my games, and Open another save. -->
 						<Button x:Name="SaveButton"
 								Classes="shellButton save barGroup"
 								IsVisible="{Binding HasProgress}"
@@ -444,6 +444,41 @@
 														   Text="{x:Static resources:UiText.GameChoiceHint}" />
 											</StackPanel>
 										</Border>
+										<!-- All my games combines the added saves; choosing an added save opens it. -->
+										<Border Classes="menuSection divided"
+												IsVisible="{Binding HasAllMyGames}">
+											<StackPanel Spacing="6">
+												<TextBlock Classes="menuHeading"
+														   Text="{x:Static resources:UiText.MyGamesHeading}" />
+												<Button x:Name="AllMyGamesButton"
+														Classes="menuItem"
+														IsVisible="{Binding !ShowsAllMyGames}"
+														automation:AutomationProperties.Name="{Binding AllMyGamesAccessibleName}"
+														Click="AllMyGamesButton_OnClick">
+													<StackPanel>
+														<TextBlock FontWeight="SemiBold"
+																   Text="{x:Static resources:UiText.AllMyGames}" />
+														<TextBlock Classes="menuHint"
+																   Text="{Binding MyGamesCountText}" />
+													</StackPanel>
+												</Button>
+												<ItemsControl ItemsSource="{Binding OtherMyGames}">
+													<ItemsControl.ItemTemplate>
+														<DataTemplate x:DataType="local:RecentSaveViewModel">
+															<Button Classes="menuItem"
+																	automation:AutomationProperties.Name="{Binding Label}"
+																	Click="MyGameButton_OnClick">
+																<StackPanel>
+																	<TextBlock Text="{Binding FileName}" />
+																	<TextBlock Classes="menuHint"
+																			   Text="{Binding Folder}" />
+																</StackPanel>
+															</Button>
+														</DataTemplate>
+													</ItemsControl.ItemTemplate>
+												</ItemsControl>
+											</StackPanel>
+										</Border>
 										<Border Classes="menuSection divided"
 												IsVisible="{Binding HasOtherRecentSaves}">
 											<StackPanel Spacing="6">
@@ -468,6 +503,20 @@
 										</Border>
 										<Border Classes="menuSection divided">
 											<StackPanel Spacing="6">
+												<Button Classes="menuItem"
+														IsVisible="{Binding CanAddToMyGames}"
+														automation:AutomationProperties.Name="{x:Static resources:UiText.AddToMyGames}"
+														Click="AddToMyGamesButton_OnClick">
+													<TextBlock FontWeight="SemiBold"
+															   Text="{x:Static resources:UiText.AddToMyGames}" />
+												</Button>
+												<Button Classes="menuItem"
+														IsVisible="{Binding CanRemoveFromMyGames}"
+														automation:AutomationProperties.Name="{x:Static resources:UiText.RemoveFromMyGames}"
+														Click="RemoveFromMyGamesButton_OnClick">
+													<TextBlock FontWeight="SemiBold"
+															   Text="{x:Static resources:UiText.RemoveFromMyGames}" />
+												</Button>
 												<Button Classes="menuItem"
 														automation:AutomationProperties.Name="{x:Static resources:UiText.OpenAnotherSave}"
 														Click="OpenAnotherSaveButton_OnClick">

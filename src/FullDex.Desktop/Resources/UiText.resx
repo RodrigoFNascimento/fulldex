@@ -479,4 +479,14 @@
   <data name="WherePokePelago" xml:space="preserve"><value>At Poké Pelago</value></data>
   <data name="WhereFusedWithKyurem" xml:space="preserve"><value>Fused with Kyurem</value></data>
   <data name="WhereFusedWithNecrozma" xml:space="preserve"><value>Fused with Necrozma</value></data>
+  <data name="MyGamesHeading" xml:space="preserve"><value>My games</value></data>
+  <data name="AllMyGames" xml:space="preserve"><value>All my games</value></data>
+  <data name="SaveCountFormat" xml:space="preserve"><value>{0} saves</value></data>
+  <data name="AddToMyGames" xml:space="preserve"><value>Add to my games</value></data>
+  <data name="RemoveFromMyGames" xml:space="preserve"><value>Remove from my games</value></data>
+  <data name="AddedToMyGamesFormat" xml:space="preserve"><value>{0} was added to your games.</value></data>
+  <data name="RemovedFromMyGamesFormat" xml:space="preserve"><value>{0} was removed from your games.</value></data>
+  <data name="ShowingAllMyGamesFormat" xml:space="preserve"><value>Showing {0} saves together.</value></data>
+  <data name="MyGamesLeftOutFormat" xml:space="preserve"><value>Left out because it wasn't found or couldn't be read: {0}.</value></data>
+  <data name="MyGamesUnreadable" xml:space="preserve"><value>None of your games could be read, so the open save stays shown.</value></data>
 </root>

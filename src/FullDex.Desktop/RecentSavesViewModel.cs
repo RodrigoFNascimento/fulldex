@@ -135,8 +135,13 @@ internal sealed class RecentSavesViewModel : ObservableObject
         }
     }
 
-    // A picked file and a remembered path may spell the same file differently, for example with / and \ on Windows.
-    private static string? Normalize(string path)
+    /// <summary>
+    /// Spells a path as <see cref="Path.GetFullPath(string)"/> does, because a picked file and a remembered path may spell
+    /// the same file differently, for example with / and \ on Windows.
+    /// </summary>
+    /// <param name="path">The path.</param>
+    /// <returns>The full path, or <see langword="null"/> when the path isn't valid.</returns>
+    internal static string? Normalize(string path)
     {
         try
         {

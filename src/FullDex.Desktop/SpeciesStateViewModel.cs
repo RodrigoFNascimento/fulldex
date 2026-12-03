@@ -291,8 +291,9 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     /// Updates the progress state after the save is read again, and marks the species as newly caught when it wasn't caught before.
     /// </summary>
     /// <param name="state">The progress state in the save as it was read again.</param>
+    /// <param name="marksNewlyCaught">Whether a species that became caught is marked as newly caught.</param>
     /// <returns><see langword="true"/> when the species became caught.</returns>
-    public bool UpdateProgressState(SpeciesProgressState state)
+    public bool UpdateProgressState(SpeciesProgressState state, bool marksNewlyCaught = true)
     {
         var becameCaught = state == SpeciesProgressState.Caught && progressState != SpeciesProgressState.Caught;
         if (SetProperty(ref progressState, state, nameof(ProgressState)))
@@ -314,7 +315,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
             OnFormsChanged();
         }
 
-        if (becameCaught)
+        if (becameCaught && marksNewlyCaught)
         {
             isNewlyCaught = true;
         }

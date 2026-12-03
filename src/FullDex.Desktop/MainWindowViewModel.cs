@@ -18,14 +18,16 @@ internal sealed class MainWindowViewModel : ObservableObject
     private readonly ISpeciesDetailsProvider? speciesDetailsProvider;
     private readonly ISpeciesGameDataProvider? gameDataProvider;
     private readonly IUserPreferencesStore? preferencesStore;
-
-    // Kept so that saving the other preferences doesn't forget the saves added to the player's games.
-    private readonly IReadOnlyList<string> collectionSaves;
     private readonly PokespriteImageLoader spriteLoader;
     private readonly Dictionary<(int SpeciesId, GameFamily? Game, string Language), SpeciesDetails> loadedDetails = [];
     private SpeciesLearnset? selectedSpeciesLearnset;
     private CancellationTokenSource? speciesInfoCancellation;
     private LoadedSave? loadedSave;
+
+    // While All my games is shown, the combined saves, and the save whose game the detail panel takes its data from.
+    private SaveCollection? shownGames;
+    private CollectedSave? dataSave;
+    private IReadOnlyList<RecentSaveViewModel> otherMyGames = [];
     private readonly ISaveHistoryStore? saveHistoryStore;
     private string seenChangeText = string.Empty;
     private string caughtChangeText = string.Empty;
@@ -176,6 +178,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             new(AppTheme.Dark, UiText.ThemeDark)
         ];
         selectedTheme = Themes.FirstOrDefault(option => option.Value == preferences.Theme) ?? Themes[0];
+        MyGames = new MyGamesViewModel(preferences.CollectionSaves, SavePreferences);
         RecentSaves = new RecentSavesViewModel(preferences.RecentSaves, SavePreferences);
         UpdateOtherRecentSaves();
         RecentSaves.PropertyChanged += (_, args) =>
@@ -185,8 +188,14 @@ internal sealed class MainWindowViewModel : ObservableObject
                 UpdateOtherRecentSaves();
             }
         };
+        MyGames.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(MyGamesViewModel.Saves))
+            {
+                UpdateOtherRecentSaves();
+            }
+        };
         chosenGames = new Dictionary<string, SaveGame>(preferences.SaveGames, StringComparer.Ordinal);
-        collectionSaves = preferences.CollectionSaves;
         selectedTypeFilter = typeFilters[0];
         selectedGenerationFilter = generationFilters[0];
         selectedMoveFilter = moveFilters[0];
@@ -436,9 +445,10 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     /// <summary>
     /// Gets a value indicating whether the top bar shows the navigation between the screens, which needs an open save.
-    /// Every save has the Collection screen, because every game has a party and boxes.
+    /// Every save has the Collection screen, because every game has a party and boxes. All my games shows only the
+    /// Pokédex screen.
     /// </summary>
-    public bool HasNavigation => HasProgress;
+    public bool HasNavigation => HasProgress && !ShowsAllMyGames;
 
     /// <summary>
     /// Gets or sets a value indicating whether the Planner screen is shown. Setting it to <see langword="true"/> does
@@ -1003,6 +1013,75 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool HasOtherRecentSaves => OtherRecentSaves.Count > 0;
 
     /// <summary>
+    /// Gets the saves the player added to their games, which All my games combines.
+    /// </summary>
+    public MyGamesViewModel MyGames { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the save menu offers All my games, which needs two or more added saves.
+    /// </summary>
+    public bool HasAllMyGames => MyGames.Saves.Count >= 2;
+
+    /// <summary>
+    /// Gets the number of added saves below All my games in the save menu, for example "4 saves".
+    /// </summary>
+    public string MyGamesCountText => string.Format(CultureInfo.CurrentCulture, UiText.SaveCountFormat, MyGames.Saves.Count);
+
+    /// <summary>
+    /// Gets the name a screen reader announces for the All my games menu item, for example "All my games — 4 saves".
+    /// </summary>
+    public string AllMyGamesAccessibleName =>
+        string.Format(CultureInfo.CurrentCulture, UiText.RecentSaveFormat, UiText.AllMyGames, MyGamesCountText);
+
+    /// <summary>
+    /// Gets a value indicating whether the combined collection of the player's games is shown instead of one save.
+    /// </summary>
+    public bool ShowsAllMyGames => shownGames is not null;
+
+    /// <summary>
+    /// Gets the added saves that the save menu offers below All my games: every added save except the open one.
+    /// </summary>
+    public IReadOnlyList<RecentSaveViewModel> OtherMyGames
+    {
+        get => otherMyGames;
+        private set => SetProperty(ref otherMyGames, value);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the save menu offers Add to my games: the open save has a local path and isn't added.
+    /// </summary>
+    public bool CanAddToMyGames => !ShowsAllMyGames && SavePath is { } path && !MyGames.Contains(path);
+
+    /// <summary>
+    /// Gets a value indicating whether the save menu offers Remove from my games: the open save is added.
+    /// </summary>
+    public bool CanRemoveFromMyGames => !ShowsAllMyGames && SavePath is { } path && MyGames.Contains(path);
+
+    /// <summary>
+    /// Adds the open save to the player's games, and says so in the status line.
+    /// </summary>
+    public void AddToMyGames()
+    {
+        if (CanAddToMyGames && SavePath is { } path)
+        {
+            MyGames.Add(path);
+            StatusMessage = string.Format(CultureInfo.CurrentCulture, UiText.AddedToMyGamesFormat, Path.GetFileName(path));
+        }
+    }
+
+    /// <summary>
+    /// Removes the open save from the player's games, and says so in the status line.
+    /// </summary>
+    public void RemoveFromMyGames()
+    {
+        if (CanRemoveFromMyGames && SavePath is { } path)
+        {
+            MyGames.Remove(path);
+            StatusMessage = string.Format(CultureInfo.CurrentCulture, UiText.RemovedFromMyGamesFormat, Path.GetFileName(path));
+        }
+    }
+
+    /// <summary>
     /// Gets or sets a value indicating whether FullDex watches the open save's file for changes, which the status line says.
     /// </summary>
     public bool IsWatchingSave
@@ -1541,14 +1620,119 @@ internal sealed class MainWindowViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(result);
 
-        var progress = result.Progress;
         loadedSave = LoadedSave.Open(result, chosenGames, saveHistoryStore, loadedSave);
+        SetShownGames(null);
         UpdateGameChoices(loadedSave);
+        UpdateSaveButton(result);
+        ShowNewProgress(result.Progress);
+    }
+
+    /// <summary>
+    /// Shows the combined collection of the player's games, All my games, in place of the open save.
+    /// </summary>
+    /// <remarks>
+    /// The saves aren't recorded in the save history, because the combined collection shows no changes since the last
+    /// session. The species show the data of the game of the most recent generation among the saves.
+    /// </remarks>
+    /// <param name="saves">The added saves that could be read, each with its local path, in the order they were added.</param>
+    /// <returns><see langword="true"/> when the collection is shown; <see langword="false"/> when no save was given.</returns>
+    public bool ShowAllMyGames(IReadOnlyList<(string Path, SaveFileReadResult Result)> saves)
+    {
+        ArgumentNullException.ThrowIfNull(saves);
+        if (saves.Count == 0)
+        {
+            return false;
+        }
+
+        var games = new SaveCollection(RecentSavesViewModel.PathComparer);
+        foreach (var (path, result) in saves)
+        {
+            games.Add(path, LoadedSave.Open(result, chosenGames, historyStore: null));
+        }
+
+        SetShownGames(games);
+        SavePath = null;
+        GameChoices = [];
+        selectedGameChoice = null;
+        OnPropertyChanged(nameof(SelectedGameChoice));
+        ShowScreen(AppScreen.Pokedex);
+        ShowCombinedProgress();
+        return true;
+    }
+
+    /// <summary>
+    /// Updates All my games after one of its saves is read again, keeping the search, filter, selection, and tab.
+    /// </summary>
+    /// <remarks>
+    /// Species caught since the save was read aren't tagged "NEW", because each save keeps its own history. When the read
+    /// changes which game the species take their data from, or how many species the collection tracks, the collection is
+    /// shown anew.
+    /// </remarks>
+    /// <param name="path">The save's local path.</param>
+    /// <param name="result">The save as it was read again.</param>
+    public void ReloadMyGamesSave(string path, SaveFileReadResult result)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentNullException.ThrowIfNull(result);
+        if (shownGames is not { } games || !games.Contains(path))
+        {
+            return;
+        }
+
+        var previousData = dataSave?.Save.Family;
+        games.Add(path, LoadedSave.Open(result, chosenGames, historyStore: null));
+        dataSave = FindDataSave(games);
+        var progress = games.CombineProgress();
+        if (dataSave?.Save.Family != previousData || progress.TotalSpecies != Species.Count)
+        {
+            ShowCombinedProgress();
+            return;
+        }
+
+        UpdateProgress(progress, marksNewlyCaught: false);
+    }
+
+    private void ShowCombinedProgress()
+    {
+        var games = shownGames!;
+        dataSave = FindDataSave(games);
+        var culture = CultureInfo.CurrentCulture;
+        SaveTitle = UiText.AllMyGames;
+        SaveDetail = string.Format(culture, UiText.SaveCountFormat, games.Saves.Count);
+        ShowNewProgress(games.CombineProgress());
+    }
+
+    // The species show their data as the game of the most recent generation has it, the first added among equals.
+    private static CollectedSave? FindDataSave(SaveCollection games) =>
+        games.Saves.Where(save => save.Save.Family is not null).MaxBy(save => save.Save.Family!.Value.GetGeneration());
+
+    private void SetShownGames(SaveCollection? games)
+    {
+        if (shownGames is null && games is null)
+        {
+            return;
+        }
+
+        shownGames = games;
+        dataSave = games is null ? null : FindDataSave(games);
+        OnPropertyChanged(nameof(ShowsAllMyGames));
+        OnPropertyChanged(nameof(HasNavigation));
+        UpdateOtherRecentSaves();
+    }
+
+    // The family whose reference data the detail panel shows: the open save's, or in All my games the data save's.
+    private GameFamily? DataFamily => shownGames is null ? loadedSave?.Family : dataSave?.Save.Family;
+
+    // The single game whose reference data the detail panel shows, when it's known.
+    private SaveGame? DataGame => shownGames is null ? loadedSave?.Game : dataSave?.Save.Game;
+
+    private void ShowNewProgress(PokedexProgress progress)
+    {
         SetDiagnosticSummary(string.Empty);
         HasProgress = true;
-        UpdateSaveButton(result);
-        var rows = CreateSpeciesRows(progress, speciesNameProvider, speciesId => GetRegionalForm(speciesId, result.Family));
-        if (result.Family is { } rowFamily && gameDataProvider is not null)
+        var family = DataFamily;
+        var rows = CreateSpeciesRows(progress, speciesNameProvider, speciesId => GetRegionalForm(speciesId, family));
+        if (family is { } rowFamily && gameDataProvider is not null)
         {
             foreach (var row in rows)
             {
@@ -1563,10 +1747,11 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         Species = rows;
-        ResetListTools(progress, result);
+        ResetListTools(progress);
         CancelPokedexViewLoad();
-        PokedexViews = result.Family is { } family && regionalPokedexProvider is not null
-            ? PokedexViewOption.Create(family.GetRegionalPokedexes())
+        // All my games uses the National Pokédex, because the saves' regional Pokédexes differ.
+        PokedexViews = !ShowsAllMyGames && family is { } viewFamily && regionalPokedexProvider is not null
+            ? PokedexViewOption.Create(viewFamily.GetRegionalPokedexes())
             : PokedexViewOption.Create([]);
         selectedPokedexView = PokedexViews[0];
         OnPropertyChanged(nameof(SelectedPokedexView));
@@ -1662,14 +1847,18 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         save.Reload(result);
+        return UpdateProgress(result.Progress, marksNewlyCaught: true);
+    }
+
+    private int UpdateProgress(PokedexProgress progress, bool marksNewlyCaught)
+    {
         SetDiagnosticSummary(string.Empty);
-        var progress = result.Progress;
         var newlyCaught = 0;
         var newlySeen = new List<SpeciesStateViewModel>();
         foreach (var row in Species)
         {
             var wasNotSeen = row.IsNotSeen;
-            if (row.UpdateProgressState(GetProgressState(progress, row.SpeciesId)))
+            if (row.UpdateProgressState(GetProgressState(progress, row.SpeciesId), marksNewlyCaught))
             {
                 newlyCaught++;
             }
@@ -1739,7 +1928,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private void UpdateSessionChanges()
     {
-        if (loadedSave is not { LastSessionProgress: not null } save)
+        if (ShowsAllMyGames || loadedSave is not { LastSessionProgress: not null } save)
         {
             SeenChangeText = string.Empty;
             CaughtChangeText = string.Empty;
@@ -1841,7 +2030,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         (int SpeciesId, GameFamily? Game, string Language) key =
-            (row.SpeciesId, loadedSave?.Family, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
+            (row.SpeciesId, DataFamily, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
         if (loadedDetails.TryGetValue(key, out var loaded))
         {
             SelectedSpeciesInfo = SpeciesInfoViewModel.FromDetails(loaded, culture);
@@ -1909,17 +2098,19 @@ internal sealed class MainWindowViewModel : ObservableObject
             && SpeciesMovesViewModel.HasMoves(learnset)
                 ? learnset
                 : null;
-        selectedSpeciesArea = source?.Provider.GetLocations(source.Value.SpeciesId, source.Value.Game, language, loadedSave?.Game) is { } locations
+        // The Area tab and the Forms tab belong to one game, so All my games doesn't show them.
+        selectedSpeciesArea = !ShowsAllMyGames
+            && source?.Provider.GetLocations(source.Value.SpeciesId, source.Value.Game, language, DataGame) is { } locations
             ? new SpeciesAreaSource(
                 source.Value.SpeciesId,
                 source.Value.Game,
-                loadedSave?.Game,
+                DataGame,
                 locations,
                 source.Value.Provider.GetRegionMap(source.Value.Game),
                 source.Value.Provider.GetRegionalForm(source.Value.SpeciesId, source.Value.Game))
             : null;
         SelectedSpeciesEvolution = SelectedSpecies is { } selected
-            && source?.Provider.GetEvolutionChain(source.Value.SpeciesId, source.Value.Game, language, loadedSave?.Game) is { } chain
+            && source?.Provider.GetEvolutionChain(source.Value.SpeciesId, source.Value.Game, language, DataGame) is { } chain
                 ? SpeciesEvolutionViewModel.FromChain(
                     chain,
                     selected.SpeciesId,
@@ -1931,6 +2122,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         // Forms are progress, not reference data, so the tab follows the name: it's shown whenever the name is.
         var showsForms = false;
         if (SelectedSpecies is { ShowsIdentity: true, Forms: { } selectedForms } formsRow
+            && !ShowsAllMyGames
             && loadedSave?.Family is { } formsGame
             && gameDataProvider is { } formsProvider)
         {
@@ -2007,7 +2199,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private async Task ShowMovesAsync()
     {
         var learnset = IsMovesTabSelected ? selectedSpeciesLearnset : null;
-        if (!await MovesTab.ShowAsync(learnset, loadedSave?.Family))
+        if (!await MovesTab.ShowAsync(learnset, DataFamily))
         {
             StatusMessage = UiText.MoveDataUnavailable;
         }
@@ -2022,7 +2214,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         species.FirstOrDefault(row => row.SpeciesId == speciesId)?.ProgressState ?? SpeciesProgressState.NotSeen;
 
     private SpeciesGameDataSource? GetSelectedGameDataSource() =>
-        SelectedSpecies is { } row && ShowsSpeciesData(row) && loadedSave?.Family is { } game && gameDataProvider is not null
+        SelectedSpecies is { } row && ShowsSpeciesData(row) && DataFamily is { } game && gameDataProvider is not null
             ? new SpeciesGameDataSource(gameDataProvider, row.SpeciesId, game)
             : null;
 
@@ -2034,7 +2226,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             chosenGames,
             Theme,
             ShowsSpeciesGrid,
-            collectionSaves));
+            MyGames.Paths));
 
     private void CancelPokedexViewLoad()
     {
@@ -2071,9 +2263,10 @@ internal sealed class MainWindowViewModel : ObservableObject
         UpdateCollection();
     }
 
+    // The combined Collection screen comes in a later step, so All my games leaves the Collection screen as it was.
     private void UpdateCollection()
     {
-        if (loadedSave is not { } save)
+        if (ShowsAllMyGames || loadedSave is not { } save)
         {
             return;
         }
@@ -2093,6 +2286,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private void UpdateCollectionForms()
     {
         if (Collection.SelectedRow is { Species: { ShowsIdentity: true, Forms: { } forms } species } row
+            && !ShowsAllMyGames
             && loadedSave?.Family is { } game
             && gameDataProvider is { } provider)
         {
@@ -2105,10 +2299,11 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
     }
 
-    private void ResetListTools(PokedexProgress progress, SaveFileReadResult result)
+    private void ResetListTools(PokedexProgress progress)
     {
-        rewards = result.Family is { } family ? PokedexRewards.For(family, loadedSave?.Game) : [];
-        TypeFilters = result.Family is { } typeFamily && gameDataProvider is not null
+        // The rewards and the planner goals belong to one game, so All my games has none.
+        rewards = !ShowsAllMyGames && loadedSave?.Family is { } family ? PokedexRewards.For(family, loadedSave.Game) : [];
+        TypeFilters = DataFamily is { } typeFamily && gameDataProvider is not null
             ? [new(null, UiText.AllTypes), .. TypeChart.ForGame(typeFamily).Types.Select(type => new SpeciesListOption<PokemonType?>(type, UiText.Get($"Type{type}")))]
             : [new(null, UiText.AllTypes)];
         var latestGeneration = SpeciesGenerations.GetGeneration(Math.Clamp(progress.TotalSpecies, 1, 809));
@@ -2159,7 +2354,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         gameIndexCancellation?.Cancel();
         gameIndexCancellation?.Dispose();
         gameIndexCancellation = null;
-        if (loadedSave?.Family is not { } game || gameDataProvider is not { } provider)
+        if (ShowsAllMyGames || loadedSave?.Family is not { } game || gameDataProvider is not { } provider)
         {
             GameIndex = Task.FromResult<SpeciesGameIndex?>(null);
             return;
@@ -2279,17 +2474,28 @@ internal sealed class MainWindowViewModel : ObservableObject
             ? (identity.TrainerId % 1_000_000).ToString("D6", culture)
             : (identity.TrainerId & 0xFFFF).ToString("D5", culture);
 
+    // The menu lists a file once: an added save shows under My games while that section is shown, not under the recent saves.
     private void UpdateOtherRecentSaves()
     {
-        var comparer = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+        var comparer = RecentSavesViewModel.PathComparer;
+        var openPath = SavePath is { } path ? RecentSavesViewModel.Normalize(path) ?? path : null;
+        OtherMyGames = HasAllMyGames
+            ? MyGames.Saves.Where(save => openPath is null || !comparer.Equals(save.Path, openPath)).ToArray()
+            : [];
         OtherRecentSaves = RecentSaves.Saves
-            .Where(save => SavePath is not { } path || !comparer.Equals(save.Path, path))
+            .Where(save => (openPath is null || !comparer.Equals(save.Path, openPath))
+                && !(HasAllMyGames && MyGames.Contains(save.Path)))
             .ToArray();
+        OnPropertyChanged(nameof(HasAllMyGames));
+        OnPropertyChanged(nameof(MyGamesCountText));
+        OnPropertyChanged(nameof(AllMyGamesAccessibleName));
+        OnPropertyChanged(nameof(CanAddToMyGames));
+        OnPropertyChanged(nameof(CanRemoveFromMyGames));
     }
 
     private void FindReadyEvolutions()
     {
-        if (loadedSave is not { Family: { } game } save || gameDataProvider is not { } provider)
+        if (ShowsAllMyGames || loadedSave is not { Family: { } game } save || gameDataProvider is not { } provider)
         {
             readyEvolutions = new Dictionary<int, ReadyEvolution>();
             readyBreedings = new Dictionary<int, ReadyBreeding>();
@@ -2335,7 +2541,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             }
         }
 
-        if (loadedSave?.Family is not null && gameDataProvider is not null)
+        if (!ShowsAllMyGames && loadedSave?.Family is not null && gameDataProvider is not null)
         {
             var ready = viewSpecies.Count(row => readyEvolutions.ContainsKey(row.SpeciesId));
             options.Add(CreateCountGoal(SpeciesGoal.ReadyToEvolve, UiText.GoalReadyToEvolve, UiText.GoalReadyToEvolveFormat, ready, culture));
@@ -2353,7 +2559,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         var needs = new Dictionary<PokedexReward, IReadOnlySet<int>>();
-        if (loadedSave is { } save)
+        if (!ShowsAllMyGames && loadedSave is { } save)
         {
             var viewIds = viewSpecies.Select(row => row.SpeciesId).ToArray();
             foreach (var reward in rewards.Where(reward => reward.Pokedex == viewPokedex))
