@@ -18,9 +18,9 @@ public sealed class SpeciesFormsViewTests
     private const int Bidoof = 399;
     private const string BaseUrl = "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/";
 
-    /// <summary>Verifies that a species whose forms the save records shows how many are seen next to its name.</summary>
+    /// <summary>Verifies that a species whose forms the save records counts the forms seen, which head its Forms tab.</summary>
     [Fact]
-    public void Row_shows_the_count_of_forms_seen()
+    public void Species_counts_the_forms_seen()
     {
         // Arrange
         var viewModel = CreateViewModel();

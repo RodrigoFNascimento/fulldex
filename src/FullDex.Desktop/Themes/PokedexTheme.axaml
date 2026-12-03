@@ -510,34 +510,6 @@
 	<Style Selector="ListBoxItem:selected TextBlock.rowNote">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
 	</Style>
-	<!-- An owned species' box icon and count follow the name, like the form count. -->
-	<Style Selector="StackPanel.ownedTag">
-		<Setter Property="Orientation" Value="Horizontal" />
-		<Setter Property="Spacing" Value="3" />
-		<Setter Property="Margin" Value="8,0,0,0" />
-		<Setter Property="VerticalAlignment" Value="Center" />
-	</Style>
-	<Style Selector="StackPanel.ownedTag TextBlock.rowNote">
-		<Setter Property="Margin" Value="0" />
-		<Setter Property="VerticalAlignment" Value="Center" />
-	</Style>
-	<Style Selector="StackPanel.ownedTag.cardOwned">
-		<Setter Property="Margin" Value="4,0,6,0" />
-		<Setter Property="Spacing" Value="2" />
-	</Style>
-	<Style Selector="Window.short StackPanel.ownedTag.cardOwned TextBlock">
-		<Setter Property="IsVisible" Value="False" />
-	</Style>
-	<Style Selector="Path.ownedIcon">
-		<Setter Property="Fill" Value="{DynamicResource PokedexText2Brush}" />
-	</Style>
-	<Style Selector="ListBoxItem:selected Path.ownedIcon">
-		<Setter Property="Fill" Value="{DynamicResource PokedexOnAccentBrush}" />
-	</Style>
-	<Style Selector="TextBlock.rowForms">
-		<Setter Property="Margin" Value="8,0,0,0" />
-		<Setter Property="VerticalAlignment" Value="Center" />
-	</Style>
 
 	<!-- The grid view's tiles have a cut top-right corner, the sprite at 2x, the number, and the name. -->
 	<Style Selector="ListBox.speciesGrid">

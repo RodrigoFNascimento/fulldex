@@ -1,7 +1,5 @@
-using System.Globalization;
 using FullDex.Application;
 using FullDex.Desktop;
-using FullDex.Desktop.Resources;
 using FullDex.Domain;
 using NSubstitute;
 using Xunit;
@@ -9,15 +7,15 @@ using Xunit;
 namespace FullDex.Architecture.Tests;
 
 /// <summary>
-/// Verifies how the species the player owns now show in the list and the Owned filter.
+/// Verifies how the species the player owns now are counted for the Owned filter.
 /// </summary>
 public sealed class OwnedPokemonViewTests
 {
     private const int TotalSpecies = 40;
 
-    /// <summary>Verifies that a row shows the box icon of an owned species, with the count when there's more than one.</summary>
+    /// <summary>Verifies that each species counts the Pokémon of it the player owns, which the Owned filter uses.</summary>
     [Fact]
-    public void Row_shows_how_many_the_player_owns()
+    public void Species_counts_how_many_the_player_owns()
     {
         // Arrange
         var viewModel = CreateViewModel();
@@ -30,12 +28,9 @@ public sealed class OwnedPokemonViewTests
         var three = viewModel.Species.Single(row => row.SpeciesId == 2);
         var none = viewModel.Species.Single(row => row.SpeciesId == 3);
         Assert.True(one.IsOwned);
-        Assert.False(one.HasOwnedCount);
-        Assert.Equal(UiText.OwnedState, one.OwnedText);
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.OwnedMultiplierFormat, 3), three.OwnedCountText);
-        Assert.Contains(string.Format(CultureInfo.CurrentCulture, UiText.OwnedCountFormat, 3), three.AccessibleName, StringComparison.Ordinal);
+        Assert.Equal(1, one.OwnedCount);
+        Assert.Equal(3, three.OwnedCount);
         Assert.False(none.IsOwned);
-        Assert.Empty(none.OwnedText);
     }
 
     /// <summary>Verifies that the Owned filter lists the owned species, and Not owned the others, whatever their marker.</summary>

@@ -152,7 +152,7 @@ public static class UiText
     /// <summary>Gets the accessible name of the list of a species' forms.</summary>
     public static string SpeciesFormsList => Get(nameof(SpeciesFormsList));
 
-    /// <summary>Gets the format of the count of forms seen, shown next to a species' name, for example "14/28 forms".</summary>
+    /// <summary>Gets the format of the count of forms seen that heads the Forms tab, for example "14/28 forms seen".</summary>
     public static string FormCountFormat => Get(nameof(FormCountFormat));
 
     /// <summary>Gets the accessible name of the base stats list.</summary>
@@ -895,15 +895,6 @@ public static class UiText
 
     /// <summary>Gets the accessible name of the button that turns on Show unseen Pokémon.</summary>
     public static string TurnOnShowUnseenSpecies => Get(nameof(TurnOnShowUnseenSpecies));
-
-    /// <summary>Gets the detail card's state for a species the player owns one of.</summary>
-    public static string OwnedState => Get(nameof(OwnedState));
-
-    /// <summary>Gets the owned count of a species the player owns more than one of, with a count placeholder.</summary>
-    public static string OwnedCountFormat => Get(nameof(OwnedCountFormat));
-
-    /// <summary>Gets the owned count after a row's box icon, with a count placeholder.</summary>
-    public static string OwnedMultiplierFormat => Get(nameof(OwnedMultiplierFormat));
 
     /// <summary>Gets the Filter menu item that adds the owned filter.</summary>
     public static string FilterOwnedOption => Get(nameof(FilterOwnedOption));

@@ -137,15 +137,15 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     public SpeciesForms? Forms => forms;
 
     /// <summary>
-    /// Gets the count of forms seen shown next to the name, for example "14/28 forms", or an empty string when the
-    /// species has no recorded forms or its name is hidden.
+    /// Gets the count of forms seen that heads the Forms tab, for example "14/28 forms seen", or an empty string when
+    /// the species has no recorded forms or its name is hidden.
     /// </summary>
     public string FormCountText => forms is { } recorded && ShowsIdentity
         ? string.Format(CultureInfo.CurrentCulture, UiText.FormCountFormat, recorded.SeenCount, recorded.Forms.Count)
         : string.Empty;
 
     /// <summary>
-    /// Gets a value indicating whether the row shows a count of forms seen.
+    /// Gets a value indicating whether the species has a count of forms seen.
     /// </summary>
     public bool HasFormCount => FormCountText.Length > 0;
 
@@ -158,29 +158,6 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     /// Gets a value indicating whether the player owns at least one Pokémon of the species now.
     /// </summary>
     public bool IsOwned => ownedCount > 0;
-
-    /// <summary>
-    /// Gets the count shown after the row's box icon when the player owns more than one, for example "×3", or an empty string.
-    /// </summary>
-    public string OwnedCountText => ownedCount > 1
-        ? string.Format(CultureInfo.CurrentCulture, UiText.OwnedMultiplierFormat, ownedCount)
-        : string.Empty;
-
-    /// <summary>
-    /// Gets a value indicating whether the row shows a count after its box icon.
-    /// </summary>
-    public bool HasOwnedCount => OwnedCountText.Length > 0;
-
-    /// <summary>
-    /// Gets how many the player owns, as a screen reader says it, for example "Owned" or "3 owned",
-    /// or an empty string when the player owns none.
-    /// </summary>
-    public string OwnedText => ownedCount switch
-    {
-        0 => string.Empty,
-        1 => UiText.OwnedState,
-        _ => string.Format(CultureInfo.CurrentCulture, UiText.OwnedCountFormat, ownedCount)
-    };
 
     /// <summary>
     /// Gets the localized progress state for the species.
@@ -220,11 +197,6 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
                 NumberText,
                 ShowsIdentity ? Name : UiText.UnknownSpeciesAccessibleName,
                 IsNewlyCaught ? UiText.NewlyCaught : State);
-            if (IsOwned)
-            {
-                name = $"{name}, {OwnedText}";
-            }
-
             if (HasFormCount)
             {
                 name = $"{name}, {FormCountText}";
@@ -298,10 +270,6 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
         if (SetProperty(ref ownedCount, count, nameof(OwnedCount)))
         {
             OnPropertyChanged(nameof(IsOwned));
-            OnPropertyChanged(nameof(OwnedCountText));
-            OnPropertyChanged(nameof(HasOwnedCount));
-            OnPropertyChanged(nameof(OwnedText));
-            OnPropertyChanged(nameof(AccessibleName));
         }
     }
 

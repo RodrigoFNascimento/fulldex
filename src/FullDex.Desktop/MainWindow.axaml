@@ -100,8 +100,8 @@
 							   Text="{Binding NumberText}" />
 					<StackPanel Grid.Column="6"
 								VerticalAlignment="Center">
-						<!-- A left-aligned grid keeps "NEW" and the form count right after the name while a long name is trimmed. -->
-						<Grid ColumnDefinitions="*,Auto,Auto,Auto"
+						<!-- A left-aligned grid keeps "NEW" right after the name while a long name is trimmed. -->
+						<Grid ColumnDefinitions="*,Auto"
 							  HorizontalAlignment="Left">
 							<TextBlock Classes="rowText"
 									   Text="{Binding DisplayName}"
@@ -117,27 +117,6 @@
 								</Viewbox>
 								<TextBlock Text="{x:Static resources:UiText.NewBadge}" />
 							</StackPanel>
-							<!-- The box icon of an owned species, with the count when the player owns more than one. -->
-							<StackPanel Grid.Column="2"
-										Classes="ownedTag"
-										IsVisible="{Binding IsOwned}">
-								<Viewbox Width="16"
-										 Height="16"
-										 Stretch="Fill">
-									<Canvas Width="8"
-											Height="8">
-										<Path Classes="ownedIcon"
-											  Data="F0 M0,1 H8 V3 H7 V8 H1 V3 H0 Z M2,3 H6 V7 H2 Z M3,4 H5 V5 H3 Z" />
-									</Canvas>
-								</Viewbox>
-								<TextBlock Classes="rowNote"
-										   IsVisible="{Binding HasOwnedCount}"
-										   Text="{Binding OwnedCountText}" />
-							</StackPanel>
-							<TextBlock Grid.Column="3"
-									   Classes="rowNote rowForms"
-									   IsVisible="{Binding HasFormCount}"
-									   Text="{Binding FormCountText}" />
 						</Grid>
 						<TextBlock Classes="rowNote"
 								   IsVisible="{Binding HasPlanNote}"
@@ -1025,27 +1004,10 @@
 										</Panel>
 										<StackPanel Grid.Column="1"
 													VerticalAlignment="Center">
-											<Grid ColumnDefinitions="*,Auto,Auto">
+											<Grid ColumnDefinitions="*,Auto">
 												<TextBlock Classes="cardNumber"
 														   Text="{Binding SelectedSpecies.DetailNumberText, FallbackValue={x:Null}}" />
-												<!-- How many the player owns, before the marker, where it fits in the narrow panel too. -->
-												<StackPanel Grid.Column="1"
-															Classes="ownedTag cardOwned"
-															IsVisible="{Binding SelectedSpecies.IsOwned, FallbackValue=False}">
-													<Viewbox Width="16"
-															 Height="16"
-															 Stretch="Fill">
-														<Canvas Width="8"
-																Height="8">
-															<Path Classes="ownedIcon"
-																  Data="F0 M0,1 H8 V3 H7 V8 H1 V3 H0 Z M2,3 H6 V7 H2 Z M3,4 H5 V5 H3 Z" />
-														</Canvas>
-													</Viewbox>
-													<!-- A short window hides the count, which the row still shows, so the number keeps its room beside the sprite. -->
-													<TextBlock Classes="rowNote"
-															   Text="{Binding SelectedSpecies.OwnedCountText, FallbackValue={x:Null}}" />
-												</StackPanel>
-												<ContentControl Grid.Column="2"
+												<ContentControl Grid.Column="1"
 																Content="{Binding SelectedSpecies}"
 																ContentTemplate="{StaticResource SpeciesProgressMarker}"
 																VerticalAlignment="Center" />
@@ -1406,44 +1368,49 @@
 										Classes="statsBox"
 										IsVisible="{Binding IsFormsTabSelected}">
 									<ScrollViewer Classes="tabContent">
-										<!-- Each form as a tile: the sprite, then the seen marker and the name. Unseen forms show ????? and no sprite. -->
-										<ItemsControl ItemsSource="{Binding FormsTab.Forms}"
-												  Margin="0,0,8,0"
-												  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesFormsList}">
-											<ItemsControl.ItemsPanel>
-												<ItemsPanelTemplate>
-													<WrapPanel ItemSpacing="4"
-														   LineSpacing="4" />
-												</ItemsPanelTemplate>
-											</ItemsControl.ItemsPanel>
-											<ItemsControl.ItemTemplate>
-												<DataTemplate x:DataType="local:SpeciesFormViewModel">
-													<StackPanel Classes="formTile"
-															Width="96"
-															automation:AutomationProperties.Name="{Binding AccessibleName}">
-														<Panel Width="68"
-																 Height="56"
-																 HorizontalAlignment="Center">
-															<Image Source="{Binding Sprite}"
-																	 IsVisible="{Binding ShowsIdentity}"
-																	 Classes.revealedUnseen="{Binding IsRevealedUnseen}"
-																	 RenderOptions.BitmapInterpolationMode="None"
-																	 Stretch="Uniform" />
-														</Panel>
-														<DockPanel HorizontalAlignment="Center">
-															<ContentControl DockPanel.Dock="Left"
-																			Content="{Binding}"
-																			ContentTemplate="{StaticResource SpeciesProgressMarker}"
-																			VerticalAlignment="Center"
-																			Margin="0,0,6,0" />
-															<TextBlock Classes="formName"
-																   Text="{Binding DisplayName}"
-																   TextTrimming="CharacterEllipsis" />
-														</DockPanel>
-													</StackPanel>
-												</DataTemplate>
-											</ItemsControl.ItemTemplate>
-										</ItemsControl>
+										<StackPanel Spacing="6">
+											<!-- How many forms are seen, which the rows leave out to keep the list quiet. -->
+											<TextBlock Classes="statsHeading"
+													   Text="{Binding SelectedSpecies.FormCountText, FallbackValue={x:Null}}" />
+											<!-- Each form as a tile: the sprite, then the seen marker and the name. Unseen forms show ????? and no sprite. -->
+											<ItemsControl ItemsSource="{Binding FormsTab.Forms}"
+													  Margin="0,0,8,0"
+													  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesFormsList}">
+												<ItemsControl.ItemsPanel>
+													<ItemsPanelTemplate>
+														<WrapPanel ItemSpacing="4"
+															   LineSpacing="4" />
+													</ItemsPanelTemplate>
+												</ItemsControl.ItemsPanel>
+												<ItemsControl.ItemTemplate>
+													<DataTemplate x:DataType="local:SpeciesFormViewModel">
+														<StackPanel Classes="formTile"
+																Width="96"
+																automation:AutomationProperties.Name="{Binding AccessibleName}">
+															<Panel Width="68"
+																	 Height="56"
+																	 HorizontalAlignment="Center">
+																<Image Source="{Binding Sprite}"
+																		 IsVisible="{Binding ShowsIdentity}"
+																		 Classes.revealedUnseen="{Binding IsRevealedUnseen}"
+																		 RenderOptions.BitmapInterpolationMode="None"
+																		 Stretch="Uniform" />
+															</Panel>
+															<DockPanel HorizontalAlignment="Center">
+																<ContentControl DockPanel.Dock="Left"
+																				Content="{Binding}"
+																				ContentTemplate="{StaticResource SpeciesProgressMarker}"
+																				VerticalAlignment="Center"
+																				Margin="0,0,6,0" />
+																<TextBlock Classes="formName"
+																	   Text="{Binding DisplayName}"
+																	   TextTrimming="CharacterEllipsis" />
+															</DockPanel>
+														</StackPanel>
+													</DataTemplate>
+												</ItemsControl.ItemTemplate>
+											</ItemsControl>
+										</StackPanel>
 									</ScrollViewer>
 								</Border>
 							</Grid>

@@ -117,7 +117,7 @@
   <data name="AreaTab" xml:space="preserve"><value>Área</value></data>
   <data name="FormsTab" xml:space="preserve"><value>Formas</value></data>
   <data name="SpeciesFormsList" xml:space="preserve"><value>Formas</value></data>
-  <data name="FormCountFormat" xml:space="preserve"><value>{0}/{1} formas</value></data>
+  <data name="FormCountFormat" xml:space="preserve"><value>{0}/{1} formas vistas</value></data>
   <data name="BaseStats" xml:space="preserve"><value>Estadísticas base</value></data>
   <data name="HitPointsStat" xml:space="preserve"><value>PS</value></data>
   <data name="AttackStat" xml:space="preserve"><value>Ataque</value></data>
@@ -431,9 +431,6 @@
   <data name="TurnOn" xml:space="preserve"><value>Activar</value></data>
   <data name="TurnOnShowAllSpeciesData" xml:space="preserve"><value>Activar Mostrar todos los datos de especies</value></data>
   <data name="TurnOnShowUnseenSpecies" xml:space="preserve"><value>Activar Mostrar Pokémon no vistos</value></data>
-  <data name="OwnedState" xml:space="preserve"><value>En tu poder</value></data>
-  <data name="OwnedCountFormat" xml:space="preserve"><value>{0} en tu poder</value></data>
-  <data name="OwnedMultiplierFormat" xml:space="preserve"><value>×{0}</value></data>
   <data name="FilterOwnedOption" xml:space="preserve"><value>En tu poder</value></data>
   <data name="OwnedFilter" xml:space="preserve"><value>Filtrar por Pokémon en tu poder</value></data>
   <data name="RemoveOwnedFilter" xml:space="preserve"><value>Quitar el filtro de Pokémon en tu poder</value></data>

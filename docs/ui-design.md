@@ -351,8 +351,8 @@ There's no official definition. Living-dex players use the term for a save that 
 ### Owned on the Pokédex screen
 
 - Owned is extra data on the species' progress, not a fourth marker: the seen and caught markers stay as they are. An owned species is caught, so owned follows no spoiler option.
-- The rows don't show owned. The detail card shows a pixel box icon before the marker, on the number's line, followed by the count when the player owns more than one, for example "×3", and a screen reader announces "owned" or "3 owned" after the state. In a short window, where the sprite sits beside the number, the card shows the icon without the count.
-- The Filter menu adds an **Owned** chip, whose drop-down chooses Owned or Not owned. Not owned lists the species of the view the player doesn't own, whatever their marker. Owned isn't a state button, because the state buttons match one marker each.
+- Neither the rows nor the detail card show owned, and screen readers don't announce it there: how many the player owns and where belong to the Collection screen. A box icon on the card was tried and removed, because it didn't say what it meant and repeated the Collection screen. The rows' accessible names still include the forms seen, which the Forms tab shows.
+- The Filter menu adds an **Owned** chip, whose drop-down chooses Owned or Not owned. Not owned lists the species of the view the player doesn't own, whatever their marker. Owned isn't a state button, because the state buttons match one marker each. The chip is there only until the Collection screen is built, whose All, Owned, and Not owned buttons replace it, and it leaves the Pokédex screen then.
 - The first version showed the box icon and count on the rows, after the name, and the form count beside them. It made the list noisy, and the alternatives each had a cost: next to the name it reads as part of the name, a slanted tag looks like a type, a badge on the sprite pulls attention from the sprite, and a quiet edge doesn't say what it means. The options are in `design-references/mockups/owned-01.html`. The rows went back to the sprite, marker, number, name, "NEW", and types, and the detail moved to the Collection screen.
 
 ### Collection screen
@@ -379,7 +379,7 @@ A Boxes screen that arranged the view's species 30 to a box was built and droppe
 
 ### Owned forms
 
-The Forms tab marks each form the player owns, with the same box icon, and the Collection screen's forms column counts them, so players can build a form living dex. A form is still seen or not seen as [Forms](#forms) describes, and owned shows beside it. A Pokémon of any form makes its species owned.
+The Collection screen shows the forms the player owns, so players can build a form living dex: its forms column counts them, and its panel names the form of each Pokémon. The Pokédex screen's Forms tab stays seen or not seen, as [Forms](#forms) describes. A Pokémon of any form makes its species owned.
 
 ### Where it lives in the code
 
@@ -643,7 +643,7 @@ This is built. `MainWindow` adds the `compact` class to the window at widths up 
 
 At 760 × 520, the tab content keeps about 180 pixels.
 
-The card's number line is the tightest part of a short window: the number, the owned icon, and the marker share it beside the sprite. Check anything added to it at 760 × 520.
+The card's number line is the tightest part of a short window: the number and the marker share it beside the sprite. Check anything added to it at 760 × 520.
 
 ### Keyboard
 
@@ -656,7 +656,7 @@ The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the con
 - Menus and drop-downs open in Avalonia's popup layer, so a panel can't clip them.
 - A `Path` with `Stretch="Fill"` asks for all the height it's offered. That's safe where the height is fixed, as in the species rows, but in a bar whose height comes from its content, such as the top bar, it makes the bar as tall as the window. Draw such a shape with a control that asks for no height and fills whatever the layout gives it, like `SlantedEdge` in `src/FullDex.Desktop`.
 - Keep the species list and the grid virtualized. Avalonia 11.3 has no virtualizing grid or wrap panel, so the grid subclasses `VirtualizingPanel`. A new container goes through the item container generator in this order: `CreateContainer`, `PrepareItemContainer`, `AddInternalChild`, then `ItemContainerPrepared`. Keep the container that is the list's `KeyboardNavigation.GetTabOnceActiveElement` when it scrolls out of view, or Tab loses its place in the list.
-- A style can set `Grid.Row`, `Grid.Column`, and their spans, so one grid can switch layouts by class, as the Planner's `Window.compact` and `fullWidth` styles do. A value set in the markup wins over the style, so leave those properties out of the markup of an element that a style moves. The same goes for `IsVisible`: the card's owned count has no `IsVisible` in the markup, so `Window.short` can hide it.
+- A style can set `Grid.Row`, `Grid.Column`, and their spans, so one grid can switch layouts by class, as the Planner's `Window.compact` and `fullWidth` styles do. A value set in the markup wins over the style, so leave those properties out of the markup of an element that a style moves. The same goes for `IsVisible`: leave it out of the markup of an element that a class style hides.
 - Several list boxes can bind `SelectedItem` to one property, as the Planner's goal groups do. The lists that don't hold the chosen item send `null` back, so the property's setter must ignore `null`.
 - A `Button` has no `BoxShadow` property. Set the shadow on its template's content presenter, `/template/ ContentPresenter#PART_ContentPresenter`, as `Button.primary` does.
 - A drag that moves from one control to another raises DragLeave on the first and DragEnter, not DragOver, on the next. An overlay shown while a file is dragged, like `DropOverlay`, must be shown on DragEnter as well as DragOver, or it flickers, and must set `IsHitTestVisible="False"`, so the drag keeps reaching the window below it.
