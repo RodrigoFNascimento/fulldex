@@ -70,6 +70,7 @@ docs: update development guide
 - Prefer synthetic byte arrays for parser tests and keep real save files outside the repository.
 - Configure every return value of a substituted `ISpeciesGameDataProvider` before calling `MainWindowViewModel.ShowProgress`. Showing a save starts a background task that reads the provider for every species, so a value configured afterward races with that task.
 - Don't assert on view model state before the species index is built. The background build can finish before the next line of the test runs, so await `MainWindowViewModel.GameIndexApplied` before asserting on anything that depends on the index.
+- The `CreateResult` helpers of the Planner view tests build a save of 151 species, so a species numbered above 151, such as Pichu, isn't in the view and no goal lists it. Pass a larger `total`, such as 386, when a test needs one.
 - xUnit v3 doesn't show `Console.WriteLine` output from a test. To time a change, write the results to a file in a temporary test, run it with `-c Release`, and delete the test afterward.
 
 ## Adding a feature
