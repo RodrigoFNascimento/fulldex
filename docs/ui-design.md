@@ -383,9 +383,13 @@ A Boxes screen that arranged the view's species 30 to a box was built and droppe
 
 The Collection screen shows the forms the player owns, so players can build a form living dex: its forms column counts them, and its panel names the form of each Pokémon. The Pokédex screen's Forms tab stays seen or not seen, as [Forms](#forms) describes. A Pokémon of any form makes its species owned.
 
+- Below Where it is, or the note for a species the player doesn't own, the panel's **Forms** section lists each form the game records as a tile, as the Forms tab does: the sprite, the seen marker and the name, then how many the player has, for example "You have 2" or "You have none". A form the player doesn't own is dimmed, except its marker and name, as a Collection row is, so the missing forms stand out.
+- The section follows the Forms tab's rules: it shows only for a species whose name is shown and whose forms the game records, and a form that isn't seen shows as `?????` until "Show unseen Pokémon" is on. A form the player owns always shows its name and sprite, because the Where it is list already names it.
+- The Collection list has no button for species missing a form; the forms column and the panel answer which forms are missing.
+
 ### Where it lives in the code
 
-`StoredPokemon` in `src/FullDex.Domain` holds each Pokémon's species, form, place, and whether it's shiny, `PokedexProgress.StoredPokemon` lists them, and `PokedexProgress.BoxNames` holds the box names. `PkhexStoredPokemon` in `src/FullDex.Infrastructure` reads both. `CollectionViewModel` and `CollectionRowViewModel` in `src/FullDex.Desktop` build the Collection screen, and `StoredPokemonPlaces` words each place.
+`StoredPokemon` in `src/FullDex.Domain` holds each Pokémon's species, form, place, and whether it's shiny, `PokedexProgress.StoredPokemon` lists them, and `PokedexProgress.BoxNames` holds the box names. `PkhexStoredPokemon` in `src/FullDex.Infrastructure` reads both. `CollectionViewModel` and `CollectionRowViewModel` in `src/FullDex.Desktop` build the Collection screen, and `StoredPokemonPlaces` words each place. The panel's forms are a second `FormsTabViewModel`, `MainWindowViewModel.CollectionForms`, which counts the Pokémon of each form and shares the loaded form sprites with the Forms tab.
 
 How PKHeX.Core 25.11.30 exposes the places:
 

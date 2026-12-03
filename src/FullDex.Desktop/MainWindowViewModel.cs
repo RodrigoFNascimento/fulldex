@@ -1,5 +1,6 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using FullDex.Application;
 using FullDex.Desktop.Resources;
@@ -139,8 +140,18 @@ internal sealed class MainWindowViewModel : ObservableObject
         AreaTab = new AreaTabViewModel(encounterChanceProvider, timeProvider);
         SpeciesInfoDownloadDelay = TimeSpan.FromMilliseconds(150);
         this.spriteLoader = spriteLoader ?? new PokespriteImageLoader();
-        FormsTab = new FormsTabViewModel(this.spriteLoader);
+        // The Forms tab and the Collection panel share the form sprites they load.
+        var formSprites = new Dictionary<string, Bitmap>();
+        FormsTab = new FormsTabViewModel(this.spriteLoader, formSprites);
+        CollectionForms = new FormsTabViewModel(this.spriteLoader, formSprites);
         Collection = new CollectionViewModel();
+        Collection.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(CollectionViewModel.SelectedRow))
+            {
+                UpdateCollectionForms();
+            }
+        };
         StateFilters =
         [
             new(SpeciesStateFilter.All, UiText.AllSpecies),
@@ -481,6 +492,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// Gets the Collection screen: what the player owns of each species of the current Pokédex view, and where.
     /// </summary>
     public CollectionViewModel Collection { get; }
+
+    /// <summary>
+    /// Gets the forms of the species selected on the Collection screen, with how many of each the player owns.
+    /// </summary>
+    public FormsTabViewModel CollectionForms { get; }
 
     private void ShowScreen(AppScreen shown)
     {
@@ -1761,6 +1777,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
         ApplySearch();
         Collection.RefreshNames();
+        UpdateCollectionForms();
     }
 
     private async Task ApplyPokedexViewAsync(PokedexViewOption option)
@@ -2063,6 +2080,23 @@ internal sealed class MainWindowViewModel : ObservableObject
             (speciesId, form) => save.Family is { } game && gameDataProvider is { } provider
                 ? provider.GetFormName(speciesId, form, game, language)
                 : null);
+    }
+
+    // The panel lists the forms of a species whose name is shown, as the Forms tab does, so forms never reveal more
+    // than the list.
+    private void UpdateCollectionForms()
+    {
+        if (Collection.SelectedRow is { Species: { ShowsIdentity: true, Forms: { } forms } species } row
+            && loadedSave?.Family is { } game
+            && gameDataProvider is { } provider)
+        {
+            var owned = loadedSave.Result.Progress.StoredPokemon.Where(pokemon => pokemon.SpeciesId == row.SpeciesId).ToArray();
+            CollectionForms.Show(species.SpeciesId, species.Name, forms, game, provider, ShowUnseenSpecies, owned);
+        }
+        else
+        {
+            CollectionForms.Clear();
+        }
     }
 
     private void ResetListTools(PokedexProgress progress, SaveFileReadResult result)

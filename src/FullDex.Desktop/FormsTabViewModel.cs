@@ -9,11 +9,12 @@ using FullDex.Domain;
 namespace FullDex.Desktop;
 
 /// <summary>
-/// Describes one form in the Forms tab: its name, sprite, and whether the save records it as seen.
+/// Describes one form in the Forms tab or the Collection panel: its name, sprite, whether the save records it as seen,
+/// and, in the Collection panel, how many Pokémon of it the player owns.
 /// </summary>
 /// <remarks>
 /// A form is seen or not seen, never caught, because the saves record caught only for the whole species. A form that
-/// isn't seen shows as <c>?????</c> with no sprite until "Show unseen Pokémon" is on.
+/// isn't seen shows as <c>?????</c> with no sprite until "Show unseen Pokémon" is on, unless the player owns one.
 /// </remarks>
 internal sealed class SpeciesFormViewModel : ObservableObject, ISpeciesProgressMarker
 {
@@ -28,12 +29,17 @@ internal sealed class SpeciesFormViewModel : ObservableObject, ISpeciesProgressM
     /// <param name="isSeen">A value indicating whether the save records the form as seen.</param>
     /// <param name="isRevealed">A value indicating whether "Show unseen Pokémon" reveals the form when it isn't seen.</param>
     /// <param name="spriteUrl">The URL of the form's PokéSprite sprite, or <see langword="null"/> when it has none.</param>
-    public SpeciesFormViewModel(int form, string name, bool isSeen, bool isRevealed, string? spriteUrl)
+    /// <param name="ownedCount">
+    /// The number of Pokémon of the form the player owns, or <see langword="null"/> where owned isn't shown, as in the
+    /// Forms tab.
+    /// </param>
+    public SpeciesFormViewModel(int form, string name, bool isSeen, bool isRevealed, string? spriteUrl, int? ownedCount = null)
     {
         Form = form;
         this.name = name;
         IsSeen = isSeen;
-        ShowsIdentity = isSeen || isRevealed;
+        OwnedCount = ownedCount;
+        ShowsIdentity = isSeen || isRevealed || ownedCount > 0;
         SpriteUrl = spriteUrl;
     }
 
@@ -46,6 +52,31 @@ internal sealed class SpeciesFormViewModel : ObservableObject, ISpeciesProgressM
     /// Gets a value indicating whether the save records the form as seen.
     /// </summary>
     public bool IsSeen { get; }
+
+    /// <summary>
+    /// Gets the number of Pokémon of the form the player owns, or <see langword="null"/> where owned isn't shown.
+    /// </summary>
+    public int? OwnedCount { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the tile says how many of the form the player owns.
+    /// </summary>
+    public bool ShowsOwned => OwnedCount is not null;
+
+    /// <summary>
+    /// Gets a value indicating whether the tile is dimmed, because the player owns none of the form.
+    /// </summary>
+    public bool IsNotOwned => OwnedCount == 0;
+
+    /// <summary>
+    /// Gets how many of the form the player owns, for example "You have 2", or an empty string where owned isn't shown.
+    /// </summary>
+    public string OwnedText => OwnedCount switch
+    {
+        null => string.Empty,
+        0 => UiText.CollectionYouHaveNone,
+        { } count => string.Format(CultureInfo.CurrentCulture, UiText.CollectionYouHaveFormat, count)
+    };
 
     /// <summary>
     /// Gets a value indicating whether the form's name and sprite are shown.
@@ -65,11 +96,20 @@ internal sealed class SpeciesFormViewModel : ObservableObject, ISpeciesProgressM
     /// <summary>
     /// Gets the name and state that assistive technologies announce for the form.
     /// </summary>
-    public string AccessibleName => string.Format(
-        CultureInfo.CurrentCulture,
-        UiText.EvolutionStageAccessibleNameFormat,
-        ShowsIdentity ? name : UiText.UnknownSpeciesAccessibleName,
-        IsSeen ? UiText.Seen : UiText.NotSeen);
+    public string AccessibleName
+    {
+        get
+        {
+            var seen = string.Format(
+                CultureInfo.CurrentCulture,
+                UiText.EvolutionStageAccessibleNameFormat,
+                ShowsIdentity ? name : UiText.UnknownSpeciesAccessibleName,
+                IsSeen ? UiText.Seen : UiText.NotSeen);
+            return ShowsOwned
+                ? string.Format(CultureInfo.CurrentCulture, UiText.EvolutionStageAccessibleNameFormat, seen, OwnedText)
+                : seen;
+        }
+    }
 
     /// <summary>
     /// Gets the URL of the form's PokéSprite sprite, or <see langword="null"/> when it has none.
@@ -102,12 +142,13 @@ internal sealed class SpeciesFormViewModel : ObservableObject, ISpeciesProgressM
 }
 
 /// <summary>
-/// Exposes the forms of the selected species in the Forms tab, and loads their sprites, which it keeps for the session.
+/// Exposes the forms of the selected species in the Forms tab or the Collection panel, and loads their sprites, which it
+/// keeps for the session.
 /// </summary>
 internal sealed class FormsTabViewModel : ObservableObject
 {
     private readonly PokespriteImageLoader spriteLoader;
-    private readonly Dictionary<string, Bitmap> loadedSprites = [];
+    private readonly Dictionary<string, Bitmap> loadedSprites;
     private CancellationTokenSource? spriteCancellation;
     private IReadOnlyList<SpeciesFormViewModel> forms = [];
 
@@ -115,9 +156,13 @@ internal sealed class FormsTabViewModel : ObservableObject
     /// Initializes a new instance of the <see cref="FormsTabViewModel"/> class.
     /// </summary>
     /// <param name="spriteLoader">The loader of the forms' sprites.</param>
-    public FormsTabViewModel(PokespriteImageLoader spriteLoader)
+    /// <param name="loadedSprites">
+    /// The sprites already loaded, by URL, which another list of forms may share, or <see langword="null"/> to keep its own.
+    /// </param>
+    public FormsTabViewModel(PokespriteImageLoader spriteLoader, Dictionary<string, Bitmap>? loadedSprites = null)
     {
         this.spriteLoader = spriteLoader;
+        this.loadedSprites = loadedSprites ?? [];
     }
 
     /// <summary>
@@ -126,8 +171,19 @@ internal sealed class FormsTabViewModel : ObservableObject
     public IReadOnlyList<SpeciesFormViewModel> Forms
     {
         get => forms;
-        private set => SetProperty(ref forms, value);
+        private set
+        {
+            if (SetProperty(ref forms, value))
+            {
+                OnPropertyChanged(nameof(HasForms));
+            }
+        }
     }
+
+    /// <summary>
+    /// Gets a value indicating whether a species with recorded forms is shown.
+    /// </summary>
+    public bool HasForms => Forms.Count > 0;
 
     /// <summary>
     /// Gets the task that completes when the sprites of the forms shown have loaded.
@@ -143,13 +199,18 @@ internal sealed class FormsTabViewModel : ObservableObject
     /// <param name="game">The family of the save's game, whose generation names the forms.</param>
     /// <param name="provider">The provider of the form names.</param>
     /// <param name="showUnseen">A value indicating whether "Show unseen Pokémon" is on, which reveals the forms that aren't seen.</param>
+    /// <param name="owned">
+    /// The Pokémon of the species the player owns, whose forms the Collection panel counts, or <see langword="null"/>
+    /// where owned isn't shown, as in the Forms tab.
+    /// </param>
     public void Show(
         int speciesId,
         string speciesName,
         SpeciesForms? speciesForms,
         GameFamily game,
         ISpeciesGameDataProvider provider,
-        bool showUnseen)
+        bool showUnseen,
+        IReadOnlyCollection<StoredPokemon>? owned = null)
     {
         ArgumentNullException.ThrowIfNull(speciesName);
         ArgumentNullException.ThrowIfNull(provider);
@@ -170,7 +231,8 @@ internal sealed class FormsTabViewModel : ObservableObject
             provider.GetFormName(speciesId, form, game, language) ?? speciesName,
             speciesForms.SeenForms.Contains(form),
             showUnseen,
-            PokespriteAssetCatalog.GetFormSpriteUrl(speciesName, form, provider.GetFormName(speciesId, form, game, "en"))))];
+            PokespriteAssetCatalog.GetFormSpriteUrl(speciesName, form, provider.GetFormName(speciesId, form, game, "en")),
+            owned?.Count(pokemon => pokemon.Form == form)))];
         spriteCancellation = new CancellationTokenSource();
         foreach (var form in Forms)
         {

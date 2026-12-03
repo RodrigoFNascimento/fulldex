@@ -446,6 +446,7 @@
   <data name="CollectionFormsFormat" xml:space="preserve"><value>{0}/{1} forms</value></data>
   <data name="CollectionYouHaveFormat" xml:space="preserve"><value>You have {0}</value></data>
   <data name="CollectionYouHaveNone" xml:space="preserve"><value>You have none</value></data>
+  <data name="CollectionFormsHeading" xml:space="preserve"><value>Forms</value></data>
   <data name="CollectionWhereItIs" xml:space="preserve"><value>Where it is</value></data>
   <data name="CollectionCaughtNotHeldFormat" xml:space="preserve"><value>You caught {0}, but the save doesn't hold one now: it may have been traded, evolved, or released.</value></data>
   <data name="CollectionNotCaughtFormat" xml:space="preserve"><value>You haven't caught {0}.</value></data>

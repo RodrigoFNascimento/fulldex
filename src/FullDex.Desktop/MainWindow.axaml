@@ -117,6 +117,39 @@
 			</Border>
 		</DataTemplate>
 
+		<!-- One form of the selected species in the Collection panel: the sprite, the seen marker and the name, then how many
+		     the player has. A form the player doesn't own is dimmed, except its marker and name, as a Collection row is. -->
+		<DataTemplate x:Key="CollectionFormTile"
+					  x:DataType="local:SpeciesFormViewModel">
+			<StackPanel Classes="formTile collectionForm"
+						Classes.notOwned="{Binding IsNotOwned}"
+						Width="96"
+						automation:AutomationProperties.Name="{Binding AccessibleName}">
+				<Panel Classes="dim"
+					   Width="68"
+					   Height="56"
+					   HorizontalAlignment="Center">
+					<Image Source="{Binding Sprite}"
+						   IsVisible="{Binding ShowsIdentity}"
+						   Classes.revealedUnseen="{Binding IsRevealedUnseen}"
+						   RenderOptions.BitmapInterpolationMode="None"
+						   Stretch="Uniform" />
+				</Panel>
+				<DockPanel HorizontalAlignment="Center">
+					<ContentControl DockPanel.Dock="Left"
+									Content="{Binding}"
+									ContentTemplate="{StaticResource SpeciesProgressMarker}"
+									VerticalAlignment="Center"
+									Margin="0,0,6,0" />
+					<TextBlock Classes="formName"
+							   Text="{Binding DisplayName}"
+							   TextTrimming="CharacterEllipsis" />
+				</DockPanel>
+				<TextBlock Classes="collectionFormOwned dim"
+						   Text="{Binding OwnedText}" />
+			</StackPanel>
+		</DataTemplate>
+
 		<DataTemplate x:Key="SpeciesRow"
 					  x:DataType="local:SpeciesStateViewModel">
 			<!-- An angled row: sprite at 1x, marker, number, name, and the types the detail panel shows. -->
@@ -1694,6 +1727,22 @@
 									<TextBlock Classes="collectionNote"
 											   IsVisible="{Binding Collection.SelectedRow.IsNotOwned, FallbackValue=False}"
 											   Text="{Binding Collection.SelectedRow.NotOwnedNote, FallbackValue={x:Null}}" />
+									<!-- Each form the game records, with how many the player has, for a form living dex. -->
+									<StackPanel Spacing="6"
+												IsVisible="{Binding CollectionForms.HasForms}">
+										<TextBlock Classes="collectionSubhead"
+												   Text="{x:Static resources:UiText.CollectionFormsHeading}" />
+										<ItemsControl ItemsSource="{Binding CollectionForms.Forms}"
+													  ItemTemplate="{StaticResource CollectionFormTile}"
+													  automation:AutomationProperties.Name="{x:Static resources:UiText.CollectionFormsHeading}">
+											<ItemsControl.ItemsPanel>
+												<ItemsPanelTemplate>
+													<WrapPanel ItemSpacing="4"
+															   LineSpacing="4" />
+												</ItemsPanelTemplate>
+											</ItemsControl.ItemsPanel>
+										</ItemsControl>
+									</StackPanel>
 									<Button Classes="primary"
 											HorizontalAlignment="Left"
 											Content="{x:Static resources:UiText.OpenInPokedex}"

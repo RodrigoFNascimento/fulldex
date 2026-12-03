@@ -446,6 +446,7 @@
   <data name="CollectionFormsFormat" xml:space="preserve"><value>{0}/{1} formas</value></data>
   <data name="CollectionYouHaveFormat" xml:space="preserve"><value>Tienes {0}</value></data>
   <data name="CollectionYouHaveNone" xml:space="preserve"><value>No tienes ninguno</value></data>
+  <data name="CollectionFormsHeading" xml:space="preserve"><value>Formas</value></data>
   <data name="CollectionWhereItIs" xml:space="preserve"><value>Dónde está</value></data>
   <data name="CollectionCaughtNotHeldFormat" xml:space="preserve"><value>Capturaste {0}, pero la partida no tiene ninguno ahora: puede que lo intercambiaras, lo evolucionaras o lo liberaras.</value></data>
   <data name="CollectionNotCaughtFormat" xml:space="preserve"><value>Aún no has capturado {0}.</value></data>

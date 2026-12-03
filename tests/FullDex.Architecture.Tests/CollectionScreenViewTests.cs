@@ -13,7 +13,7 @@ namespace FullDex.Architecture.Tests;
 /// </summary>
 public sealed class CollectionScreenViewTests
 {
-    private const int TotalSpecies = 40;
+    private const int TotalSpecies = 420;
     private const int Burmy = 412;
 
     /// <summary>Verifies that each row counts the Pokémon of its species and names each place once, in the game's order.</summary>
@@ -255,6 +255,83 @@ public sealed class CollectionScreenViewTests
         Assert.Equal([new CollectionPlace(UiText.WhereRoute5DayCare, string.Empty)], collection.Rows[0].Places);
     }
 
+    /// <summary>
+    /// Verifies that the panel lists each form the game records with how many the player has, dims the forms the player
+    /// doesn't own, and hides a form that isn't seen unless the player owns one.
+    /// </summary>
+    [Fact]
+    public void Panel_lists_the_forms_with_how_many_the_player_has()
+    {
+        // Arrange
+        var viewModel = CreateViewModelWithForms();
+        var result = CreateResult(caught: [Burmy], [
+            new(Burmy, 0, StoragePlace.Party),
+            new(Burmy, 0, StoragePlace.Box, 1, 2),
+            new(Burmy, 2, StoragePlace.Box, 1, 3)
+        ]);
+        result = result with
+        {
+            Progress = result.Progress with
+            {
+                Forms = new Dictionary<int, SpeciesForms> { [Burmy] = new([0, 1, 2], new HashSet<int> { 0 }) }
+            }
+        };
+
+        // Act
+        viewModel.ShowProgress(result);
+        viewModel.Collection.SelectedRow = viewModel.Collection.Rows.Single(row => row.SpeciesId == Burmy);
+
+        // Assert
+        var forms = viewModel.CollectionForms.Forms;
+        Assert.True(viewModel.CollectionForms.HasForms);
+        Assert.Equal(["Plant Cloak", UiText.UnknownSpeciesName, "Trash Cloak"], forms.Select(form => form.DisplayName));
+        Assert.Equal([2, 0, 1], forms.Select(form => form.OwnedCount));
+        Assert.Equal([false, true, false], forms.Select(form => form.IsNotOwned));
+        Assert.Equal(
+            [
+                string.Format(CultureInfo.CurrentCulture, UiText.CollectionYouHaveFormat, 2),
+                UiText.CollectionYouHaveNone,
+                string.Format(CultureInfo.CurrentCulture, UiText.CollectionYouHaveFormat, 1)
+            ],
+            forms.Select(form => form.OwnedText));
+        Assert.EndsWith(forms[0].OwnedText, forms[0].AccessibleName, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Verifies that the panel lists no forms for a species hidden as ?????, or one whose forms the game doesn't record,
+    /// and that the Forms tab doesn't say how many of a form the player has.
+    /// </summary>
+    [Fact]
+    public void Panel_lists_no_forms_for_hidden_species_or_species_without_forms()
+    {
+        // Arrange
+        var viewModel = CreateViewModelWithForms();
+        var result = CreateResult(caught: [1], [new(1, 0, StoragePlace.Party)]);
+        result = result with
+        {
+            Progress = result.Progress with
+            {
+                Forms = new Dictionary<int, SpeciesForms> { [Burmy] = new([0, 1, 2], new HashSet<int>()) }
+            }
+        };
+        viewModel.ShowProgress(result);
+
+        // Act
+        viewModel.Collection.SelectedRow = viewModel.Collection.Rows.Single(row => row.SpeciesId == Burmy);
+        var hidden = viewModel.CollectionForms.HasForms;
+        viewModel.Collection.SelectedRow = viewModel.Collection.Rows.Single(row => row.SpeciesId == 1);
+        var withoutForms = viewModel.CollectionForms.HasForms;
+        viewModel.Collection.SelectedRow = viewModel.Collection.Rows.Single(row => row.SpeciesId == Burmy);
+        viewModel.ShowUnseenSpecies = true;
+        viewModel.SelectedSpecies = viewModel.Species.Single(species => species.SpeciesId == Burmy);
+
+        // Assert
+        Assert.False(hidden);
+        Assert.False(withoutForms);
+        Assert.Equal(["Plant Cloak", "Sandy Cloak", "Trash Cloak"], viewModel.CollectionForms.Forms.Select(form => form.DisplayName));
+        Assert.All(viewModel.FormsTab.Forms, form => Assert.False(form.ShowsOwned));
+    }
+
     /// <summary>Verifies that ordinals pick the format of their last digits, with 11 to 13 as exceptions.</summary>
     [Theory]
     [InlineData(1, nameof(UiText.OrdinalOneFormat))]
@@ -286,6 +363,20 @@ public sealed class CollectionScreenViewTests
         var names = Substitute.For<ISpeciesNameProvider>();
         names.GetName(Arg.Any<int>()).Returns(call => $"Species {call.Arg<int>()}");
         return new MainWindowViewModel(names);
+    }
+
+    private static MainWindowViewModel CreateViewModelWithForms()
+    {
+        var names = Substitute.For<ISpeciesNameProvider>();
+        names.GetName(Arg.Any<int>()).Returns(call => call.Arg<int>() == Burmy ? "Burmy" : $"Species {call.Arg<int>()}");
+        var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
+        string[] cloaks = ["Plant Cloak", "Sandy Cloak", "Trash Cloak"];
+        for (var form = 0; form < cloaks.Length; form++)
+        {
+            gameDataProvider.GetFormName(Burmy, form, GameFamily.DiamondPearl, Arg.Any<string>()).Returns(cloaks[form]);
+        }
+
+        return new MainWindowViewModel(names, gameDataProvider: gameDataProvider);
     }
 
     private static PokedexProgress CreateProgress(int[] caught, StoredPokemon[] stored, int[]? seen = null)

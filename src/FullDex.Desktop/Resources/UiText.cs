@@ -941,6 +941,9 @@ public static class UiText
     /// <summary>Gets the Collection panel's count when the player owns none of the species.</summary>
     public static string CollectionYouHaveNone => Get(nameof(CollectionYouHaveNone));
 
+    /// <summary>Gets the heading of the Collection panel's list of forms, with how many of each the player has.</summary>
+    public static string CollectionFormsHeading => Get(nameof(CollectionFormsHeading));
+
     /// <summary>Gets the heading of the Collection panel's list of places.</summary>
     public static string CollectionWhereItIs => Get(nameof(CollectionWhereItIs));
 

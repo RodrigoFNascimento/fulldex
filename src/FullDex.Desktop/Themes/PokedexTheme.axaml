@@ -1722,4 +1722,18 @@
 	<Style Selector="ListBoxItem:selected Grid.collectionColumns.notOwned > :is(Control).dim">
 		<Setter Property="Opacity" Value="1" />
 	</Style>
+	<!-- The Collection panel's forms: a form the player doesn't own is dimmed, except its marker and name. -->
+	<Style Selector="StackPanel.collectionForm TextBlock.formName">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontSize" Value="12.5" />
+	</Style>
+	<Style Selector="TextBlock.collectionFormOwned">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="TextAlignment" Value="Center" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+	<Style Selector="StackPanel.collectionForm.notOwned > :is(Control).dim">
+		<Setter Property="Opacity" Value="0.5" />
+	</Style>
 </Styles>
