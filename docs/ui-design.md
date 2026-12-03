@@ -651,7 +651,9 @@ The card's number line is the tightest part of a short window: the number and th
 
 ### Keyboard
 
-The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the control, and follows the slant of slanted controls. The rows, tiles, evolution stages, goals, places, and menu items can all take focus. The grid view's arrow keys are recorded in [Keyboard navigation](#keyboard-navigation). The navigation's shortcuts, Ctrl+1 for the Pokédex and Ctrl+2 for the Planner, are recorded there too.
+The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the control, and follows the slant of slanted controls. The rows, tiles, evolution stages, goals, places, and menu items can all take focus. The grid view's arrow keys are recorded in [Keyboard navigation](#keyboard-navigation). The navigation's shortcuts, Ctrl+1 for the Pokédex, Ctrl+2 for the Planner, and Ctrl+3 for the Collection, are recorded there too.
+
+The ring shows only when focus moves with the keyboard. Code that moves focus for the user, such as opening a species in the Pokédex screen, passes `NavigationMethod.Tab` after a key and `NavigationMethod.Pointer` after a click or tap, so a click never leaves a ring behind.
 
 ### Rendering in Avalonia
 
@@ -666,6 +668,7 @@ The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the con
 - A drag that moves from one control to another raises DragLeave on the first and DragEnter, not DragOver, on the next. An overlay shown while a file is dragged, like `DropOverlay`, must be shown on DragEnter as well as DragOver, or it flickers, and must set `IsHitTestVisible="False"`, so the drag keeps reaching the window below it.
 - A `RowDefinition` or `ColumnDefinition` isn't a styled element, so a style can't change its size. To change a row's size by class, set it from the window, as `MainWindow` does for the detail panel's sprite row in a short window. To swap panels between columns, give the grid every column both layouts need and move the panels with `Grid.Column` styles, as the Pokédex screen's `Auto,5*,7*` grid does.
 - A `ListBox` disables horizontal scrolling by default, so a horizontal row of items that doesn't fit is cut off. Set `ScrollViewer.HorizontalScrollBarVisibility` to `Auto` where the items can outgrow the panel, as the detail tabs do, and check such rows in Spanish at the narrowest width.
+- The adorner layer clips a focus ring to the bounds of the control it adorns, so a ring drawn outside the control with a negative margin shows only the parts inside it, such as the slanted end of a species row's ring. Set `AdornerLayer.IsClipEnabled="False"` on the root of such a `FocusAdornerTemplate`, as the species rows and grid tiles do.
 
 ## Where things live
 
