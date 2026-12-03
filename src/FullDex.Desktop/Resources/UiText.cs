@@ -965,6 +965,15 @@ public static class UiText
     /// <summary>Gets the Collection panel's note for a caught species the save doesn't hold, with a name placeholder.</summary>
     public static string CollectionCaughtNotHeldFormat => Get(nameof(CollectionCaughtNotHeldFormat));
 
+    /// <summary>Gets the Collection panel's note in All my games for a caught species no save holds, with a name placeholder.</summary>
+    public static string CollectionCaughtNotHeldInMyGamesFormat => Get(nameof(CollectionCaughtNotHeldInMyGamesFormat));
+
+    /// <summary>Gets the format that starts a place in the Collection panel with its save's name, for example "LeafGreen · Box 3".</summary>
+    public static string CollectionSavePlaceFormat => Get(nameof(CollectionSavePlaceFormat));
+
+    /// <summary>Gets the format that starts a place in the Collection list's where column with its save's name, for example "LeafGreen: Box 3".</summary>
+    public static string CollectionSavePlaceShortFormat => Get(nameof(CollectionSavePlaceShortFormat));
+
     /// <summary>Gets the Collection panel's note for a species seen but not caught, with a name placeholder.</summary>
     public static string CollectionNotCaughtFormat => Get(nameof(CollectionNotCaughtFormat));
 

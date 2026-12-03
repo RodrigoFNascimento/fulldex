@@ -119,7 +119,7 @@ public sealed class MyGamesViewTests
         Assert.Equal(UiText.AllMyGames, viewModel.SaveTitle);
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.SaveCountFormat, 2), viewModel.SaveDetail);
         Assert.False(viewModel.HasSavePath);
-        Assert.False(viewModel.HasNavigation);
+        Assert.True(viewModel.HasNavigation);
         Assert.False(viewModel.HasRegionalPokedex);
         Assert.False(viewModel.CanAddToMyGames);
         Assert.False(viewModel.CanRemoveFromMyGames);
@@ -234,6 +234,86 @@ public sealed class MyGamesViewTests
         Assert.Equal(1, viewModel.CaughtCount);
         Assert.True(viewModel.CanRemoveFromMyGames);
         Assert.Equal([Rooted("red.sav")], viewModel.OtherMyGames.Select(save => save.Path));
+    }
+
+    /// <summary>Verifies that the combined Collection screen lists the Pokémon of every save, each place after its save's name.</summary>
+    [Fact]
+    public void All_my_games_collection_names_the_save_before_each_place()
+    {
+        // Arrange
+        var viewModel = CreateViewModel(PreferencesWith(Rooted("red.sav"), Rooted("white.sav")));
+        var red = CreateResult(GameFamily.FireRedLeafGreen, caught: [4], total: 386, Red) with { Game = SaveGame.LeafGreen };
+        var white = CreateResult(GameFamily.BlackWhite, caught: [4], total: 649, Rosa) with { Game = SaveGame.White };
+
+        // Act
+        viewModel.ShowAllMyGames(
+        [
+            (Rooted("red.sav"), red with { Progress = red.Progress with { StoredPokemon = [new(4, 0, StoragePlace.Box, 2, 7)] } }),
+            (Rooted("white.sav"), white with { Progress = white.Progress with { StoredPokemon = [new(4, 0, StoragePlace.Party)] } })
+        ]);
+        viewModel.ShowsCollection = true;
+        var row = viewModel.Collection.Rows.Single(row => row.SpeciesId == 4);
+
+        // Assert
+        Assert.True(viewModel.ShowsCollection);
+        Assert.Equal(2, row.OwnedCount);
+        var culture = CultureInfo.CurrentCulture;
+        var leafGreen = UiText.Get("GameLeafGreen");
+        var whiteName = UiText.Get("GameWhite");
+        Assert.Equal(
+            string.Join(
+                " · ",
+                string.Format(culture, UiText.CollectionSavePlaceShortFormat, leafGreen, string.Format(culture, UiText.BoxDefaultNameFormat, 3)),
+                string.Format(culture, UiText.CollectionSavePlaceShortFormat, whiteName, UiText.CollectionPlaceParty)),
+            row.PlacesText);
+        Assert.Equal(
+            [
+                string.Format(culture, UiText.CollectionSavePlaceFormat, leafGreen, string.Format(culture, UiText.BoxDefaultNameFormat, 3)),
+                string.Format(culture, UiText.CollectionSavePlaceFormat, whiteName, UiText.WhereParty)
+            ],
+            row.Places.Select(place => place.Title));
+    }
+
+    /// <summary>Verifies that the combined Collection screen says none of the player's games holds a caught species.</summary>
+    [Fact]
+    public void All_my_games_collection_says_no_game_holds_a_caught_species()
+    {
+        // Arrange
+        var viewModel = CreateViewModel(PreferencesWith(Rooted("red.sav"), Rooted("white.sav")));
+
+        // Act
+        viewModel.ShowAllMyGames(
+        [
+            (Rooted("red.sav"), CreateResult(GameFamily.FireRedLeafGreen, caught: [1], total: 386, Red)),
+            (Rooted("white.sav"), CreateResult(GameFamily.BlackWhite, caught: [495], total: 649, Rosa))
+        ]);
+        var row = viewModel.Collection.Rows.Single(row => row.SpeciesId == 1);
+
+        // Assert
+        Assert.Equal(
+            string.Format(CultureInfo.CurrentCulture, UiText.CollectionCaughtNotHeldInMyGamesFormat, "Species 1"),
+            row.NotOwnedNote);
+    }
+
+    /// <summary>Verifies that the Collection screen stays shown when All my games opens.</summary>
+    [Fact]
+    public void All_my_games_keeps_the_collection_screen()
+    {
+        // Arrange
+        var viewModel = CreateViewModel(PreferencesWith(Rooted("red.sav"), Rooted("white.sav")));
+        viewModel.ShowProgress(CreateResult(GameFamily.FireRedLeafGreen, caught: [1], total: 386, Red));
+        viewModel.ShowsCollection = true;
+
+        // Act
+        viewModel.ShowAllMyGames(
+        [
+            (Rooted("red.sav"), CreateResult(GameFamily.FireRedLeafGreen, caught: [1], total: 386, Red)),
+            (Rooted("white.sav"), CreateResult(GameFamily.BlackWhite, caught: [495], total: 649, Rosa))
+        ]);
+
+        // Assert
+        Assert.True(viewModel.ShowsCollection);
+        Assert.Equal(649, viewModel.Collection.Rows.Count);
     }
 
     private static MainWindowViewModel CreateViewModel(

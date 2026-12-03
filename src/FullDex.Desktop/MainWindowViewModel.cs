@@ -444,11 +444,10 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool HasPlanner => Goals.Count > 0;
 
     /// <summary>
-    /// Gets a value indicating whether the top bar shows the navigation between the screens, which needs an open save.
-    /// Every save has the Collection screen, because every game has a party and boxes. All my games shows only the
-    /// Pokédex screen.
+    /// Gets a value indicating whether the top bar shows the navigation between the screens, which needs an open save
+    /// or All my games. Every save has the Collection screen, because every game has a party and boxes.
     /// </summary>
-    public bool HasNavigation => HasProgress && !ShowsAllMyGames;
+    public bool HasNavigation => HasProgress;
 
     /// <summary>
     /// Gets or sets a value indicating whether the Planner screen is shown. Setting it to <see langword="true"/> does
@@ -1655,7 +1654,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         GameChoices = [];
         selectedGameChoice = null;
         OnPropertyChanged(nameof(SelectedGameChoice));
-        ShowScreen(AppScreen.Pokedex);
+        // The Collection screen stays shown; the Planner screen, which All my games doesn't have, gives way to the Pokédex.
         ShowCombinedProgress();
         return true;
     }
@@ -1716,7 +1715,6 @@ internal sealed class MainWindowViewModel : ObservableObject
         shownGames = games;
         dataSave = games is null ? null : FindDataSave(games);
         OnPropertyChanged(nameof(ShowsAllMyGames));
-        OnPropertyChanged(nameof(HasNavigation));
         UpdateOtherRecentSaves();
     }
 
@@ -2263,22 +2261,36 @@ internal sealed class MainWindowViewModel : ObservableObject
         UpdateCollection();
     }
 
-    // The combined Collection screen comes in a later step, so All my games leaves the Collection screen as it was.
     private void UpdateCollection()
     {
-        if (ShowsAllMyGames || loadedSave is not { } save)
+        if (shownGames is { } games)
+        {
+            var culture = CultureInfo.CurrentCulture;
+            Collection.ShowCombined(
+                viewSpecies,
+                [.. games.Saves.Select(collected => new CollectionSave(
+                    GameDisplayNames.Describe(collected.Save.Result.Kind, collected.Save.Family, collected.Save.Game, culture),
+                    collected.Save.Result.Progress,
+                    collected.Save.Family,
+                    GetFormNameIn(collected.Save.Family)))]);
+            return;
+        }
+
+        if (loadedSave is not { } save)
         {
             return;
         }
 
+        Collection.Show(viewSpecies, save.Result.Progress, save.Family, GetFormNameIn(save.Family));
+    }
+
+    // Names a species' form in a game, in the interface's language.
+    private Func<int, int, string?> GetFormNameIn(GameFamily? game)
+    {
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        Collection.Show(
-            viewSpecies,
-            save.Result.Progress,
-            save.Family,
-            (speciesId, form) => save.Family is { } game && gameDataProvider is { } provider
-                ? provider.GetFormName(speciesId, form, game, language)
-                : null);
+        return (speciesId, form) => game is { } family && gameDataProvider is { } provider
+            ? provider.GetFormName(speciesId, form, family, language)
+            : null;
     }
 
     // The panel lists the forms of a species whose name is shown, as the Forms tab does, so forms never reveal more

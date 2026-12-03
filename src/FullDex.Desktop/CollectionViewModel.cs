@@ -131,13 +131,41 @@ internal sealed class CollectionViewModel : ObservableObject
         GameFamily? game,
         Func<int, int, string?> getFormName)
     {
-        ArgumentNullException.ThrowIfNull(viewSpecies);
         ArgumentNullException.ThrowIfNull(progress);
-        ArgumentNullException.ThrowIfNull(getFormName);
 
-        var places = new StoredPokemonPlaces(progress.BoxNames, game);
-        var bySpecies = progress.StoredPokemon.ToLookup(pokemon => pokemon.SpeciesId);
-        allRows = [.. viewSpecies.Select(row => CreateRow(row, bySpecies[row.SpeciesId].ToArray(), progress, places, getFormName))];
+        Show(viewSpecies, [new CollectionSave(null, progress, game, getFormName)], progress.Forms);
+    }
+
+    /// <summary>
+    /// Shows the Pokémon the player owns across their games, All my games, for the species of a Pokédex view, keeping
+    /// the search, the chosen button, and the selected species. Each place starts with its save's name, for example
+    /// "LeafGreen · Box 3", and no forms are counted, because each game records its own.
+    /// </summary>
+    /// <param name="viewSpecies">The species of the combined Pokédex view, in its order.</param>
+    /// <param name="saves">The saves, each with its name, in the order they were added.</param>
+    public void ShowCombined(IReadOnlyList<SpeciesStateViewModel> viewSpecies, IReadOnlyList<CollectionSave> saves)
+    {
+        ArgumentNullException.ThrowIfNull(saves);
+
+        Show(viewSpecies, saves, new Dictionary<int, SpeciesForms>());
+    }
+
+    private void Show(
+        IReadOnlyList<SpeciesStateViewModel> viewSpecies,
+        IReadOnlyList<CollectionSave> saves,
+        IReadOnlyDictionary<int, SpeciesForms> recordedForms)
+    {
+        ArgumentNullException.ThrowIfNull(viewSpecies);
+
+        var isCombined = saves.Any(save => save.Name is not null);
+        var stored = saves
+            .SelectMany(save =>
+            {
+                var places = new StoredPokemonPlaces(save.Progress.BoxNames, save.Game, save.Name);
+                return save.Progress.StoredPokemon.Select(pokemon => new SavedPokemon(pokemon, places, save.GetFormName));
+            })
+            .ToLookup(saved => saved.Pokemon.SpeciesId);
+        allRows = [.. viewSpecies.Select(row => CreateRow(row, stored[row.SpeciesId].ToArray(), recordedForms.GetValueOrDefault(row.SpeciesId), isCombined))];
         var ownedSpecies = allRows.Count(row => row.IsOwned);
         Summary = string.Format(
             CultureInfo.CurrentCulture,
@@ -178,18 +206,18 @@ internal sealed class CollectionViewModel : ObservableObject
 
     private static CollectionRowViewModel CreateRow(
         SpeciesStateViewModel species,
-        StoredPokemon[] stored,
-        PokedexProgress progress,
-        StoredPokemonPlaces places,
-        Func<int, int, string?> getFormName)
+        SavedPokemon[] stored,
+        SpeciesForms? recorded,
+        bool isCombined)
     {
-        var recorded = progress.Forms.GetValueOrDefault(species.SpeciesId);
         var described = stored
-            .Select(pokemon => places.Describe(pokemon, GetFormName(pokemon, recorded is not null, species.Name, getFormName)))
+            .Select(saved => saved.Places.Describe(
+                saved.Pokemon,
+                GetFormName(saved.Pokemon, recorded is not null, species.Name, saved.GetFormName)))
             .ToArray();
-        var placeNames = stored.Select(places.GetShortName).Distinct().ToArray();
-        var formsOwned = recorded is null ? 0 : recorded.Forms.Count(form => stored.Any(pokemon => pokemon.Form == form));
-        return new CollectionRowViewModel(species, described, placeNames, formsOwned, recorded?.Forms.Count ?? 0);
+        var placeNames = stored.Select(saved => saved.Places.GetShortName(saved.Pokemon)).Distinct().ToArray();
+        var formsOwned = recorded is null ? 0 : recorded.Forms.Count(form => stored.Any(saved => saved.Pokemon.Form == form));
+        return new CollectionRowViewModel(species, described, placeNames, formsOwned, recorded?.Forms.Count ?? 0, isCombined);
     }
 
     // The regular form is named only for a species whose forms the game records, such as Burmy's Plant Cloak, so most
@@ -204,6 +232,9 @@ internal sealed class CollectionViewModel : ObservableObject
         var name = getFormName(pokemon.SpeciesId, pokemon.Form);
         return string.IsNullOrWhiteSpace(name) || name == speciesName ? null : name;
     }
+
+    // A Pokémon with the words for its save's places and forms.
+    private sealed record SavedPokemon(StoredPokemon Pokemon, StoredPokemonPlaces Places, Func<int, int, string?> GetFormName);
 
     private void ApplyFilter()
     {
@@ -225,6 +256,28 @@ internal sealed class CollectionViewModel : ObservableObject
             OnPropertyChanged(nameof(HasSelection));
         }
     }
+}
+
+/// <summary>
+/// One save whose Pokémon the Collection screen lists.
+/// </summary>
+/// <param name="Name">
+/// The save's name, which starts each of its places in All my games, for example "LeafGreen", or <see langword="null"/>
+/// when the screen shows one save.
+/// </param>
+/// <param name="Progress">The save's progress, with the Pokémon the player owns and the box names.</param>
+/// <param name="Game">The save's game, or <see langword="null"/> when it isn't known.</param>
+/// <param name="GetFormName">Gets the name of a species' form in the save's game, or <see langword="null"/> when it has none.</param>
+internal sealed record CollectionSave(
+    string? Name,
+    PokedexProgress Progress,
+    GameFamily? Game,
+    Func<int, int, string?> GetFormName)
+{
+    /// <summary>
+    /// Gets the function that names a species' form in the save's game.
+    /// </summary>
+    public Func<int, int, string?> GetFormName { get; } = GetFormName ?? throw new ArgumentNullException(nameof(GetFormName));
 }
 
 /// <summary>

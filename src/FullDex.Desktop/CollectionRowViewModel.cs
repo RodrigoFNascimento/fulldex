@@ -20,12 +20,14 @@ internal sealed class CollectionRowViewModel : ObservableObject
     /// <param name="placeNames">The short name of each place that holds the species, once each, in the game's order.</param>
     /// <param name="formsOwned">The number of the species' recorded forms the player owns.</param>
     /// <param name="formsRecorded">The number of forms the save's game records for the species, or 0 when it records none.</param>
+    /// <param name="isCombined">Whether the row combines the player's games, All my games, rather than one save.</param>
     public CollectionRowViewModel(
         SpeciesStateViewModel species,
         IReadOnlyList<CollectionPlace> places,
         IReadOnlyList<string> placeNames,
         int formsOwned,
-        int formsRecorded)
+        int formsRecorded,
+        bool isCombined = false)
     {
         ArgumentNullException.ThrowIfNull(species);
         ArgumentNullException.ThrowIfNull(places);
@@ -35,6 +37,7 @@ internal sealed class CollectionRowViewModel : ObservableObject
         Places = places;
         FormsOwned = formsOwned;
         FormsRecorded = formsRecorded;
+        IsCombined = isCombined;
         PlacesText = placeNames.Count > ShownPlaces
             ? string.Join(" · ", placeNames.Take(ShownPlaces))
                 + " "
@@ -83,6 +86,11 @@ internal sealed class CollectionRowViewModel : ObservableObject
     public int FormsRecorded { get; }
 
     /// <summary>
+    /// Gets a value indicating whether the row combines the player's games, All my games, rather than one save.
+    /// </summary>
+    public bool IsCombined { get; }
+
+    /// <summary>
     /// Gets the have column: the number owned, or an empty string when the player owns none.
     /// </summary>
     public string CountText => IsOwned ? OwnedCount.ToString(CultureInfo.CurrentCulture) : string.Empty;
@@ -118,7 +126,10 @@ internal sealed class CollectionRowViewModel : ObservableObject
     /// </summary>
     public string NotOwnedNote => Species switch
     {
-        { IsCaught: true } => string.Format(CultureInfo.CurrentCulture, UiText.CollectionCaughtNotHeldFormat, Species.DisplayName),
+        { IsCaught: true } => string.Format(
+            CultureInfo.CurrentCulture,
+            IsCombined ? UiText.CollectionCaughtNotHeldInMyGamesFormat : UiText.CollectionCaughtNotHeldFormat,
+            Species.DisplayName),
         { IsNotSeen: true } => UiText.CollectionNotSeen,
         _ => string.Format(CultureInfo.CurrentCulture, UiText.CollectionNotCaughtFormat, Species.DisplayName)
     };

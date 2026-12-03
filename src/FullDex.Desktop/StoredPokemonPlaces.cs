@@ -9,14 +9,18 @@ namespace FullDex.Desktop;
 /// </summary>
 /// <param name="boxNames">The box names as the player set them, with an empty name for a box that keeps its default name.</param>
 /// <param name="game">The save's game, which decides how box slots are counted and which Day Care is which.</param>
-internal sealed class StoredPokemonPlaces(IReadOnlyList<string> boxNames, GameFamily? game)
+/// <param name="saveName">
+/// The save's name, which starts each place in All my games, for example "LeafGreen", or <see langword="null"/> when
+/// one save is shown.
+/// </param>
+internal sealed class StoredPokemonPlaces(IReadOnlyList<string> boxNames, GameFamily? game, string? saveName = null)
 {
     // Red, Blue, Yellow, Gold, Silver, and Crystal keep each box as a list of 20, and later games as a grid of 6 by 5.
     private const int BoxColumns = 6;
 
     /// <summary>
     /// Gets the short name of the place that holds a Pokémon, for the Collection list's where column, for example
-    /// "Party" or "Box 3".
+    /// "Party" or "Box 3", or "LeafGreen: Box 3" in All my games.
     /// </summary>
     /// <param name="pokemon">The stored Pokémon.</param>
     /// <returns>The place's short name.</returns>
@@ -24,7 +28,7 @@ internal sealed class StoredPokemonPlaces(IReadOnlyList<string> boxNames, GameFa
     {
         ArgumentNullException.ThrowIfNull(pokemon);
 
-        return pokemon.Place switch
+        var place = pokemon.Place switch
         {
             StoragePlace.Party => UiText.CollectionPlaceParty,
             StoragePlace.Box => GetBoxName(pokemon.Group),
@@ -33,6 +37,8 @@ internal sealed class StoredPokemonPlaces(IReadOnlyList<string> boxNames, GameFa
             StoragePlace.PokePelago => UiText.CollectionPlacePokePelago,
             _ => UiText.CollectionPlaceFused
         };
+        // The column joins places with " · ", so a colon ties each place to its save.
+        return saveName is null ? place : string.Format(CultureInfo.CurrentCulture, UiText.CollectionSavePlaceShortFormat, saveName, place);
     }
 
     /// <summary>
@@ -40,7 +46,10 @@ internal sealed class StoredPokemonPlaces(IReadOnlyList<string> boxNames, GameFa
     /// </summary>
     /// <param name="pokemon">The stored Pokémon.</param>
     /// <param name="formName">The name of its form, or <see langword="null"/> when the form isn't worth naming.</param>
-    /// <returns>The place, for example "Box 7", and the details, for example "row 2, column 6 · Sandy Cloak · Shiny".</returns>
+    /// <returns>
+    /// The place, for example "Box 7", or "LeafGreen · Box 7" in All my games, and the details, for example
+    /// "row 2, column 6 · Sandy Cloak · Shiny".
+    /// </returns>
     public CollectionPlace Describe(StoredPokemon pokemon, string? formName)
     {
         ArgumentNullException.ThrowIfNull(pokemon);
@@ -61,7 +70,10 @@ internal sealed class StoredPokemonPlaces(IReadOnlyList<string> boxNames, GameFa
             details.Add(UiText.CollectionShiny);
         }
 
-        return new CollectionPlace(GetTitle(pokemon), string.Join(" · ", details));
+        var title = saveName is null
+            ? GetTitle(pokemon)
+            : string.Format(CultureInfo.CurrentCulture, UiText.CollectionSavePlaceFormat, saveName, GetTitle(pokemon));
+        return new CollectionPlace(title, string.Join(" · ", details));
     }
 
     private string GetTitle(StoredPokemon pokemon) => pokemon.Place switch

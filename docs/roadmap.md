@@ -212,5 +212,5 @@ These items extend what FullDex reads from a save. Build them after the [interfa
 - Load several saves at once, show one combined National Pokédex, and show which of the player's games has each missing species, as decided in [UI design](ui-design.md#all-my-games).
   - [x] Add the application-level model of a collection of saves, `SaveCollection`, which combines the saves' progress and finds the saves that caught, own, or can get a species, and remember the added saves in `preferences.json`.
   - [x] Add and remove the open save from the save button's menu, and show the combined Pokédex screen with **All my games**. `MainWindowViewModel` is built around one save, so let it show a `SaveCollection`'s combined progress without a single `LoadedSave`.
-  - [ ] Show the combined Collection screen, with the save's name before each place.
+  - [x] Show the combined Collection screen, with the save's name before each place.
   - [ ] Show which of the player's games can get each missing species, and add the Planner's In my other games goal. Build the species index of each added save in the background.
