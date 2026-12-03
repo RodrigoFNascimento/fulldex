@@ -50,6 +50,12 @@ Gold, Silver, and Crystal share one save format, but Crystal moves the party and
 
 The boxes of all six games are lists with no gaps, not grids: a Pokémon put in a later slot of an empty box becomes its first, and the Pokémon after one that leaves move up. A slot is therefore a position in the list, such as "12th", not a row and column. PKHeX.Core unpacks every box, including the ones these games keep in separate banks, so the adapter reads all of them, not only the current box. Red, Blue, and Yellow have 12 boxes of 20; Gold, Silver, and Crystal have 14 boxes of 20.
 
+### Items
+
+- A Red, Blue, or Yellow Pokémon stores its catch rate in the byte where later games store the held item, and PKHeX.Core reads that byte as `HeldItem`. The adapter reads these Pokémon as holding nothing.
+- Gold, Silver, and Crystal number their items differently from Generation III, but FullDex reads their evolutions from PKHeX.Core's Generation III table. Convert the table's items before comparing them with the bag or held items: the Metal Coat is 199 in the table and 143 in the save, and the Thunder Stone is 96 and 23.
+- `ItemConverter.GetItemForFormat` gives wrong items from Generation III to II, such as 0 for the Metal Coat and 14 for the Thunder Stone. Convert through the Generation IV numbering instead, with `ItemConverter.GetItemFuture3` and then `ItemConverter.GetItemOld2`.
+
 ## Rejection rules
 
 Return an unsupported-format outcome when:
