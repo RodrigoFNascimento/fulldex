@@ -87,29 +87,6 @@ Leave out lessons the code, tests, or git history already record, and lessons th
 
 ## Skills
 
-Detailed guidance lives in [.claude/skills](.claude/skills/README.md), one folder per skill with a `SKILL.md` entry file and optional `references/`. Both Claude Code and GitHub Copilot discover skills in this folder automatically. If your tool does not, open the matching `SKILL.md` yourself when a task falls within its scope:
+Detailed guidance lives in [.claude/skills](.claude/skills/README.md), one folder per skill with a `SKILL.md` entry file and optional `references/`. Both Claude Code and GitHub Copilot discover skills in this folder automatically. If your tool does not, open the matching `SKILL.md` yourself when a task falls within its scope.
 
-- **clean-architecture**: dependency direction, application layers, ports and adapters, and isolating business rules from frameworks.
-- **clean-code**: readable code, naming, small functions, error handling, and unit-test quality.
-- **conventional-commit**: standardized commit messages, commit types, scopes, descriptions, and validation.
-- **design-everyday-things**: affordances, signifiers, constraints, feedback, discoverability, and mental models.
-- **domain-driven-design**: bounded contexts, aggregates, domain events, ubiquitous language, and domain boundaries.
-- **lean-ux**: hypotheses, assumption mapping, collaborative design, experiments, and outcome-focused iteration.
-- **microinteractions**: triggers, rules, feedback, loading states, toggles, validation, and state transitions.
-- **pragmatic-programmer**: DRY, orthogonality, tracer bullets, design by contract, and reversible decisions.
-- **refactoring-patterns**: behavior-preserving refactoring, extracting methods, simplifying conditionals, and reducing technical debt.
-- **refactoring-ui**: visual hierarchy, spacing, color, depth, design tokens, and web component styling.
-- **region-maps**: FullDex's schematic region maps: drawing rules, the screenshot workflow, the region map tools, location numbers, and the shared map tests.
-- **release-it**: timeouts, retries, circuit breakers, bulkheads, health checks, and deployment resilience.
-- **software-design-philosophy**: deep modules, information hiding, complexity management, and abstraction design.
-- **system-design**: scalable distributed systems, load balancing, caching, queues, database scaling, and capacity planning.
-- **technical-documentation**: README files, guides, API references, structure, procedures, voice, and accessibility.
-- **top-design**: immersive web experiences, typography, purposeful motion, parallax, and performance-aware animation.
-- **ux-heuristics**: usability audits, Nielsen heuristics, cognitive walkthroughs, form usability, and accessibility.
-- **web-typography**: font selection, pairing, responsive type scales, line height, and font loading.
-
-When adding a skill, create `.claude/skills/<name>/SKILL.md` with `name` and `description` frontmatter, then add it to the [skills index](.claude/skills/README.md) and the list above.
-
-## Scoped instructions
-
-Area-specific instructions (for example, rules for one project or file type) go in [.github/instructions](.github/instructions/README.md) as `<topic>.instructions.md` files with an `applyTo` glob in the frontmatter. Copilot applies them automatically to matching files. Other agents should read any instruction file whose `applyTo` glob matches the files they are editing.
+When adding a skill, create `.claude/skills/<name>/SKILL.md` with `name` and `description` frontmatter, then add it to the [skills index](.claude/skills/README.md). Add a skill only for a workflow specific to FullDex; general advice that the code, tests, and docs already enforce costs tokens in every session.
