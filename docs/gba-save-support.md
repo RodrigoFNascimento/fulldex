@@ -58,6 +58,12 @@ Return a malformed-data outcome when a future parser has identified a supported 
 
 File extensions, filenames, language, region, and release labels are not detection rules. A file with a valid-looking extension but an unsupported or invalid payload remains unsupported or malformed according to the rules above.
 
+## Save files
+
+FullDex opens a save file that you back up from your own game. It doesn't read cartridges directly. A Generation III save is exactly `0x20000` bytes (128 KiB).
+
+FullDex opens the file read-only and never writes to it. Copy the file after the game has finished saving, so that the save is complete.
+
 ## Implementation status
 
 The infrastructure adapter implements detection and progress extraction for the three supported families. It returns the Gen 3 species range exposed by PKHeX.Core and reads each species' seen and caught state through the validated save adapter. Real save files are not committed; any legally distributable fixture requires provenance and redistribution-rights documentation under the [legal and data policy](legal-and-data.md).

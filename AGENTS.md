@@ -11,7 +11,7 @@ Put shared guidance here, not in a tool-specific file. Use the tool-specific fil
 
 ## Project context
 
-FullDex is a .NET 10 Avalonia desktop application that reads user-supplied Game Boy Advance and Nintendo DS save files and displays Pokédex progress. The current repository establishes the architecture; format support is added only when its assumptions and fixtures are tested.
+FullDex is a .NET 10 Avalonia desktop application that reads user-supplied Game Boy, Game Boy Color, Game Boy Advance, Nintendo DS, and Nintendo 3DS save files and displays Pokédex progress. It only reads saves: it never writes to a save file or changes the Pokémon in it. Format support is added only when its assumptions and fixtures are tested.
 
 ## Project map
 

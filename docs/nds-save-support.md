@@ -68,6 +68,12 @@ Return a malformed-data outcome when a future parser has identified a supported 
 
 File extensions, filenames, language, region, and release labels are not detection rules. A file with a valid-looking extension but an unsupported or invalid payload remains unsupported or malformed according to the rules above.
 
+## Save files
+
+FullDex opens a save file that you back up from your own game. It doesn't read cartridges directly. A Nintendo DS save is exactly `0x80000` bytes (512 KiB).
+
+FullDex opens the file read-only and never writes to it. Copy the file after the game has finished saving, so that the save is complete.
+
 ## Forms
 
 Generation IV saves keep the forms seen as a list in the order the player saw them, with `0xFF` in the unused slots. Use the length of the list that PKHeX.Core's `Zukan4.GetForms` returns as the number of forms, not the personal table's form count: the Generation IV personal tables list Unown as a single form, although the save has 28 slots for it. HeartGold and SoulSilver list Pichu as male, female, or Spiky-eared, so its male and female entries are both its regular form.

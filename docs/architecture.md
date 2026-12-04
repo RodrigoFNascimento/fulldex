@@ -21,11 +21,13 @@ Dependencies point inward. If a lower layer needs an abstraction, define the abs
 
 ## Save parsing flow
 
-1. The desktop layer asks the user to select a `.sav` file.
+1. The desktop layer asks the user to select a save file, or opens a recent save or one found in a common save folder.
 2. An application use case passes a read-only stream to `ISaveFileParser`.
 3. Infrastructure detects a supported save format and uses PKHeX.Core to read blocks and bitfields.
 4. Infrastructure maps the result to domain types such as `PokedexProgress`.
 5. The view model exposes the mapped data to Avalonia bindings.
+
+FullDex only reads saves. No layer writes to a save file or changes the Pokémon in it.
 
 The parser must validate file length, format, checksums, and version-specific assumptions before reporting progress. A malformed or unsupported file should produce a user-facing error, not partial or guessed data.
 

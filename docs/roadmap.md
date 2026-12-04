@@ -95,7 +95,7 @@ Support for the mainline Nintendo 3DS games: X and Y, Omega Ruby and Alpha Sapph
 - [x] Let the Pokédex view selector list more than one regional Pokédex, for example National, Central Kalos, Coastal Kalos, and Mountain Kalos.
 - [x] Add the Generation VI type chart, with the Fairy type and without Steel resisting Ghost and Dark.
 - [x] Strip accents from PokéSprite names, so that Flabébé loads `flabebe.png`.
-- [x] Define the supported Nintendo 3DS save families, sizes, and detection rules in a support contract, add a Nintendo 3DS platform, and document how users get a save from the console or an emulator. See [Nintendo 3DS save support](3ds-save-support.md).
+- [x] Define the supported Nintendo 3DS save families, sizes, and detection rules in a support contract, add a Nintendo 3DS platform, and document which save file users open. See [Nintendo 3DS save support](3ds-save-support.md).
 
 ### Save support and species data
 
@@ -121,7 +121,7 @@ Red and Blue, Yellow, Gold and Silver, and Crystal are four game families, becau
 
 ### Groundwork
 
-- [x] Define the supported Red, Blue, and Yellow save families, sizes, and detection rules in a support contract, add the Game Boy platform, and document how users get a save from a cartridge, an emulator, or the Nintendo 3DS Virtual Console. See [Game Boy save support](gb-save-support.md).
+- [x] Define the supported Red, Blue, and Yellow save families, sizes, and detection rules in a support contract, add the Game Boy platform, and document which save files users open. See [Game Boy save support](gb-save-support.md).
 - [x] Extend the support contract to Gold, Silver, and Crystal, and add the Game Boy Color platform. International Gold, Silver, and Crystal saves are `0x8000` bytes, like Red, Blue, and Yellow saves and Japanese Pokémon Stadium saves, so detection rejects Stadium saves. Japanese and Korean Gold, Silver, and Crystal saves are `0x10000` bytes, and each size is also accepted with an emulator's real-time clock footer.
 - [x] Build synthetic Red, Blue, and Yellow save fixtures. A blank save that PKHeX.Core creates isn't detected when it's read back, so the fixtures add the end markers of the party and current box lists before PKHeX.Core writes the checksum.
 - [x] Build synthetic Gold, Silver, and Crystal save fixtures. A save that PKHeX.Core creates from scratch has the Japanese length, so the fixtures build international saves on a `0x8000`-byte buffer.

@@ -1,10 +1,18 @@
 # FullDex
 
-FullDex is a cross-platform .NET desktop application for examining Pokédex progress in user-supplied Game Boy Advance and Nintendo DS Pokémon save files. It reports seen and caught state without distributing ROMs, game assets, proprietary binaries, or embedded copyrighted game text.
+FullDex is a .NET desktop application for Windows, Linux, and macOS that tracks Pokédex progress in user-supplied Pokémon save files, from the Game Boy games to the Nintendo 3DS games. It shows what each save has seen, caught, and still holds, and helps you plan what to catch next and where. It does this without distributing ROMs, game assets, proprietary binaries, or embedded copyrighted game text.
 
-## Project status
+## What FullDex doesn't do
 
-FullDex reads saves from the mainline Generation I to VII games and shows their Pokédex progress:
+FullDex only reads saves. It opens each file read-only and never writes to it, and it doesn't edit, create, or move Pokémon, items, or any other save data. Many Pokémon tools, such as save editors, already focus on changing saves; FullDex focuses on showing your progress in the games as you play them.
+
+## Supported platforms
+
+FullDex runs on Windows, Linux, and macOS. The desktop project builds for 64-bit x86 on each of them (`win-x64`, `linux-x64`, and `osx-x64`), and continuous integration builds and tests it on all three. There are no web, mobile, handheld, or console versions; see [other platforms](docs/platform-ports.md) for what a port would take.
+
+## Supported games
+
+FullDex reads saves from the mainline Generation I to VII games:
 
 | Platform | Games |
 | --- | --- |
@@ -14,26 +22,70 @@ FullDex reads saves from the mainline Generation I to VII games and shows their 
 | Nintendo DS | Diamond and Pearl, Platinum, HeartGold and SoulSilver, Black and White, Black 2 and White 2 |
 | Nintendo 3DS | X and Y, Omega Ruby and Alpha Sapphire, Sun and Moon, Ultra Sun and Ultra Moon |
 
-See [Game Boy save support](docs/gb-save-support.md), [GBA save support](docs/gba-save-support.md), [Nintendo DS save support](docs/nds-save-support.md), and [Nintendo 3DS save support](docs/3ds-save-support.md) for the detection and validation rules, and for how to get a save from a Game Boy cartridge, an emulator, or a Nintendo 3DS.
+Saves that you back up from your own games are supported, in any language that PKHeX.Core identifies, including Japanese and Korean Game Boy saves and Nintendo 3DS Virtual Console saves of the Game Boy games. Spin-offs, Pokémon Stadium, the GameCube games, Let's Go Pikachu and Let's Go Eevee, and later Nintendo Switch games aren't supported.
+
+See [Game Boy save support](docs/gb-save-support.md), [GBA save support](docs/gba-save-support.md), [Nintendo DS save support](docs/nds-save-support.md), and [Nintendo 3DS save support](docs/3ds-save-support.md) for the save formats and the detection and validation rules.
 
 ## Features
 
+### Opening saves
+
 - Open a save with the file picker or by dragging it onto the window. Unsupported and malformed files get a clear diagnostic.
-- See seen and caught totals, and browse the species list in a theme inspired by the Black 2 and White 2 Pokédex.
-- Switch between the national and regional Pokédex, search by name or number, filter by seen or caught state, and show or hide unseen species.
-- Filter the list by type and generation, sort it by number, type, or generation, and list the evolutions you can do now.
-- Track diploma and Shiny Charm progress and list the species each one still needs.
-- On first launch, open a save found in the save folders of RetroArch, Citra, Lime3DS, Azahar, OpenEmu, or EmuDeck.
+- On first launch, open a save found in common save folders, shown as cards on the welcome screen.
+- Reopen the last save on launch, and switch between your five most recent saves from the save button's menu.
+- Keep playing while FullDex is open: when the save file changes, the list updates on its own and marks newly caught species as "NEW".
+- See what changed since you last opened a save, for example "+6 caught".
+- For saves that don't record which game of a pair created them, such as FireRed or LeafGreen, choose the game so that version exclusives and locations match it.
+
+### Pokédex screen
+
+- See seen and caught totals and the completion of the current Pokédex, in a theme inspired by the Black 2 and White 2 Pokédex, with light and dark themes.
+- Switch between the national and regional Pokédexes, including the three Kalos Pokédexes and the Alola island Pokédexes.
+- Browse the species as a list or as a grid, search by name or number, and filter by seen or caught state.
+- Filter the list by type, generation, move, or ability, and sort it by number, type, or generation.
+- Export the missing species of the current Pokédex as CSV or plain text.
 - Read the Pokédex entry of caught species: category, types, height, weight, and description.
 - Look up per-game reference data in the detail tabs:
   - **Info**: abilities, gender ratio, catch rate, EV yield, experience, leveling rate, friendship, egg groups, and hatch steps.
   - **Stats**: base stats and type effectiveness, using the save's generation.
   - **Moves**: level-up, TM and HM, egg, and tutor moves, with type, category, and power from the save's game.
-  - **Evolution**: the evolution chain and methods that exist in the save's game.
-  - **Area**: where the species is found, with encounter methods, rates, and conditions, and a schematic region map.
-- Use the app entirely from the keyboard, in English or Spanish.
+  - **Evolution**: the evolution chain and methods that exist in the save's game, with the seen and caught marker on each stage.
+  - **Area**: where the species is found, with encounter methods, rates, and conditions, the rate that applies at the current time, and a schematic region map.
+  - **Forms**: the forms the save records, such as Unown letters and Vivillon patterns, and which ones you've seen.
 
-Sprites come from [PokéSprite](https://github.com/msikma/pokesprite), and Pokédex entries, regional numbering, ability names, move power, and encounter rates come from [PokéAPI](https://pokeapi.co/). Both are loaded at runtime, so these need network access the first time; PokéAPI responses are cached on your machine. Without network access, the app still shows progress and the data that PKHeX.Core bundles.
+Unseen species stay hidden as `?????`, and reference data for species you haven't caught stays hidden too, unless you turn on the spoiler options in the settings menu.
+
+### Planner screen
+
+The Planner lists the species each completion goal still needs:
+
+- **Catchable now**: missing species you can catch at the computer's current time of day or season, with the best place and rate, and a region map colored by how many are catchable in each place.
+- **Missing by place**: the missing species of each location, with a region map colored by how many are missing in each place.
+- **Ready to evolve**: missing species that a Pokémon you have can evolve into, with the method, and whether you have the item an item evolution needs.
+- **Ready to breed**: missing species that a Pokémon you have can hatch, and whether you need a Ditto.
+- **Obtainable in this save** and **From other games or events**: how to get each missing species, such as wild, evolution, breeding, gift, in-game trade, version exclusive, transfer from another game, or event only.
+- **Rewards**: progress toward each diploma and the Shiny Charm, with the species each one still needs.
+
+### Collection screen
+
+- See how many of each species your save holds now and where: the party, each box, the Day Care, the Battle Box, Poké Pelago, and Pokémon fused with Kyurem or Necrozma.
+- Find a Pokémon by its box name and slot, as the game shows them, for example "Box 7 · row 2, column 6".
+- Show only the species you own or don't own yet, to build a living Pokédex, and see which forms you own for a form living Pokédex.
+
+### All my games
+
+- Add your saves to **my games** and see one combined National Pokédex, Collection, and Planner across them.
+- See which of your games can catch, evolve, breed, or get each species you're missing, for example "Catch in Platinum · Evolve in HeartGold".
+
+### Everywhere
+
+- Use the app entirely from the keyboard, in English or Spanish.
+- Read everything without hovering: no information appears only in a tooltip.
+- Resize the window down to 760 × 520 pixels; the layout adapts to small windows.
+
+Sprites come from [PokéSprite](https://github.com/msikma/pokesprite), and Pokédex entries, regional numbering, ability names, move power, and encounter rates come from [PokéAPI](https://pokeapi.co/). Both are loaded at runtime, so these need network access the first time; PokéAPI responses are cached on your machine. Without network access, the app still shows progress, the Collection screen, and the data that PKHeX.Core bundles.
+
+FullDex keeps its settings, recent saves, and the progress history of each save in the `FullDex` folder of your local application data folder. They stay on your computer.
 
 ## Technology
 
@@ -98,6 +150,7 @@ FullDex builds include [PKHeX.Core](https://github.com/kwsch/PKHeX), which is li
 - [Contributing](CONTRIBUTING.md)
 - [Desktop quality checks](docs/desktop-quality-checks.md)
 - [Development guide](docs/development.md)
+- [Game Boy save support](docs/gb-save-support.md)
 - [GBA save support](docs/gba-save-support.md)
 - [Legal and data policy](docs/legal-and-data.md)
 - [Nintendo 3DS save support](docs/3ds-save-support.md)

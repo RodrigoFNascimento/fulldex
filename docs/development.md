@@ -8,7 +8,7 @@ This guide is for contributors setting up FullDex or continuing implementation i
 - A desktop environment supported by Avalonia
 - User-supplied save files for manual validation; never commit them
 
-See the [GBA save support specification](gba-save-support.md) for the supported Generation III save families and detection rules.
+See the [Game Boy](gb-save-support.md), [GBA](gba-save-support.md), [Nintendo DS](nds-save-support.md), and [Nintendo 3DS](3ds-save-support.md) save support specifications for the supported save families and detection rules.
 
 See the [desktop quality checks](desktop-quality-checks.md) for accessibility, localization, and platform publishing validation.
 

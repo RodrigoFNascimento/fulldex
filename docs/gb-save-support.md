@@ -68,28 +68,11 @@ Return a malformed-data outcome when a parser has identified a Generation I or G
 
 File names, language, region, and release labels aren't detection rules. A file with a valid-looking name but an unsupported or invalid payload remains unsupported or malformed according to the rules above.
 
-## Getting a save file
+## Save files
 
-FullDex reads a save file that you export yourself. It doesn't read cartridges directly.
+FullDex opens a save file that you back up from your own game. It doesn't read cartridges directly. A Red, Blue, Yellow, Gold, Silver, or Crystal save is `0x8000` bytes (32 KiB), or `0x10000` bytes (64 KiB) for Japanese and Korean Gold, Silver, and Crystal, as [Supported revisions](#supported-revisions) describes.
 
-### From a cartridge
-
-Reading a Game Boy cartridge requires a cartridge reader that connects to a computer, such as the Epilogue GB Operator or the BennVenn Joey Jr. Use the reader's software to back up the cartridge's save, and open the backup in FullDex.
-
-### From an emulator
-
-Game Boy emulators such as mGBA, SameBoy, and BGB keep the save in a `.sav` file, usually next to the ROM or in the emulator's save folder. Open that file in FullDex.
-
-### From the Nintendo 3DS Virtual Console
-
-Reading saves from a console requires a console that runs homebrew applications.
-
-1. Install a homebrew save manager, such as [Checkpoint](https://github.com/BernardoGiordano/Checkpoint).
-2. Start the save manager, select the Virtual Console game, and make a backup of its save data.
-3. Turn off the console, and copy the backup folder from the SD card to your computer. Checkpoint stores backups in `/3ds/Checkpoint/saves/` on the SD card.
-4. In FullDex, select the `sav.dat` file from the backup folder, or drag it onto the window.
-
-FullDex opens the file read-only and never writes to it. Close the emulator or the game before copying the file, so that the save is complete.
+FullDex opens the file read-only and never writes to it. Copy the file after the game has finished saving, so that the save is complete.
 
 ## Implementation boundary
 

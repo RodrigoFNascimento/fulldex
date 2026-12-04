@@ -67,25 +67,11 @@ Return a malformed-data outcome when a parser has identified a supported family 
 
 File names, language, region, and release labels aren't detection rules. A file with a valid-looking name but an unsupported or invalid payload remains unsupported or malformed according to the rules above.
 
-## Getting a save file
+## Save files
 
-FullDex reads a save file that you export yourself. It doesn't read cartridges, the console's SD card directly, or save data that is still encrypted. The file to open is `main`, the game's decrypted save data.
+FullDex opens a save file that you back up from your own game: the game's save data, named `main`, that isn't encrypted with console-specific keys. It doesn't read cartridges, the console's SD card, or save data that is still encrypted.
 
-### From a Nintendo 3DS console
-
-Reading saves from a console requires a console that runs homebrew applications.
-
-1. Install a homebrew save manager, such as [Checkpoint](https://github.com/BernardoGiordano/Checkpoint) or JKSM.
-2. Start the save manager, select the game, and make a backup of its save data. For a cartridge, keep the cartridge inserted.
-3. Turn off the console, and copy the backup folder from the SD card to your computer. Checkpoint stores backups in `/3ds/Checkpoint/saves/` on the SD card.
-4. In FullDex, select the `main` file from the backup folder, or drag it onto the window.
-
-### From an emulator
-
-1. In the emulator's game list, right-click the game and select **Open Save Data Location**. Azahar and other emulators based on Citra provide this option.
-2. In FullDex, select the `main` file from that folder, or drag it onto the window.
-
-FullDex opens the file read-only and never writes to it. Close the emulator or the game before copying the file, so that the save is complete.
+FullDex opens the file read-only and never writes to it. Copy the file after the game has finished saving, so that the save is complete.
 
 ## Forms
 
