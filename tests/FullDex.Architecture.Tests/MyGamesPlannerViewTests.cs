@@ -76,7 +76,20 @@ public sealed class MyGamesPlannerViewTests
     public async Task All_my_games_lists_the_missing_species_my_games_can_get()
     {
         // Arrange
-        var viewModel = CreateViewModel();
+        // The indexes build on background threads, which wait until the test has read the loading goal, so a fast
+        // build can't finish first. The test thread never waits.
+        var indexBuildGate = new ManualResetEventSlim();
+        var testThread = Environment.CurrentManagedThreadId;
+        var provider = CreateProvider();
+        provider.When(data => data.GetLocations(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<string>(), Arg.Any<SaveGame?>()))
+            .Do(_ =>
+            {
+                if (Environment.CurrentManagedThreadId != testThread)
+                {
+                    indexBuildGate.Wait(TimeSpan.FromSeconds(10));
+                }
+            });
+        var viewModel = CreateViewModel(provider);
         viewModel.ShowProgress(CreateResult(SaveGame.LeafGreen, Leaf, caught: [Abra], seen: [Abra]));
         viewModel.ShowsPlanner = true;
 
@@ -87,6 +100,7 @@ public sealed class MyGamesPlannerViewTests
             (Rooted("firered.sav"), CreateResult(SaveGame.FireRed, Red, caught: [], seen: [Ekans]))
         ]);
         var loading = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.InMyGames);
+        indexBuildGate.Set();
         await viewModel.MyGamesIndexApplied;
 
         // Assert
@@ -145,13 +159,13 @@ public sealed class MyGamesPlannerViewTests
         return provider;
     }
 
-    private static MainWindowViewModel CreateViewModel()
+    private static MainWindowViewModel CreateViewModel(ISpeciesGameDataProvider? provider = null)
     {
         var store = Substitute.For<IUserPreferencesStore>();
         store.Load().Returns(new UserPreferences(ShowUnseenSpecies: false, ShowAllSpeciesData: true));
         var names = Substitute.For<ISpeciesNameProvider>();
         names.GetName(Arg.Any<int>()).Returns(callInfo => $"Species {callInfo.Arg<int>()}");
-        return new MainWindowViewModel(names, preferencesStore: store, gameDataProvider: CreateProvider());
+        return new MainWindowViewModel(names, preferencesStore: store, gameDataProvider: provider ?? CreateProvider());
     }
 
     private static SaveFileReadResult CreateResult(SaveGame game, SaveIdentity identity, int[] caught, int[] seen)
