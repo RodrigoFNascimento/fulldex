@@ -389,6 +389,10 @@
   <data name="SpoilerOptions" xml:space="preserve"><value>Spoilers</value></data>
   <data name="ShowUnseenSpeciesHint" xml:space="preserve"><value>Muestra los nombres y los sprites atenuados de las especies que no has visto.</value></data>
   <data name="ShowAllSpeciesDataHint" xml:space="preserve"><value>Muestra la entrada de la Pokédex y los datos de las especies que no has capturado.</value></data>
+  <data name="AboutHeading" xml:space="preserve"><value>Acerca de FullDex</value></data>
+  <data name="SourceCodeOnGitHub" xml:space="preserve"><value>Código fuente en GitHub</value></data>
+  <data name="SourceCodeOnGitHubAccessible" xml:space="preserve"><value>Código fuente en GitHub. Se abre en el navegador.</value></data>
+  <data name="SourceCodeOpenFailedFormat" xml:space="preserve"><value>No se pudo abrir el navegador. El código fuente está en {0}.</value></data>
   <data name="UnnamedSave" xml:space="preserve"><value>Partida</value></data>
   <data name="SaveDetailFormat" xml:space="preserve"><value>{0} · ID {1}</value></data>
   <data name="SaveButtonAccessibleFormat" xml:space="preserve"><value>Partida: {0}, {1}. Abre el menú de la partida.</value></data>

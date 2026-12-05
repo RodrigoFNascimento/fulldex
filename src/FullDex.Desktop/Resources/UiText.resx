@@ -389,6 +389,10 @@
   <data name="SpoilerOptions" xml:space="preserve"><value>Spoilers</value></data>
   <data name="ShowUnseenSpeciesHint" xml:space="preserve"><value>Shows the names and faded sprites of species you haven't seen.</value></data>
   <data name="ShowAllSpeciesDataHint" xml:space="preserve"><value>Shows the Pokédex entry and data of species you haven't caught.</value></data>
+  <data name="AboutHeading" xml:space="preserve"><value>About FullDex</value></data>
+  <data name="SourceCodeOnGitHub" xml:space="preserve"><value>Source code on GitHub</value></data>
+  <data name="SourceCodeOnGitHubAccessible" xml:space="preserve"><value>Source code on GitHub. Opens in your browser.</value></data>
+  <data name="SourceCodeOpenFailedFormat" xml:space="preserve"><value>Couldn't open the browser. The source code is at {0}.</value></data>
   <data name="UnnamedSave" xml:space="preserve"><value>Save file</value></data>
   <data name="SaveDetailFormat" xml:space="preserve"><value>{0} · ID {1}</value></data>
   <data name="SaveButtonAccessibleFormat" xml:space="preserve"><value>Save: {0}, {1}. Opens the save menu.</value></data>

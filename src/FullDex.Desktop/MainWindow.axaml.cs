@@ -15,6 +15,11 @@ namespace FullDex.Desktop;
 /// </summary>
 public partial class MainWindow : Window
 {
+    /// <summary>
+    /// The address of FullDex's source code repository, shown below the settings menu's source code item.
+    /// </summary>
+    public const string SourceCodeDisplayAddress = "github.com/RodrigoFNascimento/fulldex";
+
     private const double CompactWidth = 1000;
     private const double ShortHeight = 640;
     private const double SpriteRowMinHeight = 64;
@@ -710,6 +715,17 @@ public partial class MainWindow : Window
             var selected = ThemeList.SelectedItem is { } item ? ThemeList.ContainerFromItem(item) : null;
             (selected ?? ThemeList).Focus(NavigationMethod.Tab);
         });
+
+    private async void SourceCodeButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        SettingsButton.Flyout?.Hide();
+        e.Handled = true;
+        var address = new Uri("https://" + SourceCodeDisplayAddress);
+        if (!await Launcher.LaunchUriAsync(address))
+        {
+            ViewModel.StatusMessage = string.Format(UiText.SourceCodeOpenFailedFormat, address);
+        }
+    }
 
     private void SettingsMenu_OnKeyDown(object? sender, KeyEventArgs e)
     {

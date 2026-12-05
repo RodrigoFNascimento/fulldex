@@ -770,6 +770,18 @@ public static class UiText
     /// <summary>Gets the one-line explanation of the option that shows the data of species that aren't caught.</summary>
     public static string ShowAllSpeciesDataHint => Get(nameof(ShowAllSpeciesDataHint));
 
+    /// <summary>Gets the heading of the settings menu's section about FullDex.</summary>
+    public static string AboutHeading => Get(nameof(AboutHeading));
+
+    /// <summary>Gets the settings menu item that opens FullDex's source code repository.</summary>
+    public static string SourceCodeOnGitHub => Get(nameof(SourceCodeOnGitHub));
+
+    /// <summary>Gets the accessible name of the item that opens the source code repository in the browser.</summary>
+    public static string SourceCodeOnGitHubAccessible => Get(nameof(SourceCodeOnGitHubAccessible));
+
+    /// <summary>Gets the status message shown when the source code repository can't be opened, with its address.</summary>
+    public static string SourceCodeOpenFailedFormat => Get(nameof(SourceCodeOpenFailedFormat));
+
     /// <summary>Gets the save button's first line for a save that records no trainer name.</summary>
     public static string UnnamedSave => Get(nameof(UnnamedSave));
 

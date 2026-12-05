@@ -591,6 +591,22 @@
 												</StackPanel>
 											</StackPanel>
 										</Border>
+										<Border Classes="menuSection divided">
+											<StackPanel Spacing="6">
+												<TextBlock Classes="menuHeading"
+														   Text="{x:Static resources:UiText.AboutHeading}" />
+												<Button Classes="menuItem"
+														automation:AutomationProperties.Name="{x:Static resources:UiText.SourceCodeOnGitHubAccessible}"
+														Click="SourceCodeButton_OnClick">
+													<StackPanel>
+														<TextBlock FontWeight="SemiBold"
+																   Text="{x:Static resources:UiText.SourceCodeOnGitHub}" />
+														<TextBlock Classes="menuItemHint"
+																   Text="{x:Static local:MainWindow.SourceCodeDisplayAddress}" />
+													</StackPanel>
+												</Button>
+											</StackPanel>
+										</Border>
 									</StackPanel>
 								</Flyout>
 							</Button.Flyout>
