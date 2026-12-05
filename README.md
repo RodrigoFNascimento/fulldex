@@ -1,6 +1,6 @@
 # FullDex
 
-FullDex is a .NET desktop application for Windows, Linux, and macOS that tracks Pokédex progress in user-supplied Pokémon save files, from the Game Boy games to the Nintendo 3DS games. It shows what each save has seen, caught, and still holds, and helps you plan what to catch next and where. It does this without distributing ROMs, game assets, proprietary binaries, or embedded copyrighted game text.
+FullDex is a .NET desktop application for Windows, Linux, and macOS that tracks Pokédex progress in user-supplied Pokémon save files, from the Game Boy games to the Nintendo 3DS games. It shows what each save has seen, caught, and still holds, and helps you plan what to catch next and where. It doesn't distribute ROMs, sprites, audio, or proprietary binaries. The repository holds no game text or data, but FullDex builds include PKHeX.Core, which bundles game data such as base stats, learnsets, and the names of species, moves, and items in several languages. Sprites and Pokédex entries are loaded at runtime from PokéSprite and PokéAPI and aren't distributed.
 
 ## What FullDex doesn't do
 
