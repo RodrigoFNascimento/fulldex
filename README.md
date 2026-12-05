@@ -128,6 +128,10 @@ dotnet test FullDex.slnx
 dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
 ```
 
+## AI use
+
+AI coding assistants wrote most of FullDex's code, tests, and documentation, directed and reviewed by the maintainer. The app itself uses no AI and sends your saves nowhere, and none of its images come from an image-generation model. See [AI use](docs/ai-use.md) for what the assistants did and how to find the commits they helped write.
+
 ## Legal and data boundaries
 
 FullDex is an unofficial fan project. It isn't affiliated with, endorsed by, or sponsored by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company. Pokémon, Pokédex, and the names of the Pokémon games and Nintendo consoles are trademarks of their respective owners, and FullDex uses them only to describe the games and saves it works with.
@@ -146,6 +150,7 @@ FullDex builds include [PKHeX.Core](https://github.com/kwsch/PKHeX), which is li
 
 ## Documentation
 
+- [AI use](docs/ai-use.md)
 - [Architecture](docs/architecture.md)
 - [ADR 0001: Keep save parsing behind inward-facing application ports](docs/adr/0001-layered-dependency-boundaries.md)
 - [ADR 0002: Keep FullDex a desktop app until a port is planned](docs/adr/0002-desktop-only-until-a-port-is-planned.md)
