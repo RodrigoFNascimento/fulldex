@@ -70,6 +70,11 @@
 			<SolidColorBrush x:Key="PokedexBallRedBrush" Color="#E5484F" />
 			<SolidColorBrush x:Key="PokedexBallOutlineBrush" Color="#1D1F24" />
 
+			<!-- The app icon on the welcome screen uses the icon's own colors, the same in both themes. -->
+			<SolidColorBrush x:Key="PokedexAppIconShellBrush" Color="#D7363E" />
+			<SolidColorBrush x:Key="PokedexAppIconInkBrush" Color="#1B1C20" />
+			<SolidColorBrush x:Key="PokedexAppIconScreenBrush" Color="#FFFFFF" />
+
 			<!-- Base stat bars are colored by value, the same in both themes, so ThemeBrushConverter looks each one up once. -->
 			<SolidColorBrush x:Key="PokedexStatLowBrush" Color="#E0703A" />
 			<SolidColorBrush x:Key="PokedexStatMediumBrush" Color="#E0B02A" />
@@ -838,6 +843,16 @@
 	</Style>
 	<Style Selector="Path.ballWhite">
 		<Setter Property="Fill" Value="{DynamicResource PokedexBallWhiteBrush}" />
+	</Style>
+	<!-- The app icon on the welcome screen. -->
+	<Style Selector="Path.appIconShell">
+		<Setter Property="Fill" Value="{DynamicResource PokedexAppIconShellBrush}" />
+	</Style>
+	<Style Selector="Path.appIconInk">
+		<Setter Property="Fill" Value="{DynamicResource PokedexAppIconInkBrush}" />
+	</Style>
+	<Style Selector="Path.appIconScreen">
+		<Setter Property="Fill" Value="{DynamicResource PokedexAppIconScreenBrush}" />
 	</Style>
 	<Style Selector="Path.seenMarker, Path.notSeenMarker">
 		<Setter Property="Fill" Value="{DynamicResource PokedexText3Brush}" />

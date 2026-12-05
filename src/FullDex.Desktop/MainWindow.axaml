@@ -625,7 +625,7 @@
 
 			<!-- Clip, so a detail panel taller than a short window never paints over the top and bottom bars. -->
 			<Panel ClipToBounds="True">
-				<!-- The welcome screen: a large pixel Poké Ball, how to open a save, and the saves on this computer as cards. -->
+				<!-- The welcome screen: the app icon, how to open a save, and the saves on this computer as cards. -->
 				<Border Classes="screen"
 						IsVisible="{Binding !HasProgress}"
 						Margin="10,4,10,10">
@@ -636,19 +636,22 @@
 									VerticalAlignment="Center"
 									MaxWidth="800"
 									Margin="24,20">
-							<!-- The caught marker's pixel Poké Ball, on its 10-pixel grid at 7x. -->
-							<Viewbox Width="70"
-									 Height="70"
+							<!-- The app icon, drawn from FullDex.svg on its 64-unit grid at 1.25x, so its body is 70 pixels wide. -->
+							<Viewbox Width="80"
+									 Height="80"
 									 Stretch="Fill"
 									 HorizontalAlignment="Center">
-								<Canvas Width="10"
-										Height="10">
-									<Path Classes="ballOutline"
-										  Data="M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z" />
-									<Path Classes="ballRed"
-										  Data="M3,1 H7 V2 H8 V3 H9 V4 H1 V3 H2 V2 H3 Z" />
-									<Path Classes="ballWhite"
-										  Data="M4,4 H6 V5 H4 Z M1,5 H4 V6 H1 Z M6,5 H9 V6 H6 Z M1,6 H9 V7 H8 V8 H7 V9 H3 V8 H2 V7 H1 Z" />
+								<Canvas Width="64"
+										Height="64"
+										Clip="M18,4 H46 A14,14 0 0 1 60,18 V46 A14,14 0 0 1 46,60 H18 A14,14 0 0 1 4,46 V18 A14,14 0 0 1 18,4 Z">
+									<Path Classes="appIconShell"
+										  Data="M4,4 H60 V60 H4 Z" />
+									<Path Classes="appIconInk"
+										  Data="M4,4 H60 L4,60 Z" />
+									<Path Classes="appIconScreen"
+										  Data="M20,16 H44 A4,4 0 0 1 48,20 V44 A4,4 0 0 1 44,48 H20 A4,4 0 0 1 16,44 V20 A4,4 0 0 1 20,16 Z" />
+									<Path Classes="appIconInk"
+										  Data="M4,24 H40 L28,36 H4 Z" />
 								</Canvas>
 							</Viewbox>
 							<TextBlock Classes="welcomeHeading"
