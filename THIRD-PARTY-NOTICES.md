@@ -9,7 +9,7 @@ The source code for each FullDex build is available from the FullDex repository 
 | Package | Version | License | Source |
 | --- | --- | --- | --- |
 | PKHeX.Core | 25.11.30 | GPL-3.0-or-later | <https://github.com/kwsch/PKHeX> |
-| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 11.3.9 | MIT | <https://github.com/AvaloniaUI/Avalonia> |
+| Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 11.3.23 | MIT | <https://github.com/AvaloniaUI/Avalonia> |
 | CommunityToolkit.Mvvm | 8.4.0 | MIT | <https://github.com/CommunityToolkit/dotnet> |
 
 These packages bring in further packages, such as SkiaSharp and HarfBuzzSharp for rendering. Each package carries its own license and notices in its NuGet package.
