@@ -157,6 +157,7 @@ Each item builds part of the approved [redesign](ui-design.md#redesign) and upda
 - [x] Add navigation between the Pokédex and a new Planner screen. Move the planner goals and rewards from the Goal drop-down to the Planner, with the region map, the place list, and the species list side by side, and a Turn on button in the hidden-species note.
 - [x] Redesign the welcome screen, with the found saves as cards, and add an overlay while a file is dragged over the window.
 - [x] Adapt the rest of the layout to small windows: the narrower detail panel, the sprite inside the card in short windows, the state drop-down, and the rows without type badges. The compact top bar and the Planner's stacked map came with the Planner screen, because the navigation and the side-by-side Planner didn't fit at the 760-pixel minimum without them.
+- [x] Add an app icon for the window and the Windows executable, with pixel-art small sizes and a vector master. See [UI design](ui-design.md#app-icon).
 
 ## Completion tools
 

@@ -10,6 +10,7 @@
 		<SelfContained>false</SelfContained>
 		<!-- CompositionRoot builds MainWindow with its dependencies, so the runtime XAML loader never needs a public parameterless constructor. -->
 		<NoWarn>$(NoWarn);AVLN3001</NoWarn>
+		<ApplicationIcon>Assets\Icon\FullDex.ico</ApplicationIcon>
   </PropertyGroup>
 	<ItemGroup>
 	<InternalsVisibleTo Include="FullDex.Architecture.Tests" />
@@ -20,6 +21,9 @@
 	<PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
 	<PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
 	<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+  <ItemGroup>
+	<AvaloniaResource Include="Assets\Icon\FullDex.ico" />
   </ItemGroup>
   <ItemGroup>
 	<None Include="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>FullDex</title>
+  <defs>
+    <clipPath id="body">
+      <rect x="4" y="4" width="56" height="56" rx="14"/>
+    </clipPath>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#D7363E"/>
+  <g clip-path="url(#body)">
+    <path d="M4 4H60L4 60Z" fill="#1B1C20"/>
+    <rect x="16" y="16" width="32" height="32" rx="4" fill="#FFFFFF"/>
+    <path d="M4 24H40L28 36H4Z" fill="#1B1C20"/>
+  </g>
+</svg>

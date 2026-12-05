@@ -692,6 +692,17 @@ The focus ring is a 2-pixel outline in the Focus token, 2 pixels outside the con
 
 The ring shows only when focus moves with the keyboard. Code that moves focus for the user, such as opening a species in the Pokédex screen, passes `NavigationMethod.Tab` after a key and `NavigationMethod.Pointer` after a click or tap, so a click never leaves a ring behind.
 
+### App icon
+
+The app icon is a red rounded square split corner to corner: the top-left half is black and the bottom-right half is red. A white screen sits inside an even border, and a black bar runs from the left edge into the screen and stops at the diagonal. It reads three ways at once: the app's screen inside the red shell, the letters FD (the border's top and left sides and the bar make the F, the screen makes the D), and a bar filling up to the diagonal, like a Pokédex being completed.
+
+- The icon is drawn on a 64-unit grid. The body runs from 4 to 60 with a corner radius of 14, the border is 12 units, the screen runs from 16 to 48 with a corner radius of 4, and the bar runs from 24 to 36, a little above the middle like the middle stroke of an F. Everything above the line from the bottom-left corner to the top-right corner is black, including the bar's end.
+- It uses three colors, the same in both themes: Shell `#D7363E`, Ink `#1B1C20`, and white `#FFFFFF`. Don't add an outline: the red body is the edge on light and dark backgrounds.
+- The 16, 24, and 32 pixel sizes are pixel art with one sample per pixel, so the border, screen, and bar land on whole pixels: a 3-pixel border at 16, 5 at 24, and 6 at 32. At 24 pixels the body fills 22 pixels with 1 pixel of margin, because the 64-unit grid doesn't scale to 24 by a whole number. The larger sizes are smoothed.
+- Keep it simple enough to draw from memory. Don't add detail inside the screen, and don't soften or shrink the slanted diagonal: it's what makes the icon FullDex's.
+- In a lockup, "FullDex" sits to the right of the icon in the platform sans-serif at medium weight.
+- The files are in [`src/FullDex.Desktop/Assets/Icon`](../src/FullDex.Desktop/Assets/Icon): `FullDex.svg`, the vector master, `FullDex.ico` for Windows, with 16, 24, 32, 48, 64, and 256 pixels, and a PNG of each size from 16 to 1024 pixels for other uses. The window and the Windows executable use `FullDex.ico`. To change the icon, change `IconShape` in [`tools/FullDex.IconTools`](../tools/FullDex.IconTools/Program.cs) and run `dotnet run --project tools/FullDex.IconTools -- src/FullDex.Desktop/Assets/Icon`, which rewrites every file.
+
 ### Rendering in Avalonia
 
 - A shadow that follows a rectangle is a `BoxShadow` on a `Border`, which is cheap. A shadow that follows a slanted shape needs an effect, so use one only on single elements, never on every row.
