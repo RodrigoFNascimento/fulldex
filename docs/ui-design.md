@@ -92,7 +92,7 @@ The top bar shows, from left to right, the title tab, the navigation, the progre
 
 - The navigation has a slanted button for each screen, **Pokédex** and **Planner**, which darkens the shell. The button of the screen that's shown is on ink, with the raised shadow. The navigation appears once a save with a goal to plan is open, so a save of an unknown game shows only the Pokédex screen.
 
-- The progress readout shows the caught count after a pixel Poké Ball, the seen count after a seen marker, each with its gain since the last session (see [Changes since the last session](#changes-since-the-last-session)), a segmented bar of 20 segments with the caught species in gold and the seen species after them, and the completion of the current Pokédex view, for example "41% of 386". A screen reader reads it as one sentence, for example "158 caught, 201 seen, 41% of 386".
+- The progress readout shows the caught count after the pixel caught marker, the seen count after a seen marker, each with its gain since the last session (see [Changes since the last session](#changes-since-the-last-session)), a segmented bar of 20 segments with the caught species in gold and the seen species after them, and the completion of the current Pokédex view, for example "41% of 386". A screen reader reads it as one sentence, for example "158 caught, 201 seen, 41% of 386".
 - The save button shows the trainer's name, and below it the game and the trainer ID, for example "FireRed or LeafGreen · ID 31415". A save that doesn't record its game shows both games of its family until one is chosen (see [Choosing the game](#choosing-the-game)), and a save without a known game shows its platform instead, for example "Nintendo DS". Generation VII games show the six-digit ID those games show; earlier games show the five-digit visible ID. A save with no trainer name says "Save file".
 - The save button's menu shows the trainer, the game and ID, and the save's path, then the game choice when the save has one, the [recent saves](#recent-saves), and **Open another save…** with its shortcut.
 - The settings button is a pixel icon. Its menu holds the theme and the two spoiler options (see [Preferences](#preferences)).
@@ -621,7 +621,7 @@ Until the redesign's other items replace the current layout, a few tokens serve 
 
 The raised shadow, `PokedexRaisedShadow`, is a theme resource too, stronger in the dark theme. The detail card and the error banner use it. `PokedexRaisedEffect` is the same shadow as a `DropShadowEffect`, for the selected grid tile, whose cut corner a `BoxShadow` can't follow.
 
-The type badges, the stat bar colors, and the caught marker's pixel Poké Ball are the same in both themes. The architecture tests check that the light and dark themes define the same tokens and that `MainWindow.axaml` and the theme's styles use colors only through `DynamicResource`.
+The type badges, the stat bar colors, and the caught marker's pixel ball are the same in both themes. The architecture tests check that the light and dark themes define the same tokens and that `MainWindow.axaml` and the theme's styles use colors only through `DynamicResource`.
 
 Type badges keep one color per type with white text, darkened so it meets 4.5:1: Grass `#357A32`, Poison `#8E44AD`, Fire `#B84A20`, Flying `#5867B5`, Water `#3471C9`, Bug `#5F7415`, Normal `#6B6B58`, Ground `#876527`, Electric `#8F6D00`, Psychic `#B83D6B`, Fighting `#A0261F`, Rock `#7A6A3A`, Ghost `#5A4680`, Steel `#64647E`, Ice `#2A7E7E`, Dragon `#5A2AD0`, Dark `#5A4636`, and Fairy `#A84872`. Rock is grayer than Ground, so the two stay apart.
 
@@ -629,7 +629,7 @@ Type badges keep one color per type with white text, darkened so it meets 4.5:1:
 
 - The top bar holds, from left to right: the "FullDex" title on a black tab with a slanted edge, the navigation, the progress readout, the save button, and the settings button. See [Top bar](#top-bar) for what's built.
 - The navigation lists only the screens that exist: Pokédex, Planner, and [Collection](#collection-screen). Saves is added with the [collection model](roadmap.md#collection-model) item that builds it.
-- The progress readout shows the caught count with a Poké Ball marker, the seen count with a seen marker, a segmented bar with caught and seen segments, and the completion percentage of the current Pokédex view.
+- The progress readout shows the caught count with the caught marker, the seen count with a seen marker, a segmented bar with caught and seen segments, and the completion percentage of the current Pokédex view.
 - The save button shows the loaded save: the trainer name, and below it the game and trainer ID. Its menu shows the save's path, the game choice for saves that don't record their game (see [Choosing the game](#choosing-the-game)), the recent saves, and **Open another save…**.
 - The settings button opens a menu with the theme, the two spoiler options as switches with a one-line explanation each, and **About FullDex and credits**, which lists the [third-party credits](legal-and-data.md#third-party-credits).
 
@@ -641,7 +641,7 @@ Type badges keep one color per type with white text, darkened so it meets 4.5:1:
 - **Area tab:** a small region map with the species' places in the accent color, then one card per place with the method, the rate, the game when only one of the pair has it, and the level range on the right.
 - **List** on the right, with a toolbar on top: the Pokédex view drop-down (for example National or Kanto), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button that adds type, generation, move, and ability filters as removable chips, the Sort drop-down after the chips, the list and grid view switch, and a **⋯** menu with **Export missing species…**. See [List tools](#list-tools).
 - **Rows** keep the angled shape: sprite, marker, number, name, and the type badges of species whose data is shown. Species not seen are dimmed. The selected row is black, with its sprite, marker, and number on an accent block that ends in a slant, and no shadow.
-- **Markers:** a pixel Poké Ball for caught, a filled dot for seen, and a ring for not seen, so they differ by shape, not only by color.
+- **Markers:** a pixel ball for caught, a filled dot for seen, and a ring for not seen, so they differ by shape, not only by color. The caught ball is split corner to corner like the app icon, red at the top left and white at the bottom right, with no band or button, so it reads as FullDex's own mark rather than a Poké Ball.
 - **Grid view:** tiles with a cut corner, the sprite at 2×, the number, and the name, with the marker in the top-left corner. The selected tile is black with an accent bar at the bottom. See [Grid view](#grid-view) for what's built.
 - **"NEW"** is gold text with a pixel star after the name, not a badge, so it can't be mistaken for a type. It keeps its current meaning: caught since the save was opened.
 - Species not seen stay hidden as `?????` with no sprite. Silhouettes were tried and left out, because the list looks cleaner without them.

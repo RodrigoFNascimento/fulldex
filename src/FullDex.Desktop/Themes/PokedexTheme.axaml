@@ -65,7 +65,7 @@
 				</ResourceDictionary>
 			</ResourceDictionary.ThemeDictionaries>
 
-			<!-- The caught marker's pixel Poké Ball is the same in both themes. -->
+			<!-- The caught marker's pixel ball is the same in both themes. -->
 			<SolidColorBrush x:Key="PokedexBallWhiteBrush" Color="#FFFFFF" />
 			<SolidColorBrush x:Key="PokedexBallRedBrush" Color="#E5484F" />
 			<SolidColorBrush x:Key="PokedexBallOutlineBrush" Color="#1D1F24" />
@@ -834,7 +834,7 @@
 		<Setter Property="VerticalAlignment" Value="Center" />
 	</Style>
 
-	<!-- Pixel markers: a Poké Ball for caught, a filled dot for seen, and a ring for not seen, so they differ by shape. -->
+	<!-- Pixel markers: a ball split corner to corner for caught, a filled dot for seen, and a ring for not seen, so they differ by shape. -->
 	<Style Selector="Path.ballOutline">
 		<Setter Property="Fill" Value="{DynamicResource PokedexBallOutlineBrush}" />
 	</Style>

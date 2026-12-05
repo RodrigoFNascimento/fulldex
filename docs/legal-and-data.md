@@ -18,7 +18,7 @@ FullDex is a tool for reading save files supplied by the user. The repository di
 - User-provided files used locally and excluded by `.gitignore`
 - External reference data whose source, version, license, and update process are documented
 - Region maps drawn for FullDex as original schematic diagrams. They record only which towns and places connect, and their approximate layout, and don't copy or trace the games' map artwork. Screenshots used as references stay in the ignored `design-references/` folder.
-- The FullDex app icon, an original design drawn for FullDex. It uses no Pokémon artwork, logos, or symbols, such as the Poké Ball.
+- The FullDex app icon and the caught marker, original designs drawn for FullDex. The caught marker is a ball split corner to corner like the app icon. Neither uses Pokémon artwork, logos, or symbols, such as the Poké Ball, and the UI's own icons and markers don't either.
 
 ## Third-party credits
 

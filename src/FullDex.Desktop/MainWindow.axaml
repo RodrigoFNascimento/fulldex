@@ -37,10 +37,10 @@
 						  Data="M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z" />
 					<Path Classes="ballRed"
 						  IsVisible="{Binding IsCaught}"
-						  Data="M3,1 H7 V2 H8 V3 H9 V4 H1 V3 H2 V2 H3 Z" />
+						  Data="M3,1 H7 V3 H6 V4 H5 V5 H4 V6 H3 V7 H1 V3 H2 V2 H3 Z" />
 					<Path Classes="ballWhite"
 						  IsVisible="{Binding IsCaught}"
-						  Data="M4,4 H6 V5 H4 Z M1,5 H4 V6 H1 Z M6,5 H9 V6 H6 Z M1,6 H9 V7 H8 V8 H7 V9 H3 V8 H2 V7 H1 Z" />
+						  Data="M7,2 H8 V3 H9 V7 H8 V8 H7 V9 H3 V8 H2 V7 H3 V6 H4 V5 H5 V4 H6 V3 H7 Z" />
 				</Canvas>
 			</Viewbox>
 		</DataTemplate>
@@ -317,7 +317,7 @@
 									automation:AutomationProperties.Name="{Binding ProgressAccessibleName}">
 							<StackPanel Orientation="Horizontal"
 										Spacing="7">
-								<!-- The caught marker's pixel Poké Ball, on its 10-pixel grid at 2x. -->
+								<!-- The caught marker's pixel ball, on its 10-pixel grid at 2x. -->
 								<Viewbox Width="20"
 										 Height="20"
 										 Stretch="Fill"
@@ -327,9 +327,9 @@
 										<Path Classes="ballOutline"
 											  Data="M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z" />
 										<Path Classes="ballRed"
-											  Data="M3,1 H7 V2 H8 V3 H9 V4 H1 V3 H2 V2 H3 Z" />
+											  Data="M3,1 H7 V3 H6 V4 H5 V5 H4 V6 H3 V7 H1 V3 H2 V2 H3 Z" />
 										<Path Classes="ballWhite"
-											  Data="M4,4 H6 V5 H4 Z M1,5 H4 V6 H1 Z M6,5 H9 V6 H6 Z M1,6 H9 V7 H8 V8 H7 V9 H3 V8 H2 V7 H1 Z" />
+											  Data="M7,2 H8 V3 H9 V7 H8 V8 H7 V9 H3 V8 H2 V7 H3 V6 H4 V5 H5 V4 H6 V3 H7 Z" />
 									</Canvas>
 								</Viewbox>
 								<TextBlock Classes="countValue"
