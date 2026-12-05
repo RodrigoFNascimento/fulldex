@@ -130,6 +130,8 @@ dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
 
 ## Legal and data boundaries
 
+FullDex is an unofficial fan project. It isn't affiliated with, endorsed by, or sponsored by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company. Pokémon, Pokédex, and the names of the Pokémon games and Nintendo consoles are trademarks of their respective owners, and FullDex uses them only to describe the games and saves it works with.
+
 FullDex processes files selected by the user. The repository must not contain ROMs, save files, extracted game text, sprites, audio, proprietary binaries, or other copyrighted game assets. Reference data belongs in a documented JSON schema and must have a lawful source and provenance. Data loaded at runtime from PokéAPI and PokéSprite is not committed or redistributed.
 
 PKHeX.Core is an implementation dependency, not a license to redistribute game content. Keep it behind `FullDex.Infrastructure` so the rest of the application remains independent of save-format libraries.
