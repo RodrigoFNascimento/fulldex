@@ -74,12 +74,14 @@ public sealed class SaveFileWatcherTests : IDisposable
     {
         // Arrange
         var changes = 0;
-        var lastWrite = File.GetLastWriteTimeUtc(SavePath);
+        var temporaryPath = Path.Combine(directory, "game.sav.tmp");
+        await File.WriteAllBytesAsync(temporaryPath, [0], TestContext.Current.CancellationToken);
+        File.SetLastWriteTimeUtc(temporaryPath, File.GetLastWriteTimeUtc(SavePath));
         using var watcher = new SaveFileWatcher(SavePath, SettleDelay, () => Interlocked.Increment(ref changes));
 
         // Act
-        await File.WriteAllBytesAsync(SavePath, [0], TestContext.Current.CancellationToken);
-        File.SetLastWriteTimeUtc(SavePath, lastWrite);
+        // The rename raises an event in one step, so the watcher never sees a stamp that differs from the original.
+        File.Move(temporaryPath, SavePath, overwrite: true);
         await Task.Delay(SettleDelay * 3, TestContext.Current.CancellationToken);
 
         // Assert
