@@ -577,6 +577,7 @@ The mockup is `design-references/mockups/redesign-01.html`. Like the rest of `de
 
 ### Principles
 
+- **Less, until it still reads.** Each part of the interface keeps only what it needs to be recognized at its size. When a design doesn't work, remove something before adding something, such as an outline, a decoration, or detail inside a shape. Marks such as the app icon and the caught marker are simple enough to draw from memory.
 - **The pixel art is the star.** Sprites are always PokéSprite pixel art, never 3D models or official artwork, scaled by whole numbers (1× in rows, 2× in grid tiles and compact cards, 3× in the detail panel) with nearest-neighbor filtering.
 - **A device, not a document.** A red shell surrounds the screens: the window background, the top bar, and the gaps between panels. Content sits on calm, flat screen surfaces.
 - **Diagonals instead of round shapes everywhere.** The title tab, the navigation and segmented buttons, the selected row, the type badges, the tab marker, and the grid tiles' cut corner share one slant. Corners elsewhere have a moderate radius of about 8 pixels.
