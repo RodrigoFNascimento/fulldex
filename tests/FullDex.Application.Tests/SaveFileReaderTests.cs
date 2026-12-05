@@ -16,7 +16,7 @@ public sealed class SaveFileReaderTests
         // Arrange
         var parser = Substitute.For<ISaveFileParser>();
         parser.ParseAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
-            .Returns<ValueTask<SaveFileReadResult>>(_ => throw new NotSupportedException());
+            .Returns<SaveFileReadResult>(_ => throw new NotSupportedException());
         var reader = new SaveFileReader(parser);
 
         // Act
@@ -35,7 +35,7 @@ public sealed class SaveFileReaderTests
         // Arrange
         var parser = Substitute.For<ISaveFileParser>();
         parser.ParseAsync(Arg.Any<Stream>(), Arg.Any<CancellationToken>())
-            .Returns<ValueTask<SaveFileReadResult>>(_ => throw new InvalidDataException());
+            .Returns<SaveFileReadResult>(_ => throw new InvalidDataException());
         var reader = new SaveFileReader(parser);
 
         // Act
