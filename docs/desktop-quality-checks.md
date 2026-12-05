@@ -18,21 +18,44 @@ Set `CurrentUICulture` before starting the application to preview a translation.
 
 ## Platform packaging
 
-The desktop project declares these framework-dependent, single-file publish targets:
+The desktop project declares these single-file publish targets:
 
 - `win-x64`
 - `linux-x64`
 - `osx-x64`
 
-Publish a local package with:
+The project's assembly name is `FullDex`, so the executable is `FullDex.exe` on Windows and `FullDex` on Linux and macOS. Its namespaces and resource names keep `FullDex.Desktop`, and `avares://` resource URIs use `avares://FullDex/`.
+
+Release packages are self-contained: they include the .NET runtime, so users don't install it. The project itself sets `SelfContained` to `false`, because the test and tool projects reference it, and a self-contained executable can't be referenced by one that isn't (NETSDK1151). Publish a self-contained package with `--self-contained true`, as the release workflow does:
 
 ```powershell
-dotnet publish src/FullDex.Desktop/FullDex.Desktop.csproj -c Release -r win-x64 --self-contained false
+dotnet publish src/FullDex.Desktop/FullDex.Desktop.csproj -c Release -r win-x64 --self-contained true
 ```
 
 Replace `win-x64` with another supported runtime identifier when checking a different platform. Do not commit the generated `bin` or `obj` output. The automated check verifies that all supported identifiers and publish settings remain declared in the project file.
 
 Each published package contains `LICENSE`, `THIRD-PARTY-NOTICES.md`, and `licenses/GPL-3.0.txt` next to the executable. The builds include PKHeX.Core, so they're distributed under the GNU GPL version 3 or later. Publish a release only from a tagged commit of the public repository, so that its source code is available. An automated check verifies that the project file still publishes the license files.
+
+## Releases
+
+The [release workflow](../.github/workflows/release.yml) builds the packages that users download. To make a release:
+
+1. Do the manual keyboard and screen reader checks above on each platform you can.
+2. Tag a commit on `main` with the version and push the tag:
+
+   ```powershell
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+   Use a tag such as `v0.2.0-beta.1` for a prerelease.
+
+3. Wait for the workflow. It runs the [CI workflow](../.github/workflows/ci.yml) on Windows, Linux, and macOS, publishes one self-contained package for each runtime identifier with the tag's version, and creates a draft GitHub release with the packages, a `SHA256SUMS.txt` file, and release notes.
+4. Open the draft on the repository's Releases page, check the notes and the packages, and publish it.
+
+The Windows package is a `.zip` file. The Linux and macOS packages are `.tar.gz` files, which keep the executable permission. The release notes list the `feat`, `fix`, and `perf` commits since the previous version tag, and breaking changes marked with `!`, so write those commit descriptions for users.
+
+The packages aren't signed, so Windows SmartScreen and macOS Gatekeeper warn when users open them for the first time.
 
 ## Verification
 

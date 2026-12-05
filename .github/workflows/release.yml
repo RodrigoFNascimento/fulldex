@@ -1,0 +1,133 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    name: Test
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Publish (${{ matrix.rid }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+          - os: ubuntu-latest
+            rid: linux-x64
+          - os: macos-latest
+            rid: osx-x64
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          dotnet publish src/FullDex.Desktop/FullDex.Desktop.csproj \
+            --configuration Release \
+            --runtime ${{ matrix.rid }} \
+            --self-contained true \
+            --output "publish/FullDex-$version-${{ matrix.rid }}" \
+            -p:Version="$version"
+
+      - name: Package for Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $name = "FullDex-$($env:GITHUB_REF_NAME.Substring(1))-${{ matrix.rid }}"
+          Compress-Archive -Path "publish/$name" -DestinationPath "$name.zip"
+
+      - name: Package for Linux and macOS
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          name="FullDex-${GITHUB_REF_NAME#v}-${{ matrix.rid }}"
+          tar -czf "$name.tar.gz" -C publish "$name"
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.rid }}
+          path: FullDex-*.*
+          if-no-files-found: error
+
+  release:
+    name: Create the draft release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Download the packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          path: packages
+          merge-multiple: true
+
+      - name: Write checksums
+        working-directory: packages
+        run: sha256sum FullDex-* > SHA256SUMS.txt
+
+      - name: Write release notes
+        run: |
+          previous="$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_REF_NAME^" 2>/dev/null || true)"
+          range="${previous:+$previous..}$GITHUB_REF_NAME"
+
+          section() {
+            lines="$(git log --format='%s' "$range" | grep -E "$2" | sed -E 's/^[a-z]+(\([^)]*\))?!?: */- /; s/^- (.)/- \U\1/' || true)"
+            if [ -n "$lines" ]; then
+              printf '## %s\n\n%s\n\n' "$1" "$lines" >> notes.md
+            fi
+          }
+
+          : > notes.md
+          section 'Breaking changes' '^[a-z]+(\([^)]*\))?!:'
+          section 'Features' '^feat(\([^)]*\))?:'
+          section 'Fixes' '^fix(\([^)]*\))?:'
+          section 'Performance' '^perf(\([^)]*\))?:'
+
+          cat >> notes.md <<'EOF'
+          ## Downloads
+
+          Each package runs on 64-bit x86 and includes the .NET runtime, so nothing else needs to be installed. Extract it and run `FullDex` (`FullDex.exe` on Windows). On macOS, Apple silicon runs the `osx-x64` package through Rosetta 2. Check a download against `SHA256SUMS.txt`.
+
+          The packages include PKHeX.Core, so they're distributed under the GNU GPL version 3 or later. The source code of this release is the tagged commit.
+          EOF
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=''
+          case "$GITHUB_REF_NAME" in *-*) prerelease='--prerelease' ;; esac
+          gh release create "$GITHUB_REF_NAME" packages/* \
+            --draft $prerelease \
+            --title "FullDex ${GITHUB_REF_NAME#v}" \
+            --notes-file notes.md \
+            --verify-tag

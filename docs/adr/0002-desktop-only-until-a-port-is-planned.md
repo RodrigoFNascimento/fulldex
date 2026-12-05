@@ -5,7 +5,7 @@
 
 ## Context
 
-FullDex ships framework-dependent desktop builds for `win-x64`, `linux-x64`, and `osx-x64`. Ports to a web browser, Android, iOS, handheld devices, and game consoles were assessed. [Other platforms](../platform-ports.md) records the assessment for each platform.
+FullDex ships self-contained desktop builds for `win-x64`, `linux-x64`, and `osx-x64`. Ports to a web browser, Android, iOS, handheld devices, and game consoles were assessed. [Other platforms](../platform-ports.md) records the assessment for each platform.
 
 The assessment found that the web, Android, and additional desktop targets are practical, that native iOS is limited by distribution rather than code, and that the PlayStation Vita, Nintendo 3DS, and other consoles aren't practical because no .NET runtime exists for them.
 

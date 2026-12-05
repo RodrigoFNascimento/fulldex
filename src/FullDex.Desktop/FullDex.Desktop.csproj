@@ -7,7 +7,11 @@
 	<AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 		<RuntimeIdentifiers>win-x64;linux-x64;osx-x64</RuntimeIdentifiers>
 		<PublishSingleFile>true</PublishSingleFile>
+		<!-- Release packages publish with self-contained true. The project stays framework-dependent so the tests and tools can reference it. -->
 		<SelfContained>false</SelfContained>
+		<!-- The executable is FullDex. The namespaces, resource names, and project keep FullDex.Desktop. -->
+		<AssemblyName>FullDex</AssemblyName>
+		<RootNamespace>FullDex.Desktop</RootNamespace>
 		<!-- CompositionRoot builds MainWindow with its dependencies, so the runtime XAML loader never needs a public parameterless constructor. -->
 		<NoWarn>$(NoWarn);AVLN3001</NoWarn>
 		<ApplicationIcon>Assets\Icon\FullDex.ico</ApplicationIcon>

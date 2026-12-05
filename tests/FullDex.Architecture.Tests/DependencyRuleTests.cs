@@ -20,7 +20,7 @@ public sealed class DependencyRuleTests
             .Intersect([
                 "FullDex.Application",
                 "FullDex.Infrastructure",
-                "FullDex.Desktop",
+                "FullDex",
                 "Avalonia",
                 "PKHeX.Core"])
             .ToArray();
@@ -40,7 +40,7 @@ public sealed class DependencyRuleTests
         var forbiddenReferences = references
             .Intersect([
                 "FullDex.Infrastructure",
-                "FullDex.Desktop",
+                "FullDex",
                 "Avalonia",
                 "PKHeX.Core"])
             .ToArray();
@@ -58,7 +58,7 @@ public sealed class DependencyRuleTests
 
         // Act
         var forbiddenReferences = references
-            .Intersect(["FullDex.Desktop"])
+            .Intersect(["FullDex"])
             .ToArray();
 
         // Assert

@@ -47,7 +47,7 @@ Run the narrowest relevant test project first, for example:
 dotnet test tests/FullDex.Architecture.Tests/FullDex.Architecture.Tests.csproj
 ```
 
-If `dotnet build`, `dotnet test`, or `dotnet run` fails because files in `bin/Debug` are locked by FullDex.Desktop or Microsoft Visual Studio (MSB3027 or MSB3021), the app is probably still running from Visual Studio. Ask the user in one line to stop it, naming the locking process from the error, and rerun the same command after they confirm. Don't switch to `-c Release` or another output folder to get around the lock.
+If `dotnet build`, `dotnet test`, or `dotnet run` fails because files in `bin/Debug` are locked by FullDex or Microsoft Visual Studio (MSB3027 or MSB3021), the app is probably still running from Visual Studio. Ask the user in one line to stop it, naming the locking process from the error, and rerun the same command after they confirm. Don't switch to `-c Release` or another output folder to get around the lock.
 
 See [the development guide](docs/development.md) and [the desktop quality checks](docs/desktop-quality-checks.md) for details.
 

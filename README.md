@@ -26,6 +26,12 @@ Saves that you back up from your own games are supported, in any language that P
 
 See [Game Boy save support](docs/gb-save-support.md), [GBA save support](docs/gba-save-support.md), [Nintendo DS save support](docs/nds-save-support.md), and [Nintendo 3DS save support](docs/3ds-save-support.md) for the save formats and the detection and validation rules.
 
+## Download
+
+Download the package for your operating system from the [Releases page](https://github.com/RodrigoFNascimento/fulldex/releases): `win-x64` for Windows, `linux-x64` for Linux, or `osx-x64` for macOS. Apple silicon Macs run the `osx-x64` package through Rosetta 2. Each package includes the .NET runtime, so you don't need to install anything else. Extract the package and run `FullDex` (`FullDex.exe` on Windows).
+
+The packages aren't signed, so Windows and macOS warn the first time you open FullDex. To check a download, compare its SHA-256 hash with the release's `SHA256SUMS.txt` file.
+
 ## Features
 
 ### Opening saves

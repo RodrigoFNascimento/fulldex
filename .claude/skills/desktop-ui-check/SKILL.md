@@ -11,7 +11,7 @@ Computer use can't control a FullDex build started with `dotnet run`: `request_a
 
 1. Create a console project in the scratchpad that references FullDex.Desktop, Avalonia.Headless, and Avalonia.Skia. Set `<AssemblyName>FullDex.RegionMapTools</AssemblyName>` in its `.csproj`: FullDex.Desktop already grants that assembly internal access, so the program can use internal types such as `MainWindowViewModel` and `CompositionRoot` directly instead of through reflection.
 2. Give it copies of `preferences.json` and `save-history.json` from `%LOCALAPPDATA%/FullDex`, so the user's files don't change.
-3. Call `AppBuilder.Configure<T>().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting()` with a small `Application` subclass whose `Initialize` adds `FluentTheme` and a `StyleInclude` of `avares://FullDex.Desktop/Themes/PokedexTheme.axaml`, rather than `App`.
+3. Call `AppBuilder.Configure<T>().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting()` with a small `Application` subclass whose `Initialize` adds `FluentTheme` and a `StyleInclude` of `avares://FullDex/Themes/PokedexTheme.axaml`, rather than `App`.
 4. Build `MainWindow` with its public constructor from the Infrastructure types. Give the PokéAPI providers a cache folder in the scratchpad.
 5. After `Show()` or a change, call `Dispatcher.UIThread.RunJobs()` and `AvaloniaHeadlessPlatform.ForceRenderTimerTick()` a few times. To wait for sprites or other downloads, repeat those calls in a loop with a short `Thread.Sleep` between them.
 6. Save `CaptureRenderedFrame()` as a PNG and read it. Print controls' `Bounds` to check positions and sizes.

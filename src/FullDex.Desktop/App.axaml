@@ -4,6 +4,6 @@
 			 RequestedThemeVariant="Default">
   <Application.Styles>
 	<FluentTheme />
-	<StyleInclude Source="avares://FullDex.Desktop/Themes/PokedexTheme.axaml" />
+	<StyleInclude Source="avares://FullDex/Themes/PokedexTheme.axaml" />
   </Application.Styles>
 </Application>
