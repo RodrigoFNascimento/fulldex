@@ -1019,20 +1019,8 @@
 		<Setter Property="Padding" Value="14,3" />
 		<Setter Property="RenderTransform" Value="skewX(-14deg)" />
 	</Style>
-	<Style Selector="Border.typeBadge TextBlock">
-		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
-		<Setter Property="FontSize" Value="12" />
-		<Setter Property="FontWeight" Value="Bold" />
-		<Setter Property="LetterSpacing" Value="0.8" />
-		<Setter Property="HorizontalAlignment" Value="Center" />
-		<Setter Property="RenderTransform" Value="skewX(14deg)" />
-	</Style>
 	<Style Selector="Border.typeBadge.small">
 		<Setter Property="Padding" Value="8,1" />
-	</Style>
-	<Style Selector="Border.typeBadge.small TextBlock">
-		<Setter Property="FontSize" Value="10.5" />
-		<Setter Property="LetterSpacing" Value="0.5" />
 	</Style>
 	<!-- The skew pushes a badge's bottom-left and top-right corners past its layout bounds. The Fluent theme clips an
 	     ItemsControl or a ContentControl to its bounds, which would cut those corners off, so the controls that hold
@@ -1231,6 +1219,19 @@
 	<Style Selector="Border.statsBox TextBlock.formName">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
 		<Setter Property="FontSize" Value="12.5" />
+	</Style>
+	<!-- A badge's text comes after the text of the boxes that hold badges, because the later of two matching styles wins. -->
+	<Style Selector="Border.typeBadge TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+		<Setter Property="FontSize" Value="12" />
+		<Setter Property="FontWeight" Value="Bold" />
+		<Setter Property="LetterSpacing" Value="0.8" />
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="RenderTransform" Value="skewX(14deg)" />
+	</Style>
+	<Style Selector="Border.typeBadge.small TextBlock">
+		<Setter Property="FontSize" Value="10.5" />
+		<Setter Property="LetterSpacing" Value="0.5" />
 	</Style>
 	<Style Selector="Border.statsBox TextBlock.stageName">
 		<Setter Property="FontSize" Value="14" />
