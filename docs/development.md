@@ -40,6 +40,7 @@ Tests don't show layout, so look at a desktop change in the running app as well:
 - To check the window with an agent's screen-control tool, ask for access to `FullDex.exe`, the name of the debug build started by `dotnet run`.
 - Bulbapedia refuses automated page fetches with HTTP 403, but its pages load in a real browser, such as an agent's built-in browser pane. Use it to check game facts, such as reward requirements, and write them in FullDex's own words.
 - Stop the app before the next build, or the build fails with MSB3027 because the files in `bin/Debug` are locked.
+- To test a real update without publishing a release, pack two versions of a small throwaway app that compiles `GitHubAppUpdater.cs` and `IAppUpdater.cs`, and serve the newer one from a local server that answers `/api/v3/repos/<owner>/<name>/releases` like GitHub. Pass `http://localhost/<owner>/<name>` as the repository and listen on port 80, because Velopack's `GithubSource` drops the port from the address.
 
 ## Continuous integration
 
@@ -88,6 +89,8 @@ To measure the cost of reading reference data before choosing a design, such as 
 A load that `MainWindowViewModel.ApplySearch` starts, such as the Catchable now goal's encounter rates, can finish at once when the provider already has the data in memory. Its continuation then calls `ApplySearch` again while the first call is still running. Start such a load with `await Task.Yield()`, so it finishes after the list update that started it.
 
 A `ListBox` or `ComboBox` of `SpeciesListOption<T>` needs no item template, because the option's `ToString` returns its label. Leave the template out rather than writing a generic `x:DataType`, and color the label in a style that sets `Foreground` on the item's `/template/ ContentPresenter#PART_ContentPresenter`, because a `TextBlock` selector may not reach the text the default template creates.
+
+Set the text color and weight of a `Button` with text `Content` on the button itself, as `Button.noteAction` does. The default template shows that text in an `AccessText`, which a `TextBlock` selector doesn't match, so the text keeps the theme's default color and can be unreadable in only one of the themes.
 
 `MainWindowViewModel.UpdatePlanNotes` sets the line below the name of every species row, not only the rows the list shows. A goal that formats lines for one place, such as Catchable now with a place chosen, is also asked about species that have no encounter there, so its formatter must accept an empty list of encounters and return an empty line.
 
