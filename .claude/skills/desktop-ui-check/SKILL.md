@@ -16,6 +16,8 @@ Computer use can't control a FullDex build started with `dotnet run`: `request_a
 5. After `Show()` or a change, call `Dispatcher.UIThread.RunJobs()` and `AvaloniaHeadlessPlatform.ForceRenderTimerTick()` a few times. To wait for sprites or other downloads, repeat those calls in a loop with a short `Thread.Sleep` between them.
 6. Save `CaptureRenderedFrame()` as a PNG and read it. Print controls' `Bounds` to check positions and sizes.
 
+Don't start the real `App` in a headless check. It builds the window with `CompositionRoot`, which reads and writes the user's own FullDex data folder, and on Windows an environment variable can't redirect that folder. To check something `App` sets up, such as its unexpected error handler, repeat those lines in the program with scratch paths.
+
 ### Threading pitfalls
 
 - Don't `await` in the console project, `await using` included: the code after an `await` runs on a thread-pool thread, where `RunJobs` doesn't run the UI thread's work, and the program hangs.
