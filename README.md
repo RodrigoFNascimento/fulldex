@@ -28,7 +28,16 @@ See [Game Boy save support](docs/gb-save-support.md), [GBA save support](docs/gb
 
 ## Download
 
-Download the package for your operating system from the [Releases page](https://github.com/RodrigoFNascimento/fulldex/releases): `win-x64` for Windows, `linux-x64` for Linux, or `osx-x64` for macOS. Apple silicon Macs run the `osx-x64` package through Rosetta 2. Each package includes the .NET runtime, so you don't need to install anything else. Extract the package and run `FullDex` (`FullDex.exe` on Windows).
+Download the package for your operating system from the [Releases page](https://github.com/RodrigoFNascimento/fulldex/releases). Each one includes the .NET runtime, so you don't need to install anything else.
+
+| System | Package | How to run it |
+| --- | --- | --- |
+| Windows | `win-x64-setup.exe` | Run it to install FullDex. |
+| Windows, without installing | `win-x64-portable.zip` | Extract it and run `FullDex.exe`. |
+| Linux | `linux-x64.AppImage` | Make it executable and run it. |
+| macOS | `osx-x64.tar.gz` | Extract it and run `FullDex`. Apple silicon Macs run it through Rosetta 2. |
+
+FullDex checks for a newer version when it starts and offers to install it. On macOS, it opens the download page instead. To check yourself or turn off the startup check, open the settings menu.
 
 The packages aren't signed, so Windows and macOS warn the first time you open FullDex. To check a download, compare its SHA-256 hash with the release's `SHA256SUMS.txt` file.
 
@@ -86,12 +95,13 @@ The Planner lists the species each completion goal still needs:
 ### Everywhere
 
 - Use the app entirely from the keyboard, in English or Spanish.
+- Update from inside the app on Windows and Linux.
 - Read everything without hovering: no information appears only in a tooltip.
 - Resize the window down to 760 × 520 pixels; the layout adapts to small windows.
 
 Sprites come from [PokéSprite](https://github.com/msikma/pokesprite), and Pokédex entries, regional numbering, ability names, move power, and encounter rates come from [PokéAPI](https://pokeapi.co/). Both are loaded at runtime, so these need network access the first time; PokéAPI responses are cached on your machine. Without network access, the app still shows progress, the Collection screen, and the data that PKHeX.Core bundles.
 
-FullDex keeps its settings, recent saves, and the progress history of each save in the `FullDex` folder of your local application data folder. They stay on your computer.
+FullDex keeps its settings, recent saves, and the progress history of each save in the `FullDex` folder of your local application data folder. They stay on your computer. To look for updates, FullDex asks GitHub for its latest releases and sends nothing about you or your saves.
 
 ## Technology
 
@@ -99,6 +109,7 @@ FullDex keeps its settings, recent saves, and the progress history of each save 
 - Avalonia UI with MVVM (CommunityToolkit.Mvvm)
 - PKHeX.Core behind an infrastructure adapter for save parsing and per-game data
 - PokéAPI and PokéSprite for runtime reference data and sprites
+- Velopack for installers and updates from GitHub Releases
 - Versioned JSON for separately sourced reference data
 - xUnit v3 and NSubstitute for tests
 

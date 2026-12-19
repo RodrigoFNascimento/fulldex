@@ -84,6 +84,26 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.True(preferences.ShowUnseenSpecies);
         Assert.False(preferences.ShowAllSpeciesData);
         Assert.False(preferences.ShowSpeciesGrid);
+        Assert.True(preferences.CheckForUpdatesOnStartup);
+        Assert.Null(preferences.SkippedVersion);
+    }
+
+    /// <summary>Verifies that the update options are saved and loaded.</summary>
+    [Fact]
+    public void Update_options_load_in_a_new_store()
+    {
+        // Arrange
+        var saved = new UserPreferences(ShowUnseenSpecies: false, CheckForUpdatesOnStartup: false, SkippedVersion: "0.2.0");
+        new JsonUserPreferencesStore(FilePath).Save(saved);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(saved, preferences);
+        Assert.False(preferences.CheckForUpdatesOnStartup);
+        Assert.Equal("0.2.0", preferences.SkippedVersion);
     }
 
     /// <summary>Verifies that the grid view choice is saved and loaded.</summary>

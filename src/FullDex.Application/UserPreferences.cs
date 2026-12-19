@@ -3,7 +3,7 @@ using FullDex.Domain;
 namespace FullDex.Application;
 
 /// <summary>
-/// Contains the display options, theme, recent saves, and the saves added to the player's games that are remembered between launches.
+/// Contains the display options, theme, update options, recent saves, and the saves added to the player's games that are remembered between launches.
 /// </summary>
 /// <param name="ShowUnseenSpecies">A value indicating whether the names and sprites of unseen species are shown.</param>
 /// <param name="ShowAllSpeciesData">A value indicating whether species that aren't caught show their Pokédex entry and reference data.</param>
@@ -15,6 +15,8 @@ namespace FullDex.Application;
 /// <param name="Theme">The color theme of the interface.</param>
 /// <param name="ShowSpeciesGrid">A value indicating whether the species show as a grid of tiles instead of a list.</param>
 /// <param name="CollectionSaves">The local paths of the saves the player added to their games, in the order they were added, or <see langword="null"/> for none.</param>
+/// <param name="CheckForUpdatesOnStartup">A value indicating whether FullDex checks for a newer version each time it starts.</param>
+/// <param name="SkippedVersion">The newer version the player chose not to be told about, or <see langword="null"/> for none.</param>
 public sealed record UserPreferences(
     bool ShowUnseenSpecies,
     bool ShowAllSpeciesData = false,
@@ -22,7 +24,9 @@ public sealed record UserPreferences(
     IReadOnlyDictionary<string, SaveGame>? SaveGames = null,
     AppTheme Theme = AppTheme.System,
     bool ShowSpeciesGrid = false,
-    IReadOnlyList<string>? CollectionSaves = null)
+    IReadOnlyList<string>? CollectionSaves = null,
+    bool CheckForUpdatesOnStartup = true,
+    string? SkippedVersion = null)
 {
     /// <summary>
     /// Gets the preferences used on first launch, or when saved preferences can't be read.
@@ -45,7 +49,7 @@ public sealed record UserPreferences(
     public IReadOnlyList<string> CollectionSaves { get; init; } = CollectionSaves ?? [];
 
     /// <summary>
-    /// Determines whether two sets of preferences have the same options, theme, and species view, the same recent saves and
+    /// Determines whether two sets of preferences have the same options, theme, species view, and skipped version, the same recent saves and
     /// added saves in the same order, and the same chosen games.
     /// </summary>
     /// <param name="other">The preferences to compare with.</param>
@@ -56,6 +60,8 @@ public sealed record UserPreferences(
         && ShowAllSpeciesData == other.ShowAllSpeciesData
         && Theme == other.Theme
         && ShowSpeciesGrid == other.ShowSpeciesGrid
+        && CheckForUpdatesOnStartup == other.CheckForUpdatesOnStartup
+        && SkippedVersion == other.SkippedVersion
         && RecentSaves.SequenceEqual(other.RecentSaves, StringComparer.Ordinal)
         && CollectionSaves.SequenceEqual(other.CollectionSaves, StringComparer.Ordinal)
         && SaveGames.Count == other.SaveGames.Count

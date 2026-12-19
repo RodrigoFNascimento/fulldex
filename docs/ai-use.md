@@ -32,7 +32,7 @@ The instructions that these assistants follow are public in the repository: [AGE
 
 ## What AI didn't do
 
-- **The app doesn't use AI when it runs.** FullDex makes network requests only to [PokéAPI](https://pokeapi.co/) and [PokéSprite](https://github.com/msikma/pokesprite), and it never uploads your saves or settings. See [the README](../README.md#features) for what it loads and stores.
+- **The app doesn't use AI when it runs.** FullDex makes network requests only to [PokéAPI](https://pokeapi.co/), [PokéSprite](https://github.com/msikma/pokesprite), and its own [GitHub releases](https://github.com/RodrigoFNascimento/fulldex/releases) for updates, and it never uploads your saves or settings. See [the README](../README.md#features) for what it loads and stores.
 - **No AI-generated artwork.** Sprites come from PokéSprite, and the icon and region maps are drawn by code, as described earlier.
 - **No AI-generated game data.** Save parsing and per-game data come from [PKHeX.Core](https://github.com/kwsch/PKHeX), and Pokédex entries and encounter data come from PokéAPI. Data from other sources must have documented provenance, as the [legal and data policy](legal-and-data.md) requires.
 

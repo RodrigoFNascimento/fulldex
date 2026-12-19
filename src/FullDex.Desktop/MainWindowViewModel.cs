@@ -125,6 +125,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <param name="encounterChanceProvider">The provider of encounter chances, or <see langword="null"/> to show the areas without them.</param>
     /// <param name="saveHistoryStore">The store that remembers each save's progress between launches, or <see langword="null"/> to show no changes since the last session.</param>
     /// <param name="timeProvider">The clock that decides which encounters happen now, or <see langword="null"/> for the computer's clock.</param>
+    /// <param name="appUpdater">The service that finds and installs newer versions, or <see langword="null"/> to never find one.</param>
     public MainWindowViewModel(
         ISpeciesNameProvider speciesNameProvider,
         IRegionalPokedexProvider? regionalPokedexProvider = null,
@@ -136,7 +137,8 @@ internal sealed class MainWindowViewModel : ObservableObject
         IMoveDataProvider? moveDataProvider = null,
         IEncounterChanceProvider? encounterChanceProvider = null,
         ISaveHistoryStore? saveHistoryStore = null,
-        TimeProvider? timeProvider = null)
+        TimeProvider? timeProvider = null,
+        IAppUpdater? appUpdater = null)
     {
         chanceLoader = encounterChanceProvider is null ? null : new EncounterChanceLoader(encounterChanceProvider);
         this.timeProvider = timeProvider ?? TimeProvider.System;
@@ -185,6 +187,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             new(AppTheme.Dark, UiText.ThemeDark)
         ];
         selectedTheme = Themes.FirstOrDefault(option => option.Value == preferences.Theme) ?? Themes[0];
+        Updates = new UpdatesViewModel(appUpdater, preferences, SavePreferences);
         MyGames = new MyGamesViewModel(preferences.CollectionSaves, SavePreferences);
         RecentSaves = new RecentSavesViewModel(preferences.RecentSaves, SavePreferences);
         UpdateOtherRecentSaves();
@@ -209,6 +212,11 @@ internal sealed class MainWindowViewModel : ObservableObject
         selectedAbilityFilter = abilityFilters[0];
         selectedSortOrder = sortOrders[0];
     }
+
+    /// <summary>
+    /// Gets the update options and the newer version of FullDex, if a check found one.
+    /// </summary>
+    public UpdatesViewModel Updates { get; }
 
     /// <summary>
     /// Gets the type filters offered above the species list: every type, then each type of the save's generation.
@@ -2268,7 +2276,9 @@ internal sealed class MainWindowViewModel : ObservableObject
             chosenGames,
             Theme,
             ShowsSpeciesGrid,
-            MyGames.Paths));
+            MyGames.Paths,
+            Updates.CheckOnStartup,
+            Updates.SkippedVersion));
 
     private void CancelPokedexViewLoad()
     {

@@ -381,7 +381,7 @@
   <data name="GameUltraSun" xml:space="preserve"><value>Ultra Sun</value></data>
   <data name="GameUltraMoon" xml:space="preserve"><value>Ultra Moon</value></data>
   <data name="Settings" xml:space="preserve"><value>Settings</value></data>
-  <data name="SettingsMenu" xml:space="preserve"><value>Settings: theme and spoiler options</value></data>
+  <data name="SettingsMenu" xml:space="preserve"><value>Settings: theme, spoiler options, and updates</value></data>
   <data name="Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="ThemeSystem" xml:space="preserve"><value>System</value></data>
   <data name="ThemeLight" xml:space="preserve"><value>Light</value></data>
@@ -389,6 +389,21 @@
   <data name="SpoilerOptions" xml:space="preserve"><value>Spoilers</value></data>
   <data name="ShowUnseenSpeciesHint" xml:space="preserve"><value>Shows the names and faded sprites of species you haven't seen.</value></data>
   <data name="ShowAllSpeciesDataHint" xml:space="preserve"><value>Shows the Pokédex entry and data of species you haven't caught.</value></data>
+  <data name="UpdatesHeading" xml:space="preserve"><value>Updates</value></data>
+  <data name="CheckForUpdatesOnStartup" xml:space="preserve"><value>Check for updates on startup</value></data>
+  <data name="CheckForUpdatesOnStartupHint" xml:space="preserve"><value>Asks GitHub for the latest version. Your saves and settings are never sent.</value></data>
+  <data name="CheckForUpdates" xml:space="preserve"><value>Check for updates</value></data>
+  <data name="UpdateAndRestart" xml:space="preserve"><value>Update and restart</value></data>
+  <data name="OpenDownloadPage" xml:space="preserve"><value>Open the download page</value></data>
+  <data name="SkipThisVersion" xml:space="preserve"><value>Skip this version</value></data>
+  <data name="CurrentVersionFormat" xml:space="preserve"><value>You have FullDex {0}.</value></data>
+  <data name="CheckingForUpdates" xml:space="preserve"><value>Checking for updates…</value></data>
+  <data name="UpToDateFormat" xml:space="preserve"><value>FullDex {0} is the latest version.</value></data>
+  <data name="UpdateAvailableFormat" xml:space="preserve"><value>FullDex {0} is available.</value></data>
+  <data name="DownloadingUpdateFormat" xml:space="preserve"><value>Downloading FullDex {0}: {1}%</value></data>
+  <data name="UpdateCheckFailed" xml:space="preserve"><value>Couldn't check for updates. Check your connection and try again.</value></data>
+  <data name="UpdateFailedFormat" xml:space="preserve"><value>Couldn't install FullDex {0}. Try again, or download it from the Releases page on GitHub.</value></data>
+  <data name="DownloadPageOpenFailedFormat" xml:space="preserve"><value>Couldn't open the browser. The download page is at {0}.</value></data>
   <data name="AboutHeading" xml:space="preserve"><value>About FullDex</value></data>
   <data name="SourceCodeOnGitHub" xml:space="preserve"><value>Source code on GitHub</value></data>
   <data name="SourceCodeOnGitHubAccessible" xml:space="preserve"><value>Source code on GitHub. Opens in your browser.</value></data>

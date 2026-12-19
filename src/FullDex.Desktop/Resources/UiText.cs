@@ -770,6 +770,51 @@ public static class UiText
     /// <summary>Gets the one-line explanation of the option that shows the data of species that aren't caught.</summary>
     public static string ShowAllSpeciesDataHint => Get(nameof(ShowAllSpeciesDataHint));
 
+    /// <summary>Gets the heading of the settings menu's update options.</summary>
+    public static string UpdatesHeading => Get(nameof(UpdatesHeading));
+
+    /// <summary>Gets the option that checks for updates each time FullDex starts.</summary>
+    public static string CheckForUpdatesOnStartup => Get(nameof(CheckForUpdatesOnStartup));
+
+    /// <summary>Gets the one-line explanation of the option that checks for updates on startup.</summary>
+    public static string CheckForUpdatesOnStartupHint => Get(nameof(CheckForUpdatesOnStartupHint));
+
+    /// <summary>Gets the action that checks for updates.</summary>
+    public static string CheckForUpdates => Get(nameof(CheckForUpdates));
+
+    /// <summary>Gets the action that installs a newer version and restarts FullDex.</summary>
+    public static string UpdateAndRestart => Get(nameof(UpdateAndRestart));
+
+    /// <summary>Gets the action that opens the download page of a newer version in the browser.</summary>
+    public static string OpenDownloadPage => Get(nameof(OpenDownloadPage));
+
+    /// <summary>Gets the action that hides the note about a newer version.</summary>
+    public static string SkipThisVersion => Get(nameof(SkipThisVersion));
+
+    /// <summary>Gets the running version, with a version placeholder.</summary>
+    public static string CurrentVersionFormat => Get(nameof(CurrentVersionFormat));
+
+    /// <summary>Gets the text shown while FullDex checks for updates.</summary>
+    public static string CheckingForUpdates => Get(nameof(CheckingForUpdates));
+
+    /// <summary>Gets the text shown when there is no newer version, with a version placeholder.</summary>
+    public static string UpToDateFormat => Get(nameof(UpToDateFormat));
+
+    /// <summary>Gets the text that offers a newer version, with a version placeholder.</summary>
+    public static string UpdateAvailableFormat => Get(nameof(UpdateAvailableFormat));
+
+    /// <summary>Gets the text shown while an update downloads, with version and percentage placeholders.</summary>
+    public static string DownloadingUpdateFormat => Get(nameof(DownloadingUpdateFormat));
+
+    /// <summary>Gets the text shown when a check for updates fails.</summary>
+    public static string UpdateCheckFailed => Get(nameof(UpdateCheckFailed));
+
+    /// <summary>Gets the text shown when an update can't be installed, with a version placeholder.</summary>
+    public static string UpdateFailedFormat => Get(nameof(UpdateFailedFormat));
+
+    /// <summary>Gets the status message shown when the download page can't be opened, with its address.</summary>
+    public static string DownloadPageOpenFailedFormat => Get(nameof(DownloadPageOpenFailedFormat));
+
     /// <summary>Gets the heading of the settings menu's section about FullDex.</summary>
     public static string AboutHeading => Get(nameof(AboutHeading));
 

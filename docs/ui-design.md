@@ -68,7 +68,7 @@ Every part of the window works without a mouse. The keys extend the existing han
 - Enter moves forward: from the search box to the species list or grid, and from there to the detail tabs. Escape moves back: in the search box it clears the text, and anywhere else, or in an empty search box, it returns to the species list or grid.
 - Ctrl+F (Cmd+F on macOS) focuses the search box, and the box shows the shortcut, except at widths up to 1,000 pixels, where the narrower box leaves it out to keep room for its placeholder. Ctrl+O (Cmd+O) opens the file picker, as Open another save does.
 - Enter or Space on the save button opens its menu, and focus moves to the chosen game, or to the first recent save or Open another save when the save records its game. Tab moves through the menu, and Escape closes it and returns focus to the button.
-- Enter or Space on the settings button opens its menu, and focus moves to the chosen theme. Left and Right choose the theme, Tab moves to the two spoiler switches and then to **Source code on GitHub**, Space turns a switch on or off, Enter or Space on the source code item opens it, and Escape closes the menu.
+- Enter or Space on the settings button opens its menu, and focus moves to the chosen theme. Left and Right choose the theme, Tab moves to the two spoiler switches, the update switch, the update action, and then **Source code on GitHub**, Space turns a switch on or off, Enter or Space activates the update action or the source code item, and Escape closes the menu.
 - Choosing a filter in the Filter menu adds its chip and opens the chip's drop-down. A chip's remove button returns focus to the Filter button, or to the search box when every filter is added.
 - The control with keyboard focus has a 2-pixel ring in the Focus token, 2 pixels outside the control, defined once in `PokedexTheme.axaml`. On a species row, the ring follows the row's slanted end, and on a tile it follows the cut corner. It appears only when focus moves with the keyboard. The search box shows focus with its own thicker border instead.
 
@@ -95,11 +95,19 @@ The top bar shows, from left to right, the title tab, the navigation, the progre
 - The progress readout shows the caught count after the pixel caught marker, the seen count after a seen marker, each with its gain since the last session (see [Changes since the last session](#changes-since-the-last-session)), a segmented bar of 20 segments with the caught species in gold and the seen species after them, and the completion of the current Pokédex view, for example "41% of 386". A screen reader reads it as one sentence, for example "158 caught, 201 seen, 41% of 386".
 - The save button shows the trainer's name, and below it the game and the trainer ID, for example "FireRed or LeafGreen · ID 31415". A save that doesn't record its game shows both games of its family until one is chosen (see [Choosing the game](#choosing-the-game)), and a save without a known game shows its platform instead, for example "Nintendo DS". Generation VII games show the six-digit ID those games show; earlier games show the five-digit visible ID. A save with no trainer name says "Save file".
 - The save button's menu shows the trainer, the game and ID, and the save's path, then the game choice when the save has one, the [recent saves](#recent-saves), and **Open another save…** with its shortcut.
-- The settings button is a pixel icon. Its menu holds the theme and the two spoiler options (see [Preferences](#preferences)), then an **About FullDex** section with **Source code on GitHub**, which shows the repository's address below it and opens it in the browser. When the browser can't be opened, the status line gives the address instead.
+- The settings button is a pixel icon. Its menu holds the theme and the two spoiler options (see [Preferences](#preferences)), then the [update options](#updates) and an **About FullDex** section with **Source code on GitHub**, which shows the repository's address below it and opens it in the browser. When the browser can't be opened, the status line gives the address instead.
 
 At widths up to 1,000 pixels, the readout leaves out the "caught" and "seen" labels and the segmented bar, and the save button leaves out its second line, so the navigation, the readout, and the buttons share one row down to the 760-pixel minimum.
 
 `MainWindowViewModel` provides the readout's counts and the save button's lines, and `SegmentedBar` draws the bar with its second value.
+
+## Updates
+
+The settings menu's **Updates** section has a **Check for updates on startup** switch, on by default, and one action with the running version or the last result below it. The action is **Check for updates** until a check finds a newer version. Then it's **Update and restart**, or **Open the download page** in a copy that can't replace itself, such as the macOS package. The menu stays open during a check or a download, because it shows how they go.
+
+A newer version also shows a note below the top bar on every screen, with the same action and **Skip this version**. Skipping hides the note until an even newer version is released, and the settings menu still offers the skipped one. Nothing downloads until the player chooses **Update and restart**, which shows the percentage, then closes FullDex and opens the new version.
+
+A startup check that fails says nothing, because the player didn't ask for it. Development builds, which have version `0.0.0-dev`, skip the startup check.
 
 ## Status line
 

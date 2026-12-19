@@ -22,7 +22,8 @@ public sealed class DependencyRuleTests
                 "FullDex.Infrastructure",
                 "FullDex",
                 "Avalonia",
-                "PKHeX.Core"])
+                "PKHeX.Core",
+                "Velopack"])
             .ToArray();
 
         // Assert
@@ -42,7 +43,8 @@ public sealed class DependencyRuleTests
                 "FullDex.Infrastructure",
                 "FullDex",
                 "Avalonia",
-                "PKHeX.Core"])
+                "PKHeX.Core",
+                "Velopack"])
             .ToArray();
 
         // Assert

@@ -50,25 +50,55 @@ jobs:
             --output "publish/FullDex-$version-${{ matrix.rid }}" \
             -p:Version="$version"
 
+      # Velopack makes the packages that update themselves. Keep its version equal to the Velopack package's.
+      - name: Install the Velopack tool
+        if: runner.os != 'macOS'
+        run: dotnet tool install --global vpk --version 1.2.161
+
+      # The package ID names the folder in the user's local application data that Velopack installs to and removes, so it
+      # must not be FullDex: that folder holds the user's settings and save history. Changing it breaks updates.
       - name: Package for Windows
         if: runner.os == 'Windows'
-        shell: pwsh
+        shell: bash
         run: |
-          $name = "FullDex-$($env:GITHUB_REF_NAME.Substring(1))-${{ matrix.rid }}"
-          Compress-Archive -Path "publish/$name" -DestinationPath "$name.zip"
+          version="${GITHUB_REF_NAME#v}"
+          vpk pack --packId FullDexApp --packTitle FullDex --packAuthors "Rodrigo Nascimento" \
+            --packVersion "$version" --packDir "publish/FullDex-$version-${{ matrix.rid }}" --mainExe FullDex.exe \
+            --runtime ${{ matrix.rid }} --icon src/FullDex.Desktop/Assets/Icon/FullDex.ico \
+            --delta None --outputDir velopack
+          mkdir package
+          mv velopack/FullDexApp-win-Setup.exe "package/FullDex-$version-${{ matrix.rid }}-setup.exe"
+          mv velopack/FullDexApp-win-Portable.zip "package/FullDex-$version-${{ matrix.rid }}-portable.zip"
+          mv velopack/*.nupkg velopack/releases.win.json package/
 
-      - name: Package for Linux and macOS
-        if: runner.os != 'Windows'
+      - name: Package for Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          sudo apt-get update && sudo apt-get install --yes squashfs-tools
+          vpk pack --packId FullDexApp --packTitle FullDex --packAuthors "Rodrigo Nascimento" \
+            --packVersion "$version" --packDir "publish/FullDex-$version-${{ matrix.rid }}" --mainExe FullDex \
+            --runtime ${{ matrix.rid }} --icon src/FullDex.Desktop/Assets/Icon/FullDex-512.png \
+            --categories Utility --delta None --outputDir velopack
+          mkdir package
+          mv velopack/*.AppImage "package/FullDex-$version-${{ matrix.rid }}.AppImage"
+          mv velopack/*.nupkg velopack/releases.linux.json package/
+
+      # The macOS package isn't signed, so it stays a plain archive that can't update itself. FullDex links to new versions.
+      - name: Package for macOS
+        if: runner.os == 'macOS'
         shell: bash
         run: |
           name="FullDex-${GITHUB_REF_NAME#v}-${{ matrix.rid }}"
-          tar -czf "$name.tar.gz" -C publish "$name"
+          mkdir package
+          tar -czf "package/$name.tar.gz" -C publish "$name"
 
       - name: Upload the package
         uses: actions/upload-artifact@v7
         with:
           name: package-${{ matrix.rid }}
-          path: FullDex-*.*
+          path: package/*
           if-no-files-found: error
 
   release:
@@ -92,7 +122,7 @@ jobs:
 
       - name: Write checksums
         working-directory: packages
-        run: sha256sum FullDex-* > SHA256SUMS.txt
+        run: sha256sum FullDex* > SHA256SUMS.txt
 
       - name: Write release notes
         run: |
@@ -115,7 +145,13 @@ jobs:
           cat >> notes.md <<'EOF'
           ## Downloads
 
-          Each package runs on 64-bit x86 and includes the .NET runtime, so nothing else needs to be installed. Extract it and run `FullDex` (`FullDex.exe` on Windows). On macOS, Apple silicon runs the `osx-x64` package through Rosetta 2. Check a download against `SHA256SUMS.txt`.
+          Each package runs on 64-bit x86 and includes the .NET runtime, so nothing else needs to be installed.
+
+          - Windows: run `win-x64-setup.exe` to install FullDex, or extract `win-x64-portable.zip` and run `FullDex.exe`.
+          - Linux: make `linux-x64.AppImage` executable and run it.
+          - macOS: extract `osx-x64.tar.gz` and run `FullDex`. Apple silicon runs it through Rosetta 2.
+
+          The Windows and Linux packages update themselves. FullDex reads the `.nupkg` and `.json` files to do that; you don't need to download them. Check a download against `SHA256SUMS.txt`.
 
           The packages include PKHeX.Core, so they're distributed under the GNU GPL version 3 or later. The source code of this release is the tagged commit.
           EOF

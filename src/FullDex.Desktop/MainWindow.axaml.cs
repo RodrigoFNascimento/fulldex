@@ -48,6 +48,7 @@ public partial class MainWindow : Window
     /// <param name="encounterChanceProvider">The provider of encounter chances.</param>
     /// <param name="saveHistoryStore">The store that remembers each save's progress between launches.</param>
     /// <param name="saveFileLocator">The locator of saves in the save folders of common emulators.</param>
+    /// <param name="appUpdater">The service that finds and installs newer versions of FullDex.</param>
     public MainWindow(
         SaveFileReader saveFileReader,
         ISpeciesNameProvider speciesNameProvider,
@@ -59,7 +60,8 @@ public partial class MainWindow : Window
         IMoveDataProvider moveDataProvider,
         IEncounterChanceProvider encounterChanceProvider,
         ISaveHistoryStore saveHistoryStore,
-        ISaveFileLocator saveFileLocator)
+        ISaveFileLocator saveFileLocator,
+        IAppUpdater appUpdater)
     {
         this.saveFileReader = saveFileReader;
         this.saveFileLocator = saveFileLocator;
@@ -72,7 +74,8 @@ public partial class MainWindow : Window
             gameTextProvider: gameTextProvider,
             moveDataProvider: moveDataProvider,
             encounterChanceProvider: encounterChanceProvider,
-            saveHistoryStore: saveHistoryStore);
+            saveHistoryStore: saveHistoryStore,
+            appUpdater: appUpdater);
         InitializeComponent();
         // The window may already be marked short, since its size can change while the markup loads.
         ShowSpriteRow(!Classes.Contains("short"));
@@ -173,12 +176,13 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Reopens the save opened last, if any, once the window is shown. When none opens, lists the recent saves and the
-    /// saves in the save folders of common emulators on the welcome screen instead.
+    /// saves in the save folders of common emulators on the welcome screen instead. Checks for updates meanwhile.
     /// </summary>
     /// <param name="e">The event data.</param>
     protected override async void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
+        _ = ViewModel.Updates.CheckAtStartupAsync();
         if (ViewModel.RecentSaves.LastPath is { } path)
         {
             await OpenRecentSaveAsync(path, forgetWhenMissing: false);
@@ -718,12 +722,40 @@ public partial class MainWindow : Window
 
     private async void SourceCodeButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
-        SettingsButton.Flyout?.Hide();
         e.Handled = true;
-        var address = new Uri("https://" + SourceCodeDisplayAddress);
+        await OpenInBrowserAsync(new Uri("https://" + SourceCodeDisplayAddress), UiText.SourceCodeOpenFailedFormat);
+    }
+
+    private async void UpdateButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        // The settings menu stays open for a check or a download, because it shows how they go.
+        e.Handled = true;
+        switch (ViewModel.Updates.Update)
+        {
+            case null:
+                await ViewModel.Updates.CheckAsync();
+                break;
+            case { CanInstall: true }:
+                await ViewModel.Updates.InstallAsync();
+                break;
+            case { ReleasePage: var page }:
+                await OpenInBrowserAsync(page, UiText.DownloadPageOpenFailedFormat);
+                break;
+        }
+    }
+
+    private void SkipUpdateButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        ViewModel.Updates.Skip();
+        e.Handled = true;
+    }
+
+    private async Task OpenInBrowserAsync(Uri address, string failureFormat)
+    {
+        SettingsButton.Flyout?.Hide();
         if (!await Launcher.LaunchUriAsync(address))
         {
-            ViewModel.StatusMessage = string.Format(UiText.SourceCodeOpenFailedFormat, address);
+            ViewModel.StatusMessage = string.Format(failureFormat, address);
         }
     }
 

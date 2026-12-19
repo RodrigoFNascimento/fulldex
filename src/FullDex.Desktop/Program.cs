@@ -1,4 +1,5 @@
 using Avalonia;
+using Velopack;
 
 namespace FullDex.Desktop;
 
@@ -10,6 +11,8 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        // Velopack runs FullDex with its own arguments while it installs, updates, or removes it, so it goes before any UI.
+        VelopackApp.Build().Run();
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 

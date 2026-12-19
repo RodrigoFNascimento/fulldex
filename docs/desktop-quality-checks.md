@@ -50,10 +50,14 @@ The [release workflow](../.github/workflows/release.yml) builds the packages tha
 
    Use a tag such as `v0.2.0-beta.1` for a prerelease.
 
-3. Wait for the workflow. It runs the [CI workflow](../.github/workflows/ci.yml) on Windows, Linux, and macOS, publishes one self-contained package for each runtime identifier with the tag's version, and creates a draft GitHub release with the packages, a `SHA256SUMS.txt` file, and release notes.
-4. Open the draft on the repository's Releases page, check the notes and the packages, and publish it.
+3. Wait for the workflow. It runs the [CI workflow](../.github/workflows/ci.yml) on Windows, Linux, and macOS, publishes a self-contained build for each runtime identifier with the tag's version, packages it, and creates a draft GitHub release with the packages, a `SHA256SUMS.txt` file, and release notes.
+4. Open the draft on the repository's Releases page, check the notes and the packages, and publish it. Copies of FullDex offer the new version from then on, except a prerelease, which they leave out.
 
-The Windows package is a `.zip` file. The Linux and macOS packages are `.tar.gz` files, which keep the executable permission. The release notes list the `feat`, `fix`, and `perf` commits since the previous version tag, and breaking changes marked with `!`, so write those commit descriptions for users.
+Velopack makes the Windows installer and portable `.zip` file, and the Linux AppImage. The macOS package is a plain `.tar.gz` file, which keeps the executable permission but can't update itself.
+
+Installed copies read `releases.win.json` or `releases.linux.json` from the release and download the `.nupkg` file it names, so don't rename or delete those files. Keep the package ID, `FullDexApp`: installed copies look for updates with that ID, and Velopack owns the folder with that name in the user's local application data. The ID must never be `FullDex`, because that folder holds the user's settings and save history. The `vpk` tool in the workflow must have the same version as the `Velopack` package, which an automated check verifies.
+
+The release notes list the `feat`, `fix`, and `perf` commits since the previous version tag, and breaking changes marked with `!`, so write those commit descriptions for users.
 
 The packages aren't signed, so Windows SmartScreen and macOS Gatekeeper warn when users open them for the first time.
 

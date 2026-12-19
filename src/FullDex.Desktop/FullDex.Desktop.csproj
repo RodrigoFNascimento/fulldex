@@ -14,6 +14,8 @@
 		<RootNamespace>FullDex.Desktop</RootNamespace>
 		<!-- CompositionRoot builds MainWindow with its dependencies, so the runtime XAML loader never needs a public parameterless constructor. -->
 		<NoWarn>$(NoWarn);AVLN3001</NoWarn>
+		<!-- The release workflow sets the version from the tag. GitHubAppUpdater recognizes this one as a development build. -->
+		<Version>0.0.0-dev</Version>
 		<ApplicationIcon>Assets\Icon\FullDex.ico</ApplicationIcon>
   </PropertyGroup>
 	<ItemGroup>

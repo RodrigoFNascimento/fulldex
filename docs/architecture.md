@@ -39,6 +39,10 @@ External wiki-style data crosses the boundary through `IExternalReferenceDataMap
 
 Per-game species data comes from `ISpeciesGameDataProvider`, one species at a time. `SpeciesGameIndex` in the Application layer reads it for every species of the save's game, so the catch planner can ask which species are found in a location. Building the index runs the PKHeX.Core encounter generator for each species and takes up to a few hundred milliseconds, so `MainWindowViewModel` builds it on a background task after a save is shown, cancels the build when another save is opened, and keeps the index when the same save is read again. The index lives in memory only; a file cache isn't needed at this cost. It reads the locations of every game of the family, so that it can tell version exclusives apart, and works out how each species can be obtained (`SpeciesAcquisition`). A second build in a Release console project takes between 12 ms (Yellow) and about 320 ms (X and Y, and Black and White), and the first build up to about 370 ms.
 
+## Updates
+
+`IAppUpdater` in the Application layer finds and installs newer versions, and `GitHubAppUpdater` in Infrastructure implements it with Velopack and the repository's GitHub releases. `Program` starts Velopack before any UI, because Velopack runs the executable with its own arguments while it installs or updates it. A copy that Velopack didn't package, such as the macOS one, reads the latest release from the GitHub API and only links to it. `UpdatesViewModel` holds the update options and what the menu and the note show.
+
 ## Extension points
 
 - Add a format-specific parser behind `ISaveFileParser` or a format registry.

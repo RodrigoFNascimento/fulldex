@@ -1564,9 +1564,12 @@
 		<Setter Property="IsVisible" Value="False" />
 	</Style>
 
-	<!-- A note's action, such as Turn on, is a small ink button at the end of the note. -->
+	<!-- A note's action, such as Turn on, is a small ink button at the end of the note. The button sets its text color,
+	     because it shows its text in an AccessText, which a TextBlock selector doesn't match. -->
 	<Style Selector="Button.noteAction">
 		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+		<Setter Property="FontWeight" Value="SemiBold" />
 		<Setter Property="BorderThickness" Value="0" />
 		<Setter Property="CornerRadius" Value="4" />
 		<Setter Property="Padding" Value="10,4" />
@@ -1575,10 +1578,7 @@
 	</Style>
 	<Style Selector="Button.noteAction:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.noteAction:pressed /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
-	</Style>
-	<Style Selector="Border.message Button.noteAction TextBlock">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
-		<Setter Property="FontWeight" Value="SemiBold" />
 	</Style>
 
 	<!-- The Collection screen: flat rows with plain-text columns, and a panel that lists where each Pokémon is. -->

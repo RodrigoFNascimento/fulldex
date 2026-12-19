@@ -1,3 +1,4 @@
+using System.Reflection;
 using FullDex.Application;
 using FullDex.Infrastructure;
 
@@ -8,7 +9,7 @@ namespace FullDex.Desktop;
 /// </summary>
 internal static class CompositionRoot
 {
-    private static readonly Lazy<HttpClient> PokeApiClient = new(() =>
+    private static readonly Lazy<HttpClient> ApiClient = new(() =>
     {
         var httpClient = new HttpClient
         {
@@ -47,35 +48,35 @@ internal static class CompositionRoot
     /// </summary>
     /// <returns>The configured regional Pokédex provider.</returns>
     public static IRegionalPokedexProvider CreateRegionalPokedexProvider() =>
-        new PokeApiRegionalPokedexProvider(PokeApiClient.Value, PokeApiCacheDirectory);
+        new PokeApiRegionalPokedexProvider(ApiClient.Value, PokeApiCacheDirectory);
 
     /// <summary>
     /// Creates the provider that retrieves species Pokédex entries from PokéAPI.
     /// </summary>
     /// <returns>The configured species details provider.</returns>
     public static ISpeciesDetailsProvider CreateSpeciesDetailsProvider() =>
-        new PokeApiSpeciesDetailsProvider(PokeApiClient.Value, PokeApiCacheDirectory);
+        new PokeApiSpeciesDetailsProvider(ApiClient.Value, PokeApiCacheDirectory);
 
     /// <summary>
     /// Creates the provider that retrieves localized game object names from PokéAPI.
     /// </summary>
     /// <returns>The configured game text provider.</returns>
     public static IGameTextProvider CreateGameTextProvider() =>
-        new PokeApiGameTextProvider(PokeApiClient.Value, PokeApiCacheDirectory);
+        new PokeApiGameTextProvider(ApiClient.Value, PokeApiCacheDirectory);
 
     /// <summary>
     /// Creates the provider that retrieves move power and categories from PokéAPI.
     /// </summary>
     /// <returns>The configured move data provider.</returns>
     public static IMoveDataProvider CreateMoveDataProvider() =>
-        new PokeApiMoveDataProvider(PokeApiClient.Value, PokeApiCacheDirectory);
+        new PokeApiMoveDataProvider(ApiClient.Value, PokeApiCacheDirectory);
 
     /// <summary>
     /// Creates the provider that retrieves encounter chances and conditions from PokéAPI.
     /// </summary>
     /// <returns>The configured encounter chance provider.</returns>
     public static IEncounterChanceProvider CreateEncounterChanceProvider() =>
-        new PokeApiEncounterChanceProvider(PokeApiClient.Value, PokeApiCacheDirectory);
+        new PokeApiEncounterChanceProvider(ApiClient.Value, PokeApiCacheDirectory);
 
     /// <summary>
     /// Creates the store that remembers display options between launches.
@@ -90,6 +91,16 @@ internal static class CompositionRoot
     /// <returns>The configured save history store.</returns>
     public static ISaveHistoryStore CreateSaveHistoryStore() =>
         new JsonSaveHistoryStore(SaveHistoryFilePath);
+
+    /// <summary>
+    /// Creates the service that finds and installs newer versions of FullDex.
+    /// </summary>
+    /// <returns>The configured updater.</returns>
+    public static IAppUpdater CreateAppUpdater() =>
+        new GitHubAppUpdater(
+            ApiClient.Value,
+            new Uri("https://" + MainWindow.SourceCodeDisplayAddress),
+            typeof(CompositionRoot).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion);
 
     /// <summary>
     /// Creates the main application window.
@@ -107,5 +118,6 @@ internal static class CompositionRoot
             CreateMoveDataProvider(),
             CreateEncounterChanceProvider(),
             CreateSaveHistoryStore(),
-            EmulatorSaveLocator.ForCurrentSystem());
+            EmulatorSaveLocator.ForCurrentSystem(),
+            CreateAppUpdater());
 }

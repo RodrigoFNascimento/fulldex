@@ -594,6 +594,33 @@
 										<Border Classes="menuSection divided">
 											<StackPanel Spacing="6">
 												<TextBlock Classes="menuHeading"
+														   Text="{x:Static resources:UiText.UpdatesHeading}" />
+												<StackPanel>
+													<ToggleSwitch IsChecked="{Binding Updates.CheckOnStartup}"
+																  Content="{x:Static resources:UiText.CheckForUpdatesOnStartup}"
+																  automation:AutomationProperties.Name="{x:Static resources:UiText.CheckForUpdatesOnStartup}" />
+													<TextBlock Classes="menuHint"
+															   Text="{x:Static resources:UiText.CheckForUpdatesOnStartupHint}" />
+												</StackPanel>
+												<Button Classes="menuItem"
+														IsEnabled="{Binding !Updates.IsBusy}"
+														automation:AutomationProperties.Name="{Binding Updates.ActionText}"
+														automation:AutomationProperties.HelpText="{Binding Updates.StatusText}"
+														Click="UpdateButton_OnClick">
+													<StackPanel>
+														<TextBlock FontWeight="SemiBold"
+																   Text="{Binding Updates.ActionText}" />
+														<TextBlock Classes="menuItemHint"
+																   TextWrapping="Wrap"
+																   automation:AutomationProperties.LiveSetting="Polite"
+																   Text="{Binding Updates.StatusText}" />
+													</StackPanel>
+												</Button>
+											</StackPanel>
+										</Border>
+										<Border Classes="menuSection divided">
+											<StackPanel Spacing="6">
+												<TextBlock Classes="menuHeading"
 														   Text="{x:Static resources:UiText.AboutHeading}" />
 												<Button Classes="menuItem"
 														automation:AutomationProperties.Name="{x:Static resources:UiText.SourceCodeOnGitHubAccessible}"
@@ -612,6 +639,29 @@
 							</Button.Flyout>
 						</Button>
 					</WrapPanel>
+				</DockPanel>
+			</Border>
+
+			<!-- A newer version of FullDex, offered on every screen until it's installed or skipped. -->
+			<Border DockPanel.Dock="Top"
+					Classes="message"
+					IsVisible="{Binding Updates.ShowsNote}"
+					Margin="10,0,10,10">
+				<DockPanel>
+					<StackPanel DockPanel.Dock="Right"
+								Orientation="Horizontal"
+								IsEnabled="{Binding !Updates.IsBusy}">
+						<Button Classes="noteAction"
+								Content="{Binding Updates.ActionText}"
+								automation:AutomationProperties.Name="{Binding Updates.ActionText}"
+								Click="UpdateButton_OnClick" />
+						<Button Classes="noteAction"
+								Content="{x:Static resources:UiText.SkipThisVersion}"
+								automation:AutomationProperties.Name="{x:Static resources:UiText.SkipThisVersion}"
+								Click="SkipUpdateButton_OnClick" />
+					</StackPanel>
+					<TextBlock automation:AutomationProperties.LiveSetting="Polite"
+							   Text="{Binding Updates.StatusText}" />
 				</DockPanel>
 			</Border>
 
