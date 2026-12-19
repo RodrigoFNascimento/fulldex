@@ -9,9 +9,9 @@ namespace FullDex.Application.Tests;
 /// </summary>
 public sealed class SaveFileReaderTests
 {
-    /// <summary>Verifies that unsupported files produce a user-facing message.</summary>
+    /// <summary>Verifies that unsupported files produce a typed diagnostic.</summary>
     [Fact]
-    public async Task Returns_a_user_facing_message_for_unsupported_files()
+    public async Task Returns_an_unsupported_format_diagnostic_for_unsupported_files()
     {
         // Arrange
         var parser = Substitute.For<ISaveFileParser>();
@@ -25,10 +25,9 @@ public sealed class SaveFileReaderTests
         // Assert
         Assert.False(outcome.Succeeded);
         Assert.Equal(SaveFileDiagnosticKind.UnsupportedFormat, outcome.DiagnosticKind);
-        Assert.Equal("This save file format is not supported yet.", outcome.ErrorMessage);
     }
 
-    /// <summary>Verifies that malformed files produce a typed user-facing diagnostic.</summary>
+    /// <summary>Verifies that malformed files produce a typed diagnostic.</summary>
     [Fact]
     public async Task Returns_a_malformed_file_diagnostic_for_invalid_data()
     {
@@ -44,7 +43,6 @@ public sealed class SaveFileReaderTests
         // Assert
         Assert.False(outcome.Succeeded);
         Assert.Equal(SaveFileDiagnosticKind.MalformedFile, outcome.DiagnosticKind);
-        Assert.Equal("The selected save file is invalid or malformed.", outcome.ErrorMessage);
     }
 
     /// <summary>Verifies that successful parsing returns the parser result.</summary>

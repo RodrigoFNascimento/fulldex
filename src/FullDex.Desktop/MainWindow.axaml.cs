@@ -159,7 +159,6 @@ public partial class MainWindow : Window
         else
         {
             ViewModel.ShowDiagnostic(outcome);
-            ViewModel.StatusMessage = outcome.ErrorMessage ?? string.Empty;
         }
 
         return outcome.Succeeded;

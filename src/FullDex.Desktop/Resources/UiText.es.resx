@@ -42,12 +42,16 @@
   <data name="SpeciesStates" xml:space="preserve"><value>Estados de especies</value></data>
   <data name="SaveFilePickerTitle" xml:space="preserve"><value>Seleccionar un archivo de guardado</value></data>
   <data name="LoadedSaveFormat" xml:space="preserve"><value>Archivo de guardado de {0} cargado.</value></data>
-  <data name="ReadingFileFormat" xml:space="preserve"><value> leyendo {0}...</value></data>
+  <data name="ReadingFileFormat" xml:space="preserve"><value>Leyendo {0}...</value></data>
   <data name="SpeciesNameFormat" xml:space="preserve"><value>Especie n.º {0}</value></data>
   <data name="UnsupportedFormat" xml:space="preserve"><value>Formato no compatible</value></data>
   <data name="MalformedFile" xml:space="preserve"><value>Archivo no válido</value></data>
   <data name="FileAccessError" xml:space="preserve"><value>Error de acceso al archivo</value></data>
   <data name="FileReadError" xml:space="preserve"><value>Error al leer el archivo</value></data>
+  <data name="UnsupportedFormatMessage" xml:space="preserve"><value>Este formato de archivo de guardado aún no es compatible.</value></data>
+  <data name="MalformedFileMessage" xml:space="preserve"><value>El archivo de guardado seleccionado no es válido o está dañado.</value></data>
+  <data name="FileAccessErrorMessage" xml:space="preserve"><value>No se pudo acceder al archivo de guardado seleccionado.</value></data>
+  <data name="FileReadErrorMessage" xml:space="preserve"><value>No se pudo leer el archivo de guardado seleccionado.</value></data>
   <data name="UnknownSpeciesName" xml:space="preserve"><value>?????</value></data>
   <data name="UnknownSpeciesAccessibleName" xml:space="preserve"><value>Especie desconocida</value></data>
   <data name="SpeciesAccessibleNameFormat" xml:space="preserve"><value>Número {0}, {1}, {2}</value></data>

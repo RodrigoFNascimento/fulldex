@@ -1,14 +1,12 @@
 namespace FullDex.Application;
 
 /// <summary>
-/// Represents either a successfully parsed save file or a user-facing error.
+/// Represents either a successfully parsed save file or the kind of failure, which the interface words for the user.
 /// </summary>
 /// <param name="Result">The parsed save-file result, or <see langword="null"/> when reading failed.</param>
-/// <param name="ErrorMessage">The user-facing error message, or <see langword="null"/> when reading succeeded.</param>
 /// <param name="DiagnosticKind">The classification of the read failure, or <see langword="null"/> when reading succeeded.</param>
 public sealed record SaveFileReadOutcome(
     SaveFileReadResult? Result,
-    string? ErrorMessage,
     SaveFileDiagnosticKind? DiagnosticKind)
 {
     /// <summary>
@@ -24,20 +22,13 @@ public sealed record SaveFileReadOutcome(
     public static SaveFileReadOutcome Success(SaveFileReadResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
-        return new SaveFileReadOutcome(result, null, null);
+        return new SaveFileReadOutcome(result, null);
     }
 
     /// <summary>
     /// Creates a failed read outcome.
     /// </summary>
-    /// <param name="errorMessage">The message shown to the user.</param>
     /// <param name="diagnosticKind">The classification of the read failure.</param>
-    /// <returns>A failed outcome containing <paramref name="errorMessage"/>.</returns>
-    public static SaveFileReadOutcome Failure(
-        string errorMessage,
-        SaveFileDiagnosticKind diagnosticKind)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(errorMessage);
-        return new SaveFileReadOutcome(null, errorMessage, diagnosticKind);
-    }
+    /// <returns>A failed outcome of kind <paramref name="diagnosticKind"/>.</returns>
+    public static SaveFileReadOutcome Failure(SaveFileDiagnosticKind diagnosticKind) => new(null, diagnosticKind);
 }

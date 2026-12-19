@@ -1,7 +1,7 @@
 namespace FullDex.Application;
 
 /// <summary>
-/// Reads save files and converts supported read failures into user-facing outcomes.
+/// Reads save files and classifies the read failures it expects.
 /// </summary>
 public sealed class SaveFileReader(ISaveFileParser parser)
 {
@@ -32,9 +32,7 @@ public sealed class SaveFileReader(ISaveFileParser parser)
             or ReferenceDataValidationException
             or NotSupportedException)
         {
-            return SaveFileReadOutcome.Failure(
-                GetUserMessage(exception),
-                GetDiagnosticKind(exception));
+            return SaveFileReadOutcome.Failure(GetDiagnosticKind(exception));
         }
     }
 
@@ -44,13 +42,5 @@ public sealed class SaveFileReader(ISaveFileParser parser)
         InvalidDataException or ReferenceDataValidationException => SaveFileDiagnosticKind.MalformedFile,
         UnauthorizedAccessException => SaveFileDiagnosticKind.AccessDenied,
         _ => SaveFileDiagnosticKind.ReadFailure
-    };
-
-    private static string GetUserMessage(Exception exception) => exception switch
-    {
-        NotSupportedException => "This save file format is not supported yet.",
-        InvalidDataException or ReferenceDataValidationException => "The selected save file is invalid or malformed.",
-        UnauthorizedAccessException => "The selected save file could not be accessed.",
-        _ => "The selected save file could not be read."
     };
 }

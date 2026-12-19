@@ -115,7 +115,7 @@ public sealed class SaveReloadTests
             _ => Task.FromResult(++reads switch
             {
                 1 => null,
-                2 => SaveFileReadOutcome.Failure("Malformed", SaveFileDiagnosticKind.MalformedFile),
+                2 => SaveFileReadOutcome.Failure(SaveFileDiagnosticKind.MalformedFile),
                 _ => SaveFileReadOutcome.Success(expected)
             }),
             attempts: 4,
@@ -139,7 +139,7 @@ public sealed class SaveReloadTests
             _ =>
             {
                 reads++;
-                return Task.FromResult<SaveFileReadOutcome?>(SaveFileReadOutcome.Failure("Malformed", SaveFileDiagnosticKind.MalformedFile));
+                return Task.FromResult<SaveFileReadOutcome?>(SaveFileReadOutcome.Failure(SaveFileDiagnosticKind.MalformedFile));
             },
             attempts: 3,
             TimeSpan.Zero);

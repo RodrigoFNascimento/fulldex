@@ -48,6 +48,10 @@
   <data name="MalformedFile" xml:space="preserve"><value>Malformed file</value></data>
   <data name="FileAccessError" xml:space="preserve"><value>File access error</value></data>
   <data name="FileReadError" xml:space="preserve"><value>File read error</value></data>
+  <data name="UnsupportedFormatMessage" xml:space="preserve"><value>This save file format is not supported yet.</value></data>
+  <data name="MalformedFileMessage" xml:space="preserve"><value>The selected save file is invalid or malformed.</value></data>
+  <data name="FileAccessErrorMessage" xml:space="preserve"><value>The selected save file could not be accessed.</value></data>
+  <data name="FileReadErrorMessage" xml:space="preserve"><value>The selected save file could not be read.</value></data>
   <data name="UnknownSpeciesName" xml:space="preserve"><value>?????</value></data>
   <data name="UnknownSpeciesAccessibleName" xml:space="preserve"><value>Unknown species</value></data>
   <data name="SpeciesAccessibleNameFormat" xml:space="preserve"><value>Number {0}, {1}, {2}</value></data>

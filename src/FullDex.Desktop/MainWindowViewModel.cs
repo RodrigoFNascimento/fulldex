@@ -1951,13 +1951,15 @@ internal sealed class MainWindowViewModel : ObservableObject
     {
         ArgumentNullException.ThrowIfNull(outcome);
 
-        if (outcome.Succeeded || outcome.DiagnosticKind is null || outcome.ErrorMessage is null)
+        if (outcome.Succeeded || outcome.DiagnosticKind is not { } kind)
         {
             SetDiagnosticSummary(string.Empty);
             return;
         }
 
-        SetDiagnosticSummary($"{GetDiagnosticTitle(outcome.DiagnosticKind.Value)}: {outcome.ErrorMessage}");
+        var message = GetDiagnosticMessage(kind);
+        SetDiagnosticSummary($"{GetDiagnosticTitle(kind)}: {message}");
+        StatusMessage = message;
     }
 
     private static List<SpeciesStateViewModel> CreateSpeciesRows(
@@ -3375,5 +3377,13 @@ internal sealed class MainWindowViewModel : ObservableObject
         SaveFileDiagnosticKind.MalformedFile => UiText.MalformedFile,
         SaveFileDiagnosticKind.AccessDenied => UiText.FileAccessError,
         _ => UiText.FileReadError
+    };
+
+    private static string GetDiagnosticMessage(SaveFileDiagnosticKind diagnosticKind) => diagnosticKind switch
+    {
+        SaveFileDiagnosticKind.UnsupportedFormat => UiText.UnsupportedFormatMessage,
+        SaveFileDiagnosticKind.MalformedFile => UiText.MalformedFileMessage,
+        SaveFileDiagnosticKind.AccessDenied => UiText.FileAccessErrorMessage,
+        _ => UiText.FileReadErrorMessage
     };
 }

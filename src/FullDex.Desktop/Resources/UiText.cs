@@ -539,6 +539,18 @@ public static class UiText
     /// <summary>Gets the generic file-read diagnostic title.</summary>
     public static string FileReadError => Get(nameof(FileReadError));
 
+    /// <summary>Gets the message for a save file that is not supported.</summary>
+    public static string UnsupportedFormatMessage => Get(nameof(UnsupportedFormatMessage));
+
+    /// <summary>Gets the message for a save file that is invalid or malformed.</summary>
+    public static string MalformedFileMessage => Get(nameof(MalformedFileMessage));
+
+    /// <summary>Gets the message for a save file that can't be accessed.</summary>
+    public static string FileAccessErrorMessage => Get(nameof(FileAccessErrorMessage));
+
+    /// <summary>Gets the message for a save file that can't be read.</summary>
+    public static string FileReadErrorMessage => Get(nameof(FileReadErrorMessage));
+
     /// <summary>Gets the type filter option that lists every type.</summary>
     public static string AllTypes => Get(nameof(AllTypes));
 
