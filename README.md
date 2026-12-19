@@ -101,7 +101,13 @@ The Planner lists the species each completion goal still needs:
 
 Sprites come from [PokéSprite](https://github.com/msikma/pokesprite), and Pokédex entries, regional numbering, ability names, move power, and encounter rates come from [PokéAPI](https://pokeapi.co/). Both are loaded at runtime, so these need network access the first time; PokéAPI responses are cached on your machine. Without network access, the app still shows progress, the Collection screen, and the data that PKHeX.Core bundles.
 
-FullDex keeps its settings, recent saves, and the progress history of each save in the `FullDex` folder of your local application data folder. They stay on your computer. To look for updates, FullDex asks GitHub for its latest releases and sends nothing about you or your saves.
+FullDex keeps its settings, recent saves, and the progress history of each save in the `FullDex` folder of your local application data folder. They stay on your computer, as does the error log described in [Reporting a problem](#reporting-a-problem). To look for updates, FullDex asks GitHub for its latest releases and sends nothing about you or your saves.
+
+## Reporting a problem
+
+Open the settings menu and select **Report a problem**, or fill in the [bug report form](https://github.com/RodrigoFNascimento/fulldex/issues/new?template=bug_report.yml) on GitHub. The menu item fills in your FullDex version and operating system, and nothing is sent until you submit the form.
+
+After an unexpected error, FullDex shows a message and adds the details to `error-log.txt` in its local application data folder. The log stays on your computer. Read it before you paste it in a report, because it can contain file names. Don't attach save files to issues.
 
 ## Technology
 

@@ -632,6 +632,17 @@
 																   Text="{x:Static local:MainWindow.SourceCodeDisplayAddress}" />
 													</StackPanel>
 												</Button>
+												<Button Classes="menuItem"
+														automation:AutomationProperties.Name="{x:Static resources:UiText.ReportProblemAccessible}"
+														Click="ReportProblemButton_OnClick">
+													<StackPanel>
+														<TextBlock FontWeight="SemiBold"
+																   Text="{x:Static resources:UiText.ReportProblem}" />
+														<TextBlock Classes="menuItemHint"
+																   TextWrapping="Wrap"
+																   Text="{x:Static resources:UiText.ReportProblemHint}" />
+													</StackPanel>
+												</Button>
 											</StackPanel>
 										</Border>
 									</StackPanel>
@@ -665,6 +676,47 @@
 				</DockPanel>
 			</Border>
 
+			<!-- An unexpected error, shown on every screen until it's dismissed. -->
+			<Border x:Name="UnexpectedErrorBanner"
+					DockPanel.Dock="Top"
+					Classes="message error"
+					IsVisible="{Binding UnexpectedErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+					Margin="10,0,10,10">
+				<DockPanel>
+					<Viewbox DockPanel.Dock="Left"
+							 Width="16"
+							 Height="18"
+							 Stretch="Fill"
+							 Margin="0,0,10,0"
+							 VerticalAlignment="Center">
+						<Canvas Width="8"
+								Height="9">
+							<Path Classes="errorIcon"
+								  Data="M3,0 H5 V1 H6 V3 H7 V5 H8 V9 H0 V5 H1 V3 H2 V1 H3 Z" />
+							<Path Classes="errorIconMark"
+								  Data="M3,2 H5 V6 H3 Z M3,7 H5 V8 H3 Z" />
+						</Canvas>
+					</Viewbox>
+					<StackPanel DockPanel.Dock="Right"
+								Orientation="Horizontal">
+						<Button Classes="noteAction"
+								Content="{x:Static resources:UiText.ReportProblem}"
+								automation:AutomationProperties.Name="{x:Static resources:UiText.ReportProblemAccessible}"
+								Click="ReportProblemButton_OnClick" />
+						<Button Classes="noteAction"
+								Content="{x:Static resources:UiText.OpenErrorLog}"
+								automation:AutomationProperties.Name="{x:Static resources:UiText.OpenErrorLog}"
+								Click="OpenErrorLogButton_OnClick" />
+						<Button Classes="noteAction"
+								Content="{x:Static resources:UiText.Dismiss}"
+								automation:AutomationProperties.Name="{x:Static resources:UiText.Dismiss}"
+								Click="DismissUnexpectedErrorButton_OnClick" />
+					</StackPanel>
+					<TextBlock automation:AutomationProperties.LiveSetting="Assertive"
+							   Text="{Binding UnexpectedErrorMessage}" />
+				</DockPanel>
+			</Border>
+
 			<Border DockPanel.Dock="Top"
 					Classes="message error"
 					IsVisible="{Binding HasDiagnostic}"
@@ -685,6 +737,11 @@
 								  Data="M3,2 H5 V6 H3 Z M3,7 H5 V8 H3 Z" />
 						</Canvas>
 					</Viewbox>
+					<Button DockPanel.Dock="Right"
+							Classes="noteAction"
+							Content="{x:Static resources:UiText.ReportProblem}"
+							automation:AutomationProperties.Name="{x:Static resources:UiText.ReportProblemAccessible}"
+							Click="ReportProblemButton_OnClick" />
 					<TextBlock Text="{Binding DiagnosticSummary}" />
 				</DockPanel>
 			</Border>

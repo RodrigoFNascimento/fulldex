@@ -1,0 +1,67 @@
+# FullDex's "Report a problem" actions fill in the fields with the identifiers version and os, so keep those identifiers.
+name: Bug report
+description: Something in FullDex doesn't work or shows the wrong thing.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. **Don't attach your save file**, ROMs, or images ripped from the games. If the problem needs a save to reproduce, describe it here first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Say what you expected, and what FullDex did instead. Include the exact message if it showed one.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a save from…
+        2. Select…
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: FullDex version
+      description: The settings menu shows it under Updates.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game and language
+      description: If the problem involves a save, name the game it comes from.
+      placeholder: Pokémon Emerald, English
+  - type: input
+    id: save-source
+    attributes:
+      label: Where the save comes from
+      description: The emulator or the device you backed it up with, and the file's extension and size.
+      placeholder: mGBA, .sav, 128 KB
+  - type: textarea
+    id: log
+    attributes:
+      label: Error log
+      description: |
+        If FullDex showed an error or closed, paste the last entry of `error-log.txt`. Read it first and remove anything private, such as file names. The file is in:
+        - Windows: `%LOCALAPPDATA%\FullDex`
+        - Linux: `~/.local/share/FullDex`
+        - macOS: `~/Library/Application Support/FullDex`
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you submit
+      options:
+        - label: I didn't attach a save file, a ROM, or other copyrighted game content.
+          required: true

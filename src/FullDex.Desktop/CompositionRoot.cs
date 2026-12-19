@@ -19,6 +19,22 @@ internal static class CompositionRoot
         return httpClient;
     });
 
+    /// <summary>
+    /// Gets the log of unexpected errors.
+    /// </summary>
+    public static ErrorLog ErrorLog { get; } = new(
+        Path.Combine(ApplicationDataDirectory, "error-log.txt"),
+        Version,
+        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+
+    /// <summary>
+    /// Gets the version of FullDex, without the commit it was built from.
+    /// </summary>
+    public static string Version => InformationalVersion.Split('+')[0];
+
+    private static string InformationalVersion =>
+        typeof(CompositionRoot).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+
     private static string ApplicationDataDirectory => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "FullDex");
@@ -100,7 +116,7 @@ internal static class CompositionRoot
         new GitHubAppUpdater(
             ApiClient.Value,
             new Uri("https://" + MainWindow.SourceCodeDisplayAddress),
-            typeof(CompositionRoot).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion);
+            InformationalVersion);
 
     /// <summary>
     /// Creates the main application window.

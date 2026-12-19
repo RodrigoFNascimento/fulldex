@@ -63,6 +63,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private int viewTotal;
     private string completionText = string.Empty;
     private string diagnosticSummary = string.Empty;
+    private string unexpectedErrorMessage = string.Empty;
     private IReadOnlyList<SpeciesStateViewModel> species = [];
     private IReadOnlyList<SpeciesStateViewModel> viewSpecies = [];
     private IReadOnlyList<SpeciesStateViewModel> visibleSpecies = [];
@@ -956,6 +957,15 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool HasDiagnostic => !string.IsNullOrEmpty(DiagnosticSummary);
 
     /// <summary>
+    /// Gets or sets the message about an unexpected error, or an empty string when there is none to show.
+    /// </summary>
+    public string UnexpectedErrorMessage
+    {
+        get => unexpectedErrorMessage;
+        set => SetProperty(ref unexpectedErrorMessage, value ?? string.Empty);
+    }
+
+    /// <summary>
     /// Gets the first line of the save button: the trainer's name, or a generic name when the save records none.
     /// </summary>
     public string SaveTitle
@@ -1817,7 +1827,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         spriteLoadCancellation = new CancellationTokenSource();
         unseenSpritesRequested = false;
         ApplyUnseenVisibility();
-        _ = LoadSpritesAsync(rows.Where(row => !row.IsNotSeen), spriteLoadCancellation.Token);
+        BackgroundTask.Observe(LoadSpritesAsync(rows.Where(row => !row.IsNotSeen), spriteLoadCancellation.Token));
     }
 
     /// <summary>
@@ -1927,7 +1937,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         RefreshSelectedSpeciesInfo();
         if (spriteLoadCancellation is not null && newlySeen.Count > 0)
         {
-            _ = LoadSpritesAsync(newlySeen, spriteLoadCancellation.Token);
+            BackgroundTask.Observe(LoadSpritesAsync(newlySeen, spriteLoadCancellation.Token));
         }
 
         return newlyCaught;
@@ -2016,7 +2026,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         if (ShowUnseenSpecies && !unseenSpritesRequested && spriteLoadCancellation is not null)
         {
             unseenSpritesRequested = true;
-            _ = LoadSpritesAsync(Species.Where(row => row.IsNotSeen), spriteLoadCancellation.Token);
+            BackgroundTask.Observe(LoadSpritesAsync(Species.Where(row => row.IsNotSeen), spriteLoadCancellation.Token));
         }
 
         ApplySearch();
@@ -2436,6 +2446,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             () => SpeciesGameIndex.Build(provider, speciesIds, game, language, saveGame, token),
             token);
         GameIndexApplied = ApplyGameIndexAsync(GameIndex);
+        BackgroundTask.Observe(GameIndexApplied);
     }
 
     // The planner goals appear once the index is built. Until a newer index is built, the previous one stays in use.

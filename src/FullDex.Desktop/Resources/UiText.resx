@@ -408,6 +408,15 @@
   <data name="SourceCodeOnGitHub" xml:space="preserve"><value>Source code on GitHub</value></data>
   <data name="SourceCodeOnGitHubAccessible" xml:space="preserve"><value>Source code on GitHub. Opens in your browser.</value></data>
   <data name="SourceCodeOpenFailedFormat" xml:space="preserve"><value>Couldn't open the browser. The source code is at {0}.</value></data>
+  <data name="ReportProblem" xml:space="preserve"><value>Report a problem</value></data>
+  <data name="ReportProblemAccessible" xml:space="preserve"><value>Report a problem. Opens GitHub in your browser.</value></data>
+  <data name="ReportProblemHint" xml:space="preserve"><value>Opens a form on GitHub with your FullDex version and operating system filled in.</value></data>
+  <data name="ReportProblemOpenFailedFormat" xml:space="preserve"><value>Couldn't open the browser. Report the problem at {0}.</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>Something went wrong. You can keep using FullDex, but restart it if something looks off. Your save was not changed.</value></data>
+  <data name="ClosedUnexpectedly" xml:space="preserve"><value>FullDex closed because of an error last time. Your save was not changed.</value></data>
+  <data name="OpenErrorLog" xml:space="preserve"><value>Open error log</value></data>
+  <data name="ErrorLogOpenFailedFormat" xml:space="preserve"><value>Couldn't open the error log. It's at {0}.</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>Dismiss</value></data>
   <data name="UnnamedSave" xml:space="preserve"><value>Save file</value></data>
   <data name="SaveDetailFormat" xml:space="preserve"><value>{0} · ID {1}</value></data>
   <data name="SaveButtonAccessibleFormat" xml:space="preserve"><value>Save: {0}, {1}. Opens the save menu.</value></data>

@@ -95,7 +95,7 @@ The top bar shows, from left to right, the title tab, the navigation, the progre
 - The progress readout shows the caught count after the pixel caught marker, the seen count after a seen marker, each with its gain since the last session (see [Changes since the last session](#changes-since-the-last-session)), a segmented bar of 20 segments with the caught species in gold and the seen species after them, and the completion of the current Pokédex view, for example "41% of 386". A screen reader reads it as one sentence, for example "158 caught, 201 seen, 41% of 386".
 - The save button shows the trainer's name, and below it the game and the trainer ID, for example "FireRed or LeafGreen · ID 31415". A save that doesn't record its game shows both games of its family until one is chosen (see [Choosing the game](#choosing-the-game)), and a save without a known game shows its platform instead, for example "Nintendo DS". Generation VII games show the six-digit ID those games show; earlier games show the five-digit visible ID. A save with no trainer name says "Save file".
 - The save button's menu shows the trainer, the game and ID, and the save's path, then the game choice when the save has one, the [recent saves](#recent-saves), and **Open another save…** with its shortcut.
-- The settings button is a pixel icon. Its menu holds the theme and the two spoiler options (see [Preferences](#preferences)), then the [update options](#updates) and an **About FullDex** section with **Source code on GitHub**, which shows the repository's address below it and opens it in the browser. When the browser can't be opened, the status line gives the address instead.
+- The settings button is a pixel icon. Its menu holds the theme and the two spoiler options (see [Preferences](#preferences)), then the [update options](#updates) and an **About FullDex** section with **Source code on GitHub**, which shows the repository's address below it and opens it in the browser. Below it, **Report a problem** opens the [bug report form](#unexpected-errors-and-bug-reports). When the browser can't be opened, the status line gives the address instead.
 
 At widths up to 1,000 pixels, the readout leaves out the "caught" and "seen" labels and the segmented bar, and the save button leaves out its second line, so the navigation, the readout, and the buttons share one row down to the 760-pixel minimum.
 
@@ -108,6 +108,14 @@ The settings menu's **Updates** section has a **Check for updates on startup** s
 A newer version also shows a note below the top bar on every screen, with the same action and **Skip this version**. Skipping hides the note until an even newer version is released, and the settings menu still offers the skipped one. Nothing downloads until the player chooses **Update and restart**, which shows the percentage, then closes FullDex and opens the new version.
 
 A startup check that fails says nothing, because the player didn't ask for it. Development builds, which have version `0.0.0-dev`, skip the startup check.
+
+## Unexpected errors and bug reports
+
+- FullDex never writes to a save, so it keeps running after an unexpected error on the UI thread: it logs the error and shows an error banner with **Report a problem**, **Open error log**, and **Dismiss**. Five errors within ten seconds close it, because an error raised on every redraw would leave the window unusable.
+- An error that closes FullDex is logged too, and the next launch says so in the same banner.
+- A task that nothing awaits goes through `BackgroundTask.Observe`, so that its error reaches the banner instead of being lost.
+- The log is `error-log.txt` in the application data folder. It starts over at 256 KB, writes the home folder as `~`, and never leaves the computer on its own.
+- **Report a problem** is also in the settings menu and on the banner for a save that can't be opened. It opens the form in `.github/ISSUE_TEMPLATE/bug_report.yml` with only the version and operating system filled in, and the player decides what else to share.
 
 ## Status line
 

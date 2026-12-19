@@ -31,6 +31,7 @@ This roadmap records implementation order, not a promise of feature completeness
 - [x] Add unsupported-format and malformed-file diagnostics.
 - [x] Add accessibility, localization, and platform packaging checks. See [desktop quality checks](desktop-quality-checks.md).
 - [x] Display externally hosted PokéSprite assets with documented attribution.
+- [x] Log unexpected errors, tell the player about them, and link to a bug report form. See [UI design](ui-design.md#unexpected-errors-and-bug-reports).
 
 ## Pokédex-style interface
 

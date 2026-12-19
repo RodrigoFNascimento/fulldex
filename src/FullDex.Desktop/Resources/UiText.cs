@@ -827,6 +827,33 @@ public static class UiText
     /// <summary>Gets the status message shown when the source code repository can't be opened, with its address.</summary>
     public static string SourceCodeOpenFailedFormat => Get(nameof(SourceCodeOpenFailedFormat));
 
+    /// <summary>Gets the text of the actions that open the bug report form.</summary>
+    public static string ReportProblem => Get(nameof(ReportProblem));
+
+    /// <summary>Gets the accessible name of the actions that open the bug report form in the browser.</summary>
+    public static string ReportProblemAccessible => Get(nameof(ReportProblemAccessible));
+
+    /// <summary>Gets the line below the settings menu's report item, which says what the form receives.</summary>
+    public static string ReportProblemHint => Get(nameof(ReportProblemHint));
+
+    /// <summary>Gets the status message shown when the bug report form can't be opened, with its address.</summary>
+    public static string ReportProblemOpenFailedFormat => Get(nameof(ReportProblemOpenFailedFormat));
+
+    /// <summary>Gets the message shown after an unexpected error that FullDex survived.</summary>
+    public static string UnexpectedError => Get(nameof(UnexpectedError));
+
+    /// <summary>Gets the message shown on the launch after an error closed FullDex.</summary>
+    public static string ClosedUnexpectedly => Get(nameof(ClosedUnexpectedly));
+
+    /// <summary>Gets the text of the button that opens the error log.</summary>
+    public static string OpenErrorLog => Get(nameof(OpenErrorLog));
+
+    /// <summary>Gets the status message shown when the error log can't be opened, with its path.</summary>
+    public static string ErrorLogOpenFailedFormat => Get(nameof(ErrorLogOpenFailedFormat));
+
+    /// <summary>Gets the text of the button that hides a message.</summary>
+    public static string Dismiss => Get(nameof(Dismiss));
+
     /// <summary>Gets the save button's first line for a save that records no trainer name.</summary>
     public static string UnnamedSave => Get(nameof(UnnamedSave));
 

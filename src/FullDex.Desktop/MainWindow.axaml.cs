@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Controls;
@@ -165,6 +166,17 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
+    /// Shows the banner about an unexpected error.
+    /// </summary>
+    /// <param name="message">The message to show.</param>
+    internal void ShowUnexpectedError(string message)
+    {
+        ViewModel.UnexpectedErrorMessage = message;
+        // The status may describe work that the error interrupted, such as reading a file.
+        ViewModel.StatusMessage = string.Empty;
+    }
+
+    /// <summary>
     /// Stops watching the save when the window closes.
     /// </summary>
     /// <param name="e">The event data.</param>
@@ -182,7 +194,7 @@ public partial class MainWindow : Window
     protected override async void OnOpened(EventArgs e)
     {
         base.OnOpened(e);
-        _ = ViewModel.Updates.CheckAtStartupAsync();
+        BackgroundTask.Observe(ViewModel.Updates.CheckAtStartupAsync());
         if (ViewModel.RecentSaves.LastPath is { } path)
         {
             await OpenRecentSaveAsync(path, forgetWhenMissing: false);
@@ -231,7 +243,7 @@ public partial class MainWindow : Window
         if (isCommand && e.Key == Key.O)
         {
             e.Handled = true;
-            _ = OpenFilePickerAsync();
+            BackgroundTask.Observe(OpenFilePickerAsync());
             return;
         }
 
@@ -726,6 +738,30 @@ public partial class MainWindow : Window
         await OpenInBrowserAsync(new Uri("https://" + SourceCodeDisplayAddress), UiText.SourceCodeOpenFailedFormat);
     }
 
+    private async void ReportProblemButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        e.Handled = true;
+        await OpenInBrowserAsync(
+            ProblemReport.CreateAddress(CompositionRoot.Version, RuntimeInformation.OSDescription),
+            UiText.ReportProblemOpenFailedFormat);
+    }
+
+    private async void OpenErrorLogButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        e.Handled = true;
+        var path = CompositionRoot.ErrorLog.Path;
+        if (!File.Exists(path) || !await Launcher.LaunchFileInfoAsync(new FileInfo(path)))
+        {
+            ViewModel.StatusMessage = string.Format(UiText.ErrorLogOpenFailedFormat, path);
+        }
+    }
+
+    private void DismissUnexpectedErrorButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        ViewModel.UnexpectedErrorMessage = string.Empty;
+        e.Handled = true;
+    }
+
     private async void UpdateButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         // The settings menu stays open for a check or a download, because it shows how they go.
@@ -947,7 +983,7 @@ public partial class MainWindow : Window
                     {
                         if (watched is not null)
                         {
-                            _ = ReloadWatchedSaveAsync(watched);
+                            BackgroundTask.Observe(ReloadWatchedSaveAsync(watched));
                         }
                     }));
                 watched = new WatchedSave(watcher);

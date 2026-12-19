@@ -408,6 +408,15 @@
   <data name="SourceCodeOnGitHub" xml:space="preserve"><value>Código fuente en GitHub</value></data>
   <data name="SourceCodeOnGitHubAccessible" xml:space="preserve"><value>Código fuente en GitHub. Se abre en el navegador.</value></data>
   <data name="SourceCodeOpenFailedFormat" xml:space="preserve"><value>No se pudo abrir el navegador. El código fuente está en {0}.</value></data>
+  <data name="ReportProblem" xml:space="preserve"><value>Informar de un problema</value></data>
+  <data name="ReportProblemAccessible" xml:space="preserve"><value>Informar de un problema. Se abre GitHub en el navegador.</value></data>
+  <data name="ReportProblemHint" xml:space="preserve"><value>Abre un formulario en GitHub con tu versión de FullDex y tu sistema operativo ya rellenados.</value></data>
+  <data name="ReportProblemOpenFailedFormat" xml:space="preserve"><value>No se pudo abrir el navegador. Informa del problema en {0}.</value></data>
+  <data name="UnexpectedError" xml:space="preserve"><value>Algo salió mal. Puedes seguir usando FullDex, pero reinícialo si algo no se ve bien. Tu partida no se modificó.</value></data>
+  <data name="ClosedUnexpectedly" xml:space="preserve"><value>FullDex se cerró por un error la última vez. Tu partida no se modificó.</value></data>
+  <data name="OpenErrorLog" xml:space="preserve"><value>Abrir registro de errores</value></data>
+  <data name="ErrorLogOpenFailedFormat" xml:space="preserve"><value>No se pudo abrir el registro de errores. Está en {0}.</value></data>
+  <data name="Dismiss" xml:space="preserve"><value>Descartar</value></data>
   <data name="UnnamedSave" xml:space="preserve"><value>Partida</value></data>
   <data name="SaveDetailFormat" xml:space="preserve"><value>{0} · ID {1}</value></data>
   <data name="SaveButtonAccessibleFormat" xml:space="preserve"><value>Partida: {0}, {1}. Abre el menú de la partida.</value></data>
