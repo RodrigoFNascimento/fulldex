@@ -21,8 +21,10 @@ This roadmap records implementation order, not a promise of feature completeness
 ## Reference data
 
 - [x] Choose JSON for the first schema. JSON keeps the initial static reference data readable, diffable, and dependency-free; move to SQLite if query volume or dataset size requires indexed storage.
-- [x] Add provenance-aware import and validation. See [reference data](reference-data.md).
-- [x] Add an external wiki-style mapping boundary. See [reference data](reference-data.md).
+- [x] Add provenance-aware import and validation.
+- [x] Add an external wiki-style mapping boundary.
+
+The JSON schema, the importer, and the mapping boundary were removed in December 2026, because nothing used them: game data comes from PKHeX.Core and PokéAPI. See [architecture](architecture.md#reference-data).
 
 ## Desktop experience
 

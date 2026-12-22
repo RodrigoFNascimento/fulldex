@@ -29,7 +29,6 @@ public sealed class SaveFileReader(ISaveFileParser parser)
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException
             or InvalidDataException
-            or ReferenceDataValidationException
             or NotSupportedException)
         {
             return SaveFileReadOutcome.Failure(GetDiagnosticKind(exception));
@@ -39,7 +38,7 @@ public sealed class SaveFileReader(ISaveFileParser parser)
     private static SaveFileDiagnosticKind GetDiagnosticKind(Exception exception) => exception switch
     {
         NotSupportedException => SaveFileDiagnosticKind.UnsupportedFormat,
-        InvalidDataException or ReferenceDataValidationException => SaveFileDiagnosticKind.MalformedFile,
+        InvalidDataException => SaveFileDiagnosticKind.MalformedFile,
         UnauthorizedAccessException => SaveFileDiagnosticKind.AccessDenied,
         _ => SaveFileDiagnosticKind.ReadFailure
     };

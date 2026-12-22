@@ -116,7 +116,6 @@ After an unexpected error, FullDex shows a message and adds the details to `erro
 - PKHeX.Core behind an infrastructure adapter for save parsing and per-game data
 - PokéAPI and PokéSprite for runtime reference data and sprites
 - Velopack for installers and updates from GitHub Releases
-- Versioned JSON for separately sourced reference data
 - xUnit v3 and NSubstitute for tests
 
 ## Repository layout
@@ -158,7 +157,7 @@ AI coding assistants wrote most of FullDex's code, tests, and documentation, dir
 
 FullDex is an unofficial fan project. It isn't affiliated with, endorsed by, or sponsored by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company. Pokémon, Pokédex, and the names of the Pokémon games and Nintendo consoles are trademarks of their respective owners, and FullDex uses them only to describe the games and saves it works with.
 
-FullDex processes files selected by the user. The repository must not contain ROMs, save files, extracted game text, sprites, audio, proprietary binaries, or other copyrighted game assets. Reference data belongs in a documented JSON schema and must have a lawful source and provenance. Data loaded at runtime from PokéAPI and PokéSprite is not committed or redistributed.
+FullDex processes files selected by the user. The repository must not contain ROMs, save files, extracted game text, sprites, audio, proprietary binaries, or other copyrighted game assets. Reference data must have a documented, lawful source and provenance. Data loaded at runtime from PokéAPI and PokéSprite is not committed or redistributed.
 
 PKHeX.Core is an implementation dependency, not a license to redistribute game content. Keep it behind `FullDex.Infrastructure` so the rest of the application remains independent of save-format libraries.
 
@@ -185,6 +184,5 @@ FullDex builds include [PKHeX.Core](https://github.com/kwsch/PKHeX), which is li
 - [Nintendo 3DS save support](docs/3ds-save-support.md)
 - [Nintendo DS save support](docs/nds-save-support.md)
 - [Other platforms](docs/platform-ports.md)
-- [Reference data](docs/reference-data.md)
 - [Roadmap](docs/roadmap.md)
 - [UI design](docs/ui-design.md)
