@@ -181,7 +181,7 @@ The goals follow the Pokédex view chosen on the Pokédex screen, and the specie
 - When the options hide missing species, the note above the list counts them and has a **Turn on** button. It turns on "Show all species data", or "Show unseen Pokémon" once that option is the one still hiding species, and a screen reader announces the option it turns on.
 - The Pokédex screen lists every species whatever the goal, and its rows have no second line. A goal applies only while the Planner is shown, so the Pokédex screen loads no encounter rates.
 
-`MainWindowViewModel` keeps the goals and the Planner's species, and `SpeciesGoalOption` holds each goal's group, name, count, and reward progress.
+`PlannerViewModel` keeps the goals, the places, and the Planner's species. `MainWindowViewModel` gives it a `PlannerSource` with the shown save and view, and refreshes it when they change. `SpeciesGoalOption` holds each goal's group, name, count, and reward progress.
 
 ### Ready to evolve
 
@@ -745,7 +745,7 @@ The app icon is a red rounded square split corner to corner: the top-left half i
 - A theme value that isn't a brush, such as a shadow, can be a token too: `PokedexRaisedShadow` is a `BoxShadows` resource in both theme dictionaries, applied with `{DynamicResource PokedexRaisedShadow}`, and `PokedexRaisedEffect` is a `DropShadowEffect`. The token test counts them like brushes, so define them in both the `Light` and the `Dark` dictionary.
 - Pixel icons and markers are `Path` shapes drawn on a small grid, one unit per pixel, in a `Canvas` of the grid's size inside a `Viewbox` with `Stretch="Fill"` and a size that's a whole multiple of the grid, such as 20 × 20 for a 10-pixel grid. The whole-number scale keeps their edges square.
 - Layout: [`src/FullDex.Desktop/MainWindow.axaml`](../src/FullDex.Desktop/MainWindow.axaml). The detail column needs about 400 pixels of height with the sprite above the card, more than a 520-pixel window leaves once the top bar takes its share, so short windows move the sprite into the card, and the content area clips instead of painting over the top bar. Anything that makes the top bar or the card taller leaves less room for the tab content, so check the window at its 760 × 520 minimum after changing it.
-- Presentation state: `MainWindowViewModel`, `SpeciesStateViewModel`, and `SpeciesInfoViewModel` in `src/FullDex.Desktop`.
+- Presentation state: `MainWindowViewModel`, `PlannerViewModel`, `CollectionViewModel`, `SpeciesStateViewModel`, and `SpeciesInfoViewModel` in `src/FullDex.Desktop`.
 - Detail tab state: `MainWindowViewModel` decides which tabs the selected species has and builds the Stats, Evolution, and Area content. A tab that loads its own data has its own view model: `InfoTabViewModel` holds the Info tab's reference data rows and loads the ability names, and `MovesTabViewModel` loads move power and categories while the Moves tab is open. Give a new tab its own view model when it downloads or caches data.
 - Height and weight formatting: `SpeciesMeasurements` in `src/FullDex.Desktop`.
 - Search, filter, and sort rules: `SpeciesSearch` in `src/FullDex.Desktop`. Ready evolutions: `ReadyEvolutions` there too. Pokédex rewards: `PokedexRewards` in `src/FullDex.Domain`.

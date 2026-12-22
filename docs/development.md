@@ -86,13 +86,13 @@ docs: update development guide
 
 To measure the cost of reading reference data before choosing a design, such as reading one value for every species of each game, write a throwaway console project outside the repository that references `src/FullDex.Infrastructure/FullDex.Infrastructure.csproj`, and run it with `dotnet run -c Release`. Time a first and a second pass over the data: the first pass includes loading the PKHeX.Core tables and can take about twice as long. Record the numbers in the roadmap item or the architecture guide, not the project.
 
-A load that `MainWindowViewModel.ApplySearch` starts, such as the Catchable now goal's encounter rates, can finish at once when the provider already has the data in memory. Its continuation then calls `ApplySearch` again while the first call is still running. Start such a load with `await Task.Yield()`, so it finishes after the list update that started it.
+A load that `PlannerViewModel.Refresh` starts, such as the Catchable now goal's encounter rates, can finish at once when the provider already has the data in memory. Its continuation then calls `Refresh` again while the first call is still running. Start such a load with `await Task.Yield()`, so it finishes after the list update that started it.
 
 A `ListBox` or `ComboBox` of `SpeciesListOption<T>` needs no item template, because the option's `ToString` returns its label. Leave the template out rather than writing a generic `x:DataType`, and color the label in a style that sets `Foreground` on the item's `/template/ ContentPresenter#PART_ContentPresenter`, because a `TextBlock` selector may not reach the text the default template creates.
 
 Set the text color and weight of a `Button` with text `Content` on the button itself, as `Button.noteAction` does. The default template shows that text in an `AccessText`, which a `TextBlock` selector doesn't match, so the text keeps the theme's default color and can be unreadable in only one of the themes.
 
-`MainWindowViewModel.UpdatePlanNotes` sets the line below the name of every species row, not only the rows the list shows. A goal that formats lines for one place, such as Catchable now with a place chosen, is also asked about species that have no encounter there, so its formatter must accept an empty list of encounters and return an empty line.
+`PlannerViewModel.UpdatePlanNotes` sets the line below the name of every species row, not only the rows the list shows. A goal that formats lines for one place, such as Catchable now with a place chosen, is also asked about species that have no encounter there, so its formatter must accept an empty list of encounters and return an empty line.
 
 Check counts from the PKHeX.Core encounter tables against the game before treating them as a bug:
 

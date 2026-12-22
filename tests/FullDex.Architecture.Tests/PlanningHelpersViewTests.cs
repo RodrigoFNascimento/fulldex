@@ -49,11 +49,11 @@ public sealed class PlanningHelpersViewTests
         var viewModel = CreateViewModel();
         viewModel.ShowProgress(CreateResult(caught: [Abra, Kadabra], seen: [Abra, Kadabra]));
         await viewModel.GameIndexApplied;
-        var goal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
+        var goal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
         viewModel.ShowsPlanner = true;
 
         // Act
-        viewModel.SelectedGoal = goal;
+        viewModel.Planner.SelectedGoal = goal;
 
         // Assert
         var culture = CultureInfo.CurrentCulture;
@@ -62,7 +62,7 @@ public sealed class PlanningHelpersViewTests
             UiText.ReadyToEvolveNoteFormat,
             string.Format(culture, UiText.ReadyToEvolveFromFormat, "Kadabra"),
             string.Format(culture, UiText.Get("EvolutionTrade"), (object?)null));
-        var row = Assert.Single(viewModel.PlannerSpecies);
+        var row = Assert.Single(viewModel.Planner.Species);
         Assert.Equal(Alakazam, row.SpeciesId);
         Assert.Equal(expected, row.PlanNote);
         Assert.EndsWith(expected, row.AccessibleName, StringComparison.Ordinal);
@@ -96,7 +96,7 @@ public sealed class PlanningHelpersViewTests
         viewModel.ShowsPlanner = true;
 
         // Act
-        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
 
         // Assert
         var culture = CultureInfo.CurrentCulture;
@@ -106,7 +106,7 @@ public sealed class PlanningHelpersViewTests
             UiText.ReadyToEvolveNoteFormat,
             string.Format(culture, UiText.ReadyToEvolveFromFormat, "Species 25"),
             string.Format(culture, hasItem ? UiText.ReadyToEvolveHasItemFormat : UiText.ReadyToEvolveNeedsItemFormat, method));
-        var row = Assert.Single(viewModel.PlannerSpecies, row => row.SpeciesId == Raichu);
+        var row = Assert.Single(viewModel.Planner.Species, row => row.SpeciesId == Raichu);
         Assert.Equal(expected, row.PlanNote);
     }
 
@@ -121,11 +121,11 @@ public sealed class PlanningHelpersViewTests
         // Act
         viewModel.ShowProgress(CreateResult(caught: [Abra, Kadabra], seen: [Abra, Kadabra], owned: [Abra]));
         await viewModel.GameIndexApplied;
-        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
 
         // Assert
-        Assert.Empty(viewModel.PlannerSpecies);
-        Assert.Equal("0", viewModel.SelectedGoal?.Count);
+        Assert.Empty(viewModel.Planner.Species);
+        Assert.Equal("0", viewModel.Planner.SelectedGoal?.Count);
     }
 
     /// <summary>Verifies that the ready-to-breed goal lists the first stage an owned Pokémon can hatch.</summary>
@@ -139,13 +139,13 @@ public sealed class PlanningHelpersViewTests
         viewModel.ShowsPlanner = true;
 
         // Act
-        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToBreed);
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToBreed);
 
         // Assert
-        var row = Assert.Single(viewModel.PlannerSpecies);
+        var row = Assert.Single(viewModel.Planner.Species);
         Assert.Equal(Pichu, row.SpeciesId);
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.ReadyToBreedFormat, "Raichu", "Ditto"), row.PlanNote);
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.GoalReadyToBreedFormat, 1), viewModel.SelectedGoal?.Label);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.GoalReadyToBreedFormat, 1), viewModel.Planner.SelectedGoal?.Label);
     }
 
     /// <summary>Verifies that Red, Blue, and Yellow saves, which have no breeding, have no ready-to-breed goal.</summary>
@@ -160,8 +160,8 @@ public sealed class PlanningHelpersViewTests
         await viewModel.GameIndexApplied;
 
         // Assert
-        Assert.Contains(viewModel.Goals, option => option.Goal == SpeciesGoal.ReadyToEvolve);
-        Assert.DoesNotContain(viewModel.Goals, option => option.Goal == SpeciesGoal.ReadyToBreed);
+        Assert.Contains(viewModel.Planner.Goals, option => option.Goal == SpeciesGoal.ReadyToEvolve);
+        Assert.DoesNotContain(viewModel.Planner.Goals, option => option.Goal == SpeciesGoal.ReadyToBreed);
     }
 
     /// <summary>Verifies that a genderless parent of another stage needs a Ditto, and the note says whether the player owns one.</summary>
@@ -232,7 +232,7 @@ public sealed class PlanningHelpersViewTests
         viewModel.ShowProgress(CreateResult(caught: [Abra, Kadabra], seen: [Abra, Kadabra]));
         await viewModel.GameIndexApplied;
         viewModel.ShowsPlanner = true;
-        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
 
         // Act
         viewModel.ShowsPokedex = true;
@@ -254,14 +254,14 @@ public sealed class PlanningHelpersViewTests
         viewModel.ShowsPlanner = true;
 
         // Act
-        var goal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Reward);
-        viewModel.SelectedGoal = goal;
+        var goal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Reward);
+        viewModel.Planner.SelectedGoal = goal;
 
         // Assert
         Assert.Equal(
             string.Format(CultureInfo.CurrentCulture, UiText.GoalRewardProgressFormat, UiText.RewardDiploma, 149, 150, UiText.RewardCountCaught),
             goal.Label);
-        Assert.Equal([Ivysaur], viewModel.PlannerSpecies.Select(row => row.SpeciesId));
+        Assert.Equal([Ivysaur], viewModel.Planner.Species.Select(row => row.SpeciesId));
     }
 
     /// <summary>Verifies that the goal stays selected and its progress updates when the save is read again.</summary>
@@ -274,16 +274,16 @@ public sealed class PlanningHelpersViewTests
         viewModel.ShowProgress(CreateResult(caught, caught));
         await viewModel.GameIndexApplied;
         viewModel.ShowsPlanner = true;
-        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Reward);
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Reward);
         var all = Enumerable.Range(1, 150).ToArray();
 
         // Act
         viewModel.ReloadProgress(CreateResult(all, all));
 
         // Assert
-        Assert.Equal(SpeciesGoal.Reward, viewModel.SelectedGoal?.Goal);
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.GoalRewardCompleteFormat, UiText.RewardDiploma), viewModel.SelectedGoal?.Label);
-        Assert.Empty(viewModel.PlannerSpecies);
+        Assert.Equal(SpeciesGoal.Reward, viewModel.Planner.SelectedGoal?.Goal);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.GoalRewardCompleteFormat, UiText.RewardDiploma), viewModel.Planner.SelectedGoal?.Label);
+        Assert.Empty(viewModel.Planner.Species);
     }
 
     /// <summary>Verifies that the type filter matches only species whose types the detail panel shows.</summary>

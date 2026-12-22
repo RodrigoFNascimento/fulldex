@@ -293,7 +293,7 @@
 						</RadioButton>
 						<RadioButton Classes="navigation"
 									 GroupName="Screen"
-									 IsVisible="{Binding HasPlanner}"
+									 IsVisible="{Binding Planner.HasGoals}"
 									 IsChecked="{Binding ShowsPlanner}"
 									 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationPlanner}">
 							<TextBlock Text="{x:Static resources:UiText.NavigationPlanner}" />
@@ -1678,32 +1678,32 @@
 							<ScrollViewer Classes="goalColumn">
 								<StackPanel Classes="goalGroups">
 									<StackPanel Classes="goalGroup"
-												IsVisible="{Binding HasWhereToCatchGoals}">
+												IsVisible="{Binding Planner.HasWhereToCatchGoals}">
 										<TextBlock Classes="goalGroupHeading"
 												   Text="{x:Static resources:UiText.GoalGroupWhereToCatch}" />
 										<ListBox Classes="goals"
-												 ItemsSource="{Binding WhereToCatchGoals}"
-												 SelectedItem="{Binding SelectedGoal}"
+												 ItemsSource="{Binding Planner.WhereToCatchGoals}"
+												 SelectedItem="{Binding Planner.SelectedGoal}"
 												 ItemTemplate="{StaticResource GoalItem}"
 												 automation:AutomationProperties.Name="{x:Static resources:UiText.GoalGroupWhereToCatch}" />
 									</StackPanel>
 									<StackPanel Classes="goalGroup"
-												IsVisible="{Binding HasHowToGetGoals}">
+												IsVisible="{Binding Planner.HasHowToGetGoals}">
 										<TextBlock Classes="goalGroupHeading"
 												   Text="{x:Static resources:UiText.GoalGroupHowToGet}" />
 										<ListBox Classes="goals"
-												 ItemsSource="{Binding HowToGetGoals}"
-												 SelectedItem="{Binding SelectedGoal}"
+												 ItemsSource="{Binding Planner.HowToGetGoals}"
+												 SelectedItem="{Binding Planner.SelectedGoal}"
 												 ItemTemplate="{StaticResource GoalItem}"
 												 automation:AutomationProperties.Name="{x:Static resources:UiText.GoalGroupHowToGet}" />
 									</StackPanel>
 									<StackPanel Classes="goalGroup"
-												IsVisible="{Binding HasRewardGoals}">
+												IsVisible="{Binding Planner.HasRewardGoals}">
 										<TextBlock Classes="goalGroupHeading"
 												   Text="{x:Static resources:UiText.GoalGroupRewards}" />
 										<ListBox Classes="goals"
-												 ItemsSource="{Binding RewardGoals}"
-												 SelectedItem="{Binding SelectedGoal}"
+												 ItemsSource="{Binding Planner.RewardGoals}"
+												 SelectedItem="{Binding Planner.SelectedGoal}"
 												 ItemTemplate="{StaticResource GoalItem}"
 												 automation:AutomationProperties.Name="{x:Static resources:UiText.GoalGroupRewards}" />
 									</StackPanel>
@@ -1716,20 +1716,20 @@
 								<!-- The note counts the missing species the options hide, once for the whole view, and turns the option on. -->
 								<Border DockPanel.Dock="Top"
 										Classes="message plannerNote"
-										IsVisible="{Binding HasPlannerHiddenNote}">
+										IsVisible="{Binding Planner.HasHiddenNote}">
 									<DockPanel>
 										<Button DockPanel.Dock="Right"
 												Classes="noteAction"
 												Content="{x:Static resources:UiText.TurnOn}"
 												automation:AutomationProperties.Name="{Binding TurnOnHiddenSpeciesAccessibleName}"
 												Click="TurnOnHiddenSpeciesButton_OnClick" />
-										<TextBlock Text="{Binding PlannerHiddenNote}" />
+										<TextBlock Text="{Binding Planner.HiddenNote}" />
 									</DockPanel>
 								</Border>
 								<Border DockPanel.Dock="Top"
 										Classes="message plannerNote"
-										IsVisible="{Binding HasPlannerClockNote}">
-									<TextBlock Text="{Binding PlannerClockNote}" />
+										IsVisible="{Binding Planner.HasClockNote}">
+									<TextBlock Text="{Binding Planner.ClockNote}" />
 								</Border>
 								<!-- The map, the places, and the species side by side, or the map above the others in a small window. Goals
 								     without places give the species the full width. -->
@@ -1738,26 +1738,26 @@
 									  RowDefinitions="Auto,*">
 									<!-- The map repeats the list of places for the mouse; keyboard users choose the place in the list. -->
 									<Border Classes="mapBox plannerMap"
-											IsVisible="{Binding HasPlannerMap}">
+											IsVisible="{Binding Planner.HasMap}">
 										<StackPanel Spacing="6">
-											<local:RegionMapView Map="{Binding PlannerMap}"
+											<local:RegionMapView Map="{Binding Planner.Map}"
 																 Cursor="Hand"
 																 PlaceClicked="PlannerMap_OnPlaceClicked"
 																 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerMap}" />
-											<TextBlock Text="{Binding PlannerMapLegend}" />
+											<TextBlock Text="{Binding Planner.MapLegend}" />
 										</StackPanel>
 									</Border>
 									<ListBox Classes="places"
-											 Classes.withoutMap="{Binding !HasPlannerMap}"
-											 IsVisible="{Binding ShowsPlannerPlaces}"
-											 ItemsSource="{Binding Places}"
-											 SelectedItem="{Binding SelectedPlace}"
+											 Classes.withoutMap="{Binding !Planner.HasMap}"
+											 IsVisible="{Binding Planner.ShowsPlaces}"
+											 ItemsSource="{Binding Planner.Places}"
+											 SelectedItem="{Binding Planner.SelectedPlace}"
 											 ItemTemplate="{StaticResource PlaceItem}"
 											 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerPlaces}" />
 									<Panel Classes="plannerSpecies"
-										   Classes.fullWidth="{Binding !ShowsPlannerPlaces}">
+										   Classes.fullWidth="{Binding !Planner.ShowsPlaces}">
 										<Border Classes="card"
-												IsVisible="{Binding HasNoPlannerSpecies}"
+												IsVisible="{Binding Planner.HasNoSpecies}"
 												HorizontalAlignment="Center"
 												VerticalAlignment="Center">
 											<TextBlock Text="{x:Static resources:UiText.NoPlannerSpecies}"
@@ -1766,9 +1766,9 @@
 										<!-- Choosing a species opens it in the Pokédex screen. -->
 										<ListBox x:Name="PlannerList"
 												 Classes="species planner"
-												 IsVisible="{Binding !HasNoPlannerSpecies}"
-												 ItemsSource="{Binding PlannerSpecies}"
-												 SelectedItem="{Binding SelectedPlannerSpecies}"
+												 IsVisible="{Binding !Planner.HasNoSpecies}"
+												 ItemsSource="{Binding Planner.Species}"
+												 SelectedItem="{Binding Planner.SelectedSpecies}"
 												 ItemTemplate="{StaticResource SpeciesRow}"
 												 Tapped="PlannerList_OnTapped"
 												 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerSpeciesList}" />

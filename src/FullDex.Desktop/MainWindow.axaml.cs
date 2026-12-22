@@ -304,7 +304,7 @@ public partial class MainWindow : Window
         if (e.Key == Key.Enter
             && focused is not null
             && PlannerList.IsVisualAncestorOf(focused)
-            && ViewModel.SelectedPlannerSpecies is { } plannerSpecies)
+            && ViewModel.Planner.SelectedSpecies is { } plannerSpecies)
         {
             OpenInPokedex(plannerSpecies);
             return true;
@@ -373,7 +373,7 @@ public partial class MainWindow : Window
     private AppScreen? GetShortcutScreen(Key key) => key switch
     {
         Key.D1 or Key.NumPad1 => AppScreen.Pokedex,
-        Key.D2 or Key.NumPad2 when ViewModel.HasPlanner => AppScreen.Planner,
+        Key.D2 or Key.NumPad2 when ViewModel.Planner.HasGoals => AppScreen.Planner,
         Key.D3 or Key.NumPad3 => AppScreen.Collection,
         _ => null
     };
@@ -807,7 +807,7 @@ public partial class MainWindow : Window
 
     private void PlannerMap_OnPlaceClicked(object? sender, RegionMapPlaceClickedEventArgs e)
     {
-        e.Handled = ViewModel.SelectPlaceOnMap(e.LocationIds);
+        e.Handled = ViewModel.Planner.SelectPlaceOnMap(e.LocationIds);
     }
 
     private void Window_OnDragOver(object? sender, DragEventArgs e)

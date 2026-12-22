@@ -43,23 +43,23 @@ public sealed class CatchPlannerViewTests
         var viewModel = CreateViewModel(CreateProvider(), showAllSpeciesData: true);
         viewModel.ShowProgress(CreateResult(caught: [Abra], seen: [Abra, Kadabra, Ekans]));
         await viewModel.GameIndexApplied;
-        var goal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Obtainable);
+        var goal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Obtainable);
         viewModel.ShowsPlanner = true;
 
         // Act
-        viewModel.SelectedGoal = goal;
+        viewModel.Planner.SelectedGoal = goal;
 
         // Assert
         var culture = CultureInfo.CurrentCulture;
-        Assert.Equal([Ekans, Kadabra], viewModel.PlannerSpecies.Select(row => row.SpeciesId));
-        var ekans = viewModel.PlannerSpecies[0];
+        Assert.Equal([Ekans, Kadabra], viewModel.Planner.Species.Select(row => row.SpeciesId));
+        var ekans = viewModel.Planner.Species[0];
         Assert.Equal(
             string.Join(UiText.PlanNoteSeparator, UiText.SourceWild, string.Format(culture, UiText.SourceOnlyInFormat, UiText.Get("GameFireRed"))),
             ekans.PlanNote);
-        var kadabra = viewModel.PlannerSpecies[1];
+        var kadabra = viewModel.Planner.Species[1];
         Assert.StartsWith(string.Format(culture, UiText.SourceEvolutionFormat, "Species 63"), kadabra.PlanNote, StringComparison.Ordinal);
         Assert.Equal(string.Format(culture, UiText.GoalObtainableFormat, 2), goal.Label);
-        Assert.Equal(string.Format(culture, UiText.PlannerHiddenUnseenFormat, 148), viewModel.PlannerHiddenNote);
+        Assert.Equal(string.Format(culture, UiText.PlannerHiddenUnseenFormat, 148), viewModel.Planner.HiddenNote);
     }
 
     /// <summary>Verifies that species come from elsewhere when the save's game doesn't have them.</summary>
@@ -73,10 +73,10 @@ public sealed class CatchPlannerViewTests
         viewModel.ShowsPlanner = true;
 
         // Act
-        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Elsewhere);
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Elsewhere);
 
         // Assert
-        var row = Assert.Single(viewModel.PlannerSpecies);
+        var row = Assert.Single(viewModel.Planner.Species);
         Assert.Equal(Mew, row.SpeciesId);
         Assert.Equal(UiText.SourceEvent, row.PlanNote);
     }
@@ -92,11 +92,11 @@ public sealed class CatchPlannerViewTests
         viewModel.ShowsPlanner = true;
 
         // Act
-        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Obtainable);
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Obtainable);
 
         // Assert
-        Assert.Empty(viewModel.PlannerSpecies);
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenDataFormat, 150), viewModel.PlannerHiddenNote);
+        Assert.Empty(viewModel.Planner.Species);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenDataFormat, 150), viewModel.Planner.HiddenNote);
     }
 
     /// <summary>Verifies that the place goal lists each place's missing species with how they're found there.</summary>
@@ -107,23 +107,23 @@ public sealed class CatchPlannerViewTests
         var viewModel = CreateViewModel(CreateProvider(), showAllSpeciesData: true);
         viewModel.ShowProgress(CreateResult(caught: [], seen: [Abra, Ekans]));
         await viewModel.GameIndexApplied;
-        var goal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Place);
+        var goal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Place);
         viewModel.ShowsPlanner = true;
 
         // Act
-        viewModel.SelectedGoal = goal;
+        viewModel.Planner.SelectedGoal = goal;
 
         // Assert
         var culture = CultureInfo.CurrentCulture;
         Assert.Equal(string.Format(culture, UiText.GoalPlaceFormat, 2), goal.Label);
         Assert.Equal(
             [string.Format(culture, UiText.PlaceOptionFormat, "Route 4", 1), string.Format(culture, UiText.PlaceOptionFormat, "Route 24", 1)],
-            viewModel.Places.Select(place => place.Label));
-        Assert.Same(viewModel.Places[0], viewModel.SelectedPlace);
-        var row = Assert.Single(viewModel.PlannerSpecies);
+            viewModel.Planner.Places.Select(place => place.Label));
+        Assert.Same(viewModel.Planner.Places[0], viewModel.Planner.SelectedPlace);
+        var row = Assert.Single(viewModel.Planner.Species);
         Assert.Equal(Ekans, row.SpeciesId);
         Assert.Equal(string.Format(culture, UiText.PlaceEncounterVersionsFormat, UiText.Get("EncounterWalking"), "FireRed"), row.PlanNote);
-        var map = Assert.IsType<MissingSpeciesMap>(viewModel.PlannerMap);
+        var map = Assert.IsType<MissingSpeciesMap>(viewModel.Planner.Map);
         Assert.Equal(RegionMapMark.Few, map.GetMark([Route4]));
         Assert.True(map.IsSelected([Route4]));
         Assert.False(map.IsSelected([Route24]));
@@ -138,20 +138,20 @@ public sealed class CatchPlannerViewTests
         viewModel.ShowProgress(CreateResult(caught: [], seen: [Abra, Ekans]));
         await viewModel.GameIndexApplied;
         viewModel.ShowsPlanner = true;
-        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Place);
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Place);
 
         // Act
-        var selected = viewModel.SelectPlaceOnMap([Route24]);
-        var ignored = viewModel.SelectPlaceOnMap([Route25]);
+        var selected = viewModel.Planner.SelectPlaceOnMap([Route24]);
+        var ignored = viewModel.Planner.SelectPlaceOnMap([Route25]);
 
         // Assert
         Assert.True(selected);
         Assert.False(ignored);
-        Assert.Equal("Route 24", viewModel.SelectedPlace?.Place.Name);
-        var row = Assert.Single(viewModel.PlannerSpecies);
+        Assert.Equal("Route 24", viewModel.Planner.SelectedPlace?.Place.Name);
+        var row = Assert.Single(viewModel.Planner.Species);
         Assert.Equal(Abra, row.SpeciesId);
         Assert.Equal(UiText.Get("EncounterWalking"), row.PlanNote);
-        Assert.True(viewModel.PlannerMap?.IsSelected([Route24]));
+        Assert.True(viewModel.Planner.Map?.IsSelected([Route24]));
     }
 
     /// <summary>Verifies that the place goal neither lists nor maps places whose missing species are hidden.</summary>
@@ -165,13 +165,13 @@ public sealed class CatchPlannerViewTests
         viewModel.ShowsPlanner = true;
 
         // Act
-        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Place);
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Place);
 
         // Assert
-        Assert.False(viewModel.HasPlaces);
-        Assert.False(viewModel.HasPlannerMap);
-        Assert.Empty(viewModel.PlannerSpecies);
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenDataFormat, 151), viewModel.PlannerHiddenNote);
+        Assert.False(viewModel.Planner.HasPlaces);
+        Assert.False(viewModel.Planner.HasMap);
+        Assert.Empty(viewModel.Planner.Species);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenDataFormat, 151), viewModel.Planner.HiddenNote);
     }
 
     /// <summary>Verifies that a save that doesn't record its game offers its games, and that choosing one is remembered.</summary>
@@ -189,12 +189,12 @@ public sealed class CatchPlannerViewTests
         // Act
         viewModel.SelectedGameChoice = viewModel.GameChoices.Single(choice => choice.Value == SaveGame.LeafGreen);
         await viewModel.GameIndexApplied;
-        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Elsewhere);
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Elsewhere);
 
         // Assert
         Assert.Equal([null, SaveGame.FireRed, SaveGame.LeafGreen], viewModel.GameChoices.Select(choice => choice.Value));
         Assert.Equal(SaveGame.LeafGreen, (await viewModel.GameIndex)?.SaveGame);
-        var row = Assert.Single(viewModel.PlannerSpecies);
+        var row = Assert.Single(viewModel.Planner.Species);
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.SourceOnlyInFormat, UiText.Get("GameFireRed")), row.PlanNote);
         store.Received().Save(Arg.Is<UserPreferences>(preferences => preferences.SaveGames[Identity.Key] == SaveGame.LeafGreen));
     }
@@ -247,14 +247,14 @@ public sealed class CatchPlannerViewTests
         // Assert
         Assert.True(viewModel.HasNavigation);
         Assert.False(viewModel.ShowsPokedex);
-        Assert.Equal([SpeciesGoal.Place], viewModel.WhereToCatchGoals.Select(goal => goal.Goal));
-        Assert.Equal([SpeciesGoal.ReadyToEvolve, SpeciesGoal.ReadyToBreed, SpeciesGoal.Obtainable, SpeciesGoal.Elsewhere], viewModel.HowToGetGoals.Select(goal => goal.Goal));
-        var reward = Assert.Single(viewModel.RewardGoals);
+        Assert.Equal([SpeciesGoal.Place], viewModel.Planner.WhereToCatchGoals.Select(goal => goal.Goal));
+        Assert.Equal([SpeciesGoal.ReadyToEvolve, SpeciesGoal.ReadyToBreed, SpeciesGoal.Obtainable, SpeciesGoal.Elsewhere], viewModel.Planner.HowToGetGoals.Select(goal => goal.Goal));
+        var reward = Assert.Single(viewModel.Planner.RewardGoals);
         Assert.True(reward.HasProgressBar);
-        Assert.Equal(SpeciesGoal.ReadyToEvolve, viewModel.SelectedGoal?.Goal);
-        Assert.Equal(UiText.GoalReadyToEvolve, viewModel.SelectedGoal?.Name);
-        Assert.Equal("1", viewModel.SelectedGoal?.Count);
-        Assert.Equal([Kadabra], viewModel.PlannerSpecies.Select(row => row.SpeciesId));
+        Assert.Equal(SpeciesGoal.ReadyToEvolve, viewModel.Planner.SelectedGoal?.Goal);
+        Assert.Equal(UiText.GoalReadyToEvolve, viewModel.Planner.SelectedGoal?.Name);
+        Assert.Equal("1", viewModel.Planner.SelectedGoal?.Count);
+        Assert.Equal([Kadabra], viewModel.Planner.Species.Select(row => row.SpeciesId));
     }
 
     /// <summary>Verifies that the Pokédex screen lists every species and no plan notes, whatever the Planner's goal.</summary>
@@ -266,18 +266,43 @@ public sealed class CatchPlannerViewTests
         viewModel.ShowProgress(CreateResult(caught: [Abra], seen: [Abra, Kadabra, Ekans]));
         await viewModel.GameIndexApplied;
         viewModel.ShowsPlanner = true;
-        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Place);
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Place);
 
         // Act
         viewModel.ShowsPokedex = true;
 
         // Assert
         Assert.Equal(151, viewModel.VisibleSpecies.Count);
-        Assert.Empty(viewModel.PlannerSpecies);
-        Assert.False(viewModel.HasPlaces);
-        Assert.False(viewModel.ShowsPlannerPlaces);
+        Assert.Empty(viewModel.Planner.Species);
+        Assert.False(viewModel.Planner.HasPlaces);
+        Assert.False(viewModel.Planner.ShowsPlaces);
         Assert.All(viewModel.Species, row => Assert.False(row.HasPlanNote));
-        Assert.Equal(SpeciesGoal.Place, viewModel.SelectedGoal?.Goal);
+        Assert.Equal(SpeciesGoal.Place, viewModel.Planner.SelectedGoal?.Goal);
+    }
+
+    /// <summary>Verifies that searching and filtering the Pokédex screen's list leaves the Planner's list as it is.</summary>
+    [Fact]
+    public async Task Pokedex_search_does_not_refresh_the_planner()
+    {
+        // Arrange
+        var viewModel = CreateViewModel(CreateProvider(), showAllSpeciesData: true);
+        viewModel.ShowProgress(CreateResult(caught: [Abra], seen: [Abra, Kadabra, Ekans]));
+        await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Obtainable);
+        var listed = viewModel.Planner.Species;
+        var changes = new List<string?>();
+        viewModel.Planner.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
+
+        // Act
+        viewModel.SearchText = "Species 23";
+        viewModel.SelectedStateFilter = viewModel.StateFilters.Single(option => option.Filter == SpeciesStateFilter.Seen);
+
+        // Assert
+        Assert.Equal([Ekans], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
+        Assert.NotEmpty(listed);
+        Assert.Same(listed, viewModel.Planner.Species);
+        Assert.Empty(changes);
     }
 
     /// <summary>Verifies that opening a Planner species shows it in the Pokédex screen, clearing a search that hides it.</summary>
@@ -310,7 +335,7 @@ public sealed class CatchPlannerViewTests
         viewModel.ShowProgress(CreateResult(caught: [], seen: [Abra, Ekans]));
         await viewModel.GameIndexApplied;
         viewModel.ShowsPlanner = true;
-        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Obtainable);
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Obtainable);
         var nameBefore = viewModel.TurnOnHiddenSpeciesAccessibleName;
 
         // Act
@@ -319,8 +344,8 @@ public sealed class CatchPlannerViewTests
         // Assert
         Assert.Equal(UiText.TurnOnShowAllSpeciesData, nameBefore);
         Assert.True(viewModel.ShowAllSpeciesData);
-        Assert.Equal([Ekans, Abra], viewModel.PlannerSpecies.Select(row => row.SpeciesId));
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenUnseenFormat, 149), viewModel.PlannerHiddenNote);
+        Assert.Equal([Ekans, Abra], viewModel.Planner.Species.Select(row => row.SpeciesId));
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenUnseenFormat, 149), viewModel.Planner.HiddenNote);
         Assert.Equal(UiText.TurnOnShowUnseenSpecies, viewModel.TurnOnHiddenSpeciesAccessibleName);
     }
 
@@ -340,7 +365,7 @@ public sealed class CatchPlannerViewTests
 
         // Assert
         Assert.True(viewModel.HasNavigation);
-        Assert.False(viewModel.HasPlanner);
+        Assert.False(viewModel.Planner.HasGoals);
         Assert.False(viewModel.ShowsPlanner);
         Assert.True(viewModel.ShowsPokedex);
     }

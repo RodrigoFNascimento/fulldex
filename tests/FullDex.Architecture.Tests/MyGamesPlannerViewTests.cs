@@ -31,7 +31,7 @@ public sealed class MyGamesPlannerViewTests
         viewModel.SetSavePath(Rooted("leafgreen.sav"));
         await viewModel.GameIndexApplied;
         viewModel.ShowsPlanner = true;
-        viewModel.SelectedGoal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Elsewhere);
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Elsewhere);
 
         // Act
         viewModel.ShowMyOtherGames(
@@ -39,15 +39,15 @@ public sealed class MyGamesPlannerViewTests
             (Rooted("leafgreen.sav"), CreateResult(SaveGame.LeafGreen, Leaf, caught: [], seen: [])),
             (Rooted("firered.sav"), CreateResult(SaveGame.FireRed, Red, caught: [], seen: []))
         ]);
-        await viewModel.MyGamesIndexApplied;
+        await viewModel.Planner.MyGamesIndexApplied;
 
         // Assert
         var culture = CultureInfo.CurrentCulture;
-        var goal = viewModel.SelectedGoal!;
+        var goal = viewModel.Planner.SelectedGoal!;
         Assert.Equal(SpeciesGoal.Elsewhere, goal.Goal);
         Assert.Equal(UiText.GoalInMyOtherGames, goal.Name);
         Assert.Equal(string.Format(culture, UiText.GoalInMyOtherGamesFormat, 1), goal.Label);
-        var ekans = Assert.Single(viewModel.PlannerSpecies);
+        var ekans = Assert.Single(viewModel.Planner.Species);
         Assert.Equal(Ekans, ekans.SpeciesId);
         Assert.Equal(string.Format(culture, UiText.MyGameCatchFormat, UiText.Get("GameFireRed")), ekans.PlanNote);
     }
@@ -66,7 +66,7 @@ public sealed class MyGamesPlannerViewTests
         viewModel.ShowMyOtherGames([(Rooted("leafgreen.sav"), CreateResult(SaveGame.LeafGreen, Leaf, caught: [], seen: []))]);
 
         // Assert
-        var goal = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.Elsewhere);
+        var goal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Elsewhere);
         Assert.Equal(UiText.GoalElsewhere, goal.Name);
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.GoalElsewhereFormat, 2), goal.Label);
     }
@@ -99,19 +99,19 @@ public sealed class MyGamesPlannerViewTests
             (Rooted("leafgreen.sav"), CreateResult(SaveGame.LeafGreen, Leaf, caught: [Abra], seen: [Abra, Mew])),
             (Rooted("firered.sav"), CreateResult(SaveGame.FireRed, Red, caught: [], seen: [Ekans]))
         ]);
-        var loading = viewModel.Goals.Single(option => option.Goal == SpeciesGoal.InMyGames);
+        var loading = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.InMyGames);
         indexBuildGate.Set();
-        await viewModel.MyGamesIndexApplied;
+        await viewModel.Planner.MyGamesIndexApplied;
 
         // Assert
         var culture = CultureInfo.CurrentCulture;
         Assert.True(viewModel.ShowsPlanner);
         Assert.Equal(UiText.GoalCountLoading, loading.Count);
-        var goal = Assert.Single(viewModel.Goals);
+        var goal = Assert.Single(viewModel.Planner.Goals);
         Assert.Equal(SpeciesGoal.InMyGames, goal.Goal);
         Assert.Equal(string.Format(culture, UiText.GoalInMyGamesFormat, 1), goal.Label);
-        Assert.Same(goal, viewModel.SelectedGoal);
-        var ekans = Assert.Single(viewModel.PlannerSpecies);
+        Assert.Same(goal, viewModel.Planner.SelectedGoal);
+        var ekans = Assert.Single(viewModel.Planner.Species);
         Assert.Equal(Ekans, ekans.SpeciesId);
         Assert.Equal(string.Format(culture, UiText.MyGameCatchFormat, UiText.Get("GameFireRed")), ekans.PlanNote);
     }
@@ -132,11 +132,11 @@ public sealed class MyGamesPlannerViewTests
             (Rooted("firered.sav"), CreateResult(SaveGame.FireRed, Red, caught: [], seen: [])),
             (Rooted("firered-copy.sav"), CreateResult(SaveGame.FireRed, Red, caught: [], seen: []))
         ]);
-        await viewModel.MyGamesIndexApplied;
+        await viewModel.Planner.MyGamesIndexApplied;
 
         // Assert
         var culture = CultureInfo.CurrentCulture;
-        var abra = Assert.Single(viewModel.PlannerSpecies);
+        var abra = Assert.Single(viewModel.Planner.Species);
         Assert.Equal(
             string.Join(
                 UiText.PlanNoteSeparator,
