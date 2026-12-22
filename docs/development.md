@@ -67,7 +67,8 @@ docs: update development guide
 - Use xUnit v3 for every test project. Do not add previous xUnit package versions.
 - Add `// Arrange`, `// Act`, and `// Assert` comments to every test, even when one section is short.
 - Use NSubstitute when a test requires a mock or substitute. Do not hand-roll mocks for ordinary interface collaboration.
-- Keep architecture tests in `FullDex.Architecture.Tests` and update them when a dependency-boundary change is deliberate.
+- Test projects are named `FullDex.<project under test>.Tests.<kind>`. `Unit` tests run in memory, and `Integration` tests use files on disk or the real PKHeX.Core. `FullDex.Tests.Architecture` covers the whole solution, and checks what each project references. When a class has tests of two kinds, split them between the projects under the same class name.
+- Update `FullDex.Tests.Architecture` when a dependency-boundary change is deliberate.
 - Prefer synthetic byte arrays for parser tests and keep real save files outside the repository.
 - Configure every return value of a substituted `ISpeciesGameDataProvider` before calling `MainWindowViewModel.ShowProgress`. Showing a save starts a background task that reads the provider for every species, so a value configured afterward races with that task.
 - Don't assert on view model state before the species index is built. The background build can finish before the next line of the test runs, so await `MainWindowViewModel.GameIndexApplied` before asserting on anything that depends on the index.

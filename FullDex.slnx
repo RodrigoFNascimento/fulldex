@@ -6,10 +6,13 @@
     <Project Path="src/FullDex.Desktop/FullDex.Desktop.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/FullDex.Domain.Tests/FullDex.Domain.Tests.csproj" />
-    <Project Path="tests/FullDex.Application.Tests/FullDex.Application.Tests.csproj" />
-    <Project Path="tests/FullDex.Infrastructure.Tests/FullDex.Infrastructure.Tests.csproj" />
-    <Project Path="tests/FullDex.Architecture.Tests/FullDex.Architecture.Tests.csproj" />
+    <Project Path="tests/FullDex.Domain.Tests.Unit/FullDex.Domain.Tests.Unit.csproj" />
+    <Project Path="tests/FullDex.Application.Tests.Unit/FullDex.Application.Tests.Unit.csproj" />
+    <Project Path="tests/FullDex.Infrastructure.Tests.Unit/FullDex.Infrastructure.Tests.Unit.csproj" />
+    <Project Path="tests/FullDex.Infrastructure.Tests.Integration/FullDex.Infrastructure.Tests.Integration.csproj" />
+    <Project Path="tests/FullDex.Desktop.Tests.Unit/FullDex.Desktop.Tests.Unit.csproj" />
+    <Project Path="tests/FullDex.Desktop.Tests.Integration/FullDex.Desktop.Tests.Integration.csproj" />
+    <Project Path="tests/FullDex.Tests.Architecture/FullDex.Tests.Architecture.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/FullDex.IconTools/FullDex.IconTools.csproj" />

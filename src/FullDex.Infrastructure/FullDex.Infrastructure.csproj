@@ -5,8 +5,8 @@
 	<Nullable>enable</Nullable>
   </PropertyGroup>
 	<ItemGroup>
-	<InternalsVisibleTo Include="FullDex.Infrastructure.Tests" />
-	<InternalsVisibleTo Include="FullDex.Architecture.Tests" />
+	<InternalsVisibleTo Include="FullDex.Infrastructure.Tests.Unit" />
+	<InternalsVisibleTo Include="FullDex.Infrastructure.Tests.Integration" />
   </ItemGroup>
   <ItemGroup>
 	<ProjectReference Include="..\FullDex.Application\FullDex.Application.csproj" />

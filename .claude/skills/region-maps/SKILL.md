@@ -81,7 +81,7 @@ dotnet run --project tools/FullDex.RegionMapTools -- enlarge design-references/x
 
 ## Tests
 
-`tests/FullDex.Infrastructure.Tests/SchematicRegionMapTests.cs` runs the same checks on every game with a map. When you add a map, add the game to `MappedGames` with the location numbers it leaves out on purpose. `Every_game_with_a_map_is_checked` fails until you do. The checks are:
+`tests/FullDex.Infrastructure.Tests.Integration/SchematicRegionMapTests.cs` runs the same checks on every game with a map. When you add a map, add the game to `MappedGames` with the location numbers it leaves out on purpose. `Every_game_with_a_map_is_checked` fails until you do. The checks are:
 
 - every point is inside the map, and every line has a start and an end
 - the map shows exactly the places with encounters, apart from the ones left out on purpose
@@ -90,7 +90,7 @@ dotnet run --project tools/FullDex.RegionMapTools -- enlarge design-references/x
 Run them with:
 
 ```powershell
-dotnet test tests/FullDex.Infrastructure.Tests/FullDex.Infrastructure.Tests.csproj --filter "FullyQualifiedName~SchematicRegionMapTests"
+dotnet test tests/FullDex.Infrastructure.Tests.Integration/FullDex.Infrastructure.Tests.Integration.csproj --filter "FullyQualifiedName~SchematicRegionMapTests"
 ```
 
 ## Code map

@@ -19,7 +19,8 @@
 		<ApplicationIcon>Assets\Icon\FullDex.ico</ApplicationIcon>
   </PropertyGroup>
 	<ItemGroup>
-	<InternalsVisibleTo Include="FullDex.Architecture.Tests" />
+	<InternalsVisibleTo Include="FullDex.Desktop.Tests.Unit" />
+	<InternalsVisibleTo Include="FullDex.Desktop.Tests.Integration" />
 	<InternalsVisibleTo Include="FullDex.RegionMapTools" />
   </ItemGroup>
   <ItemGroup>

@@ -44,7 +44,7 @@ dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
 Run the narrowest relevant test project first, for example:
 
 ```powershell
-dotnet test tests/FullDex.Architecture.Tests/FullDex.Architecture.Tests.csproj
+dotnet test tests/FullDex.Desktop.Tests.Unit/FullDex.Desktop.Tests.Unit.csproj
 ```
 
 If `dotnet build`, `dotnet test`, or `dotnet run` fails because files in `bin/Debug` are locked by FullDex or Microsoft Visual Studio (MSB3027 or MSB3021), the app is probably still running from Visual Studio. Ask the user in one line to stop it, naming the locking process from the error, and rerun the same command after they confirm. Don't switch to `-c Release` or another output folder to get around the lock.
@@ -56,7 +56,10 @@ See [the development guide](docs/development.md) and [the desktop quality checks
 - Use xUnit v3 for every test project; do not introduce xUnit v2 packages.
 - Every test must contain explicit `// Arrange`, `// Act`, and `// Assert` sections.
 - Use NSubstitute when mocking is required; do not add another mocking framework without a documented decision.
-- Preserve the dependency rules with tests in `tests/FullDex.Architecture.Tests`.
+- Name every test project `FullDex.<project under test>.Tests.<kind>`, without the project when it tests the whole solution, as in `FullDex.Tests.Architecture`. Put each test in the project of its kind:
+  - `Unit`: runs in memory. It can read the markup and project files copied to the test output, but writes no files and uses no real PKHeX.Core.
+  - `Integration`: uses files on disk or the real PKHeX.Core.
+  - `Architecture`: checks which projects and frameworks each project references. Preserve the dependency rules with the tests in `tests/FullDex.Tests.Architecture`.
 - Prefer synthetic byte arrays for parser tests. Never commit real save files.
 
 ## Repository rules

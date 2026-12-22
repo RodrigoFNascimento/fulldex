@@ -128,10 +128,9 @@ src/
   FullDex.Infrastructure/  PKHeX.Core and file-system integrations
   FullDex.Desktop/         Avalonia application and view models
 tests/
-  FullDex.Domain.Tests/
-  FullDex.Application.Tests/
-  FullDex.Infrastructure.Tests/
-  FullDex.Architecture.Tests/  Dependency rules, desktop quality checks, and view tests
+  FullDex.<Project>.Tests.Unit/         In-memory tests, and the desktop markup checks
+  FullDex.<Project>.Tests.Integration/  Tests with files on disk or the real PKHeX.Core
+  FullDex.Tests.Architecture/           Dependency rules between the projects
 tools/
   FullDex.RegionMapTools/  Developer commands for drawing and checking region maps
 docs/                      Architecture, design, and contributor documentation

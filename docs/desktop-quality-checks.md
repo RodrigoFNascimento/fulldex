@@ -1,6 +1,6 @@
 # Desktop quality checks
 
-This page describes the automated checks for the Avalonia desktop application. The checks run in `FullDex.Architecture.Tests` so they validate the desktop boundary without requiring a graphical test session.
+This page describes the automated checks for the Avalonia desktop application. The checks run in `FullDex.Desktop.Tests.Unit`, without requiring a graphical test session.
 
 ## Accessibility
 
@@ -66,7 +66,7 @@ The packages aren't signed, so Windows SmartScreen and macOS Gatekeeper warn whe
 Run the focused checks from the repository root:
 
 ```powershell
-dotnet test tests/FullDex.Architecture.Tests/FullDex.Architecture.Tests.csproj
+dotnet test tests/FullDex.Desktop.Tests.Unit/FullDex.Desktop.Tests.Unit.csproj
 ```
 
 Run the full solution validation before a pull request:

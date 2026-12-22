@@ -73,7 +73,7 @@ Do not commit ROMs, save files, sprites, extracted game text, proprietary binari
 
 ## Testing a dataset
 
-Use synthetic JSON in Infrastructure tests to verify a new schema or validation rule. Keep tests independent of game assets and user save files. Run the Infrastructure test project and the architecture tests before submitting a dataset or importer change.
+Use synthetic JSON in Infrastructure tests to verify a new schema or validation rule. Keep tests independent of game assets and user save files. Run the `FullDex.Infrastructure.Tests.*` and `FullDex.Tests.Architecture` projects before submitting a dataset or importer change.
 
 ## What's next
 
