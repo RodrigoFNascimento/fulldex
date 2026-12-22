@@ -34,11 +34,9 @@
   <data name="SeenSinceLastSessionFormat" xml:space="preserve"><value>{0} vistos más</value></data>
   <data name="ListSeparator" xml:space="preserve"><value>, </value></data>
   <data name="DragAndDropInstruction" xml:space="preserve"><value>o suelta una partida en cualquier lugar de esta ventana</value></data>
-  <data name="ProgressSummary" xml:space="preserve"><value>Resumen del progreso</value></data>
   <data name="Seen" xml:space="preserve"><value>Vistos</value></data>
   <data name="Caught" xml:space="preserve"><value>Capturados</value></data>
 	<data name="NotSeen" xml:space="preserve"><value>No visto</value></data>
-  <data name="Completion" xml:space="preserve"><value>Completado</value></data>
   <data name="SpeciesStates" xml:space="preserve"><value>Estados de especies</value></data>
   <data name="SaveFilePickerTitle" xml:space="preserve"><value>Seleccionar un archivo de guardado</value></data>
   <data name="LoadedSaveFormat" xml:space="preserve"><value>Archivo de guardado de {0} cargado.</value></data>
@@ -384,7 +382,6 @@
   <data name="GameMoon" xml:space="preserve"><value>Luna</value></data>
   <data name="GameUltraSun" xml:space="preserve"><value>Ultrasol</value></data>
   <data name="GameUltraMoon" xml:space="preserve"><value>Ultraluna</value></data>
-  <data name="Settings" xml:space="preserve"><value>Configuración</value></data>
   <data name="SettingsMenu" xml:space="preserve"><value>Configuración: tema, opciones de spoilers y actualizaciones</value></data>
   <data name="Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="ThemeSystem" xml:space="preserve"><value>Sistema</value></data>

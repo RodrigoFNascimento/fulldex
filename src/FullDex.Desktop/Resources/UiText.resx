@@ -34,11 +34,9 @@
   <data name="SeenSinceLastSessionFormat" xml:space="preserve"><value>{0} more seen</value></data>
   <data name="ListSeparator" xml:space="preserve"><value>, </value></data>
   <data name="DragAndDropInstruction" xml:space="preserve"><value>or drop a save anywhere in this window</value></data>
-  <data name="ProgressSummary" xml:space="preserve"><value>Progress summary</value></data>
   <data name="Seen" xml:space="preserve"><value>Seen</value></data>
   <data name="Caught" xml:space="preserve"><value>Caught</value></data>
 	<data name="NotSeen" xml:space="preserve"><value>Not seen</value></data>
-  <data name="Completion" xml:space="preserve"><value>Completion</value></data>
   <data name="SpeciesStates" xml:space="preserve"><value>Species states</value></data>
   <data name="SaveFilePickerTitle" xml:space="preserve"><value>Select a save file</value></data>
   <data name="LoadedSaveFormat" xml:space="preserve"><value>Loaded {0} save file.</value></data>
@@ -384,7 +382,6 @@
   <data name="GameMoon" xml:space="preserve"><value>Moon</value></data>
   <data name="GameUltraSun" xml:space="preserve"><value>Ultra Sun</value></data>
   <data name="GameUltraMoon" xml:space="preserve"><value>Ultra Moon</value></data>
-  <data name="Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="SettingsMenu" xml:space="preserve"><value>Settings: theme, spoiler options, and updates</value></data>
   <data name="Theme" xml:space="preserve"><value>Theme</value></data>
   <data name="ThemeSystem" xml:space="preserve"><value>System</value></data>

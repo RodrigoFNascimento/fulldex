@@ -101,9 +101,6 @@ public static class UiText
     /// <summary>Gets the welcome screen's hint to drop a save anywhere in the window.</summary>
     public static string DragAndDropInstruction => Get(nameof(DragAndDropInstruction));
 
-    /// <summary>Gets the progress summary heading.</summary>
-    public static string ProgressSummary => Get(nameof(ProgressSummary));
-
     /// <summary>Gets the seen label.</summary>
     public static string Seen => Get(nameof(Seen));
 
@@ -509,9 +506,6 @@ public static class UiText
     /// <summary>Gets the Fairy type name.</summary>
     public static string TypeFairy => Get(nameof(TypeFairy));
 
-    /// <summary>Gets the completion label.</summary>
-    public static string Completion => Get(nameof(Completion));
-
     /// <summary>Gets the species states heading.</summary>
     public static string SpeciesStates => Get(nameof(SpeciesStates));
 
@@ -754,9 +748,6 @@ public static class UiText
 
     /// <summary>Gets the note on missing species the planner hides until unseen species are shown, with a count placeholder.</summary>
     public static string PlannerHiddenUnseenFormat => Get(nameof(PlannerHiddenUnseenFormat));
-
-    /// <summary>Gets the label of the settings button in the top bar.</summary>
-    public static string Settings => Get(nameof(Settings));
 
     /// <summary>Gets the accessible name of the settings button, which opens the theme and spoiler options.</summary>
     public static string SettingsMenu => Get(nameof(SettingsMenu));
