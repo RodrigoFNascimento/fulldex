@@ -91,7 +91,7 @@ public sealed class SpeciesGridViewTests
     public void Grid_shares_the_list_species_and_virtualizes_its_tiles()
     {
         // Arrange
-        var document = XDocument.Load(Path.Combine(AppContext.BaseDirectory, "TestAssets", "MainWindow.axaml"));
+        var document = ViewMarkup.Load("PokedexView.axaml");
         var listBoxes = document.Descendants().Where(element => element.Name.LocalName == "ListBox").ToArray();
 
         // Act

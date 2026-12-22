@@ -27,8 +27,8 @@ Don't start the real `App` in a headless check. It builds the window with `Compo
 
 - A `preferences.json` without recent saves keeps the window on the welcome screen, and an `ISaveFileLocator` that returns nothing keeps the user's own saves off it.
 - To show a save without a real save file, call `MainWindowViewModel.ShowProgress` with a `SaveFileReadResult` built in the program. A `PokedexProgress` with the `StoredPokemon` and `Forms` you need puts any mix of owned Pokémon and forms on screen. Then you can set `ShowsCollection` or `Collection.SelectedRow`.
-- To check one data template, such as the `SpeciesProgressMarker` markers, take it from `MainWindow`'s `Resources` and show it in a small `Window` of its own, with a `record` in the program that implements the template's internal data type as its content. Put a copy in a `Viewbox` to enlarge it and check the pixels. No save state is needed.
-- To debug focus or other window behavior, call `MainWindow`'s private handlers, such as `OpenInPokedex`, through reflection, and list `AdornerLayer.GetAdornerLayer(control).Children` with their `Bounds` to see the focus rings Avalonia has drawn.
+- To check one data template, such as the `SpeciesProgressMarker` markers, take it from the `Resources` of the view that uses it, such as `PokedexView`, which also finds the shared ones in `SpeciesTemplates.axaml`, and show it in a small `Window` of its own, with a `record` in the program that implements the template's internal data type as its content. Put a copy in a `Viewbox` to enlarge it and check the pixels. No save state is needed.
+- To debug focus or other window behavior, call the private handlers of `MainWindow`, such as `OpenInPokedex`, or of a screen's view through reflection, and list `AdornerLayer.GetAdornerLayer(control).Children` with their `Bounds` to see the focus rings Avalonia has drawn.
 
 ## Check an HTML mockup
 

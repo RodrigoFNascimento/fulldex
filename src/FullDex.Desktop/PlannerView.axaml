@@ -1,0 +1,153 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:local="using:FullDex.Desktop"
+			 xmlns:resources="using:FullDex.Desktop.Resources"
+			 xmlns:automation="using:Avalonia.Automation"
+			 x:Class="FullDex.Desktop.PlannerView"
+			 x:DataType="local:MainWindowViewModel">
+	<UserControl.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceInclude Source="avares://FullDex/SpeciesTemplates.axaml" />
+			</ResourceDictionary.MergedDictionaries>
+			<DataTemplate x:Key="GoalItem"
+						  x:DataType="local:SpeciesGoalOption">
+				<!-- The goal's name and count, and for a reward a segmented progress bar, like a game's HP bar. -->
+				<StackPanel Spacing="7">
+					<DockPanel>
+						<TextBlock DockPanel.Dock="Right"
+								   Classes="goalCount"
+								   Text="{Binding Count}" />
+						<TextBlock Classes="goalName"
+								   Text="{Binding Name}"
+								   TextTrimming="CharacterEllipsis" />
+					</DockPanel>
+					<local:SegmentedBar Classes="goalBar"
+										IsVisible="{Binding HasProgressBar}"
+										Height="8"
+										SegmentCount="20"
+										MaxSegmentWidth="12"
+										Maximum="{Binding Required}"
+										Value="{Binding Done}" />
+				</StackPanel>
+			</DataTemplate>
+			<DataTemplate x:Key="PlaceItem"
+						  x:DataType="local:MissingPlaceOption">
+				<DockPanel>
+					<TextBlock DockPanel.Dock="Right"
+							   Classes="placeCount"
+							   Text="{Binding MissingSpeciesIds.Count}" />
+					<TextBlock Classes="placeName"
+							   Text="{Binding Place.Name}"
+							   TextTrimming="CharacterEllipsis" />
+				</DockPanel>
+			</DataTemplate>
+		</ResourceDictionary>
+	</UserControl.Resources>
+	<!-- The Planner: the goals on the left, and the chosen goal's map, places, and species on the right. -->
+	<Grid ColumnDefinitions="236,*">
+		<Border Classes="screen"
+				Margin="0,0,10,0">
+			<ScrollViewer Classes="goalColumn">
+				<StackPanel Classes="goalGroups">
+					<StackPanel Classes="goalGroup"
+								IsVisible="{Binding Planner.HasWhereToCatchGoals}">
+						<TextBlock Classes="goalGroupHeading"
+								   Text="{x:Static resources:UiText.GoalGroupWhereToCatch}" />
+						<ListBox Classes="goals"
+								 ItemsSource="{Binding Planner.WhereToCatchGoals}"
+								 SelectedItem="{Binding Planner.SelectedGoal}"
+								 ItemTemplate="{StaticResource GoalItem}"
+								 automation:AutomationProperties.Name="{x:Static resources:UiText.GoalGroupWhereToCatch}" />
+					</StackPanel>
+					<StackPanel Classes="goalGroup"
+								IsVisible="{Binding Planner.HasHowToGetGoals}">
+						<TextBlock Classes="goalGroupHeading"
+								   Text="{x:Static resources:UiText.GoalGroupHowToGet}" />
+						<ListBox Classes="goals"
+								 ItemsSource="{Binding Planner.HowToGetGoals}"
+								 SelectedItem="{Binding Planner.SelectedGoal}"
+								 ItemTemplate="{StaticResource GoalItem}"
+								 automation:AutomationProperties.Name="{x:Static resources:UiText.GoalGroupHowToGet}" />
+					</StackPanel>
+					<StackPanel Classes="goalGroup"
+								IsVisible="{Binding Planner.HasRewardGoals}">
+						<TextBlock Classes="goalGroupHeading"
+								   Text="{x:Static resources:UiText.GoalGroupRewards}" />
+						<ListBox Classes="goals"
+								 ItemsSource="{Binding Planner.RewardGoals}"
+								 SelectedItem="{Binding Planner.SelectedGoal}"
+								 ItemTemplate="{StaticResource GoalItem}"
+								 automation:AutomationProperties.Name="{x:Static resources:UiText.GoalGroupRewards}" />
+					</StackPanel>
+				</StackPanel>
+			</ScrollViewer>
+		</Border>
+		<Border Grid.Column="1"
+				Classes="screen">
+			<DockPanel Classes="plannerScreen">
+				<!-- The note counts the missing species the options hide, once for the whole view, and turns the option on. -->
+				<Border DockPanel.Dock="Top"
+						Classes="message plannerNote"
+						IsVisible="{Binding Planner.HasHiddenNote}">
+					<DockPanel>
+						<Button DockPanel.Dock="Right"
+								Classes="noteAction"
+								Content="{x:Static resources:UiText.TurnOn}"
+								automation:AutomationProperties.Name="{Binding TurnOnHiddenSpeciesAccessibleName}"
+								Click="TurnOnHiddenSpeciesButton_OnClick" />
+						<TextBlock Text="{Binding Planner.HiddenNote}" />
+					</DockPanel>
+				</Border>
+				<Border DockPanel.Dock="Top"
+						Classes="message plannerNote"
+						IsVisible="{Binding Planner.HasClockNote}">
+					<TextBlock Text="{Binding Planner.ClockNote}" />
+				</Border>
+				<!-- The map, the places, and the species side by side, or the map above the others in a small window. Goals
+				     without places give the species the full width. -->
+				<Grid Classes="plannerContent"
+					  ColumnDefinitions="4*,3*,5*"
+					  RowDefinitions="Auto,*">
+					<!-- The map repeats the list of places for the mouse; keyboard users choose the place in the list. -->
+					<Border Classes="mapBox plannerMap"
+							IsVisible="{Binding Planner.HasMap}">
+						<StackPanel Spacing="6">
+							<local:RegionMapView Map="{Binding Planner.Map}"
+												 Cursor="Hand"
+												 PlaceClicked="PlannerMap_OnPlaceClicked"
+												 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerMap}" />
+							<TextBlock Text="{Binding Planner.MapLegend}" />
+						</StackPanel>
+					</Border>
+					<ListBox Classes="places"
+							 Classes.withoutMap="{Binding !Planner.HasMap}"
+							 IsVisible="{Binding Planner.ShowsPlaces}"
+							 ItemsSource="{Binding Planner.Places}"
+							 SelectedItem="{Binding Planner.SelectedPlace}"
+							 ItemTemplate="{StaticResource PlaceItem}"
+							 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerPlaces}" />
+					<Panel Classes="plannerSpecies"
+						   Classes.fullWidth="{Binding !Planner.ShowsPlaces}">
+						<Border Classes="card"
+								IsVisible="{Binding Planner.HasNoSpecies}"
+								HorizontalAlignment="Center"
+								VerticalAlignment="Center">
+							<TextBlock Text="{x:Static resources:UiText.NoPlannerSpecies}"
+									   TextWrapping="Wrap" />
+						</Border>
+						<!-- Choosing a species opens it in the Pokédex screen. -->
+						<ListBox x:Name="PlannerList"
+								 Classes="species planner"
+								 IsVisible="{Binding !Planner.HasNoSpecies}"
+								 ItemsSource="{Binding Planner.Species}"
+								 SelectedItem="{Binding Planner.SelectedSpecies}"
+								 ItemTemplate="{StaticResource SpeciesRow}"
+								 Tapped="PlannerList_OnTapped"
+								 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerSpeciesList}" />
+					</Panel>
+				</Grid>
+			</DockPanel>
+		</Border>
+	</Grid>
+</UserControl>

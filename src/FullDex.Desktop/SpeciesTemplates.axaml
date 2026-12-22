@@ -1,0 +1,122 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:local="using:FullDex.Desktop"
+					xmlns:resources="using:FullDex.Desktop.Resources"
+					xmlns:automation="using:Avalonia.Automation">
+	<!-- The templates that more than one screen uses. A template that one screen uses is in that screen's view. -->
+	<DataTemplate x:Key="SpeciesProgressMarker"
+				  x:DataType="local:ISpeciesProgressMarker">
+		<!-- Pixel markers drawn on a 10-pixel grid and scaled by a whole number, so their edges stay square. -->
+		<Viewbox Width="20"
+				 Height="20"
+				 Stretch="Fill">
+			<Canvas Width="10"
+					Height="10">
+				<Path Classes="notSeenMarker"
+					  IsVisible="{Binding IsNotSeen}"
+					  Data="F0 M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z M3,1 H7 V2 H8 V3 H9 V7 H8 V8 H7 V9 H3 V8 H2 V7 H1 V3 H2 V2 H3 Z" />
+				<Path Classes="seenMarker"
+					  IsVisible="{Binding IsSeenOnly}"
+					  Data="M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z" />
+				<Path Classes="ballOutline"
+					  IsVisible="{Binding IsCaught}"
+					  Data="M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z" />
+				<Path Classes="ballRed"
+					  IsVisible="{Binding IsCaught}"
+					  Data="M3,1 H7 V3 H6 V4 H5 V5 H4 V6 H3 V7 H1 V3 H2 V2 H3 Z" />
+				<Path Classes="ballWhite"
+					  IsVisible="{Binding IsCaught}"
+					  Data="M7,2 H8 V3 H9 V7 H8 V8 H7 V9 H3 V8 H2 V7 H3 V6 H4 V5 H5 V4 H6 V3 H7 Z" />
+			</Canvas>
+		</Viewbox>
+	</DataTemplate>
+	<DataTemplate x:Key="SmallTypeBadge"
+				  x:DataType="local:PokemonTypeBadge">
+		<Border Classes="typeBadge small"
+				Background="{Binding BrushKey, Converter={x:Static local:ThemeBrushConverter.Instance}}">
+			<TextBlock Text="{Binding BadgeText}" />
+		</Border>
+	</DataTemplate>
+
+	<DataTemplate x:Key="SpeciesRow"
+				  x:DataType="local:SpeciesStateViewModel">
+		<!-- An angled row: sprite at 1x, marker, number, name, and the types the detail panel shows. -->
+		<Grid Height="56"
+			  automation:AutomationProperties.Name="{Binding AccessibleName}">
+			<Grid ColumnDefinitions="*,18">
+				<Border Classes="rowFill" />
+				<Path Grid.Column="1"
+					  Classes="rowFill"
+					  Data="M0,0 L1,0 L0,1 Z"
+					  Stretch="Fill" />
+			</Grid>
+			<Grid Classes="rowSelection"
+				  Width="176"
+				  HorizontalAlignment="Left"
+				  ColumnDefinitions="*,18">
+				<Border Classes="rowSelection" />
+				<Path Grid.Column="1"
+					  Classes="rowSelection"
+					  Data="M0,0 L1,0 L0,1 Z"
+					  Stretch="Fill" />
+			</Grid>
+			<Grid Classes="rowContent"
+				  Classes.notSeen="{Binding IsNotSeen}"
+				  ColumnDefinitions="68,10,20,10,44,36,*,Auto"
+				  Margin="6,0,34,0">
+				<Image Grid.Column="0"
+					   Source="{Binding Sprite}"
+					   IsVisible="{Binding ShowsIdentity}"
+					   Classes.revealedUnseen="{Binding IsRevealedUnseen}"
+					   RenderOptions.BitmapInterpolationMode="None"
+					   Width="68"
+					   Height="56"
+					   Stretch="Uniform" />
+				<ContentControl Grid.Column="2"
+								Content="{Binding}"
+								ContentTemplate="{StaticResource SpeciesProgressMarker}"
+								VerticalAlignment="Center" />
+				<TextBlock Grid.Column="4"
+						   Classes="rowNumber"
+						   Text="{Binding NumberText}" />
+				<StackPanel Grid.Column="6"
+							VerticalAlignment="Center">
+					<!-- A left-aligned grid keeps "NEW" right after the name while a long name is trimmed. -->
+					<Grid ColumnDefinitions="*,Auto"
+						  HorizontalAlignment="Left">
+						<TextBlock Classes="rowText"
+								   Text="{Binding DisplayName}"
+								   TextTrimming="CharacterEllipsis" />
+						<StackPanel Grid.Column="1"
+									Classes="newTag"
+									IsVisible="{Binding IsNewlyCaught}">
+							<!-- A pixel star on a 7-pixel grid. -->
+							<Viewbox Width="9"
+									 Height="9"
+									 Stretch="Fill">
+								<Path Data="M3,0 H4 V2 H5 V3 H7 V4 H5 V5 H4 V7 H3 V5 H2 V4 H0 V3 H2 V2 H3 Z" />
+							</Viewbox>
+							<TextBlock Text="{x:Static resources:UiText.NewBadge}" />
+						</StackPanel>
+					</Grid>
+					<TextBlock Classes="rowNote"
+							   IsVisible="{Binding HasPlanNote}"
+							   Text="{Binding PlanNote}"
+							   TextTrimming="CharacterEllipsis" />
+				</StackPanel>
+				<ItemsControl Grid.Column="7"
+							  Classes="rowTypes typeBadges"
+							  ItemsSource="{Binding TypeBadges}"
+							  ItemTemplate="{StaticResource SmallTypeBadge}"
+							  VerticalAlignment="Center"
+							  Margin="10,0,0,0">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<StackPanel Orientation="Horizontal" Spacing="6" />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+				</ItemsControl>
+			</Grid>
+		</Grid>
+	</DataTemplate>
+</ResourceDictionary>

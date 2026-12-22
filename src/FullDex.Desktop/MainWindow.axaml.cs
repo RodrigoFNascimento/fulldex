@@ -23,9 +23,6 @@ public partial class MainWindow : Window
 
     private const double CompactWidth = 1000;
     private const double ShortHeight = 640;
-    private const double SpriteRowMinHeight = 64;
-    private const double SpriteRowMaxHeight = 150;
-    private const double ShortCardGap = 14;
 
     private readonly SaveSession saveSession;
     private readonly ISaveFileLocator saveFileLocator;
@@ -74,7 +71,11 @@ public partial class MainWindow : Window
         saveSession = new SaveSession(ViewModel, saveFileReader, action => Dispatcher.UIThread.Post(action));
         InitializeComponent();
         // The window may already be marked short, since its size can change while the markup loads.
-        ShowSpriteRow(!Classes.Contains("short"));
+        PokedexScreen.ShowSpriteRow(!Classes.Contains("short"));
+        WelcomeScreen.SelectFileRequested += async () => await OpenFilePickerAsync();
+        WelcomeScreen.SaveChosen += async save => await saveSession.OpenPathAsync(save.Path, forgetWhenMissing: false);
+        PlannerScreen.SpeciesOpened += OpenInPokedex;
+        CollectionScreen.SpeciesOpened += OpenInPokedex;
 
         ApplyTheme(ViewModel.Theme);
         ViewModel.PropertyChanged += (_, args) =>
@@ -85,7 +86,7 @@ public partial class MainWindow : Window
             }
             else if (args.PropertyName == nameof(MainWindowViewModel.ShowsSpeciesGrid))
             {
-                ScrollSelectionIntoView();
+                PokedexScreen.ScrollSelectionIntoView();
             }
         };
     }
@@ -105,32 +106,14 @@ public partial class MainWindow : Window
             if (Classes.Contains("short") != isShort)
             {
                 Classes.Set("short", isShort);
-                ShowSpriteRow(!isShort);
+                // The size can change while InitializeComponent loads the markup, before the screen's field is set. The
+                // constructor sizes the row once it's loaded.
+                PokedexScreen?.ShowSpriteRow(!isShort);
             }
         }
     }
 
-    /// <summary>
-    /// Sizes the detail panel's first row for the sprite above the card, or, once the theme moves the sprite into the card
-    /// in a short window, to a gap above it. A row definition can't be styled, so the window sets it.
-    /// </summary>
-    /// <param name="showsSprite">Whether the sprite is drawn above the card.</param>
-    private void ShowSpriteRow(bool showsSprite)
-    {
-        // The size can change while InitializeComponent loads the markup, before the grid's field is set. The constructor
-        // sizes the row once it's loaded.
-        if (DetailGrid?.RowDefinitions[0] is not { } row)
-        {
-            return;
-        }
-
-        row.MinHeight = showsSprite ? SpriteRowMinHeight : ShortCardGap;
-        row.MaxHeight = showsSprite ? SpriteRowMaxHeight : ShortCardGap;
-    }
-
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;
-
-    private ListBox VisibleSpeciesList => ViewModel.ShowsSpeciesGrid ? SpeciesGrid : SpeciesList;
 
     /// <summary>
     /// Shows the banner about an unexpected error.
@@ -200,11 +183,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        var searchBox = CollectionSearchBox.IsEffectivelyVisible ? CollectionSearchBox : SearchBox;
-        if (isCommand && e.Key == Key.F && searchBox.IsEffectivelyVisible)
+        if (isCommand && e.Key == Key.F && (CollectionScreen.FocusSearchBox() || PokedexScreen.FocusSearchBox()))
         {
-            searchBox.Focus(NavigationMethod.Tab);
-            searchBox.SelectAll();
             e.Handled = true;
             return;
         }
@@ -212,68 +192,17 @@ public partial class MainWindow : Window
         base.OnKeyDown(e);
     }
 
+    // Each screen handles its own keys, and any screen's focused detail tab or panel scrolls.
     private bool HandleProgressKey(KeyEventArgs e)
     {
         var focused = FocusManager?.GetFocusedElement() as Visual;
-        var inSpeciesRows = focused is not null && SpeciesList.IsVisualAncestorOf(focused);
-        var inSpeciesList = inSpeciesRows || (focused is not null && SpeciesGrid.IsVisualAncestorOf(focused));
-        var inDetailTabs = focused is not null && DetailTabList.IsVisualAncestorOf(focused);
-
-        var isTabShortcut = e.Key == Key.Tab
-            && (e.KeyModifiers == KeyModifiers.Control || e.KeyModifiers == (KeyModifiers.Control | KeyModifiers.Shift));
-        var isListArrow = inSpeciesRows && e.KeyModifiers == KeyModifiers.None && e.Key is Key.Left or Key.Right;
-        if (isTabShortcut || isListArrow)
-        {
-            var forward = isTabShortcut ? !e.KeyModifiers.HasFlag(KeyModifiers.Shift) : e.Key == Key.Right;
-            if (!ViewModel.SelectAdjacentDetailTab(forward))
-            {
-                return false;
-            }
-
-            if (inDetailTabs)
-            {
-                FocusSelectedItem(DetailTabList);
-            }
-
-            return true;
-        }
-
-        if (e.KeyModifiers != KeyModifiers.None)
-        {
-            return false;
-        }
-
-        if (e.Key == Key.Enter && inSpeciesList)
-        {
-            return FocusSelectedItem(DetailTabList);
-        }
-
-        if (e.Key == Key.Enter
-            && focused is not null
-            && PlannerList.IsVisualAncestorOf(focused)
-            && ViewModel.Planner.SelectedSpecies is { } plannerSpecies)
-        {
-            OpenInPokedex(plannerSpecies);
-            return true;
-        }
-
-        if (e.Key == Key.Enter
-            && focused is not null
-            && CollectionList.IsVisualAncestorOf(focused)
-            && ViewModel.Collection.SelectedRow is { } collectionRow)
-        {
-            OpenInPokedex(collectionRow.Species);
-            return true;
-        }
-
-        if (e.Key == Key.Escape && !inSpeciesList && ViewModel.ShowsPokedex)
-        {
-            return FocusSelectedItem(VisibleSpeciesList);
-        }
-
-        return focused is ScrollViewer scrollViewer
-            && scrollViewer.Classes.Contains("tabContent")
-            && Scroll(scrollViewer, e.Key);
+        return PokedexScreen.HandleKey(e, focused)
+            || PlannerScreen.HandleKey(e, focused)
+            || CollectionScreen.HandleKey(e, focused)
+            || (e.KeyModifiers == KeyModifiers.None
+                && focused is ScrollViewer scrollViewer
+                && scrollViewer.Classes.Contains("tabContent")
+                && Scroll(scrollViewer, e.Key));
     }
 
     private static bool Scroll(ScrollViewer scrollViewer, Key key)
@@ -303,20 +232,6 @@ public partial class MainWindow : Window
         }
     }
 
-    // Focus moved by a key draws the focus ring; focus moved after a click or tap doesn't, as the theme intends.
-    private static bool FocusSelectedItem(ListBox listBox, NavigationMethod method = NavigationMethod.Tab)
-    {
-        if (!listBox.IsEffectivelyVisible || listBox.SelectedItem is not { } item)
-        {
-            return false;
-        }
-
-        listBox.ScrollIntoView(item);
-        return listBox.ContainerFromItem(item) is { } container
-            ? container.Focus(method)
-            : listBox.Focus(method);
-    }
-
     private AppScreen? GetShortcutScreen(Key key) => key switch
     {
         Key.D1 or Key.NumPad1 => AppScreen.Pokedex,
@@ -344,27 +259,23 @@ public partial class MainWindow : Window
         Dispatcher.UIThread.Post(
             () =>
             {
-                if (screen == AppScreen.Pokedex)
+                switch (screen)
                 {
-                    FocusSelectedItem(VisibleSpeciesList);
-                    return;
+                    case AppScreen.Planner:
+                        PlannerScreen.FocusSelectedGoal();
+                        break;
+                    case AppScreen.Collection:
+                        CollectionScreen.FocusSelectedSpecies();
+                        break;
+                    default:
+                        PokedexScreen.FocusSelectedSpecies();
+                        break;
                 }
-
-                if (screen == AppScreen.Collection)
-                {
-                    FocusSelectedItem(CollectionList);
-                    return;
-                }
-
-                this.GetVisualDescendants()
-                    .OfType<ListBoxItem>()
-                    .FirstOrDefault(item => item.IsSelected && item.DataContext is SpeciesGoalOption && item.IsEffectivelyVisible)
-                    ?.Focus(NavigationMethod.Tab);
             },
             DispatcherPriority.Loaded);
     }
 
-    private void OpenInPokedex(SpeciesStateViewModel species, NavigationMethod method = NavigationMethod.Tab)
+    private void OpenInPokedex(SpeciesStateViewModel species, NavigationMethod method)
     {
         if (!ViewModel.OpenInPokedex(species.SpeciesId))
         {
@@ -372,76 +283,8 @@ public partial class MainWindow : Window
         }
 
         // The Pokédex list lays out once its screen is shown, so wait for that layout pass before focusing the species.
-        Dispatcher.UIThread.Post(() => FocusSelectedItem(VisibleSpeciesList, method), DispatcherPriority.Loaded);
+        Dispatcher.UIThread.Post(() => PokedexScreen.FocusSelectedSpecies(method), DispatcherPriority.Loaded);
     }
-
-    private void PlannerList_OnTapped(object? sender, TappedEventArgs e)
-    {
-        if (e.Source is Visual source
-            && source.FindAncestorOfType<ListBoxItem>(includeSelf: true) is { DataContext: SpeciesStateViewModel species })
-        {
-            e.Handled = true;
-            OpenInPokedex(species, NavigationMethod.Pointer);
-        }
-    }
-
-    private void OpenCollectionSpeciesButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        e.Handled = true;
-        if (ViewModel.Collection.SelectedRow is { } row)
-        {
-            // A click leaves the focus ring off; Space or Enter on the focused button keeps it.
-            OpenInPokedex(row.Species, sender is Button { IsPointerOver: true } ? NavigationMethod.Pointer : NavigationMethod.Tab);
-        }
-    }
-
-    private void CollectionSearchBox_OnKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Escape && !string.IsNullOrEmpty(CollectionSearchBox.Text))
-        {
-            CollectionSearchBox.Text = string.Empty;
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
-        {
-            e.Handled = FocusSelectedItem(CollectionList);
-        }
-    }
-
-    private void TurnOnHiddenSpeciesButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        e.Handled = true;
-        ViewModel.TurnOnHiddenSpecies();
-    }
-
-    private void ScrollSelectionIntoView() =>
-        // The view that was hidden lays out its items only once it's shown, so wait for that layout pass.
-        Dispatcher.UIThread.Post(
-            () =>
-            {
-                var speciesList = VisibleSpeciesList;
-                if (speciesList.SelectedItem is { } item)
-                {
-                    speciesList.ScrollIntoView(item);
-                }
-            },
-            DispatcherPriority.Loaded);
-
-    private void SearchBox_OnKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Escape && !string.IsNullOrEmpty(SearchBox.Text))
-        {
-            SearchBox.Text = string.Empty;
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None)
-        {
-            e.Handled = FocusSelectedItem(VisibleSpeciesList);
-        }
-    }
-
-    private async void SelectFileButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
-        await OpenFilePickerAsync();
 
     private async void OpenAnotherSaveButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
@@ -526,53 +369,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void AddFilterItem_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (sender is not MenuItem { Tag: SpeciesFilterChip filter })
-        {
-            return;
-        }
-
-        e.Handled = true;
-        ViewModel.AddFilter(filter);
-        // The new chip's drop-down opens at once, so choosing the filter and its value is one step.
-        var picker = filter switch
-        {
-            SpeciesFilterChip.Type => TypeChipPicker,
-            SpeciesFilterChip.Generation => GenerationChipPicker,
-            SpeciesFilterChip.Move => MoveChipPicker,
-            _ => AbilityChipPicker
-        };
-        Dispatcher.UIThread.Post(() =>
-        {
-            picker.Focus(NavigationMethod.Tab);
-            picker.IsDropDownOpen = true;
-        });
-    }
-
-    private void RemoveFilterButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (sender is not Button { Tag: SpeciesFilterChip filter })
-        {
-            return;
-        }
-
-        e.Handled = true;
-        ViewModel.RemoveFilter(filter);
-        // The removed chip's button disappears, so keep keyboard focus in the toolbar.
-        Dispatcher.UIThread.Post(() =>
-        {
-            if (AddFilterButton.IsEffectivelyVisible)
-            {
-                AddFilterButton.Focus(NavigationMethod.Tab);
-            }
-            else
-            {
-                SearchBox.Focus(NavigationMethod.Tab);
-            }
-        });
-    }
-
     private async Task OpenFilePickerAsync()
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -584,76 +380,6 @@ public partial class MainWindow : Window
         if (files.Count > 0)
         {
             await OpenStorageFileAsync(files[0]);
-        }
-    }
-
-    private async void ExportMissingButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        var missing = ViewModel.MissingSpecies;
-        if (missing.Count == 0)
-        {
-            ViewModel.StatusMessage = UiText.NothingMissing;
-            return;
-        }
-
-        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-        {
-            Title = UiText.ExportMissingTitle,
-            SuggestedFileName = UiText.ExportMissingFileName,
-            DefaultExtension = "csv",
-            ShowOverwritePrompt = true,
-            FileTypeChoices =
-            [
-                new FilePickerFileType(UiText.CsvFileType) { Patterns = ["*.csv"], MimeTypes = ["text/csv"] },
-                new FilePickerFileType(UiText.PlainTextFileType) { Patterns = ["*.txt"], MimeTypes = ["text/plain"] }
-            ]
-        });
-        if (file is null)
-        {
-            return;
-        }
-
-        using (file)
-        {
-            // CSV starts with a byte order mark so spreadsheet apps read accented names, such as Flabébé, as UTF-8.
-            var plainText = MissingSpeciesExport.IsPlainText(file.Name);
-            var text = plainText ? MissingSpeciesExport.ToPlainText(missing) : MissingSpeciesExport.ToCsv(missing);
-            try
-            {
-                await using var stream = await file.OpenWriteAsync();
-                if (stream.CanSeek)
-                {
-                    stream.SetLength(0);
-                }
-
-                await using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: !plainText));
-                await writer.WriteAsync(text);
-            }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-            {
-                ViewModel.StatusMessage = string.Format(UiText.ExportFailedFormat, file.Name);
-                return;
-            }
-
-            ViewModel.StatusMessage = string.Format(UiText.ExportedMissingFormat, missing.Count, file.Name);
-        }
-    }
-
-    private async void FoundSaveButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (sender is Button { DataContext: FoundSaveViewModel save })
-        {
-            e.Handled = true;
-            await saveSession.OpenPathAsync(save.Path, forgetWhenMissing: false);
-        }
-    }
-
-    private void EvolutionStage_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (sender is Button { DataContext: EvolutionStageViewModel stage })
-        {
-            ViewModel.SelectEvolutionStage(stage.SpeciesId);
-            e.Handled = true;
         }
     }
 
@@ -750,11 +476,6 @@ public partial class MainWindow : Window
             SettingsButton.Focus(NavigationMethod.Tab);
             e.Handled = true;
         }
-    }
-
-    private void PlannerMap_OnPlaceClicked(object? sender, RegionMapPlaceClickedEventArgs e)
-    {
-        e.Handled = ViewModel.Planner.SelectPlaceOnMap(e.LocationIds);
     }
 
     private void Window_OnDragOver(object? sender, DragEventArgs e)

@@ -17,7 +17,7 @@ public sealed class DesktopQualityChecks
     public void Interactive_controls_have_accessible_names()
     {
         // Arrange
-        var document = LoadMainWindowMarkup();
+        var document = ViewMarkup.LoadAll();
         var controls = document.Descendants()
             .Where(element => element.Name.LocalName is "Button" or "ListBox")
             .ToArray();
@@ -42,7 +42,7 @@ public sealed class DesktopQualityChecks
     public void Visible_xaml_text_is_localizable()
     {
         // Arrange
-        var document = LoadMainWindowMarkup();
+        var document = ViewMarkup.LoadAll();
         var textAttributes = document.Descendants()
             .SelectMany(element => element.Attributes())
             .Where(attribute => attribute.Name.LocalName is "Text" or "Content" or "Title")
@@ -65,7 +65,7 @@ public sealed class DesktopQualityChecks
     public void Tab_order_follows_search_list_and_detail_panel()
     {
         // Arrange
-        var document = LoadMainWindowMarkup();
+        var document = ViewMarkup.Load("PokedexView.axaml");
         var namedElements = document.Descendants()
             .Select(element => element.Attributes().FirstOrDefault(attribute => attribute.Name.LocalName == "Name")?.Value)
             .Where(name => name is not null)
@@ -88,7 +88,7 @@ public sealed class DesktopQualityChecks
     public void Detail_tab_content_scrolls_with_the_keyboard()
     {
         // Arrange
-        var document = LoadMainWindowMarkup();
+        var document = ViewMarkup.LoadAll();
 
         // Act
         // The Planner's goal column and the welcome screen scroll by themselves: their goals and save cards take focus, and
@@ -108,7 +108,7 @@ public sealed class DesktopQualityChecks
     public void Information_does_not_depend_on_tooltips()
     {
         // Arrange
-        var document = LoadMainWindowMarkup();
+        var document = ViewMarkup.LoadAll();
 
         // Act
         var tooltips = document.Descendants()
@@ -125,7 +125,7 @@ public sealed class DesktopQualityChecks
     public void Menus_are_not_filled_while_they_open()
     {
         // Arrange
-        var document = LoadMainWindowMarkup();
+        var document = ViewMarkup.LoadAll();
 
         // Act
         var filledWhileOpening = document.Descendants()
@@ -225,7 +225,4 @@ public sealed class DesktopQualityChecks
         Assert.Contains("../../THIRD-PARTY-NOTICES.md", publishedFiles);
         Assert.Contains("../../licenses/GPL-3.0.txt", publishedFiles);
     }
-
-    private static XDocument LoadMainWindowMarkup() =>
-        XDocument.Load(Path.Combine(AppContext.BaseDirectory, "TestAssets", "MainWindow.axaml"));
 }

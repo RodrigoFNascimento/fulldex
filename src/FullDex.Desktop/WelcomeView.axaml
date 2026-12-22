@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:local="using:FullDex.Desktop"
+			 xmlns:resources="using:FullDex.Desktop.Resources"
+			 xmlns:automation="using:Avalonia.Automation"
+			 x:Class="FullDex.Desktop.WelcomeView"
+			 x:DataType="local:MainWindowViewModel">
+	<!-- The welcome screen: the app icon, how to open a save, and the saves on this computer as cards. -->
+	<Border Classes="screen"
+			Margin="10,4,10,10">
+		<ScrollViewer Classes="welcomeScroll"
+				  HorizontalScrollBarVisibility="Disabled">
+			<StackPanel Classes="welcome"
+						HorizontalAlignment="Center"
+						VerticalAlignment="Center"
+						MaxWidth="800"
+						Margin="24,20">
+				<!-- The app icon, drawn from FullDex.svg on its 64-unit grid at 1.25x, so its body is 70 pixels wide. -->
+				<Viewbox Width="80"
+						 Height="80"
+						 Stretch="Fill"
+						 HorizontalAlignment="Center">
+					<Canvas Width="64"
+							Height="64"
+							Clip="M18,4 H46 A14,14 0 0 1 60,18 V46 A14,14 0 0 1 46,60 H18 A14,14 0 0 1 4,46 V18 A14,14 0 0 1 18,4 Z">
+						<Path Classes="appIconShell"
+							  Data="M4,4 H60 V60 H4 Z" />
+						<Path Classes="appIconInk"
+							  Data="M4,4 H60 L4,60 Z" />
+						<Path Classes="appIconScreen"
+							  Data="M20,16 H44 A4,4 0 0 1 48,20 V44 A4,4 0 0 1 44,48 H20 A4,4 0 0 1 16,44 V20 A4,4 0 0 1 20,16 Z" />
+						<Path Classes="appIconInk"
+							  Data="M4,24 H40 L28,36 H4 Z" />
+					</Canvas>
+				</Viewbox>
+				<TextBlock Classes="welcomeHeading"
+						   Text="{x:Static resources:UiText.AppHeading}" />
+				<Button Classes="primary"
+						HorizontalAlignment="Center"
+						Content="{x:Static resources:UiText.SelectSaveFile}"
+						automation:AutomationProperties.Name="{x:Static resources:UiText.SelectSaveFile}"
+						Click="SelectFileButton_OnClick" />
+				<TextBlock Classes="welcomeHint"
+						   Text="{x:Static resources:UiText.DragAndDropInstruction}" />
+				<!-- Until a save is open, the list's status line isn't shown, so the welcome screen says what happened. -->
+				<TextBlock Classes="welcomeHint"
+						   IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+						   Text="{Binding StatusMessage}" />
+				<StackPanel Spacing="8"
+							Margin="0,14,0,0"
+							IsVisible="{Binding FoundSaves.HasSaves}">
+					<TextBlock Classes="welcomeSection"
+							   Text="{x:Static resources:UiText.FoundSavesHeading}" />
+					<ItemsControl ItemsSource="{Binding FoundSaves.Saves}"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.FoundSavesList}">
+						<ItemsControl.ItemsPanel>
+							<ItemsPanelTemplate>
+								<WrapPanel HorizontalAlignment="Center"
+										   ItemSpacing="10"
+										   LineSpacing="10" />
+							</ItemsPanelTemplate>
+						</ItemsControl.ItemsPanel>
+						<ItemsControl.ItemTemplate>
+							<DataTemplate x:DataType="local:FoundSaveViewModel">
+								<Button Classes="saveCard"
+										automation:AutomationProperties.Name="{Binding AccessibleName}"
+										Click="FoundSaveButton_OnClick">
+									<DockPanel>
+										<!-- A cartridge with the platform on its label, its top-right corner cut like a Game Boy cartridge's. -->
+										<Panel DockPanel.Dock="Left"
+											   Width="40"
+											   Height="48"
+											   Margin="0,0,12,0"
+											   VerticalAlignment="Center">
+											<Path Classes="cartridge"
+												  Data="M0,0 H32 L40,8 V48 H0 Z" />
+											<Border Classes="cartridgeLabel">
+												<TextBlock Text="{Binding PlatformLabel}" />
+											</Border>
+										</Panel>
+										<StackPanel VerticalAlignment="Center">
+											<TextBlock Classes="saveCardGame"
+													   Text="{Binding Game}" />
+											<TextBlock Classes="saveCardFile"
+													   Text="{Binding FileName}" />
+											<TextBlock Classes="saveCardHint"
+													   Text="{Binding Source}" />
+											<TextBlock Classes="saveCardHint"
+													   Text="{Binding WrittenText}" />
+										</StackPanel>
+									</DockPanel>
+								</Button>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>
+				</StackPanel>
+			</StackPanel>
+		</ScrollViewer>
+	</Border>
+</UserControl>

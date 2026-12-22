@@ -20,6 +20,9 @@ public sealed partial class ThemeTokenTests
         "CaretBrush", "SelectionBrush", "SelectionForegroundBrush"
     ];
 
+    /// <summary>Gets the names of every view's markup file and the theme's.</summary>
+    public static TheoryData<string> MarkupFileNames => [.. ViewMarkup.GetFileNames(), "PokedexTheme.axaml"];
+
     /// <summary>Verifies that the light and dark themes define the same tokens.</summary>
     [Fact]
     public void Light_and_dark_themes_define_the_same_tokens()
@@ -36,17 +39,16 @@ public sealed partial class ThemeTokenTests
         Assert.Equal(light, dark);
     }
 
-    /// <summary>Verifies that the window and the theme's styles use colors only through dynamic resources.</summary>
+    /// <summary>Verifies that the views and the theme's styles use colors only through dynamic resources.</summary>
     /// <param name="fileName">The markup file to check.</param>
     [Theory]
-    [InlineData("MainWindow.axaml")]
-    [InlineData("PokedexTheme.axaml")]
+    [MemberData(nameof(MarkupFileNames))]
     public void Views_use_colors_only_through_dynamic_resources(string fileName)
     {
         // Arrange
         var document = LoadMarkup(fileName);
         var resources = document.Descendants()
-            .Where(element => element.Name.LocalName is "Styles.Resources" or "Window.Resources")
+            .Where(element => element.Name.LocalName is "Styles.Resources")
             .SelectMany(element => element.Descendants())
             .Where(element => element.Name.LocalName is "SolidColorBrush" or "DrawingBrush" or "DropShadowEffect"
                 || element.Ancestors().Any(ancestor => ancestor.Name.LocalName == "DrawingBrush"))
@@ -74,7 +76,7 @@ public sealed partial class ThemeTokenTests
             .Select(element => (string?)element.Attribute(XamlNamespace + "Key"))
             .OfType<string>()
             .ToHashSet(StringComparer.Ordinal);
-        var markup = File.ReadAllText(AssetPath("MainWindow.axaml")) + File.ReadAllText(AssetPath("PokedexTheme.axaml"));
+        var markup = string.Concat(MarkupFileNames.Select(row => File.ReadAllText(AssetPath(row.Data))));
 
         // Act
         var undefined = DynamicResourcePattern().Matches(markup)
@@ -182,7 +184,9 @@ public sealed partial class ThemeTokenTests
 
     private static XDocument LoadMarkup(string fileName) => XDocument.Load(AssetPath(fileName));
 
-    private static string AssetPath(string fileName) => Path.Combine(AppContext.BaseDirectory, "TestAssets", fileName);
+    private static string AssetPath(string fileName) => fileName == "PokedexTheme.axaml"
+        ? Path.Combine(AppContext.BaseDirectory, "TestAssets", fileName)
+        : ViewMarkup.GetPath(fileName);
 
     [GeneratedRegex(@"\{DynamicResource (?<key>[A-Za-z0-9]+)\}")]
     private static partial Regex DynamicResourcePattern();

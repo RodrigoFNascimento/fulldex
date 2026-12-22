@@ -23,9 +23,9 @@ The following table lists each platform, whether a port is practical, and the ma
 Avalonia supports the browser, Android, and iOS, so a port adds a startup project instead of rewriting the interface. Every port needs the same first step:
 
 - Move the views, view models, themes, `RegionMapView`, and `UiText` resources from `FullDex.Desktop` into a shared Avalonia library, for example `FullDex.UI`.
-- Move the content of `MainWindow` into a user control, because the browser and mobile hosts show a single view instead of a window. The keyboard shortcuts and drag-and-drop handlers in `MainWindow.axaml.cs` move with it.
+- Move the content of `MainWindow` into a user control, because the browser and mobile hosts show a single view instead of a window. Each screen is already a user control, so this leaves the top bar, the banners, and the shared keyboard shortcuts and drag-and-drop handlers in `MainWindow.axaml.cs`.
 - Split `CompositionRoot` into a shared part and a per-platform part for storage and file access.
-- Update `FullDex.Architecture.Tests` and `FullDex.RegionMapTools`, which reference `FullDex.Desktop` and `MainWindow.axaml` directly.
+- Update `FullDex.Architecture.Tests` and `FullDex.RegionMapTools`, which reference `FullDex.Desktop` and its `.axaml` files directly.
 
 The Domain, Application, and Infrastructure layers carry over. PKHeX.Core is managed code, and `PkhexSaveFileParser` reads from a stream, so it doesn't depend on where the file comes from.
 

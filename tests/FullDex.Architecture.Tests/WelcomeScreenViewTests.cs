@@ -94,7 +94,7 @@ public sealed class WelcomeScreenViewTests
     public void Top_bar_shows_only_the_title_and_settings_until_a_save_is_open()
     {
         // Arrange
-        var document = LoadMainWindow();
+        var document = ViewMarkup.Load("MainWindow.axaml");
 
         // Act
         var saveButton = FindByName(document, "SaveButton");
@@ -111,7 +111,7 @@ public sealed class WelcomeScreenViewTests
     public void Drop_overlay_covers_the_window_without_taking_the_pointer()
     {
         // Arrange
-        var document = LoadMainWindow();
+        var document = ViewMarkup.Load("MainWindow.axaml");
 
         // Act
         var overlay = FindByName(document, "DropOverlay");
@@ -125,9 +125,6 @@ public sealed class WelcomeScreenViewTests
         Assert.Equal("Window_OnDragOver", (string?)window.Attribute(XName.Get("DragDrop.DragEnter")));
         Assert.Equal("Window_OnDragLeave", (string?)window.Attribute(XName.Get("DragDrop.DragLeave")));
     }
-
-    private static XDocument LoadMainWindow() =>
-        XDocument.Load(Path.Combine(AppContext.BaseDirectory, "TestAssets", "MainWindow.axaml"));
 
     private static XElement FindByName(XDocument document, string name) =>
         document.Descendants().Single(element => (string?)element.Attribute(Xaml + "Name") == name);
