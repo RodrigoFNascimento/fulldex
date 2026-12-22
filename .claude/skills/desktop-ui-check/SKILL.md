@@ -1,6 +1,6 @@
 ---
 name: desktop-ui-check
-description: Check a FullDex desktop UI change yourself before asking the user: render MainWindow headlessly to a PNG and measure control bounds, or measure an HTML mockup in the browser pane. Use after changing XAML, styles, layout, or view models that affect what the window shows.
+description: Check a FullDex desktop UI change yourself before asking the user: render MainWindow headlessly to a PNG and measure control bounds, compare the window before and after a refactor, or measure an HTML mockup in the browser pane. Use after changing XAML, styles, layout, or view models that affect what the window shows.
 ---
 
 # Checking desktop UI changes
@@ -29,6 +29,19 @@ Don't start the real `App` in a headless check. It builds the window with `Compo
 - To show a save without a real save file, call `MainWindowViewModel.ShowProgress` with a `SaveFileReadResult` built in the program. A `PokedexProgress` with the `StoredPokemon` and `Forms` you need puts any mix of owned Pokémon and forms on screen. Then you can set `ShowsCollection` or `Collection.SelectedRow`.
 - To check one data template, such as the `SpeciesProgressMarker` markers, take it from the `Resources` of the view that uses it, such as `PokedexView`, which also finds the shared ones in `SpeciesTemplates.axaml`, and show it in a small `Window` of its own, with a `record` in the program that implements the template's internal data type as its content. Put a copy in a `Viewbox` to enlarge it and check the pixels. No save state is needed.
 - To debug focus or other window behavior, call the private handlers of `MainWindow`, such as `OpenInPokedex`, or of a screen's view through reflection, and list `AdornerLayer.GetAdornerLayer(control).Children` with their `Bounds` to see the focus rings Avalonia has drawn.
+
+## Compare before and after a refactor
+
+To show that a refactor changed nothing on screen, run the same scripted session on the old and the new code and compare the results:
+
+1. Before editing, write a program that goes through every screen, at the normal, compact, and 760 × 520 sizes and in both themes, using real key presses and clicks (`window.KeyPress`, `window.MouseDown`) instead of calling view model methods.
+2. After each step, save a screenshot and add a line to a log with the screen, the selection, the search text, the focused control, and whether it shows the focus ring. Walk the Tab order of each screen into the log too.
+3. Run it twice on the old code. Continue only when the images' hashes and the logs of both runs are the same.
+4. Run it on the new code and compare the hashes and the logs with the first run.
+
+Don't skip the log: when a refactor broke Ctrl+F, the log showed it clearly, while only 1 of 31 screenshots changed.
+
+Block network access while the program runs, so downloaded sprites and entries don't change the images: set `HTTP_PROXY` and `HTTPS_PROXY` to an address that refuses connections, such as `http://127.0.0.1:1`. Clear both before building, or the package restore fails.
 
 ## Check an HTML mockup
 

@@ -27,6 +27,26 @@ Run the narrowest test project first while developing a component, then run the 
 
 The build has known warnings that come from outside the latest changes: NU1903 for the `Tmds.DBus.Protocol` package that Avalonia brings in, and AVLN3001 because `MainWindow` has no parameterless constructor. Leave them alone unless the task is about them, and check the build output for any other warning.
 
+### Finding unused usings
+
+A normal build doesn't report unused `using` directives, and `dotnet format --diagnostics IDE0005` finishes without reporting them either. Save this rule set outside the repository, for example as `usings.ruleset`:
+
+```xml
+<RuleSet Name="Usings" ToolsVersion="17.0">
+  <Rules AnalyzerId="Microsoft.CodeAnalysis.CSharp" RuleNamespace="Microsoft.CodeAnalysis.CSharp">
+    <Rule Id="IDE0005" Action="Warning" />
+  </Rules>
+</RuleSet>
+```
+
+Then build with it, giving the full path of the file:
+
+```powershell
+dotnet build FullDex.slnx --no-incremental -p:GenerateDocumentationFile=true -p:EnforceCodeStyleInBuild=true -p:CodeAnalysisRuleSet=<full path>/usings.ruleset
+```
+
+Each `IDE0005` warning gives only the first line of a block of unused directives, so build again after removing them, until none are left. Ignore the other warnings, which come from generating the documentation file.
+
 ### Checking a change in the app
 
 Tests don't show layout, so look at a desktop change in the running app as well:

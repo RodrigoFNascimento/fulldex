@@ -735,6 +735,7 @@ The app icon is a red rounded square split corner to corner: the top-left half i
 - A `RowDefinition` or `ColumnDefinition` isn't a styled element, so a style can't change its size. To change a row's size by class, set it from code, as `PokedexView.ShowSpriteRow` does for the detail panel's sprite row in a short window. To swap panels between columns, give the grid every column both layouts need and move the panels with `Grid.Column` styles, as the Pokédex screen's `Auto,5*,7*` grid does.
 - A `ListBox` disables horizontal scrolling by default, so a horizontal row of items that doesn't fit is cut off. Set `ScrollViewer.HorizontalScrollBarVisibility` to `Auto` where the items can outgrow the panel, as the detail tabs do, and check such rows in Spanish at the narrowest width.
 - The adorner layer clips a focus ring to the bounds of the control it adorns, so a ring drawn outside the control with a negative margin shows only the parts inside it, such as the slanted end of a species row's ring. Set `AdornerLayer.IsClipEnabled="False"` on the root of such a `FocusAdornerTemplate`, as the species rows and grid tiles do.
+- Until a user control is first shown, its content isn't in the window's visual tree, and a control outside the tree reports `IsEffectivelyVisible` as true. To find out whether a screen is showing, ask the screen, not a control inside it, as `PokedexView.FocusSearchBox` does. Otherwise a screen that was never opened can take a shortcut such as Ctrl+F.
 
 ## Where things live
 
