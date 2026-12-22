@@ -8,7 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
 	<!-- Content, because Avalonia's build targets remove .axaml files matched by a wildcard from None. -->
-	<Content Include="..\..\src\FullDex.Desktop\*.axaml" Link="TestAssets\Views\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+	<Content Include="..\..\src\FullDex.Desktop\**\*.axaml" Exclude="..\..\src\FullDex.Desktop\bin\**;..\..\src\FullDex.Desktop\obj\**;..\..\src\FullDex.Desktop\Themes\**" Link="TestAssets\Views\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
 	<None Include="..\..\src\FullDex.Desktop\Themes\PokedexTheme.axaml" Link="TestAssets\PokedexTheme.axaml" CopyToOutputDirectory="PreserveNewest" />
 	<None Include="..\..\src\FullDex.Desktop\FullDex.Desktop.csproj" Link="TestAssets\FullDex.Desktop.csproj" CopyToOutputDirectory="PreserveNewest" />
 	<None Include="..\..\src\FullDex.Infrastructure\FullDex.Infrastructure.csproj" Link="TestAssets\FullDex.Infrastructure.csproj" CopyToOutputDirectory="PreserveNewest" />

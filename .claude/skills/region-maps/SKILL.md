@@ -97,8 +97,8 @@ dotnet test tests/FullDex.Infrastructure.Tests/FullDex.Infrastructure.Tests.cspr
 
 - `src/FullDex.Application/RegionMap.cs`: the map records. `RegionMapLine.IsPassage` draws a line dotted.
 - `src/FullDex.Infrastructure/SchematicRegionMaps.cs`: the layouts and their builder, with `Line`, `Passage`, `Connector`, `Area`, and `Town`.
-- `src/FullDex.Desktop/RegionMapView.cs`: draws a map and scales it to the panel width.
-- `src/FullDex.Desktop/SpeciesAreaMap.cs`: pairs a map with the location numbers to highlight.
+- `src/FullDex.Desktop/Controls/RegionMapView.cs`: draws a map and scales it to the panel width.
+- `src/FullDex.Desktop/Pokedex/Details/SpeciesAreaMap.cs`: pairs a map with the location numbers to highlight.
 
 ## Working tips
 

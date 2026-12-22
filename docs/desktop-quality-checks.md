@@ -4,7 +4,7 @@ This page describes the automated checks for the Avalonia desktop application. T
 
 ## Accessibility
 
-`MainWindow.axaml` and the screens' views must provide an `AutomationProperties.Name` value for every interactive control. The check also prevents literal `Text`, `Content`, and `Title` values in them. It reads every `.axaml` file in `src/FullDex.Desktop`, so it covers a new view without a change to the tests. Use a binding or a value from `FullDex.Desktop.Resources.UiText` instead.
+`MainWindow.axaml` and the screens' views must provide an `AutomationProperties.Name` value for every interactive control. The check also prevents literal `Text`, `Content`, and `Title` values in them. It reads every `.axaml` file in `src/FullDex.Desktop` and its folders, except the theme, so it covers a new view without a change to the tests. Use a binding or a value from `FullDex.Desktop.Resources.UiText` instead.
 
 Two more checks keep the [keyboard navigation](ui-design.md#keyboard-navigation) contract: the species list comes after the search box and before the detail tabs in the markup, so Tab follows that order, and every detail tab's `ScrollViewer` has the `tabContent` class, which makes it focusable and scrollable with the keyboard. A last check rejects tooltips, because no information may appear only on hover.
 
