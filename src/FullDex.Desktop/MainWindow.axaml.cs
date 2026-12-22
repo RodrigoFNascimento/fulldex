@@ -26,14 +26,9 @@ public partial class MainWindow : Window
     private const double SpriteRowMinHeight = 64;
     private const double SpriteRowMaxHeight = 150;
     private const double ShortCardGap = 14;
-    private const int SaveReloadAttempts = 4;
-    private static readonly TimeSpan SaveSettleDelay = TimeSpan.FromMilliseconds(500);
-    private static readonly TimeSpan SaveRetryDelay = TimeSpan.FromSeconds(1);
 
-    private readonly SaveFileReader saveFileReader;
+    private readonly SaveSession saveSession;
     private readonly ISaveFileLocator saveFileLocator;
-    private readonly List<WatchedSave> watchedSaves = [];
-    private CancellationTokenSource? reloadCancellation;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MainWindow"/> class.
@@ -64,7 +59,6 @@ public partial class MainWindow : Window
         ISaveFileLocator saveFileLocator,
         IAppUpdater appUpdater)
     {
-        this.saveFileReader = saveFileReader;
         this.saveFileLocator = saveFileLocator;
         DataContext = new MainWindowViewModel(
             speciesNameProvider,
@@ -77,6 +71,7 @@ public partial class MainWindow : Window
             encounterChanceProvider: encounterChanceProvider,
             saveHistoryStore: saveHistoryStore,
             appUpdater: appUpdater);
+        saveSession = new SaveSession(ViewModel, saveFileReader, action => Dispatcher.UIThread.Post(action));
         InitializeComponent();
         // The window may already be marked short, since its size can change while the markup loads.
         ShowSpriteRow(!Classes.Contains("short"));
@@ -138,33 +133,6 @@ public partial class MainWindow : Window
     private ListBox VisibleSpeciesList => ViewModel.ShowsSpeciesGrid ? SpeciesGrid : SpeciesList;
 
     /// <summary>
-    /// Loads a save file and updates the window status.
-    /// </summary>
-    /// <param name="saveFile">The stream containing the save file.</param>
-    /// <param name="cancellationToken">The token used to cancel the read.</param>
-    /// <returns><see langword="true"/> when the save was read.</returns>
-    internal async Task<bool> LoadSaveFileAsync(Stream saveFile, CancellationToken cancellationToken = default)
-    {
-        var outcome = await saveFileReader.ReadAsync(saveFile, cancellationToken);
-
-        if (outcome.Succeeded)
-        {
-            var result = outcome.Result!;
-            ViewModel.ShowProgress(result);
-            var loaded = string.Format(UiText.LoadedSaveFormat, PlatformDisplayNames.Get(result.Kind));
-            ViewModel.StatusMessage = ViewModel.ChangeSinceLastSession is { Length: > 0 } change
-                ? $"{loaded} {change}"
-                : loaded;
-        }
-        else
-        {
-            ViewModel.ShowDiagnostic(outcome);
-        }
-
-        return outcome.Succeeded;
-    }
-
-    /// <summary>
     /// Shows the banner about an unexpected error.
     /// </summary>
     /// <param name="message">The message to show.</param>
@@ -181,7 +149,7 @@ public partial class MainWindow : Window
     /// <param name="e">The event data.</param>
     protected override void OnClosed(EventArgs e)
     {
-        StopWatchingSave();
+        saveSession.Dispose();
         base.OnClosed(e);
     }
 
@@ -194,28 +162,7 @@ public partial class MainWindow : Window
     {
         base.OnOpened(e);
         BackgroundTask.Observe(ViewModel.Updates.CheckAtStartupAsync());
-        if (ViewModel.RecentSaves.LastPath is { } path)
-        {
-            await OpenRecentSaveAsync(path, forgetWhenMissing: false);
-            if (ViewModel.HasProgress)
-            {
-                return;
-            }
-        }
-
-        try
-        {
-            await ViewModel.FoundSaves.FindAsync(
-                ViewModel.RecentSaves.Paths,
-                saveFileLocator,
-                async (candidate, token) => await ReadSaveAsync(candidate, token) is { Succeeded: true } outcome
-                    ? outcome.Result
-                    : null);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or OperationCanceledException)
-        {
-            // Finding saves is a convenience, so a failure only leaves the list empty.
-        }
+        await saveSession.ResumeAsync(saveFileLocator);
     }
 
     /// <summary>
@@ -506,7 +453,7 @@ public partial class MainWindow : Window
     {
         e.Handled = true;
         SaveButton.Flyout?.Hide();
-        await ShowAllMyGamesAsync();
+        await saveSession.OpenAllMyGamesAsync();
     }
 
     private async void MyGameButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -516,7 +463,7 @@ public partial class MainWindow : Window
             e.Handled = true;
             SaveButton.Flyout?.Hide();
             // An added save stays added when it's missing, because it may be on a drive that isn't connected.
-            await OpenRecentSaveAsync(save.Path, forgetWhenMissing: false);
+            await saveSession.OpenPathAsync(save.Path, forgetWhenMissing: false);
         }
     }
 
@@ -547,7 +494,7 @@ public partial class MainWindow : Window
         {
             e.Handled = true;
             SaveButton.Flyout?.Hide();
-            await OpenRecentSaveAsync(save.Path, forgetWhenMissing: true);
+            await saveSession.OpenPathAsync(save.Path, forgetWhenMissing: true);
         }
     }
 
@@ -636,7 +583,7 @@ public partial class MainWindow : Window
 
         if (files.Count > 0)
         {
-            await LoadStorageFileAsync(files[0]);
+            await OpenStorageFileAsync(files[0]);
         }
     }
 
@@ -697,7 +644,7 @@ public partial class MainWindow : Window
         if (sender is Button { DataContext: FoundSaveViewModel save })
         {
             e.Handled = true;
-            await OpenRecentSaveAsync(save.Path, forgetWhenMissing: false);
+            await saveSession.OpenPathAsync(save.Path, forgetWhenMissing: false);
         }
     }
 
@@ -831,276 +778,12 @@ public partial class MainWindow : Window
         var files = e.DataTransfer.TryGetFiles();
         if (files is { Length: > 0 } && files[0] is IStorageFile file)
         {
-            await LoadStorageFileAsync(file);
+            await OpenStorageFileAsync(file);
         }
 
         e.Handled = true;
     }
 
-    private async Task OpenRecentSaveAsync(string path, bool forgetWhenMissing)
-    {
-        IStorageFile? file;
-        try
-        {
-            file = await StorageProvider.TryGetFileFromPathAsync(path);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException)
-        {
-            file = null;
-        }
-
-        if (file is null)
-        {
-            var name = Path.GetFileName(path);
-            if (forgetWhenMissing)
-            {
-                ViewModel.RecentSaves.Forget(path);
-                ViewModel.StatusMessage = string.Format(UiText.RecentSaveRemovedFormat, name);
-            }
-            else
-            {
-                ViewModel.StatusMessage = string.Format(UiText.SaveFileNotFoundFormat, name);
-            }
-
-            return;
-        }
-
-        using (file)
-        {
-            await LoadStorageFileAsync(file);
-        }
-    }
-
-    private async Task LoadStorageFileAsync(IStorageFile file)
-    {
-        ViewModel.StatusMessage = string.Format(UiText.ReadingFileFormat, file.Name);
-
-        // Keep the local path, which the stream doesn't carry, so the save can be reopened later.
-        var path = file.TryGetLocalPath();
-        bool loaded;
-        try
-        {
-            await using var saveFile = await file.OpenReadAsync();
-            loaded = await LoadSaveFileAsync(saveFile);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            var format = exception is FileNotFoundException or DirectoryNotFoundException
-                ? UiText.SaveFileNotFoundFormat
-                : UiText.SaveFileOpenFailedFormat;
-            ViewModel.StatusMessage = string.Format(format, file.Name);
-            return;
-        }
-
-        if (!loaded)
-        {
-            return;
-        }
-
-        ViewModel.SetSavePath(path);
-        StartWatchingSaves(path is null ? [] : [path]);
-        if (path is not null)
-        {
-            ViewModel.RecentSaves.Remember(path);
-        }
-
-        await ShowMyOtherGamesAsync(path);
-    }
-
-    // Reads every added save and shows them combined. A save that's missing or can't be read is left out and named in
-    // the status line, and stays added.
-    private async Task ShowAllMyGamesAsync()
-    {
-        var saves = new List<(string Path, SaveFileReadResult Result)>();
-        var leftOut = new List<string>();
-        foreach (var path in ViewModel.MyGames.Paths)
-        {
-            if (await ReadSaveAsync(path, CancellationToken.None) is { Succeeded: true, Result: { } result })
-            {
-                saves.Add((path, result));
-            }
-            else
-            {
-                leftOut.Add(Path.GetFileName(path));
-            }
-        }
-
-        if (!ViewModel.ShowAllMyGames(saves))
-        {
-            ViewModel.StatusMessage = UiText.MyGamesUnreadable;
-            return;
-        }
-
-        StartWatchingSaves(saves.Select(save => save.Path));
-        var shown = string.Format(UiText.ShowingAllMyGamesFormat, saves.Count);
-        ViewModel.StatusMessage = leftOut.Count > 0
-            ? $"{shown} {string.Format(UiText.MyGamesLeftOutFormat, string.Join(UiText.ListSeparator, leftOut))}"
-            : shown;
-    }
-
-    // Reads the other added saves, so the Planner can say which of them can get the species the open save can't. A save
-    // that can't be read is left out quietly, because the open save is what's shown.
-    private async Task ShowMyOtherGamesAsync(string? openPath)
-    {
-        var comparer = RecentSavesViewModel.PathComparer;
-        var paths = ViewModel.MyGames.Paths.Where(added => openPath is null || !comparer.Equals(added, openPath)).ToArray();
-        if (paths.Length == 0)
-        {
-            return;
-        }
-
-        var saves = new List<(string Path, SaveFileReadResult Result)>();
-        foreach (var added in paths)
-        {
-            if (await ReadSaveAsync(added, CancellationToken.None) is { Succeeded: true, Result: { } result })
-            {
-                saves.Add((added, result));
-            }
-        }
-
-        // Another save or All my games may have opened while the saves were read.
-        if (!ViewModel.ShowsAllMyGames && comparer.Equals(ViewModel.SavePath ?? string.Empty, openPath ?? string.Empty))
-        {
-            ViewModel.ShowMyOtherGames(saves);
-        }
-    }
-
-    // Watches the shown saves: the open save, or every save of All my games.
-    private void StartWatchingSaves(IEnumerable<string> paths)
-    {
-        StopWatchingSave();
-        reloadCancellation = new CancellationTokenSource();
-        foreach (var path in paths)
-        {
-            try
-            {
-                WatchedSave? watched = null;
-                var watcher = new SaveFileWatcher(
-                    path,
-                    SaveSettleDelay,
-                    () => Dispatcher.UIThread.Post(() =>
-                    {
-                        if (watched is not null)
-                        {
-                            BackgroundTask.Observe(ReloadWatchedSaveAsync(watched));
-                        }
-                    }));
-                watched = new WatchedSave(watcher);
-                watchedSaves.Add(watched);
-            }
-            catch (Exception exception) when (exception is IOException
-                or ArgumentException
-                or UnauthorizedAccessException
-                or PlatformNotSupportedException)
-            {
-                // Reloading is a convenience, so a folder that can't be watched only leaves it off for that save.
-            }
-        }
-
-        ViewModel.IsWatchingSave = watchedSaves.Count > 0;
-    }
-
-    private void StopWatchingSave()
-    {
-        foreach (var watched in watchedSaves)
-        {
-            watched.Watcher.Dispose();
-        }
-
-        watchedSaves.Clear();
-        ViewModel.IsWatchingSave = false;
-        reloadCancellation?.Cancel();
-        reloadCancellation?.Dispose();
-        reloadCancellation = null;
-    }
-
-    private async Task ReloadWatchedSaveAsync(WatchedSave watched)
-    {
-        if (watched.IsReloading)
-        {
-            watched.IsReloadPending = true;
-            return;
-        }
-
-        watched.IsReloading = true;
-        try
-        {
-            do
-            {
-                watched.IsReloadPending = false;
-                if (!watchedSaves.Contains(watched) || reloadCancellation is not { } cancellation)
-                {
-                    return;
-                }
-
-                var path = watched.Watcher.Path;
-                var reloader = new SaveFileReloader(token => ReadSaveAsync(path, token), SaveReloadAttempts, SaveRetryDelay);
-                SaveFileReadResult? result;
-                try
-                {
-                    result = await reloader.ReloadAsync(cancellation.Token);
-                }
-                catch (OperationCanceledException)
-                {
-                    return;
-                }
-
-                if (!watchedSaves.Contains(watched))
-                {
-                    return;
-                }
-
-                var name = Path.GetFileName(path);
-                if (result is null)
-                {
-                    ViewModel.StatusMessage = string.Format(UiText.SaveReloadFailedFormat, name);
-                    continue;
-                }
-
-                if (ViewModel.ShowsAllMyGames)
-                {
-                    ViewModel.ReloadMyGamesSave(path, result);
-                    ViewModel.StatusMessage = string.Format(UiText.SaveReloadedFormat, name);
-                    continue;
-                }
-
-                var newlyCaught = ViewModel.ReloadProgress(result);
-                ViewModel.StatusMessage = newlyCaught > 0
-                    ? string.Format(UiText.SaveReloadedWithCatchesFormat, name, newlyCaught)
-                    : string.Format(UiText.SaveReloadedFormat, name);
-            }
-            while (watched.IsReloadPending);
-        }
-        finally
-        {
-            watched.IsReloading = false;
-        }
-    }
-
-    private async Task<SaveFileReadOutcome?> ReadSaveAsync(string path, CancellationToken cancellationToken)
-    {
-        try
-        {
-            // Share writes and deletes so the emulator can keep saving while FullDex reads.
-            await using var saveFile = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            return await saveFileReader.ReadAsync(saveFile, cancellationToken);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
-
-    // A watched save, with whether a reload is running and whether another change arrived meanwhile.
-    private sealed class WatchedSave(SaveFileWatcher watcher)
-    {
-        /// <summary>Gets the watcher of the save's file.</summary>
-        public SaveFileWatcher Watcher { get; } = watcher;
-
-        /// <summary>Gets or sets a value indicating whether the save is being read again.</summary>
-        public bool IsReloading { get; set; }
-
-        /// <summary>Gets or sets a value indicating whether the file changed again while it was being read.</summary>
-        public bool IsReloadPending { get; set; }
-    }
+    private async Task OpenStorageFileAsync(IStorageFile file) =>
+        await saveSession.OpenAsync(file.Name, file.TryGetLocalPath(), file.OpenReadAsync);
 }
