@@ -39,6 +39,7 @@ dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
 - Add or update domain and application contracts before infrastructure implementations.
 - Add tests for valid, invalid, truncated, and unsupported input where applicable.
 - Use xUnit v3 and explicit `// Arrange`, `// Act`, and `// Assert` sections in tests.
+- Name each test as a sentence that states the behavior and, when it matters, the condition. See [test names](docs/development.md#test-names).
 - Use NSubstitute when a test requires a mock or substitute.
 - Prefer synthetic byte arrays for parser tests. Do not commit real save files.
 - Add XML documentation for public and internal members unless the repository guidance excludes the member.

@@ -36,7 +36,7 @@ public sealed class PlatformDisplayNamesTests
 
     /// <summary>Verifies that the save button shows the readable platform name when the save's game isn't known.</summary>
     [Fact]
-    public void Save_button_shows_readable_platform_name()
+    public void Save_button_shows_readable_platform_name_when_the_game_is_unknown()
     {
         // Arrange
         var originalCulture = CultureInfo.CurrentUICulture;

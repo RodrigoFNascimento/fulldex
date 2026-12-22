@@ -51,7 +51,7 @@ public sealed class PokeApiGameTextProviderTests : IDisposable
 
     /// <summary>Verifies that English is used when the preferred language has no name.</summary>
     [Fact]
-    public async Task Falls_back_to_english()
+    public async Task Falls_back_to_english_when_the_preferred_language_has_no_name()
     {
         // Arrange
         var provider = new PokeApiGameTextProvider(new HttpClient(new StubHandler(AbilityJson)), cacheDirectory);

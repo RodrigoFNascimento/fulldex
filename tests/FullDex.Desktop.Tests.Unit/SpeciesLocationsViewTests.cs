@@ -200,7 +200,7 @@ public sealed class SpeciesLocationsViewTests
 
     /// <summary>Verifies that the Area tab asks for the encounters of the save's single game when the save records it.</summary>
     [Fact]
-    public async Task Area_tab_uses_the_save_game()
+    public async Task Area_tab_asks_for_the_single_game_when_the_save_records_it()
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();
@@ -219,7 +219,7 @@ public sealed class SpeciesLocationsViewTests
 
     /// <summary>Verifies that a seen species hides the Area tab until "Show all species data" is on.</summary>
     [Fact]
-    public async Task Seen_species_hides_area_tab()
+    public async Task Seen_species_hides_area_tab_without_all_species_data()
     {
         // Arrange
         var gameDataProvider = Substitute.For<ISpeciesGameDataProvider>();

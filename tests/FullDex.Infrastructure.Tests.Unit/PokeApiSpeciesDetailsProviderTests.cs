@@ -48,7 +48,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests
 
     /// <summary>Verifies that soft hyphens at line breaks join words and other breaks become spaces.</summary>
     [Fact]
-    public void Joins_description_lines()
+    public void Description_with_line_breaks_is_joined_into_one_line()
     {
         // Arrange
         const string text = "It runs\nsilently in the\fnight. It is fero­\ncious.";

@@ -90,7 +90,7 @@ public sealed partial class ThemeTokenTests
 
     /// <summary>Verifies that the system theme is chosen when no theme is saved.</summary>
     [Fact]
-    public void System_theme_is_the_default()
+    public void System_theme_is_chosen_when_no_theme_is_saved()
     {
         // Arrange
         var nameProvider = Substitute.For<ISpeciesNameProvider>();

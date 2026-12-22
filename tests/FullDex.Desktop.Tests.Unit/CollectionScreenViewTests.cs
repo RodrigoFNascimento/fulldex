@@ -241,7 +241,7 @@ public sealed class CollectionScreenViewTests
 
     /// <summary>Verifies that the second Day Care of FireRed and LeafGreen is the one on Route 5.</summary>
     [Fact]
-    public void Names_the_route_5_day_care()
+    public void Second_day_care_of_firered_and_leafgreen_is_named_route_5()
     {
         // Arrange
         var collection = new CollectionViewModel();

@@ -257,7 +257,7 @@ public sealed class SpeciesAcquisitionTests
 
     /// <summary>Verifies that a species the family doesn't have and no event gives comes from another game.</summary>
     [Fact]
-    public void Other_species_come_from_another_game()
+    public void A_species_without_an_event_comes_from_another_game_when_the_family_lacks_it()
     {
         // Arrange
         var provider = CreateProvider();

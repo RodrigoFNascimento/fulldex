@@ -77,7 +77,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
 
     /// <summary>Verifies that the preferred language is used when it has text.</summary>
     [Fact]
-    public async Task Uses_the_preferred_language()
+    public async Task Uses_the_preferred_language_when_it_has_text()
     {
         // Arrange
         var provider = CreateProvider(new StubHandler());
@@ -109,7 +109,7 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
 
     /// <summary>Verifies that English is used when the preferred language has no text.</summary>
     [Fact]
-    public async Task Falls_back_to_english()
+    public async Task Falls_back_to_english_when_the_preferred_language_has_no_text()
     {
         // Arrange
         var provider = CreateProvider(new StubHandler());

@@ -172,7 +172,7 @@ public sealed class MyGamesViewTests
 
     /// <summary>Verifies that no save means All my games isn't shown.</summary>
     [Fact]
-    public void All_my_games_needs_a_save()
+    public void All_my_games_is_not_shown_without_a_save()
     {
         // Arrange
         var viewModel = CreateViewModel(PreferencesWith(Rooted("red.sav"), Rooted("white.sav")));
@@ -296,7 +296,7 @@ public sealed class MyGamesViewTests
 
     /// <summary>Verifies that the Collection screen stays shown when All my games opens.</summary>
     [Fact]
-    public void All_my_games_keeps_the_collection_screen()
+    public void Collection_screen_stays_shown_when_all_my_games_opens()
     {
         // Arrange
         var viewModel = CreateViewModel(PreferencesWith(Rooted("red.sav"), Rooted("white.sav")));

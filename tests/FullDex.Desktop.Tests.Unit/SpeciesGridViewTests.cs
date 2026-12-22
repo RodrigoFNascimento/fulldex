@@ -13,7 +13,7 @@ public sealed class SpeciesGridViewTests
 {
     /// <summary>Verifies that the species show as a list on first launch.</summary>
     [Fact]
-    public void List_view_is_the_default()
+    public void List_view_shows_when_no_view_is_saved()
     {
         // Arrange
         var nameProvider = Substitute.For<ISpeciesNameProvider>();

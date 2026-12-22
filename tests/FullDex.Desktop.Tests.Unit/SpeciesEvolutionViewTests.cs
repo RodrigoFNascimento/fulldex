@@ -108,7 +108,7 @@ public sealed class SpeciesEvolutionViewTests
 
     /// <summary>Verifies that a seen species hides the Evolution tab until "Show all species data" is on.</summary>
     [Fact]
-    public async Task Seen_species_hides_evolution_tab()
+    public async Task Seen_species_hides_evolution_tab_without_all_species_data()
     {
         // Arrange
         var viewModel = CreateViewModel();

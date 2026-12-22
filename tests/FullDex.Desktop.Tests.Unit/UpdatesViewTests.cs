@@ -35,7 +35,7 @@ public sealed class UpdatesViewTests
     [Theory]
     [InlineData(false, false)]
     [InlineData(true, true)]
-    public async Task Startup_check_is_left_out(bool checkOnStartup, bool isDevelopmentBuild)
+    public async Task Startup_check_is_left_out_when_turned_off_or_in_a_development_build(bool checkOnStartup, bool isDevelopmentBuild)
     {
         // Arrange
         var updater = CreateUpdater(Installable);

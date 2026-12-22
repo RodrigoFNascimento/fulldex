@@ -75,6 +75,21 @@ docs: update development guide
 - The `CreateResult` helpers of the Planner view tests build a save of 151 species, so a species numbered above 151, such as Pichu, isn't in the view and no goal lists it. Pass a larger `total`, such as 386, when a test needs one.
 - xUnit v3 doesn't show `Console.WriteLine` output from a test. To time a change, write the results to a file in a temporary test, run it with `-c Release`, and delete the test afterward.
 
+### Test names
+
+Name each test as a short sentence that states the behavior it verifies. Start with a capital letter and put an underscore between the words:
+
+- State the behavior rather than the method that has it. Many tests check a view model, the markup, or a rule of the whole solution, where there's no single method to name, and the name stays true when code moves or is renamed. When a test class covers several methods of one type, a method can be the subject of the sentence, as in `ChooseGame_rejects_a_game_outside_the_choices`.
+- State the condition whenever the result depends on it, so a failing test says what broke and when. Put the condition in the subject, as in `Invalid_file_loads_default_preferences`, or at the end with "when", "without", or "until".
+- Leave the condition out when the behavior always holds, as in `Every_type_has_a_localized_name`.
+- Leave out "should", and don't use the `Method_When_Should` pattern.
+
+| Instead of | Write |
+|---|---|
+| `Falls_back_to_english` | `Falls_back_to_english_when_the_preferred_language_has_no_name` |
+| `System_theme_is_the_default` | `System_theme_is_chosen_when_no_theme_is_saved` |
+| `Constructor_WhenDataIsEmpty_ShouldThrow` | `Rejects_empty_save_data` |
+
 ## Adding a feature
 
 1. State the user-visible behavior and supported save revisions.

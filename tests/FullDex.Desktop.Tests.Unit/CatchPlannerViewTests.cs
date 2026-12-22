@@ -63,7 +63,7 @@ public sealed class CatchPlannerViewTests
 
     /// <summary>Verifies that species come from elsewhere when the save's game doesn't have them.</summary>
     [Fact]
-    public async Task Elsewhere_goal_lists_events()
+    public async Task Elsewhere_goal_lists_species_the_saves_game_does_not_have()
     {
         // Arrange
         var viewModel = CreateViewModel(CreateProvider(), showAllSpeciesData: true);
@@ -200,7 +200,7 @@ public sealed class CatchPlannerViewTests
 
     /// <summary>Verifies that a remembered game is chosen again when the save opens.</summary>
     [Fact]
-    public async Task A_remembered_game_is_chosen_again()
+    public async Task A_remembered_game_is_chosen_again_when_the_save_opens()
     {
         // Arrange
         var store = Substitute.For<IUserPreferencesStore>();

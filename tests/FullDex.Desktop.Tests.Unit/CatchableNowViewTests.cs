@@ -63,7 +63,7 @@ public sealed class CatchableNowViewTests
 
     /// <summary>Verifies that the list follows the clock when the time of day changes.</summary>
     [Fact]
-    public async Task Catchable_now_goal_follows_the_clock()
+    public async Task Catchable_now_goal_updates_when_the_time_of_day_changes()
     {
         // Arrange
         var clock = new FixedClock(new DateTimeOffset(2026, 11, 30, 22, 0, 0, TimeSpan.Zero));

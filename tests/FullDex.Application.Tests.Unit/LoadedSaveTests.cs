@@ -13,7 +13,7 @@ public sealed class LoadedSaveTests
 
     /// <summary>Verifies that a save that doesn't record its game uses the game the player chose for it earlier.</summary>
     [Fact]
-    public void Open_uses_the_remembered_game_choice()
+    public void Open_uses_the_remembered_game_when_the_save_does_not_record_its_game()
     {
         // Arrange
         var result = CreateResult(GameFamily.FireRedLeafGreen, game: null, Trainer, caught: []);
@@ -46,7 +46,7 @@ public sealed class LoadedSaveTests
 
     /// <summary>Verifies that a save that records its game offers no choice and ignores a remembered one.</summary>
     [Fact]
-    public void Open_prefers_the_recorded_game()
+    public void Open_ignores_a_remembered_game_when_the_save_records_its_game()
     {
         // Arrange
         var identity = Trainer with { Family = GameFamily.BlackWhite, Kind = SaveFileKind.NintendoDs };

@@ -18,7 +18,7 @@ public sealed class PokedexScreenViewTests
 
     /// <summary>Verifies that a row shows the types of a caught species only.</summary>
     [Fact]
-    public void Rows_show_types_of_caught_species()
+    public void Rows_show_types_only_when_the_species_is_caught()
     {
         // Arrange
         var viewModel = CreateViewModel();
@@ -66,7 +66,7 @@ public sealed class PokedexScreenViewTests
 
     /// <summary>Verifies that the detail card's number follows the format of the app's language.</summary>
     [Fact]
-    public void Detail_number_is_prefixed()
+    public void Detail_number_follows_the_language_of_the_app()
     {
         // Arrange
         var row = new SpeciesStateViewModel(25, "Pikachu", SpeciesProgressState.Caught);

@@ -55,6 +55,7 @@ See [the development guide](docs/development.md) and [the desktop quality checks
 
 - Use xUnit v3 for every test project; do not introduce xUnit v2 packages.
 - Every test must contain explicit `// Arrange`, `// Act`, and `// Assert` sections.
+- Name each test as a short sentence that states the behavior, with underscores between the words, such as `Falls_back_to_english_when_the_preferred_language_has_no_name`. State the condition whenever the result depends on it. Don't use `Method_When_Should` names. See [test names](docs/development.md#test-names).
 - Use NSubstitute when mocking is required; do not add another mocking framework without a documented decision.
 - Name every test project `FullDex.<project under test>.Tests.<kind>`, without the project when it tests the whole solution, as in `FullDex.Tests.Architecture`. Put each test in the project of its kind:
   - `Unit`: runs in memory. It can read the markup and project files copied to the test output, but writes no files and uses no real PKHeX.Core.
