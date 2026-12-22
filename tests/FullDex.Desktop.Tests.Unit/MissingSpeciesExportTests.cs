@@ -19,7 +19,7 @@ public sealed class MissingSpeciesExportTests
         // Arrange
         var viewModel = CreateViewModel(showUnseen: false);
         viewModel.ShowProgress(CreateResult(caught: [1], seen: [1, 2]));
-        viewModel.SearchText = "Bulbasaur";
+        viewModel.Filters.SearchText = "Bulbasaur";
 
         // Act
         var missing = viewModel.MissingSpecies;

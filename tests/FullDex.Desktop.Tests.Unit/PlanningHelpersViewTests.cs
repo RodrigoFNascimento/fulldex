@@ -293,10 +293,10 @@ public sealed class PlanningHelpersViewTests
         var viewModel = CreateViewModel();
         viewModel.ShowProgress(CreateResult(caught: [Charmander], seen: [Charmander, Squirtle]));
         await viewModel.GameIndexApplied;
-        var water = viewModel.TypeFilters.Single(option => option.Value == PokemonType.Water);
+        var water = viewModel.Filters.TypeFilters.Single(option => option.Value == PokemonType.Water);
 
         // Act
-        viewModel.SelectedTypeFilter = water;
+        viewModel.Filters.SelectedTypeFilter = water;
         var hidden = viewModel.VisibleSpecies.Select(row => row.SpeciesId).ToArray();
         viewModel.ShowAllSpeciesData = true;
         var shown = viewModel.VisibleSpecies.Select(row => row.SpeciesId).ToArray();
@@ -304,7 +304,7 @@ public sealed class PlanningHelpersViewTests
         // Assert
         Assert.Empty(hidden);
         Assert.Equal([Squirtle], shown);
-        Assert.DoesNotContain(viewModel.TypeFilters, option => option.Value == PokemonType.Fairy);
+        Assert.DoesNotContain(viewModel.Filters.TypeFilters, option => option.Value == PokemonType.Fairy);
     }
 
     /// <summary>Verifies that sorting by type groups species by primary type and puts unknown types last.</summary>
@@ -317,7 +317,7 @@ public sealed class PlanningHelpersViewTests
         await viewModel.GameIndexApplied;
 
         // Act
-        viewModel.SelectedSortOrder = viewModel.SortOrders.Single(option => option.Value == SpeciesSortOrder.Type);
+        viewModel.Filters.SelectedSortOrder = viewModel.Filters.SortOrders.Single(option => option.Value == SpeciesSortOrder.Type);
 
         // Assert
         Assert.Equal([Charmander, Squirtle, Bulbasaur, Ivysaur], viewModel.VisibleSpecies.Take(4).Select(row => row.SpeciesId));
@@ -333,11 +333,11 @@ public sealed class PlanningHelpersViewTests
         await viewModel.GameIndexApplied;
 
         // Act
-        viewModel.SelectedGenerationFilter = viewModel.GenerationFilters.Single(option => option.Value == 2);
+        viewModel.Filters.SelectedGenerationFilter = viewModel.Filters.GenerationFilters.Single(option => option.Value == 2);
 
         // Assert
-        Assert.Equal(3, viewModel.GenerationFilters.Count);
-        Assert.True(viewModel.HasGenerationFilter);
+        Assert.Equal(3, viewModel.Filters.GenerationFilters.Count);
+        Assert.True(viewModel.Filters.HasGenerationFilter);
         Assert.Equal(Enumerable.Range(152, 100), viewModel.VisibleSpecies.Select(row => row.SpeciesId));
     }
 
@@ -353,8 +353,8 @@ public sealed class PlanningHelpersViewTests
         await viewModel.GameIndexApplied;
 
         // Assert
-        Assert.False(viewModel.HasGenerationFilter);
-        Assert.DoesNotContain(viewModel.SortOrders, option => option.Value == SpeciesSortOrder.Generation);
+        Assert.False(viewModel.Filters.HasGenerationFilter);
+        Assert.DoesNotContain(viewModel.Filters.SortOrders, option => option.Value == SpeciesSortOrder.Generation);
     }
 
     /// <summary>Verifies that every branch of a family is ready when the shared previous stage is owned.</summary>

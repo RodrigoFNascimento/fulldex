@@ -58,14 +58,14 @@ public sealed class SaveReloadTests
         // Arrange
         var viewModel = CreateViewModel();
         viewModel.ShowProgress(CreateResult(caught: [1], seen: [1, 2, 3]));
-        viewModel.SelectedStateFilter = viewModel.StateFilters.Single(option => option.Filter == SpeciesStateFilter.Caught);
-        viewModel.SearchText = "saur";
+        viewModel.Filters.SelectedStateFilter = viewModel.Filters.StateFilters.Single(option => option.Filter == SpeciesStateFilter.Caught);
+        viewModel.Filters.SearchText = "saur";
 
         // Act
         viewModel.ReloadProgress(CreateResult(caught: [1, 3], seen: [1, 2, 3]));
 
         // Assert
-        Assert.Equal("saur", viewModel.SearchText);
+        Assert.Equal("saur", viewModel.Filters.SearchText);
         Assert.Equal([1, 3], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
     }
 

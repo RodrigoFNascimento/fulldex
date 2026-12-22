@@ -33,8 +33,8 @@ public sealed class MoveAndAbilityFilterViewTests
         await viewModel.GameIndexApplied;
 
         // Assert
-        Assert.Equal([UiText.AllMoves, "Explosion", "Thunderbolt"], viewModel.MoveFilters.Select(option => option.Label));
-        Assert.Equal([UiText.AllAbilities, "Soundproof", "Static"], viewModel.AbilityFilters.Select(option => option.Label));
+        Assert.Equal([UiText.AllMoves, "Explosion", "Thunderbolt"], viewModel.Filters.MoveFilters.Select(option => option.Label));
+        Assert.Equal([UiText.AllAbilities, "Soundproof", "Static"], viewModel.Filters.AbilityFilters.Select(option => option.Label));
     }
 
     /// <summary>Verifies that the move filter matches only species whose moves the detail panel shows.</summary>
@@ -47,7 +47,7 @@ public sealed class MoveAndAbilityFilterViewTests
         await viewModel.GameIndexApplied;
 
         // Act
-        viewModel.SelectedMoveFilter = viewModel.MoveFilters.Single(option => option.Value == Thunderbolt);
+        viewModel.Filters.SelectedMoveFilter = viewModel.Filters.MoveFilters.Single(option => option.Value == Thunderbolt);
 
         // Assert
         Assert.Equal([Pikachu], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
@@ -61,11 +61,11 @@ public sealed class MoveAndAbilityFilterViewTests
         var viewModel = CreateViewModel(showAllSpeciesData: true);
         viewModel.ShowProgress(CreateResult(GameFamily.BlackWhite, caught: [Pikachu], seen: [Raichu, Voltorb]));
         await viewModel.GameIndexApplied;
-        viewModel.SelectedMoveFilter = viewModel.MoveFilters.Single(option => option.Value == Thunderbolt);
+        viewModel.Filters.SelectedMoveFilter = viewModel.Filters.MoveFilters.Single(option => option.Value == Thunderbolt);
         var thunderboltLearners = viewModel.VisibleSpecies.Select(row => row.SpeciesId).ToArray();
 
         // Act
-        viewModel.SelectedAbilityFilter = viewModel.AbilityFilters.Single(option => option.Value == Soundproof);
+        viewModel.Filters.SelectedAbilityFilter = viewModel.Filters.AbilityFilters.Single(option => option.Value == Soundproof);
 
         // Assert
         Assert.Equal([Pikachu, Raichu, Voltorb], thunderboltLearners);
@@ -80,18 +80,18 @@ public sealed class MoveAndAbilityFilterViewTests
         var viewModel = CreateViewModel(showAllSpeciesData: true);
         viewModel.ShowProgress(CreateResult(GameFamily.BlackWhite, caught: [Pikachu], seen: [Voltorb]));
         await viewModel.GameIndexApplied;
-        viewModel.SelectedMoveFilter = viewModel.MoveFilters.Single(option => option.Value == Explosion);
+        viewModel.Filters.SelectedMoveFilter = viewModel.Filters.MoveFilters.Single(option => option.Value == Explosion);
 
         // Act
         viewModel.ReloadProgress(CreateResult(GameFamily.BlackWhite, caught: [Pikachu, Voltorb]));
-        var afterReload = viewModel.SelectedMoveFilter?.Value;
+        var afterReload = viewModel.Filters.SelectedMoveFilter?.Value;
         viewModel.ShowProgress(CreateResult(GameFamily.BlackWhite, caught: [Pikachu], identity: Identity with { TrainerName = "BLUE" }));
         await viewModel.GameIndexApplied;
 
         // Assert
         Assert.Equal(Explosion, afterReload);
-        Assert.Null(viewModel.SelectedMoveFilter?.Value);
-        Assert.Same(viewModel.MoveFilters[0], viewModel.SelectedMoveFilter);
+        Assert.Null(viewModel.Filters.SelectedMoveFilter?.Value);
+        Assert.Same(viewModel.Filters.MoveFilters[0], viewModel.Filters.SelectedMoveFilter);
     }
 
     /// <summary>Verifies that a game without abilities offers no ability filter.</summary>
@@ -106,8 +106,8 @@ public sealed class MoveAndAbilityFilterViewTests
         await viewModel.GameIndexApplied;
 
         // Assert
-        Assert.True(viewModel.HasMoveFilter);
-        Assert.False(viewModel.HasAbilityFilter);
+        Assert.True(viewModel.Filters.HasMoveFilter);
+        Assert.False(viewModel.Filters.HasAbilityFilter);
     }
 
     private static ISpeciesGameDataProvider CreateProvider()

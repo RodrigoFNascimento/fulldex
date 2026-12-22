@@ -196,15 +196,15 @@ public sealed class MyGamesViewTests
             (Rooted("red.sav"), CreateResult(GameFamily.FireRedLeafGreen, caught: [1], total: 386, Red)),
             (Rooted("white.sav"), CreateResult(GameFamily.BlackWhite, caught: [495], total: 649, Rosa))
         ]);
-        viewModel.SearchText = "Species 7";
-        var search = viewModel.SearchText;
+        viewModel.Filters.SearchText = "Species 7";
+        var search = viewModel.Filters.SearchText;
 
         // Act
         viewModel.ReloadMyGamesSave(Rooted("red.sav"), CreateResult(GameFamily.FireRedLeafGreen, caught: [1, 7], total: 386, Red));
 
         // Assert
         Assert.Equal(3, viewModel.CaughtCount);
-        Assert.Equal(search, viewModel.SearchText);
+        Assert.Equal(search, viewModel.Filters.SearchText);
         var row = viewModel.Species.Single(species => species.SpeciesId == 7);
         Assert.True(row.IsCaught);
         Assert.False(row.IsNewlyCaught);

@@ -55,7 +55,7 @@
 					</ComboBox>
 					<TextBox x:Name="SearchBox"
 							 Classes="search"
-							 Text="{Binding SearchText}"
+							 Text="{Binding Filters.SearchText}"
 							 Watermark="{x:Static resources:UiText.SearchSpeciesPlaceholder}"
 							 automation:AutomationProperties.Name="{x:Static resources:UiText.SearchSpecies}"
 							 KeyDown="SearchBox_OnKeyDown">
@@ -76,8 +76,8 @@
 						</TextBox.InnerRightContent>
 					</TextBox>
 					<ListBox Classes="segmented stateFilters"
-							 ItemsSource="{Binding StateFilters}"
-							 SelectedItem="{Binding SelectedStateFilter}"
+							 ItemsSource="{Binding Filters.StateFilters}"
+							 SelectedItem="{Binding Filters.SelectedStateFilter}"
 							 automation:AutomationProperties.Name="{x:Static resources:UiText.StateFilter}">
 						<ListBox.ItemsPanel>
 							<ItemsPanelTemplate>
@@ -92,8 +92,8 @@
 					</ListBox>
 					<!-- In a small window, the state buttons become this drop-down. -->
 					<ComboBox Classes="listTool stateFilterPicker"
-							  ItemsSource="{Binding StateFilters}"
-							  SelectedItem="{Binding SelectedStateFilter}"
+							  ItemsSource="{Binding Filters.StateFilters}"
+							  SelectedItem="{Binding Filters.SelectedStateFilter}"
 							  automation:AutomationProperties.Name="{x:Static resources:UiText.StateFilter}">
 						<ComboBox.ItemTemplate>
 							<DataTemplate x:DataType="local:SpeciesStateFilterOption">
@@ -104,7 +104,7 @@
 					<!-- Filter adds a chip for each filter, whose drop-down chooses the value. -->
 					<Button x:Name="AddFilterButton"
 							Classes="addFilter"
-							IsVisible="{Binding CanAddFilter}"
+							IsVisible="{Binding Filters.CanAddFilter}"
 							automation:AutomationProperties.Name="{x:Static resources:UiText.AddFilterAccessible}">
 						<Panel>
 							<Rectangle Classes="dashedOutline" />
@@ -113,31 +113,31 @@
 						<Button.Flyout>
 							<MenuFlyout Placement="BottomEdgeAlignedLeft">
 								<MenuItem Header="{x:Static resources:UiText.FilterTypeOption}"
-										  IsVisible="{Binding CanAddTypeFilter}"
+										  IsVisible="{Binding Filters.CanAddTypeFilter}"
 										  Tag="{x:Static local:SpeciesFilterChip.Type}"
 										  Click="AddFilterItem_OnClick" />
 								<MenuItem Header="{x:Static resources:UiText.FilterGenerationOption}"
-										  IsVisible="{Binding CanAddGenerationFilter}"
+										  IsVisible="{Binding Filters.CanAddGenerationFilter}"
 										  Tag="{x:Static local:SpeciesFilterChip.Generation}"
 										  Click="AddFilterItem_OnClick" />
 								<MenuItem Header="{x:Static resources:UiText.FilterMoveOption}"
-										  IsVisible="{Binding CanAddMoveFilter}"
+										  IsVisible="{Binding Filters.CanAddMoveFilter}"
 										  Tag="{x:Static local:SpeciesFilterChip.Move}"
 										  Click="AddFilterItem_OnClick" />
 								<MenuItem Header="{x:Static resources:UiText.FilterAbilityOption}"
-										  IsVisible="{Binding CanAddAbilityFilter}"
+										  IsVisible="{Binding Filters.CanAddAbilityFilter}"
 										  Tag="{x:Static local:SpeciesFilterChip.Ability}"
 										  Click="AddFilterItem_OnClick" />
 							</MenuFlyout>
 						</Button.Flyout>
 					</Button>
 					<Border Classes="chip"
-							IsVisible="{Binding ShowsTypeChip}">
+							IsVisible="{Binding Filters.ShowsTypeChip}">
 						<StackPanel Orientation="Horizontal">
 							<ComboBox x:Name="TypeChipPicker"
 									  Classes="chipPicker"
-									  ItemsSource="{Binding TypeFilters}"
-									  SelectedItem="{Binding SelectedTypeFilter}"
+									  ItemsSource="{Binding Filters.TypeFilters}"
+									  SelectedItem="{Binding Filters.SelectedTypeFilter}"
 									  automation:AutomationProperties.Name="{x:Static resources:UiText.TypeFilter}" />
 							<Button Classes="chipRemove"
 									Tag="{x:Static local:SpeciesFilterChip.Type}"
@@ -151,12 +151,12 @@
 						</StackPanel>
 					</Border>
 					<Border Classes="chip"
-							IsVisible="{Binding ShowsGenerationChip}">
+							IsVisible="{Binding Filters.ShowsGenerationChip}">
 						<StackPanel Orientation="Horizontal">
 							<ComboBox x:Name="GenerationChipPicker"
 									  Classes="chipPicker"
-									  ItemsSource="{Binding GenerationFilters}"
-									  SelectedItem="{Binding SelectedGenerationFilter}"
+									  ItemsSource="{Binding Filters.GenerationFilters}"
+									  SelectedItem="{Binding Filters.SelectedGenerationFilter}"
 									  automation:AutomationProperties.Name="{x:Static resources:UiText.GenerationFilter}" />
 							<Button Classes="chipRemove"
 									Tag="{x:Static local:SpeciesFilterChip.Generation}"
@@ -171,13 +171,13 @@
 					</Border>
 					<!-- Typing a move or ability name jumps to it, because the game can have hundreds. -->
 					<Border Classes="chip"
-							IsVisible="{Binding ShowsMoveChip}">
+							IsVisible="{Binding Filters.ShowsMoveChip}">
 						<StackPanel Orientation="Horizontal">
 							<ComboBox x:Name="MoveChipPicker"
 									  Classes="chipPicker"
 									  IsTextSearchEnabled="True"
-									  ItemsSource="{Binding MoveFilters}"
-									  SelectedItem="{Binding SelectedMoveFilter}"
+									  ItemsSource="{Binding Filters.MoveFilters}"
+									  SelectedItem="{Binding Filters.SelectedMoveFilter}"
 									  automation:AutomationProperties.Name="{x:Static resources:UiText.MoveFilter}" />
 							<Button Classes="chipRemove"
 									Tag="{x:Static local:SpeciesFilterChip.Move}"
@@ -191,13 +191,13 @@
 						</StackPanel>
 					</Border>
 					<Border Classes="chip"
-							IsVisible="{Binding ShowsAbilityChip}">
+							IsVisible="{Binding Filters.ShowsAbilityChip}">
 						<StackPanel Orientation="Horizontal">
 							<ComboBox x:Name="AbilityChipPicker"
 									  Classes="chipPicker"
 									  IsTextSearchEnabled="True"
-									  ItemsSource="{Binding AbilityFilters}"
-									  SelectedItem="{Binding SelectedAbilityFilter}"
+									  ItemsSource="{Binding Filters.AbilityFilters}"
+									  SelectedItem="{Binding Filters.SelectedAbilityFilter}"
 									  automation:AutomationProperties.Name="{x:Static resources:UiText.AbilityFilter}" />
 							<Button Classes="chipRemove"
 									Tag="{x:Static local:SpeciesFilterChip.Ability}"
@@ -212,9 +212,9 @@
 					</Border>
 					<!-- Sorting changes the order, not which species are listed, so it's a drop-down after the filters. -->
 					<ComboBox Classes="listTool"
-							  IsVisible="{Binding HasSortOrders}"
-							  ItemsSource="{Binding SortOrders}"
-							  SelectedItem="{Binding SelectedSortOrder}"
+							  IsVisible="{Binding Filters.HasSortOrders}"
+							  ItemsSource="{Binding Filters.SortOrders}"
+							  SelectedItem="{Binding Filters.SelectedSortOrder}"
 							  automation:AutomationProperties.Name="{x:Static resources:UiText.SortOrder}" />
 					<!-- The list and grid view switch: two pixel icons, with the chosen view on ink. -->
 					<Border Classes="viewSwitch">

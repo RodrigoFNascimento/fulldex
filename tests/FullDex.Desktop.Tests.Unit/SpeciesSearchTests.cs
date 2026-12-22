@@ -101,7 +101,7 @@ public sealed class SpeciesSearchTests
         viewModel.SelectedSpecies = viewModel.Species[2];
 
         // Act
-        viewModel.SelectedStateFilter = viewModel.StateFilters.Single(option => option.Filter == SpeciesStateFilter.Caught);
+        viewModel.Filters.SelectedStateFilter = viewModel.Filters.StateFilters.Single(option => option.Filter == SpeciesStateFilter.Caught);
 
         // Assert
         Assert.Equal([1, 3], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
@@ -116,7 +116,7 @@ public sealed class SpeciesSearchTests
         var viewModel = CreateLoadedViewModel(caught: [], seen: [1, 2, 3]);
 
         // Act
-        viewModel.SearchText = "Species 2";
+        viewModel.Filters.SearchText = "Species 2";
 
         // Assert
         Assert.Equal([2], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
@@ -132,7 +132,7 @@ public sealed class SpeciesSearchTests
         var viewModel = CreateLoadedViewModel(caught: [], seen: [1, 2, 3]);
 
         // Act
-        viewModel.SearchText = "Missingno";
+        viewModel.Filters.SearchText = "Missingno";
 
         // Assert
         Assert.Empty(viewModel.VisibleSpecies);
@@ -146,7 +146,7 @@ public sealed class SpeciesSearchTests
     {
         // Arrange
         var viewModel = CreateLoadedViewModel(caught: [], seen: [1]);
-        viewModel.SearchText = "Species 2";
+        viewModel.Filters.SearchText = "Species 2";
         var hiddenMatchCount = viewModel.VisibleSpecies.Count;
 
         // Act

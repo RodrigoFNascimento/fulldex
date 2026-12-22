@@ -294,8 +294,8 @@ public sealed class CatchPlannerViewTests
         viewModel.Planner.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
 
         // Act
-        viewModel.SearchText = "Species 23";
-        viewModel.SelectedStateFilter = viewModel.StateFilters.Single(option => option.Filter == SpeciesStateFilter.Seen);
+        viewModel.Filters.SearchText = "Species 23";
+        viewModel.Filters.SelectedStateFilter = viewModel.Filters.StateFilters.Single(option => option.Filter == SpeciesStateFilter.Seen);
 
         // Assert
         Assert.Equal([Ekans], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
@@ -312,7 +312,7 @@ public sealed class CatchPlannerViewTests
         var viewModel = CreateViewModel(CreateProvider(), showAllSpeciesData: true);
         viewModel.ShowProgress(CreateResult(caught: [Abra], seen: [Abra, Kadabra, Ekans]));
         await viewModel.GameIndexApplied;
-        viewModel.SearchText = "Species 23";
+        viewModel.Filters.SearchText = "Species 23";
         viewModel.ShowsPlanner = true;
 
         // Act
@@ -321,7 +321,7 @@ public sealed class CatchPlannerViewTests
         // Assert
         Assert.True(opened);
         Assert.True(viewModel.ShowsPokedex);
-        Assert.Equal(string.Empty, viewModel.SearchText);
+        Assert.Equal(string.Empty, viewModel.Filters.SearchText);
         Assert.Equal(Kadabra, viewModel.SelectedSpecies?.SpeciesId);
     }
 

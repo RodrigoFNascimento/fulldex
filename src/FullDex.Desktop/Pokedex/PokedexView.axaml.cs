@@ -144,7 +144,7 @@ public partial class PokedexView : UserControl
         }
 
         e.Handled = true;
-        ViewModel.AddFilter(filter);
+        ViewModel.Filters.AddFilter(filter);
         // The new chip's drop-down opens at once, so choosing the filter and its value is one step.
         var picker = filter switch
         {
@@ -168,7 +168,7 @@ public partial class PokedexView : UserControl
         }
 
         e.Handled = true;
-        ViewModel.RemoveFilter(filter);
+        ViewModel.Filters.RemoveFilter(filter);
         // The removed chip's button disappears, so keep keyboard focus in the toolbar.
         Dispatcher.UIThread.Post(() =>
         {

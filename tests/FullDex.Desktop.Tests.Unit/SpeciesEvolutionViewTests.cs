@@ -93,7 +93,7 @@ public sealed class SpeciesEvolutionViewTests
         var viewModel = CreateViewModel();
         viewModel.ShowProgress(CreateResult(caught: [1, 2, 3], seen: [1, 2, 3]));
         await viewModel.GameIndexApplied;
-        viewModel.SearchText = "Ivysaur";
+        viewModel.Filters.SearchText = "Ivysaur";
         viewModel.SelectedSpecies = viewModel.VisibleSpecies.Single();
 
         // Act
@@ -101,7 +101,7 @@ public sealed class SpeciesEvolutionViewTests
 
         // Assert
         Assert.True(selected);
-        Assert.Empty(viewModel.SearchText);
+        Assert.Empty(viewModel.Filters.SearchText);
         Assert.Equal(3, viewModel.SelectedSpecies?.SpeciesId);
         Assert.True(viewModel.SelectedSpeciesEvolution!.Stages[2].IsSelected);
     }

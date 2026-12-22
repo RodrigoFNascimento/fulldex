@@ -155,7 +155,7 @@ public sealed class RegionalPokedexViewTests
         await viewModel.PokedexViewChange;
 
         // Act
-        viewModel.SearchText = "1";
+        viewModel.Filters.SearchText = "1";
 
         // Assert
         Assert.Equal([3], viewModel.VisibleSpecies.Select(row => row.SpeciesId));

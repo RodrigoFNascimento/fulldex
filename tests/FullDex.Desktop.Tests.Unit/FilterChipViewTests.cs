@@ -16,16 +16,16 @@ public sealed class FilterChipViewTests
     {
         // Arrange
         var viewModel = CreateViewModel();
-        var offeredBefore = viewModel.CanAddGenerationFilter;
+        var offeredBefore = viewModel.Filters.CanAddGenerationFilter;
 
         // Act
-        viewModel.AddFilter(SpeciesFilterChip.Generation);
+        viewModel.Filters.AddFilter(SpeciesFilterChip.Generation);
 
         // Assert
         Assert.True(offeredBefore);
-        Assert.True(viewModel.ShowsGenerationChip);
-        Assert.False(viewModel.CanAddGenerationFilter);
-        Assert.False(viewModel.CanAddFilter);
+        Assert.True(viewModel.Filters.ShowsGenerationChip);
+        Assert.False(viewModel.Filters.CanAddGenerationFilter);
+        Assert.False(viewModel.Filters.CanAddFilter);
     }
 
     /// <summary>Verifies that a filter the save can't use is neither offered nor shown.</summary>
@@ -36,12 +36,12 @@ public sealed class FilterChipViewTests
         var viewModel = CreateViewModel();
 
         // Act
-        viewModel.AddFilter(SpeciesFilterChip.Type);
+        viewModel.Filters.AddFilter(SpeciesFilterChip.Type);
 
         // Assert
-        Assert.False(viewModel.HasTypeFilter);
-        Assert.False(viewModel.CanAddTypeFilter);
-        Assert.False(viewModel.ShowsTypeChip);
+        Assert.False(viewModel.Filters.HasTypeFilter);
+        Assert.False(viewModel.Filters.CanAddTypeFilter);
+        Assert.False(viewModel.Filters.ShowsTypeChip);
     }
 
     /// <summary>Verifies that removing a chip stops filtering the list by it.</summary>
@@ -50,18 +50,18 @@ public sealed class FilterChipViewTests
     {
         // Arrange
         var viewModel = CreateViewModel();
-        viewModel.AddFilter(SpeciesFilterChip.Generation);
-        viewModel.SelectedGenerationFilter = viewModel.GenerationFilters.Single(option => option.Value == 2);
+        viewModel.Filters.AddFilter(SpeciesFilterChip.Generation);
+        viewModel.Filters.SelectedGenerationFilter = viewModel.Filters.GenerationFilters.Single(option => option.Value == 2);
         var filteredCount = viewModel.VisibleSpecies.Count;
 
         // Act
-        viewModel.RemoveFilter(SpeciesFilterChip.Generation);
+        viewModel.Filters.RemoveFilter(SpeciesFilterChip.Generation);
 
         // Assert
         Assert.Equal(100, filteredCount);
-        Assert.False(viewModel.ShowsGenerationChip);
-        Assert.True(viewModel.CanAddGenerationFilter);
-        Assert.Null(viewModel.SelectedGenerationFilter?.Value);
+        Assert.False(viewModel.Filters.ShowsGenerationChip);
+        Assert.True(viewModel.Filters.CanAddGenerationFilter);
+        Assert.Null(viewModel.Filters.SelectedGenerationFilter?.Value);
         Assert.Equal(251, viewModel.VisibleSpecies.Count);
     }
 
@@ -71,14 +71,14 @@ public sealed class FilterChipViewTests
     {
         // Arrange
         var viewModel = CreateViewModel();
-        viewModel.AddFilter(SpeciesFilterChip.Generation);
+        viewModel.Filters.AddFilter(SpeciesFilterChip.Generation);
 
         // Act
         viewModel.ShowProgress(CreateResult());
 
         // Assert
-        Assert.False(viewModel.ShowsGenerationChip);
-        Assert.True(viewModel.CanAddGenerationFilter);
+        Assert.False(viewModel.Filters.ShowsGenerationChip);
+        Assert.True(viewModel.Filters.CanAddGenerationFilter);
     }
 
     // Without a game data provider the type filter is unavailable, and 251 species give a generation filter.
