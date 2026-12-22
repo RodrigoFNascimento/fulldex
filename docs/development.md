@@ -25,7 +25,7 @@ dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
 
 Run the narrowest test project first while developing a component, then run the full solution test suite before opening a pull request.
 
-The build has known warnings that come from outside the latest changes: NU1903 for the `Tmds.DBus.Protocol` package that Avalonia brings in, and AVLN3001 because `MainWindow` has no parameterless constructor. Leave them alone unless the task is about them, and check the build output for any other warning.
+The build has no known warnings, so treat any warning as new. The desktop project suppresses AVLN3001, which Avalonia reports because `MainWindow` has no parameterless constructor.
 
 ### Finding unused usings
 
