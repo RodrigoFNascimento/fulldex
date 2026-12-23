@@ -28,6 +28,9 @@ public partial class MainWindow : Window
     private readonly SaveSession saveSession;
     private readonly ISaveFileLocator saveFileLocator;
 
+    // What had focus before the help opened, to return to it.
+    private Control? focusedBeforeHelp;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="MainWindow"/> class.
     /// </summary>
@@ -77,6 +80,10 @@ public partial class MainWindow : Window
         WelcomeScreen.SaveChosen += async save => await saveSession.OpenPathAsync(save.Path, forgetWhenMissing: false);
         PlannerScreen.SpeciesOpened += OpenInPokedex;
         CollectionScreen.SpeciesOpened += OpenInPokedex;
+        HelpScreen.CloseRequested += CloseHelp;
+        HelpScreen.GuideRequested += async () => await OpenInBrowserAsync(
+            new Uri("https://" + SourceCodeDisplayAddress + "#features"),
+            UiText.HelpOnGitHubFailedFormat);
 
         ApplyTheme(ViewModel.Theme);
         UpdateSize();
@@ -184,11 +191,12 @@ public partial class MainWindow : Window
     /// Left and Right switch them from the species list, but not from the grid, where they move between tiles. Enter in
     /// the species list or grid moves to the detail tabs, and Escape returns to the list or grid. Enter in the Planner's
     /// species list opens the species in the Pokédex screen. Arrow, page, Home, and End keys scroll a focused detail tab.
+    /// F1 shows or closes the help, and Escape closes it.
     /// </remarks>
     /// <param name="e">The key event data.</param>
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (ViewModel.HasProgress && HandleProgressKey(e))
+        if (HandleHelpKey(e) || (ViewModel.HasProgress && !ViewModel.Help.IsShown && HandleProgressKey(e)))
         {
             e.Handled = true;
             return;
@@ -218,6 +226,68 @@ public partial class MainWindow : Window
         base.OnKeyDown(e);
     }
 
+    private bool HandleHelpKey(KeyEventArgs e)
+    {
+        if (e.KeyModifiers != KeyModifiers.None)
+        {
+            return false;
+        }
+
+        if (e.Key == Key.F1 && !ViewModel.Help.IsShown)
+        {
+            ShowHelp(null);
+            return true;
+        }
+
+        if (!ViewModel.Help.IsShown)
+        {
+            return false;
+        }
+
+        if (e.Key is Key.F1 or Key.Escape)
+        {
+            CloseHelp();
+            return true;
+        }
+
+        return ScrollFocusedContent(e);
+    }
+
+    // The help covers the screens, so focus moves into it, and back to where it was once the help closes.
+    private void ShowHelp(HelpTopicId? topic)
+    {
+        var method = GetNavigationMethod();
+        focusedBeforeHelp = FocusManager?.GetFocusedElement() as Control;
+        ViewModel.Help.Show(topic);
+        Dispatcher.UIThread.Post(() => HelpScreen.FocusSelectedTopic(method), DispatcherPriority.Loaded);
+    }
+
+    private void CloseHelp()
+    {
+        var method = GetNavigationMethod();
+        ViewModel.Help.IsShown = false;
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                // The control may be gone, such as an item of a menu that has closed.
+                if (focusedBeforeHelp is not { IsEffectivelyVisible: true } control
+                    || TopLevel.GetTopLevel(control) != this
+                    || !control.Focus(method))
+                {
+                    HelpButton.Focus(method);
+                }
+
+                focusedBeforeHelp = null;
+            },
+            DispatcherPriority.Loaded);
+    }
+
+    // The focus ring stays shown for a player who uses the keyboard, and hidden for one who clicks. A key always shows it.
+    private NavigationMethod GetNavigationMethod() =>
+        FocusManager?.GetFocusedElement() is Control focused && !focused.Classes.Contains(":focus-visible")
+            ? NavigationMethod.Pointer
+            : NavigationMethod.Tab;
+
     // Each screen handles its own keys, and any screen's focused detail tab or panel scrolls.
     private bool HandleProgressKey(KeyEventArgs e)
     {
@@ -225,11 +295,14 @@ public partial class MainWindow : Window
         return PokedexScreen.HandleKey(e, focused)
             || PlannerScreen.HandleKey(e, focused)
             || CollectionScreen.HandleKey(e, focused)
-            || (e.KeyModifiers == KeyModifiers.None
-                && focused is ScrollViewer scrollViewer
-                && scrollViewer.Classes.Contains("tabContent")
-                && Scroll(scrollViewer, e.Key));
+            || ScrollFocusedContent(e);
     }
+
+    private bool ScrollFocusedContent(KeyEventArgs e) =>
+        e.KeyModifiers == KeyModifiers.None
+        && FocusManager?.GetFocusedElement() is ScrollViewer scrollViewer
+        && scrollViewer.Classes.Contains("tabContent")
+        && Scroll(scrollViewer, e.Key);
 
     private static bool Scroll(ScrollViewer scrollViewer, Key key)
     {
@@ -453,6 +526,29 @@ public partial class MainWindow : Window
             ViewModel.StatusMessage = string.Format(UiText.ErrorLogOpenFailedFormat, path);
         }
     }
+
+    private void HelpButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (ViewModel.Help.IsShown)
+        {
+            CloseHelp();
+        }
+        else
+        {
+            ShowHelp(null);
+        }
+    }
+
+    private void FindSaveButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        e.Handled = true;
+        ShowHelp(HelpTopicId.SaveFile);
+    }
+
+    // The button of the screen behind the help is checked already, so choosing it changes nothing but the help.
+    private void NavigationButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+        ViewModel.Help.IsShown = false;
 
     private async void ChooseAnotherFileButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {

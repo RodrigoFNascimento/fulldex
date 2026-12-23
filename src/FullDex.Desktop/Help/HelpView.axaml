@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:local="using:FullDex.Desktop"
+			 xmlns:resources="using:FullDex.Desktop.Resources"
+			 xmlns:automation="using:Avalonia.Automation"
+			 x:Class="FullDex.Desktop.HelpView"
+			 x:DataType="local:MainWindowViewModel">
+	<UserControl.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceInclude Source="avares://FullDex/Help/HelpTemplates.axaml" />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</UserControl.Resources>
+	<!-- The help screen: the topics on the left, and the chosen topic on the right. It works without a connection. -->
+	<Grid ColumnDefinitions="236,*"
+		  Margin="10,4,10,10">
+		<Border Classes="screen"
+				Margin="0,0,10,0">
+			<DockPanel Margin="10,14">
+				<TextBlock DockPanel.Dock="Top"
+						   Classes="helpHeading"
+						   Text="{x:Static resources:UiText.Help}" />
+				<Button DockPanel.Dock="Bottom"
+						Classes="helpLink"
+						Content="{x:Static resources:UiText.HelpOnGitHub}"
+						automation:AutomationProperties.Name="{x:Static resources:UiText.HelpOnGitHubAccessible}"
+						Click="GuideButton_OnClick" />
+				<ListBox x:Name="HelpTopicList"
+						 Classes="goals"
+						 ItemsSource="{Binding Help.Topics}"
+						 SelectedItem="{Binding Help.SelectedTopic}"
+						 automation:AutomationProperties.Name="{x:Static resources:UiText.HelpTopics}">
+					<ListBox.ItemTemplate>
+						<DataTemplate x:DataType="local:HelpTopic">
+							<TextBlock Classes="goalName"
+									   Text="{Binding Title}"
+									   TextWrapping="Wrap" />
+						</DataTemplate>
+					</ListBox.ItemTemplate>
+				</ListBox>
+			</DockPanel>
+		</Border>
+		<Border Grid.Column="1"
+				Classes="screen">
+			<DockPanel Margin="20,14,10,14">
+				<DockPanel DockPanel.Dock="Top"
+						   Margin="0,0,0,12">
+					<Button DockPanel.Dock="Right"
+							Classes="noteAction"
+							Content="{x:Static resources:UiText.CloseHelp}"
+							automation:AutomationProperties.Name="{x:Static resources:UiText.CloseHelp}"
+							Click="CloseButton_OnClick" />
+					<TextBlock Classes="helpTopicTitle"
+							   Text="{Binding Help.SelectedTopic.Title}" />
+				</DockPanel>
+				<ScrollViewer x:Name="HelpContent"
+							  Classes="tabContent"
+							  automation:AutomationProperties.Name="{Binding Help.SelectedTopic.Title}">
+					<ItemsControl ItemsSource="{Binding Help.SelectedTopic.Entries}"
+								  ItemTemplate="{StaticResource HelpEntry}"
+								  HorizontalAlignment="Left"
+								  MaxWidth="680"
+								  Margin="0,0,14,0" />
+				</ScrollViewer>
+			</DockPanel>
+		</Border>
+	</Grid>
+</UserControl>

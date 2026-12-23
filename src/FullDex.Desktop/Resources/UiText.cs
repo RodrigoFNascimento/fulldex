@@ -1274,6 +1274,93 @@ public static class UiText
     /// <summary>Gets the button that opens the file picker after a file couldn't be opened.</summary>
     public static string ChooseAnotherFile => Get(nameof(ChooseAnotherFile));
 
+    /// <summary>Gets the heading of the help screen, and the accessible name of the top bar's button that shows it.</summary>
+    public static string Help => Get(nameof(Help));
+
+    /// <summary>Gets the accessible name of the help screen's list of topics.</summary>
+    public static string HelpTopics => Get(nameof(HelpTopics));
+
+    /// <summary>Gets the button that closes the help screen.</summary>
+    public static string CloseHelp => Get(nameof(CloseHelp));
+
+    /// <summary>Gets the button that opens the full documentation in the browser.</summary>
+    public static string HelpOnGitHub => Get(nameof(HelpOnGitHub));
+
+    /// <summary>Gets the accessible name of the button that opens the full documentation in the browser.</summary>
+    public static string HelpOnGitHubAccessible => Get(nameof(HelpOnGitHubAccessible));
+
+    /// <summary>Gets the status shown when the browser can't open the full documentation, with an address placeholder.</summary>
+    public static string HelpOnGitHubFailedFormat => Get(nameof(HelpOnGitHubFailedFormat));
+
+    /// <summary>Gets the title of the help topic on files that can't be opened.</summary>
+    public static string HelpTopicFiles => Get(nameof(HelpTopicFiles));
+
+    /// <summary>Gets the title of the help on opening a game instead of a save.</summary>
+    public static string HelpFileGameTitle => Get(nameof(HelpFileGameTitle));
+
+    /// <summary>Gets the title of the help on opening a save state.</summary>
+    public static string HelpFileStateTitle => Get(nameof(HelpFileStateTitle));
+
+    /// <summary>Gets the title of the help on opening a save in DeSmuME's own format.</summary>
+    public static string HelpFileDeSmuMETitle => Get(nameof(HelpFileDeSmuMETitle));
+
+    /// <summary>Gets the title of the help on opening a compressed file.</summary>
+    public static string HelpFileArchiveTitle => Get(nameof(HelpFileArchiveTitle));
+
+    /// <summary>Gets the title of the help on opening a damaged save.</summary>
+    public static string HelpFileDamagedTitle => Get(nameof(HelpFileDamagedTitle));
+
+    /// <summary>Gets the title of the help on opening a file that another program uses.</summary>
+    public static string HelpFileLockedTitle => Get(nameof(HelpFileLockedTitle));
+
+    /// <summary>Gets the title of the help topic on the Planner's goals.</summary>
+    public static string HelpTopicPlanner => Get(nameof(HelpTopicPlanner));
+
+    /// <summary>Gets the help on the Planner's Catchable now goal.</summary>
+    public static string HelpGoalCatchableNow => Get(nameof(HelpGoalCatchableNow));
+
+    /// <summary>Gets the help on the Planner's Missing by place goal.</summary>
+    public static string HelpGoalPlace => Get(nameof(HelpGoalPlace));
+
+    /// <summary>Gets the help on the Planner's Ready to evolve goal.</summary>
+    public static string HelpGoalReadyToEvolve => Get(nameof(HelpGoalReadyToEvolve));
+
+    /// <summary>Gets the help on the Planner's Ready to breed goal.</summary>
+    public static string HelpGoalReadyToBreed => Get(nameof(HelpGoalReadyToBreed));
+
+    /// <summary>Gets the help on the Planner's Obtainable in this save goal.</summary>
+    public static string HelpGoalObtainable => Get(nameof(HelpGoalObtainable));
+
+    /// <summary>Gets the help on the Planner's From other games or events goal.</summary>
+    public static string HelpGoalElsewhere => Get(nameof(HelpGoalElsewhere));
+
+    /// <summary>Gets the help on the Planner's In my games and In my other games goals.</summary>
+    public static string HelpGoalInMyGames => Get(nameof(HelpGoalInMyGames));
+
+    /// <summary>Gets the help on the Planner's rewards.</summary>
+    public static string HelpGoalRewards => Get(nameof(HelpGoalRewards));
+
+    /// <summary>Gets the title of the help topic on the spoiler settings.</summary>
+    public static string HelpTopicSpoilers => Get(nameof(HelpTopicSpoilers));
+
+    /// <summary>Gets the title of the help on hidden names.</summary>
+    public static string HelpHiddenNamesTitle => Get(nameof(HelpHiddenNamesTitle));
+
+    /// <summary>Gets the help on hidden names.</summary>
+    public static string HelpHiddenNames => Get(nameof(HelpHiddenNames));
+
+    /// <summary>Gets the help on the option that shows unseen species.</summary>
+    public static string HelpShowUnseen => Get(nameof(HelpShowUnseen));
+
+    /// <summary>Gets the help on the option that shows all species data.</summary>
+    public static string HelpShowAllData => Get(nameof(HelpShowAllData));
+
+    /// <summary>Gets the title of the help on hidden species in the Planner.</summary>
+    public static string HelpHiddenPlannerTitle => Get(nameof(HelpHiddenPlannerTitle));
+
+    /// <summary>Gets the help on hidden species in the Planner.</summary>
+    public static string HelpHiddenPlanner => Get(nameof(HelpHiddenPlanner));
+
     /// <summary>Gets a localized resource value for the current UI culture.</summary>
     /// <param name="key">The resource key.</param>
     /// <returns>The localized resource value, or the key when no value exists.</returns>

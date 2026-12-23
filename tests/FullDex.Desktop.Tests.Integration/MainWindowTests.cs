@@ -205,6 +205,87 @@ public sealed class MainWindowTests
             .GetVisualDescendants().OfType<TextBlock>().Any(text => text.IsEffectivelyVisible && text.Classes.Contains("helpText"));
     }
 
+    /// <summary>Verifies that F1 shows the help with focus on its topics, and Escape returns to what had focus.</summary>
+    /// <param name="state">The screen the help is opened from.</param>
+    [Theory]
+    [InlineData("Pokedex")]
+    [InlineData("Planner")]
+    public async Task F1_shows_the_help_and_escape_returns_to_the_same_place(string state)
+    {
+        // Arrange
+        var options = $"--state {state}";
+
+        // Act
+        var (before, inHelp, shown, after, stillShown) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("key", state == "Planner" ? "Ctrl+2" : "Ctrl+F");
+            var first = session.FocusedControl;
+            session.Do("key", "F1");
+            var help = (GetFocusedPart(session), session.ViewModel.Help.IsShown);
+            session.Do("key", "Escape");
+            return (first, help.Item1, help.IsShown, session.FocusedControl, session.ViewModel.Help.IsShown);
+        });
+
+        // Assert
+        Assert.NotNull(before);
+        Assert.Equal("HelpTopicList", inHelp);
+        Assert.True(shown);
+        Assert.Same(before, after);
+        Assert.False(stillShown);
+    }
+
+    /// <summary>Verifies that Tab stays out of the screen that the help covers.</summary>
+    [Fact]
+    public async Task Tab_does_not_reach_the_screen_behind_the_help()
+    {
+        // Arrange
+        const string options = "--state Pokedex";
+
+        // Act
+        var parts = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("key", "F1");
+            return Walk(session, "Tab", "SearchBox");
+        });
+
+        // Assert
+        Assert.Contains("tabContent", parts);
+        Assert.DoesNotContain("SearchBox", parts);
+        Assert.DoesNotContain("SpeciesList", parts);
+    }
+
+    /// <summary>Verifies that no part of a help topic is cut off at any supported size, in Spanish.</summary>
+    [Fact]
+    public async Task No_help_topic_is_cut_off()
+    {
+        // Arrange
+        string[] sizes = ["1280x800", "760x520"];
+
+        // Act
+        var cutOff = await WindowThread.ShowAsync("--state Pokedex --lang es", session =>
+        {
+            session.Do("key", "F1");
+            var problems = new List<string>();
+            foreach (var size in sizes)
+            {
+                foreach (var topic in session.ViewModel.Help.Topics)
+                {
+                    session.ViewModel.Help.SelectedTopic = topic;
+                    // A step waits for the topic's layout.
+                    session.Do("size", size);
+                    problems.AddRange(session.FindProblems()
+                        .Where(problem => problem.Kind == WindowProblemKind.CutOff)
+                        .Select(problem => $"{size}, {topic.Title}: {problem.Description}"));
+                }
+            }
+
+            return problems;
+        });
+
+        // Assert
+        Assert.True(cutOff.Count == 0, string.Join(Environment.NewLine, cutOff));
+    }
+
     /// <summary>Verifies that no control or text is cut off at the normal, compact, and smallest window sizes, in Spanish, whose texts are longer.</summary>
     /// <param name="state">The screen.</param>
     [Theory]

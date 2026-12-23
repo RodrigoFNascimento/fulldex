@@ -557,4 +557,33 @@
   <data name="DiagnosticReadText" xml:space="preserve"><value>Another program may be using it. Close the emulator and try again. If the file is on a USB drive or memory card, check that it's still connected.</value></data>
   <data name="DiagnosticKeepsSave" xml:space="preserve"><value>The save you had open is still shown.</value></data>
   <data name="ChooseAnotherFile" xml:space="preserve"><value>Choose another file</value></data>
+  <data name="Help" xml:space="preserve"><value>Help</value></data>
+  <data name="HelpTopics" xml:space="preserve"><value>Help topics</value></data>
+  <data name="CloseHelp" xml:space="preserve"><value>Close help</value></data>
+  <data name="HelpOnGitHub" xml:space="preserve"><value>Full guide on GitHub</value></data>
+  <data name="HelpOnGitHubAccessible" xml:space="preserve"><value>Full guide on GitHub. Opens in your browser.</value></data>
+  <data name="HelpOnGitHubFailedFormat" xml:space="preserve"><value>Couldn't open the browser. The full guide is at {0}.</value></data>
+  <data name="HelpTopicFiles" xml:space="preserve"><value>When a file won't open</value></data>
+  <data name="HelpFileGameTitle" xml:space="preserve"><value>It's a game (.gb, .gba, .nds, .3ds)</value></data>
+  <data name="HelpFileStateTitle" xml:space="preserve"><value>It's a save state (.state, .ss1, .sgm)</value></data>
+  <data name="HelpFileDeSmuMETitle" xml:space="preserve"><value>It's a DeSmuME save (.dsv)</value></data>
+  <data name="HelpFileArchiveTitle" xml:space="preserve"><value>It's a compressed file (.zip, .7z, .rar)</value></data>
+  <data name="HelpFileDamagedTitle" xml:space="preserve"><value>It's damaged or incomplete</value></data>
+  <data name="HelpFileLockedTitle" xml:space="preserve"><value>Another program is using it</value></data>
+  <data name="HelpTopicPlanner" xml:space="preserve"><value>What the Planner shows</value></data>
+  <data name="HelpGoalCatchableNow" xml:space="preserve"><value>Pokémon you're missing that appear in the wild at this time of day or season, by your computer's clock, with the best place to look. "40+" means at least 40, and "?" means FullDex can't tell yet, because your spoiler settings hide some of them.</value></data>
+  <data name="HelpGoalPlace" xml:space="preserve"><value>Pokémon you're missing in each place of the game, whatever the time. The stronger a place's color on the map, the more are missing there.</value></data>
+  <data name="HelpGoalReadyToEvolve" xml:space="preserve"><value>Pokémon you can get by evolving one you have now. The line below each name says how, and whether you have the item it needs.</value></data>
+  <data name="HelpGoalReadyToBreed" xml:space="preserve"><value>Pokémon you can hatch from an egg of one you have now, and whether you need a Ditto. Red, Blue, and Yellow have no eggs.</value></data>
+  <data name="HelpGoalObtainable" xml:space="preserve"><value>Every Pokémon you're missing that this game has: wild, evolved, bred, a gift, or an in-game trade.</value></data>
+  <data name="HelpGoalElsewhere" xml:space="preserve"><value>Pokémon this game doesn't have, and where they come from: the other version, another game, or an event.</value></data>
+  <data name="HelpGoalInMyGames" xml:space="preserve"><value>Which of your games can get each Pokémon you're missing. It appears after you add saves: open the save button's menu and choose Add to my games.</value></data>
+  <data name="HelpGoalRewards" xml:space="preserve"><value>Your progress toward the game's diplomas and the Shiny Charm, with the Pokémon each one still needs. Those that a reward doesn't ask for are left out.</value></data>
+  <data name="HelpTopicSpoilers" xml:space="preserve"><value>Hidden Pokémon and spoilers</value></data>
+  <data name="HelpHiddenNamesTitle" xml:space="preserve"><value>Why some names are ?????</value></data>
+  <data name="HelpHiddenNames" xml:space="preserve"><value>You haven't seen those Pokémon in this save, so FullDex hides them, as the games do.</value></data>
+  <data name="HelpShowUnseen" xml:space="preserve"><value>This switch in the settings menu shows the names and faded pictures of the Pokémon you haven't seen.</value></data>
+  <data name="HelpShowAllData" xml:space="preserve"><value>This switch shows the types, stats, moves, and places of Pokémon you haven't caught. The Planner needs it to say where to find them.</value></data>
+  <data name="HelpHiddenPlannerTitle" xml:space="preserve"><value>Hidden Pokémon in the Planner</value></data>
+  <data name="HelpHiddenPlanner" xml:space="preserve"><value>Each goal counts them, and a note above the list says how many there are. Its button turns on the switches above, for the whole app.</value></data>
 </root>

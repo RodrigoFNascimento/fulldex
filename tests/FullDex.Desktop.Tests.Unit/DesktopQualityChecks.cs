@@ -100,7 +100,7 @@ public sealed class DesktopQualityChecks
             .ToArray();
 
         // Assert
-        Assert.Equal(7, scrollViewers.Length);
+        Assert.Equal(8, scrollViewers.Length);
         Assert.All(scrollViewers, classes => Assert.Equal("tabContent", classes));
     }
 

@@ -174,6 +174,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets the help screen, which covers the other screens while it's shown.
+    /// </summary>
+    public HelpViewModel Help { get; } = new();
+
+    /// <summary>
     /// Gets the update options and the newer version of FullDex, if a check found one.
     /// </summary>
     public UpdatesViewModel Updates { get; }
@@ -259,6 +264,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private void ShowScreen(AppScreen shown)
     {
+        Help.IsShown = false;
         if (screen == shown)
         {
             return;
@@ -1255,6 +1261,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private void ShowNewProgress(PokedexProgress progress)
     {
         DismissDiagnostic();
+        Help.IsShown = false;
         HasProgress = true;
         var family = DataFamily;
         var rows = CreateSpeciesRows(progress, speciesNameProvider, speciesId => GetRegionalForm(speciesId, family));

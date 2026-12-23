@@ -56,7 +56,8 @@ Adapt for the desktop:
 
 Every part of the window works without a mouse. `MainWindow` handles the shared keys and passes the rest to each screen's `HandleKey`. The keys don't go through an input-action layer, as [ADR 0002](adr/0002-desktop-only-until-a-port-is-planned.md) decides. On a Steam Deck, Steam Input can map the controls to these keys.
 
-- Tab moves through the top bar (the navigation, the save button, and the settings button), the list toolbar (the Pokédex view, the search box, the state buttons, the Filter button and the filter chips, the sort order, the list and grid view switch, and the more actions button), the species list or grid, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
+- F1 shows the [help](#help) from any screen, with focus on its topics, and F1 or Escape closes it and returns focus to where it was. Up and Down choose a topic, and Tab moves on to its text, which the arrow and page keys scroll.
+- Tab moves through the top bar (the navigation, the save button, the help button, and the settings button), the list toolbar (the Pokédex view, the search box, the state buttons, the Filter button and the filter chips, the sort order, the list and grid view switch, and the more actions button), the species list or grid, the detail tabs, and the content of the open tab, in that order. Shift+Tab moves back.
 - Ctrl+1 (Cmd+1 on macOS) shows the Pokédex screen and Ctrl+2 (Cmd+2) the [Planner](#planner), and Ctrl+3 (Cmd+3) the [Collection](#collection-screen), and focus moves to the selected species or goal. Ctrl+2 does nothing for a save without goals to plan, whose navigation has no Planner button.
 - On the Collection screen, Tab moves through the search box, the All, Owned, and Not owned buttons, the list, the panel, and its **Open in Pokédex** button. Ctrl+F focuses its search box, Escape clears it, Enter in it moves to the selected row, and Enter on a row opens the species in the Pokédex screen. The navigation buttons don't show the shortcuts, because nothing is shown only in a tooltip.
 - On the Planner screen, Tab moves through the top bar, each group of goals, the list of places, and the species list. Up and Down move through a group's goals, the places, and the species, and Enter opens the focused species in the Pokédex screen, with focus on it.
@@ -88,18 +89,30 @@ FullDex remembers the local paths of the last five saves it read, the latest fir
 
 ## Top bar
 
-The top bar shows, from left to right, the title tab, the navigation, the progress readout, the save button, and the settings button.
+The top bar shows, from left to right, the title tab, the navigation, the progress readout, the save button, the help button, and the settings button.
 
 - The navigation has a slanted button for each screen, **Pokédex** and **Planner**, which darkens the shell. The button of the screen that's shown is on ink, with the raised shadow. The navigation appears once a save with a goal to plan is open, so a save of an unknown game shows only the Pokédex screen.
 
 - The progress readout shows the caught count after the pixel caught marker, the seen count after a seen marker, each with its gain since the last session (see [Changes since the last session](#changes-since-the-last-session)), a segmented bar of 20 segments with the caught species in gold and the seen species after them, and the completion of the current Pokédex view, for example "41% of 386". A screen reader reads it as one sentence, for example "158 caught, 201 seen, 41% of 386".
 - The save button shows the trainer's name, and below it the game and the trainer ID, for example "FireRed or LeafGreen · ID 31415". A save that doesn't record its game shows both games of its family until one is chosen (see [Choosing the game](#choosing-the-game)), and a save without a known game shows its platform instead, for example "Nintendo DS". Generation VII games show the six-digit ID those games show; earlier games show the five-digit visible ID. A save with no trainer name says "Save file".
 - The save button's menu shows the trainer, the game and ID, and the save's path, then the game choice when the save has one, the [recent saves](#recent-saves), and **Open another save…** with its shortcut.
+- The help button is a pixel "?" that shows and closes the [help](#help).
 - The settings button is a pixel icon. Its menu holds the theme, the [interface size](#interface-size), and the two spoiler options (see [Preferences](#preferences)), then the [update options](#updates) and an **About FullDex** section with **Source code on GitHub**, which shows the repository's address below it and opens it in the browser. Below it, **Report a problem** opens the [bug report form](#unexpected-errors-and-bug-reports). When the browser can't be opened, the status line gives the address instead.
 
-At widths up to 1,000 pixels, the readout leaves out the "caught" and "seen" labels and the segmented bar, and the save button leaves out its second line, so the navigation, the readout, and the buttons share one row down to the 760-pixel minimum.
+At widths up to 1,000 pixels, the readout leaves out the "caught" and "seen" labels and the segmented bar, the save button leaves out its second line, and the gaps between the groups narrow. When the groups still don't fit beside the navigation, as at the 760-pixel minimum, they wrap onto a second row.
 
 `MainWindowViewModel` provides the readout's counts and the save button's lines, and `SegmentedBar` draws the bar with its second value.
+
+## Help
+
+The help answers the questions of players who don't know what a save file is or what the app's words mean. It's part of the app rather than a link, so it works without a connection, in the app's language, and without leaving for a site written for developers.
+
+- The help button, or F1, shows the help in place of the current screen, and the welcome screen has it too. A list of topics is on the left, and the chosen topic on the right. **Close help**, Escape, choosing a screen, or opening a save closes it.
+- The topics are finding a save file, files that won't open, the Planner's goals, and the spoiler options. The welcome screen's **Where is my save file?** card and the message about a [file that can't be opened](#files-that-cant-be-opened) use the same texts.
+- Write for a player, in short entries: a title that names what the player sees, then one to three sentences. Name goals and options with the interface's own texts, as `HelpTopic` does, so a renamed one is never wrong in the help. When a feature changes what a goal or option does, change its entry too.
+- **Full guide on GitHub** opens the README's features for anyone who wants more. It's in English only.
+
+`HelpTopic` in `src/FullDex.Desktop/Help` has the topics, `HelpViewModel` the chosen one, and `HelpView` the screen. The help hides the screen behind it, so Tab can't reach that screen.
 
 ## Updates
 
@@ -695,7 +708,7 @@ There are no status lights in the top bar: they could only be explained in a too
 
 #### Files that can't be opened
 
-The banner names the file and what's wrong in its title, says what to do below it, and offers **Choose another file** and **Dismiss**. While a save is open, it says that the save stays shown. It hides when a save opens.
+The banner names the file and what's wrong in its title, says what to do below it, and offers **Choose another file**, **Where is my save file?**, which opens the [help](#help) on that topic, and **Dismiss**. While a save is open, it says that the save stays shown. It hides when a save opens.
 
 - A file that isn't a save is named for what its extension says it is: a game, an emulator's save state, a DeSmuME save, or a compressed file. Each has its own next step. `WrongFileKinds` guesses the kind only after the file failed to read, because the name is never evidence of the format.
 - **Report a problem** shows only when the file might be a save, because the other cases aren't a fault in FullDex.
@@ -767,6 +780,7 @@ The app icon is a red rounded square split corner to corner: the top-left half i
   - `Species`: what the screens share about a species, such as its row, sprite, search, and data templates.
   - `Pokedex`: the Pokédex screen, with the detail tabs in `Pokedex/Details`.
   - `Planner` and `Collection`: those screens and their rules.
+  - `Help`: the help screen and its topics.
   - `Controls`: drawing and focus helpers that know nothing about one screen.
   - The project's root has startup, the window and its view model, updates, and error handling.
 - Colors, brushes, and control styles: [`src/FullDex.Desktop/Themes/PokedexTheme.axaml`](../src/FullDex.Desktop/Themes/PokedexTheme.axaml). Add a new color as a token with a value in both the `Light` and the `Dark` theme dictionary, and use it with `DynamicResource`, never `StaticResource` or a literal color. A color drawn in code, as `RegionMapView` does, is looked up on each render and redrawn when `ActualThemeVariant` changes. `ThemeBrushConverter` looks a brush up once, so use it only for colors that are the same in both themes, such as the type badges. An Avalonia type selector matches only that exact type, so `Panel.barGroup` doesn't style a `StackPanel` or a `CheckBox` with that class. Use `:is(Control).barGroup` for a class shared by different controls.

@@ -269,6 +269,31 @@
 		<Setter Property="MaxWidth" Value="620" />
 		<Setter Property="Padding" Value="18,14,18,2" />
 	</Style>
+	<!-- The help screen lists its topics like the Planner's goals. -->
+	<Style Selector="TextBlock.helpHeading, TextBlock.helpTopicTitle">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontSize" Value="18" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<Style Selector="TextBlock.helpHeading">
+		<Setter Property="Margin" Value="10,0,0,12" />
+	</Style>
+	<Style Selector="Button.helpLink">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="BorderThickness" Value="0" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="10,8" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="HorizontalAlignment" Value="Stretch" />
+		<Setter Property="HorizontalContentAlignment" Value="Left" />
+	</Style>
+	<Style Selector="Button.helpLink:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.helpLink:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexHoverBrush}" />
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+	</Style>
 	<Style Selector="TextBlock.helpTitle">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
 		<Setter Property="FontSize" Value="14" />
@@ -1542,6 +1567,9 @@
 
 	<!-- In a small window, the top bar leaves out the "caught" and "seen" labels, the progress bar, and the save
 	     button's second line, so the navigation and the readout share one row. -->
+	<Style Selector="Window.compact :is(Control).barGroup">
+		<Setter Property="Margin" Value="10,4,0,4" />
+	</Style>
 	<Style Selector="Window.compact TextBlock.countName, Window.compact local|SegmentedBar.progressBar, Window.compact Button.shellButton TextBlock.saveDetail">
 		<Setter Property="IsVisible" Value="False" />
 	</Style>

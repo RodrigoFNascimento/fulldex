@@ -557,4 +557,33 @@
   <data name="DiagnosticReadText" xml:space="preserve"><value>Puede que otro programa lo esté usando. Cierra el emulador e inténtalo de nuevo. Si está en una memoria USB o tarjeta, comprueba que siga conectada.</value></data>
   <data name="DiagnosticKeepsSave" xml:space="preserve"><value>Se sigue mostrando la partida que tenías abierta.</value></data>
   <data name="ChooseAnotherFile" xml:space="preserve"><value>Elegir otro archivo</value></data>
+  <data name="Help" xml:space="preserve"><value>Ayuda</value></data>
+  <data name="HelpTopics" xml:space="preserve"><value>Temas de ayuda</value></data>
+  <data name="CloseHelp" xml:space="preserve"><value>Cerrar la ayuda</value></data>
+  <data name="HelpOnGitHub" xml:space="preserve"><value>Guía completa en GitHub</value></data>
+  <data name="HelpOnGitHubAccessible" xml:space="preserve"><value>Guía completa en GitHub, en inglés. Se abre en el navegador.</value></data>
+  <data name="HelpOnGitHubFailedFormat" xml:space="preserve"><value>No se pudo abrir el navegador. La guía completa está en {0}.</value></data>
+  <data name="HelpTopicFiles" xml:space="preserve"><value>Si un archivo no se abre</value></data>
+  <data name="HelpFileGameTitle" xml:space="preserve"><value>Es un juego (.gb, .gba, .nds, .3ds)</value></data>
+  <data name="HelpFileStateTitle" xml:space="preserve"><value>Es un estado guardado (.state, .ss1, .sgm)</value></data>
+  <data name="HelpFileDeSmuMETitle" xml:space="preserve"><value>Es una partida de DeSmuME (.dsv)</value></data>
+  <data name="HelpFileArchiveTitle" xml:space="preserve"><value>Es un archivo comprimido (.zip, .7z, .rar)</value></data>
+  <data name="HelpFileDamagedTitle" xml:space="preserve"><value>Está dañado o incompleto</value></data>
+  <data name="HelpFileLockedTitle" xml:space="preserve"><value>Otro programa lo está usando</value></data>
+  <data name="HelpTopicPlanner" xml:space="preserve"><value>Qué muestra el Planificador</value></data>
+  <data name="HelpGoalCatchableNow" xml:space="preserve"><value>Pokémon que te faltan y que aparecen en estado salvaje a esta hora del día o en esta estación, según el reloj del ordenador, con el mejor lugar para buscarlos. "40+" significa al menos 40, y "?" que FullDex aún no puede saberlo, porque tus opciones de spoilers ocultan algunos.</value></data>
+  <data name="HelpGoalPlace" xml:space="preserve"><value>Pokémon que te faltan en cada lugar del juego, a cualquier hora. Cuanto más intenso es el color de un lugar en el mapa, más faltan allí.</value></data>
+  <data name="HelpGoalReadyToEvolve" xml:space="preserve"><value>Pokémon que puedes conseguir evolucionando uno que tienes ahora. La línea bajo cada nombre dice cómo y si tienes el objeto necesario.</value></data>
+  <data name="HelpGoalReadyToBreed" xml:space="preserve"><value>Pokémon que puedes conseguir de un huevo de uno que tienes ahora, y si necesitas un Ditto. En Rojo, Azul y Amarillo no hay huevos.</value></data>
+  <data name="HelpGoalObtainable" xml:space="preserve"><value>Todos los Pokémon que te faltan y que están en este juego: salvajes, por evolución, por crianza, de regalo o por intercambio dentro del juego.</value></data>
+  <data name="HelpGoalElsewhere" xml:space="preserve"><value>Pokémon que no están en este juego, y de dónde vienen: la otra versión, otro juego o un evento.</value></data>
+  <data name="HelpGoalInMyGames" xml:space="preserve"><value>Cuál de tus juegos tiene cada Pokémon que te falta. Aparece cuando añades partidas: abre el menú del botón de la partida y elige Añadir a mis juegos.</value></data>
+  <data name="HelpGoalRewards" xml:space="preserve"><value>Tu progreso hacia los diplomas del juego y el Amuleto Iris, con los Pokémon que aún pide cada uno. Los que una recompensa no pide no aparecen.</value></data>
+  <data name="HelpTopicSpoilers" xml:space="preserve"><value>Pokémon ocultos y spoilers</value></data>
+  <data name="HelpHiddenNamesTitle" xml:space="preserve"><value>Por qué algunos nombres son ?????</value></data>
+  <data name="HelpHiddenNames" xml:space="preserve"><value>No has visto esos Pokémon en esta partida, así que FullDex los oculta, como hacen los juegos.</value></data>
+  <data name="HelpShowUnseen" xml:space="preserve"><value>Esta opción del menú de configuración muestra los nombres y las imágenes atenuadas de los Pokémon que no has visto.</value></data>
+  <data name="HelpShowAllData" xml:space="preserve"><value>Esta opción muestra los tipos, las estadísticas, los movimientos y los lugares de los Pokémon que no has capturado. El Planificador la necesita para decir dónde encontrarlos.</value></data>
+  <data name="HelpHiddenPlannerTitle" xml:space="preserve"><value>Pokémon ocultos en el Planificador</value></data>
+  <data name="HelpHiddenPlanner" xml:space="preserve"><value>Cada objetivo los cuenta, y una nota sobre la lista dice cuántos hay. Su botón activa las opciones anteriores en toda la aplicación.</value></data>
 </root>

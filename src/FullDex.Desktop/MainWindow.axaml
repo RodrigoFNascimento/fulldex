@@ -42,20 +42,23 @@
 							<RadioButton Classes="navigation"
 										 GroupName="Screen"
 										 IsChecked="{Binding ShowsPokedex}"
-										 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationPokedex}">
+										 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationPokedex}"
+										 Click="NavigationButton_OnClick">
 								<TextBlock Text="{x:Static resources:UiText.NavigationPokedex}" />
 							</RadioButton>
 							<RadioButton Classes="navigation"
 										 GroupName="Screen"
 										 IsVisible="{Binding Planner.HasGoals}"
 										 IsChecked="{Binding ShowsPlanner}"
-										 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationPlanner}">
+										 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationPlanner}"
+										 Click="NavigationButton_OnClick">
 								<TextBlock Text="{x:Static resources:UiText.NavigationPlanner}" />
 							</RadioButton>
 							<RadioButton Classes="navigation"
 										 GroupName="Screen"
 										 IsChecked="{Binding ShowsCollection}"
-										 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationCollection}">
+										 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationCollection}"
+										 Click="NavigationButton_OnClick">
 								<TextBlock Text="{x:Static resources:UiText.NavigationCollection}" />
 							</RadioButton>
 						</StackPanel>
@@ -288,6 +291,23 @@
 										</StackPanel>
 									</Flyout>
 								</Button.Flyout>
+							</Button>
+							<!-- The help is one click away on every screen, the welcome screen included. -->
+							<Button x:Name="HelpButton"
+									Classes="shellButton settings barGroup"
+									automation:AutomationProperties.Name="{x:Static resources:UiText.Help}"
+									Click="HelpButton_OnClick">
+								<!-- A pixel "?" on a 6 by 9 grid. -->
+								<Viewbox Width="12"
+										 Height="18"
+										 Stretch="Fill"
+										 VerticalAlignment="Center">
+									<Canvas Width="6"
+											Height="9">
+										<Path Classes="shellIcon"
+											  Data="M1,0 H5 V1 H6 V3 H5 V4 H4 V6 H2 V4 H3 V3 H4 V1 H2 V2 H0 V1 H1 Z M2,7 H4 V9 H2 Z" />
+									</Canvas>
+								</Viewbox>
 							</Button>
 							<!-- The settings menu is a flyout rather than a menu, so its options can be switches with an explanation. -->
 							<Button x:Name="SettingsButton"
@@ -528,6 +548,10 @@
 										automation:AutomationProperties.Name="{x:Static resources:UiText.ChooseAnotherFile}"
 										Click="ChooseAnotherFileButton_OnClick" />
 								<Button Classes="noteAction"
+										Content="{x:Static resources:UiText.SaveHelpHeading}"
+										automation:AutomationProperties.Name="{x:Static resources:UiText.SaveHelpHeading}"
+										Click="FindSaveButton_OnClick" />
+								<Button Classes="noteAction"
 										IsVisible="{Binding CanReportDiagnostic}"
 										Content="{x:Static resources:UiText.ReportProblem}"
 										automation:AutomationProperties.Name="{x:Static resources:UiText.ReportProblemAccessible}"
@@ -543,18 +567,23 @@
 
 				<!-- Clip, so a detail panel taller than a short window never paints over the top and bottom bars. -->
 				<Panel ClipToBounds="True">
-					<local:WelcomeView x:Name="WelcomeScreen"
-									   IsVisible="{Binding !HasProgress}" />
+					<!-- The help hides the other screens rather than only covering them, so Tab can't reach what's behind it. -->
+					<local:HelpView x:Name="HelpScreen"
+									IsVisible="{Binding Help.IsShown}" />
+					<Panel IsVisible="{Binding !Help.IsShown}">
+						<local:WelcomeView x:Name="WelcomeScreen"
+										   IsVisible="{Binding !HasProgress}" />
 
-					<!-- The screens sit inside the red shell, with shell-colored gaps around and between them. -->
-					<Panel IsVisible="{Binding HasProgress}"
-						   Margin="10,4,10,10">
-						<local:PokedexView x:Name="PokedexScreen"
-										   IsVisible="{Binding ShowsPokedex}" />
-						<local:PlannerView x:Name="PlannerScreen"
-										   IsVisible="{Binding ShowsPlanner}" />
-						<local:CollectionView x:Name="CollectionScreen"
-											  IsVisible="{Binding ShowsCollection}" />
+						<!-- The screens sit inside the red shell, with shell-colored gaps around and between them. -->
+						<Panel IsVisible="{Binding HasProgress}"
+							   Margin="10,4,10,10">
+							<local:PokedexView x:Name="PokedexScreen"
+											   IsVisible="{Binding ShowsPokedex}" />
+							<local:PlannerView x:Name="PlannerScreen"
+											   IsVisible="{Binding ShowsPlanner}" />
+							<local:CollectionView x:Name="CollectionScreen"
+												  IsVisible="{Binding ShowsCollection}" />
+						</Panel>
 					</Panel>
 				</Panel>
 			</DockPanel>

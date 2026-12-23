@@ -94,6 +94,7 @@ The Planner lists the species each completion goal still needs:
 
 ### Everywhere
 
+- Read the help inside the app: how to find a save, what the Planner's goals mean, and how the spoiler options work. Select **?** or press F1.
 - Use the app entirely from the keyboard, in English or Spanish.
 - Update from inside the app on Windows and Linux.
 - Read everything without hovering: no information appears only in a tooltip.
