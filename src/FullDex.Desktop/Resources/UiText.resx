@@ -586,4 +586,11 @@
   <data name="HelpShowAllData" xml:space="preserve"><value>This switch shows the types, stats, moves, and places of Pokémon you haven't caught. The Planner needs it to say where to find them.</value></data>
   <data name="HelpHiddenPlannerTitle" xml:space="preserve"><value>Hidden Pokémon in the Planner</value></data>
   <data name="HelpHiddenPlanner" xml:space="preserve"><value>Each goal counts them, and a note above the list says how many there are. Its button turns on the switches above, for the whole app.</value></data>
+  <data name="HelpTopicSymbols" xml:space="preserve"><value>What the symbols mean</value></data>
+  <data name="HelpSymbolCaught" xml:space="preserve"><value>You've caught it in this save, even if you no longer have it. The number beside this symbol at the top counts them.</value></data>
+  <data name="HelpSymbolSeen" xml:space="preserve"><value>You've seen it but haven't caught it. The number at the top counts every Pokémon you've seen, caught ones included.</value></data>
+  <data name="HelpSymbolNotSeen" xml:space="preserve"><value>You haven't seen it in this save. Its name shows as ????? unless you choose to show it.</value></data>
+  <data name="HelpSymbolNew" xml:space="preserve"><value>You caught it while this save was open in FullDex.</value></data>
+  <data name="HelpSymbolOwnedTitle" xml:space="preserve"><value>Caught and owned aren't the same</value></data>
+  <data name="HelpSymbolOwned" xml:space="preserve"><value>The Pokédex remembers every Pokémon you've caught. The Collection shows only those you have now, so one you traded away or evolved is caught but not owned.</value></data>
 </root>

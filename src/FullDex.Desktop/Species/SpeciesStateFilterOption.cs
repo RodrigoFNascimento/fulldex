@@ -8,6 +8,18 @@ namespace FullDex.Desktop;
 internal sealed record SpeciesStateFilterOption(SpeciesStateFilter Filter, string Label)
 {
     /// <summary>
+    /// Gets the marker that the filter's species have in the list, or <see langword="null"/> for every species. Showing
+    /// it beside the label explains the markers where the player sees them.
+    /// </summary>
+    public SpeciesMarker? Marker { get; } = Filter switch
+    {
+        SpeciesStateFilter.Caught => new SpeciesMarker(SpeciesProgressState.Caught),
+        SpeciesStateFilter.Seen => new SpeciesMarker(SpeciesProgressState.Seen),
+        SpeciesStateFilter.NotSeen => new SpeciesMarker(SpeciesProgressState.NotSeen),
+        _ => null
+    };
+
+    /// <summary>
     /// Returns the label, which assistive technologies announce for the option.
     /// </summary>
     /// <returns>The localized label.</returns>

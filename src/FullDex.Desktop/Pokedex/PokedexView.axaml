@@ -86,7 +86,16 @@
 						</ListBox.ItemsPanel>
 						<ListBox.ItemTemplate>
 							<DataTemplate x:DataType="local:SpeciesStateFilterOption">
-								<TextBlock Text="{Binding Label}" />
+								<!-- The marker beside each label is the list's legend. -->
+								<StackPanel Orientation="Horizontal"
+											Spacing="6">
+									<ContentControl Classes="filterMarker"
+													IsVisible="{Binding Marker, Converter={x:Static ObjectConverters.IsNotNull}}"
+													Content="{Binding Marker}"
+													ContentTemplate="{StaticResource SpeciesProgressMarker}" />
+									<TextBlock Text="{Binding Label}"
+											   VerticalAlignment="Center" />
+								</StackPanel>
 							</DataTemplate>
 						</ListBox.ItemTemplate>
 					</ListBox>
@@ -97,7 +106,16 @@
 							  automation:AutomationProperties.Name="{x:Static resources:UiText.StateFilter}">
 						<ComboBox.ItemTemplate>
 							<DataTemplate x:DataType="local:SpeciesStateFilterOption">
-								<TextBlock Text="{Binding Label}" />
+								<!-- The marker beside each label is the list's legend. -->
+								<StackPanel Orientation="Horizontal"
+											Spacing="6">
+									<ContentControl Classes="filterMarker"
+													IsVisible="{Binding Marker, Converter={x:Static ObjectConverters.IsNotNull}}"
+													Content="{Binding Marker}"
+													ContentTemplate="{StaticResource SpeciesProgressMarker}" />
+									<TextBlock Text="{Binding Label}"
+											   VerticalAlignment="Center" />
+								</StackPanel>
 							</DataTemplate>
 						</ComboBox.ItemTemplate>
 					</ComboBox>

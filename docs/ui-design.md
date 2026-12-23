@@ -108,7 +108,7 @@ At widths up to 1,000 pixels, the readout leaves out the "caught" and "seen" lab
 The help answers the questions of players who don't know what a save file is or what the app's words mean. It's part of the app rather than a link, so it works without a connection, in the app's language, and without leaving for a site written for developers.
 
 - The help button, or F1, shows the help in place of the current screen, and the welcome screen has it too. A list of topics is on the left, and the chosen topic on the right. **Close help**, Escape, choosing a screen, or opening a save closes it.
-- The topics are finding a save file, files that won't open, the Planner's goals, and the spoiler options. The welcome screen's **Where is my save file?** card and the message about a [file that can't be opened](#files-that-cant-be-opened) use the same texts.
+- The topics are finding a save file, files that won't open, the Pokédex markers, the Planner's goals, and the spoiler options. The welcome screen's **Where is my save file?** card and the message about a [file that can't be opened](#files-that-cant-be-opened) use the same texts.
 - Write for a player, in short entries: a title that names what the player sees, then one to three sentences. Name goals and options with the interface's own texts, as `HelpTopic` does, so a renamed one is never wrong in the help. When a feature changes what a goal or option does, change its entry too.
 - **Full guide on GitHub** opens the README's features for anyone who wants more. It's in English only.
 
@@ -157,6 +157,8 @@ When a save opens that FullDex read in an earlier session, the caught and seen c
 ## List tools
 
 Above the species list, a toolbar holds, in this order: the Pokédex view drop-down (see [Regional Pokédex](#regional-pokédex)), the search box, the All, Caught, Seen, and Not seen buttons, a **+ Filter** button, the filter chips, the Sort drop-down, the list and grid view switch (see [Grid view](#grid-view)), and a **⋯** button for more actions. It wraps onto more rows when the list column is narrow. At widths up to 1,000 pixels, the state buttons become a drop-down with the same four choices, and the search box narrows and leaves out its shortcut hint, so at the 760-pixel minimum the toolbar takes two rows until filter chips are added.
+
+The Caught, Seen, and Not seen choices show the marker their species have in the list, both as buttons and in the drop-down. They are the list's legend, so the markers are explained where the player sees them, without a separate box. The [help](#help) explains them in full.
 
 The search box's placeholder is "Name or number", short enough to fit beside the shortcut hint, and a screen reader announces the box as "Search by name or number".
 

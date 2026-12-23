@@ -1042,6 +1042,14 @@
 		<Setter Property="RenderTransform" Value="skewX(14deg)" />
 		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
 	</Style>
+	<!-- The marker keeps its shape inside the slanted button, and doesn't make the button taller than its label does. -->
+	<Style Selector="ListBox.segmented ListBoxItem ContentControl.filterMarker">
+		<Setter Property="RenderTransform" Value="skewX(14deg)" />
+	</Style>
+	<Style Selector="ContentControl.filterMarker">
+		<Setter Property="Margin" Value="0,-2" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
 	<Style Selector="ListBox.segmented ListBoxItem:pointerover TextBlock">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
 	</Style>

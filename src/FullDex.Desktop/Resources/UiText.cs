@@ -1361,6 +1361,27 @@ public static class UiText
     /// <summary>Gets the help on hidden species in the Planner.</summary>
     public static string HelpHiddenPlanner => Get(nameof(HelpHiddenPlanner));
 
+    /// <summary>Gets the title of the help topic on the Pokédex symbols.</summary>
+    public static string HelpTopicSymbols => Get(nameof(HelpTopicSymbols));
+
+    /// <summary>Gets the help on the symbol of a caught species.</summary>
+    public static string HelpSymbolCaught => Get(nameof(HelpSymbolCaught));
+
+    /// <summary>Gets the help on the symbol of a species seen but not caught.</summary>
+    public static string HelpSymbolSeen => Get(nameof(HelpSymbolSeen));
+
+    /// <summary>Gets the help on the symbol of a species not seen.</summary>
+    public static string HelpSymbolNotSeen => Get(nameof(HelpSymbolNotSeen));
+
+    /// <summary>Gets the help on the "NEW" tag.</summary>
+    public static string HelpSymbolNew => Get(nameof(HelpSymbolNew));
+
+    /// <summary>Gets the title of the help on the difference between caught and owned.</summary>
+    public static string HelpSymbolOwnedTitle => Get(nameof(HelpSymbolOwnedTitle));
+
+    /// <summary>Gets the help on the difference between caught and owned.</summary>
+    public static string HelpSymbolOwned => Get(nameof(HelpSymbolOwned));
+
     /// <summary>Gets a localized resource value for the current UI culture.</summary>
     /// <param name="key">The resource key.</param>
     /// <returns>The localized resource value, or the key when no value exists.</returns>

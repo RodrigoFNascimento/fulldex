@@ -13,6 +13,9 @@ internal enum HelpTopicId
     /// <summary>What to do when a file won't open.</summary>
     Files,
 
+    /// <summary>What the Pokédex markers and the "NEW" tag mean.</summary>
+    Symbols,
+
     /// <summary>What each of the Planner's goals lists.</summary>
     Planner,
 
@@ -46,6 +49,14 @@ internal sealed record HelpTopic(HelpTopicId Id, string Title, IReadOnlyList<Hel
             new(UiText.HelpFileArchiveTitle, UiText.DiagnosticArchiveText),
             new(UiText.HelpFileDamagedTitle, UiText.DiagnosticMalformedText),
             new(UiText.HelpFileLockedTitle, UiText.DiagnosticReadText)
+        ]),
+        new(HelpTopicId.Symbols, UiText.HelpTopicSymbols,
+        [
+            new(UiText.Caught, UiText.HelpSymbolCaught, new SpeciesMarker(SpeciesProgressState.Caught)),
+            new(UiText.Seen, UiText.HelpSymbolSeen, new SpeciesMarker(SpeciesProgressState.Seen)),
+            new(UiText.NotSeen, UiText.HelpSymbolNotSeen, new SpeciesMarker(SpeciesProgressState.NotSeen)),
+            new(UiText.NewBadge, UiText.HelpSymbolNew),
+            new(UiText.HelpSymbolOwnedTitle, UiText.HelpSymbolOwned)
         ]),
         new(HelpTopicId.Planner, UiText.HelpTopicPlanner,
         [

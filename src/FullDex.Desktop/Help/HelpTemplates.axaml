@@ -1,13 +1,24 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
 					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 					xmlns:local="using:FullDex.Desktop">
-	<!-- One piece of help: its title, with the explanation below it. -->
+	<ResourceDictionary.MergedDictionaries>
+		<ResourceInclude Source="avares://FullDex/Species/SpeciesTemplates.axaml" />
+	</ResourceDictionary.MergedDictionaries>
+	<!-- One piece of help: its title, after the marker it explains, if any, with the explanation below it. -->
 	<DataTemplate x:Key="HelpEntry"
 				  x:DataType="local:HelpEntry">
 		<StackPanel Spacing="2"
 					Margin="0,0,0,12">
-			<TextBlock Classes="helpTitle"
-					   Text="{Binding Title}" />
+			<DockPanel>
+				<ContentControl DockPanel.Dock="Left"
+								Margin="0,0,8,0"
+								IsVisible="{Binding Marker, Converter={x:Static ObjectConverters.IsNotNull}}"
+								Content="{Binding Marker}"
+								ContentTemplate="{StaticResource SpeciesProgressMarker}" />
+				<TextBlock Classes="helpTitle"
+						   VerticalAlignment="Center"
+						   Text="{Binding Title}" />
+			</DockPanel>
 			<TextBlock Classes="helpText"
 					   Text="{Binding Text}" />
 		</StackPanel>

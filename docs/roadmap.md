@@ -171,6 +171,7 @@ Help for players who don't know what a save file is or what the app's words mean
 - [x] Explain on the welcome screen what a save file is and where to find it. See [UI design](ui-design.md#welcome-screen).
 - [x] Say what a file that can't be opened is, such as a game or a save state, and what to do next. See [UI design](ui-design.md#files-that-cant-be-opened).
 - [x] Add help inside the app, in English and Spanish, that works without a connection. See [UI design](ui-design.md#help).
+- [x] Explain the seen and caught markers on the Pokédex screen and in the help. See [UI design](ui-design.md#list-tools).
 
 ## Completion tools
 

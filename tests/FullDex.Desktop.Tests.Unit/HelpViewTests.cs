@@ -35,6 +35,29 @@ public sealed class HelpViewTests
         Assert.All(topics, topic => Assert.Contains(' ', topic.Title));
     }
 
+    /// <summary>Verifies that each state filter shows the marker its species have in the list, and that the help explains each marker.</summary>
+    [Fact]
+    public void State_filters_and_help_show_every_marker()
+    {
+        // Arrange
+        var states = Enum.GetValues<SpeciesProgressState>().ToHashSet();
+        var viewModel = new MainWindowViewModel(Substitute.For<ISpeciesNameProvider>());
+
+        // Act
+        var filters = viewModel.Filters.StateFilters.ToDictionary(option => option.Filter, option => option.Marker?.State);
+        var explained = HelpTopic.CreateAll()
+            .Single(topic => topic.Id == HelpTopicId.Symbols)
+            .Entries.Where(entry => entry.Marker is not null)
+            .Select(entry => entry.Marker!.State);
+
+        // Assert
+        Assert.Null(filters[SpeciesStateFilter.All]);
+        Assert.Equal(SpeciesProgressState.Caught, filters[SpeciesStateFilter.Caught]);
+        Assert.Equal(SpeciesProgressState.Seen, filters[SpeciesStateFilter.Seen]);
+        Assert.Equal(SpeciesProgressState.NotSeen, filters[SpeciesStateFilter.NotSeen]);
+        Assert.Equal(states, explained.ToHashSet());
+    }
+
     /// <summary>Verifies that the help opens on the asked topic, and otherwise on the last one that was read.</summary>
     [Fact]
     public void Help_opens_on_the_asked_topic_or_the_last_one_read()

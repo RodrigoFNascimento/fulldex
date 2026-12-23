@@ -586,4 +586,11 @@
   <data name="HelpShowAllData" xml:space="preserve"><value>Esta opción muestra los tipos, las estadísticas, los movimientos y los lugares de los Pokémon que no has capturado. El Planificador la necesita para decir dónde encontrarlos.</value></data>
   <data name="HelpHiddenPlannerTitle" xml:space="preserve"><value>Pokémon ocultos en el Planificador</value></data>
   <data name="HelpHiddenPlanner" xml:space="preserve"><value>Cada objetivo los cuenta, y una nota sobre la lista dice cuántos hay. Su botón activa las opciones anteriores en toda la aplicación.</value></data>
+  <data name="HelpTopicSymbols" xml:space="preserve"><value>Qué significan los símbolos</value></data>
+  <data name="HelpSymbolCaught" xml:space="preserve"><value>Lo has capturado en esta partida, aunque ya no lo tengas. El número junto a este símbolo, arriba, los cuenta.</value></data>
+  <data name="HelpSymbolSeen" xml:space="preserve"><value>Lo has visto, pero no lo has capturado. El número de arriba cuenta todos los Pokémon que has visto, incluidos los capturados.</value></data>
+  <data name="HelpSymbolNotSeen" xml:space="preserve"><value>No lo has visto en esta partida. Su nombre aparece como ????? salvo que elijas mostrarlo.</value></data>
+  <data name="HelpSymbolNew" xml:space="preserve"><value>Lo capturaste mientras esta partida estaba abierta en FullDex.</value></data>
+  <data name="HelpSymbolOwnedTitle" xml:space="preserve"><value>Capturado no significa que aún lo tengas</value></data>
+  <data name="HelpSymbolOwned" xml:space="preserve"><value>La Pokédex recuerda todos los Pokémon que has capturado. La Colección muestra solo los que tienes ahora, así que uno que intercambiaste o evolucionaste está capturado, pero ya no lo tienes.</value></data>
 </root>
