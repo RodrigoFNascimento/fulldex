@@ -122,6 +122,7 @@ public sealed class MyGamesPlannerViewTests
         // Arrange
         var viewModel = CreateViewModel();
         viewModel.ShowProgress(CreateResult(SaveGame.LeafGreen, Leaf, caught: [], seen: []));
+        await viewModel.GameIndexApplied;
         viewModel.ShowsPlanner = true;
 
         // Act
