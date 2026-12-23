@@ -689,9 +689,18 @@ Notes, loading messages, and errors share one style: a surface with a colored le
 
 - **Notes** (gold edge), such as the count of hidden species.
 - **Loading** (gray edge), with a small segmented bar, for example "Loading encounter rates: 12 of 80 species…". Values that are still loading show `…`.
-- **Errors** (accent edge) with a pixel "!" icon, the problem, what to do, and a **Try again** button where one helps. A save that can't be opened shows as a banner below the top bar, which says that the save already open stays open.
+- **Errors** (accent edge) with a pixel "!" icon, the problem, what to do, and a **Try again** button where one helps. A file that can't be opened shows as a banner below the top bar, on every screen. See [Files that can't be opened](#files-that-cant-be-opened).
 
 There are no status lights in the top bar: they could only be explained in a tooltip. Whether FullDex is watching the save or offline appears in the status line.
+
+#### Files that can't be opened
+
+The banner names the file and what's wrong in its title, says what to do below it, and offers **Choose another file** and **Dismiss**. While a save is open, it says that the save stays shown. It hides when a save opens.
+
+- A file that isn't a save is named for what its extension says it is: a game, an emulator's save state, a DeSmuME save, or a compressed file. Each has its own next step. `WrongFileKinds` guesses the kind only after the file failed to read, because the name is never evidence of the format.
+- **Report a problem** shows only when the file might be a save, because the other cases aren't a fault in FullDex.
+- A file larger than the largest save is refused before it's read, because a Nintendo 3DS game can be larger than memory holds.
+- A save that's missing uses the status line instead, because it may only be on a drive that isn't connected.
 
 ### Small windows
 

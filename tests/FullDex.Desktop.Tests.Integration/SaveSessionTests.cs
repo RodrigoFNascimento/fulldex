@@ -108,6 +108,25 @@ public sealed class SaveSessionTests : IDisposable
         Assert.True(viewModel.IsWatchingSave);
     }
 
+    /// <summary>Verifies that a file another program keeps locked says what to do, and keeps the open save.</summary>
+    [Fact]
+    public async Task File_that_cannot_be_opened_says_what_to_do()
+    {
+        // Arrange
+        var path = WriteSave("red.sav", "1,4");
+        var viewModel = CreateViewModel();
+        using var session = CreateSession(viewModel);
+        await session.OpenPathAsync(path, forgetWhenMissing: false);
+
+        // Act
+        await session.OpenAsync("locked.sav", null, () => Task.FromException<Stream>(new IOException("The file is locked.")));
+
+        // Assert
+        Assert.Equal(Format(UiText.DiagnosticOpenFailedTitleFormat, "locked.sav"), viewModel.DiagnosticTitle);
+        Assert.Equal($"{UiText.DiagnosticReadText} {UiText.DiagnosticKeepsSave}", viewModel.DiagnosticText);
+        Assert.Equal(path, viewModel.SavePath);
+    }
+
     /// <summary>Verifies that a save written while it's open is read again, with its new catches.</summary>
     [Fact]
     public async Task Changed_save_is_reloaded()

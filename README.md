@@ -45,7 +45,7 @@ The packages aren't signed, so Windows and macOS warn the first time you open Fu
 
 ### Opening saves
 
-- Open a save with the file picker or by dragging it onto the window. Unsupported and malformed files get a clear diagnostic.
+- Open a save with the file picker or by dragging it onto the window. A file that can't be opened gets a message that says what it is, such as a game or a save state, and what to do.
 - On first launch, open a save found in common save folders, shown as cards on the welcome screen, or read there how to find your save file.
 - Reopen the last save on launch, and switch between your five most recent saves from the save button's menu.
 - Keep playing while FullDex is open: when the save file changes, the list updates on its own and marks newly caught species as "NEW".

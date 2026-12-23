@@ -59,7 +59,9 @@ internal sealed class MainWindowViewModel : ObservableObject
     private int seenCount;
     private int viewTotal;
     private string completionText = string.Empty;
-    private string diagnosticSummary = string.Empty;
+    private string diagnosticTitle = string.Empty;
+    private string diagnosticText = string.Empty;
+    private bool canReportDiagnostic;
     private string unexpectedErrorMessage = string.Empty;
     private IReadOnlyList<SpeciesStateViewModel> species = [];
     private IReadOnlyList<SpeciesStateViewModel> viewSpecies = [];
@@ -374,18 +376,43 @@ internal sealed class MainWindowViewModel : ObservableObject
     public IReadOnlyList<HelpEntry> SaveHelp { get; } = HelpEntry.CreateSaveHelp();
 
     /// <summary>
-    /// Gets the save-file diagnostic summary.
+    /// Gets what is wrong with the file that couldn't be opened, or an empty string.
     /// </summary>
-    public string DiagnosticSummary
+    public string DiagnosticTitle
     {
-        get => diagnosticSummary;
-        private set => SetProperty(ref diagnosticSummary, value);
+        get => diagnosticTitle;
+        private set
+        {
+            if (SetProperty(ref diagnosticTitle, value))
+            {
+                OnPropertyChanged(nameof(HasDiagnostic));
+            }
+        }
     }
 
     /// <summary>
-    /// Gets a value indicating whether a save-file diagnostic is available.
+    /// Gets what the player can do about the file that couldn't be opened, or an empty string.
     /// </summary>
-    public bool HasDiagnostic => !string.IsNullOrEmpty(DiagnosticSummary);
+    public string DiagnosticText
+    {
+        get => diagnosticText;
+        private set => SetProperty(ref diagnosticText, value);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the problem may be FullDex's, so the message offers to report it. A file that is
+    /// plainly not a save isn't.
+    /// </summary>
+    public bool CanReportDiagnostic
+    {
+        get => canReportDiagnostic;
+        private set => SetProperty(ref canReportDiagnostic, value);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether a message about a file that couldn't be opened is shown.
+    /// </summary>
+    public bool HasDiagnostic => DiagnosticTitle.Length > 0;
 
     /// <summary>
     /// Gets or sets the message about an unexpected error, or an empty string when there is none to show.
@@ -1227,7 +1254,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private void ShowNewProgress(PokedexProgress progress)
     {
-        SetDiagnosticSummary(string.Empty);
+        DismissDiagnostic();
         HasProgress = true;
         var family = DataFamily;
         var rows = CreateSpeciesRows(progress, speciesNameProvider, speciesId => GetRegionalForm(speciesId, family));
@@ -1353,7 +1380,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private int UpdateProgress(PokedexProgress progress, bool marksNewlyCaught)
     {
-        SetDiagnosticSummary(string.Empty);
+        DismissDiagnostic();
         var newlyCaught = 0;
         var newlySeen = new List<SpeciesStateViewModel>();
         foreach (var row in Species)
@@ -1385,22 +1412,33 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Displays a categorized save-file diagnostic.
+    /// Says that a file couldn't be opened, why, and what to do about it.
     /// </summary>
-    /// <param name="outcome">The failed save-file read outcome.</param>
-    public void ShowDiagnostic(SaveFileReadOutcome outcome)
+    /// <param name="kind">Why the file couldn't be opened.</param>
+    /// <param name="fileName">The file's name.</param>
+    public void ShowDiagnostic(SaveFileDiagnosticKind kind, string fileName)
     {
-        ArgumentNullException.ThrowIfNull(outcome);
+        ArgumentNullException.ThrowIfNull(fileName);
 
-        if (outcome.Succeeded || outcome.DiagnosticKind is not { } kind)
-        {
-            SetDiagnosticSummary(string.Empty);
-            return;
-        }
+        // Only a file that was read can be the wrong one. The name is a guess, so it never decides whether a file is a save.
+        var wrongFile = kind is SaveFileDiagnosticKind.UnsupportedFormat or SaveFileDiagnosticKind.MalformedFile
+            ? WrongFileKinds.Guess(fileName)
+            : null;
+        var (title, text) = GetDiagnosticMessage(kind, wrongFile);
+        DiagnosticTitle = string.Format(CultureInfo.CurrentCulture, title, fileName);
+        DiagnosticText = HasProgress ? $"{text} {UiText.DiagnosticKeepsSave}" : text;
+        CanReportDiagnostic = wrongFile is null;
+        // The status said that the file was being read.
+        StatusMessage = string.Empty;
+    }
 
-        var message = GetDiagnosticMessage(kind);
-        SetDiagnosticSummary($"{GetDiagnosticTitle(kind)}: {message}");
-        StatusMessage = message;
+    /// <summary>
+    /// Hides the message about a file that couldn't be opened.
+    /// </summary>
+    public void DismissDiagnostic()
+    {
+        DiagnosticTitle = string.Empty;
+        DiagnosticText = string.Empty;
     }
 
     private static List<SpeciesStateViewModel> CreateSpeciesRows(
@@ -2018,27 +2056,15 @@ internal sealed class MainWindowViewModel : ObservableObject
         return $"{percentage:0.#}%";
     }
 
-    private void SetDiagnosticSummary(string value)
+    private static (string Title, string Text) GetDiagnosticMessage(SaveFileDiagnosticKind kind, WrongFileKind? wrongFile) => (kind, wrongFile) switch
     {
-        if (SetProperty(ref diagnosticSummary, value, nameof(DiagnosticSummary)))
-        {
-            OnPropertyChanged(nameof(HasDiagnostic));
-        }
-    }
-
-    private static string GetDiagnosticTitle(SaveFileDiagnosticKind diagnosticKind) => diagnosticKind switch
-    {
-        SaveFileDiagnosticKind.UnsupportedFormat => UiText.UnsupportedFormat,
-        SaveFileDiagnosticKind.MalformedFile => UiText.MalformedFile,
-        SaveFileDiagnosticKind.AccessDenied => UiText.FileAccessError,
-        _ => UiText.FileReadError
-    };
-
-    private static string GetDiagnosticMessage(SaveFileDiagnosticKind diagnosticKind) => diagnosticKind switch
-    {
-        SaveFileDiagnosticKind.UnsupportedFormat => UiText.UnsupportedFormatMessage,
-        SaveFileDiagnosticKind.MalformedFile => UiText.MalformedFileMessage,
-        SaveFileDiagnosticKind.AccessDenied => UiText.FileAccessErrorMessage,
-        _ => UiText.FileReadErrorMessage
+        (_, WrongFileKind.Game) => (UiText.DiagnosticGameTitleFormat, UiText.DiagnosticGameText),
+        (_, WrongFileKind.SaveState) => (UiText.DiagnosticSaveStateTitleFormat, UiText.DiagnosticSaveStateText),
+        (_, WrongFileKind.DeSmuMESave) => (UiText.DiagnosticDeSmuMETitleFormat, UiText.DiagnosticDeSmuMEText),
+        (_, WrongFileKind.Archive) => (UiText.DiagnosticArchiveTitleFormat, UiText.DiagnosticArchiveText),
+        (SaveFileDiagnosticKind.UnsupportedFormat, _) => (UiText.DiagnosticUnsupportedTitleFormat, UiText.DiagnosticUnsupportedText),
+        (SaveFileDiagnosticKind.MalformedFile, _) => (UiText.DiagnosticMalformedTitleFormat, UiText.DiagnosticMalformedText),
+        (SaveFileDiagnosticKind.AccessDenied, _) => (UiText.DiagnosticOpenFailedTitleFormat, UiText.DiagnosticAccessText),
+        _ => (UiText.DiagnosticOpenFailedTitleFormat, UiText.DiagnosticReadText)
     };
 }

@@ -454,6 +454,18 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void ChooseAnotherFileButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        e.Handled = true;
+        await OpenFilePickerAsync();
+    }
+
+    private void DismissDiagnosticButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        ViewModel.DismissDiagnostic();
+        e.Handled = true;
+    }
+
     private void DismissUnexpectedErrorButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         ViewModel.UnexpectedErrorMessage = string.Empty;

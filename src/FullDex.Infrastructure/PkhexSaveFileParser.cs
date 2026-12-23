@@ -15,6 +15,9 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
     private const int SunMoonSaveLength = 0x6BE00;
     private const int UltraSunUltraMoonSaveLength = 0x6CC00;
 
+    // The largest supported size, the Nintendo DS save's.
+    private const int LargestSaveLength = NintendoDsSaveLength;
+
     // Emulators can add a footer of 0x10, 0x2C, or 0x30 bytes after Game Boy save data, which PKHeX.Core reads past.
     private static readonly int[] GameBoyFooterLengths = [0, 0x10, 0x2C, 0x30];
 
@@ -23,6 +26,12 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(saveFile);
+
+        // A game chosen by mistake can be larger than memory holds, so don't read a file that can't be a save.
+        if (saveFile.CanSeek && saveFile.Length > LargestSaveLength)
+        {
+            throw new NotSupportedException("The save file size is not supported.");
+        }
 
         using var buffer = new MemoryStream();
         await saveFile.CopyToAsync(buffer, cancellationToken);

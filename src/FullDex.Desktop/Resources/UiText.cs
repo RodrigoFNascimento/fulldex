@@ -29,9 +29,6 @@ public static class UiText
     /// <summary>Gets the status shown when a missing save is removed from the recent saves, with a file name placeholder.</summary>
     public static string RecentSaveRemovedFormat => Get(nameof(RecentSaveRemovedFormat));
 
-    /// <summary>Gets the status shown when a save can't be opened, with a file name placeholder.</summary>
-    public static string SaveFileOpenFailedFormat => Get(nameof(SaveFileOpenFailedFormat));
-
     /// <summary>Gets the state announced for a species caught since the save was opened.</summary>
     public static string NewlyCaught => Get(nameof(NewlyCaught));
 
@@ -520,30 +517,6 @@ public static class UiText
 
     /// <summary>Gets the species name format.</summary>
     public static string SpeciesNameFormat => Get(nameof(SpeciesNameFormat));
-
-    /// <summary>Gets the unsupported-format diagnostic title.</summary>
-    public static string UnsupportedFormat => Get(nameof(UnsupportedFormat));
-
-    /// <summary>Gets the malformed-file diagnostic title.</summary>
-    public static string MalformedFile => Get(nameof(MalformedFile));
-
-    /// <summary>Gets the file-access diagnostic title.</summary>
-    public static string FileAccessError => Get(nameof(FileAccessError));
-
-    /// <summary>Gets the generic file-read diagnostic title.</summary>
-    public static string FileReadError => Get(nameof(FileReadError));
-
-    /// <summary>Gets the message for a save file that is not supported.</summary>
-    public static string UnsupportedFormatMessage => Get(nameof(UnsupportedFormatMessage));
-
-    /// <summary>Gets the message for a save file that is invalid or malformed.</summary>
-    public static string MalformedFileMessage => Get(nameof(MalformedFileMessage));
-
-    /// <summary>Gets the message for a save file that can't be accessed.</summary>
-    public static string FileAccessErrorMessage => Get(nameof(FileAccessErrorMessage));
-
-    /// <summary>Gets the message for a save file that can't be read.</summary>
-    public static string FileReadErrorMessage => Get(nameof(FileReadErrorMessage));
 
     /// <summary>Gets the type filter option that lists every type.</summary>
     public static string AllTypes => Get(nameof(AllTypes));
@@ -1249,6 +1222,57 @@ public static class UiText
 
     /// <summary>Gets the help that says FullDex doesn't change saves.</summary>
     public static string SaveHelpSafe => Get(nameof(SaveHelpSafe));
+
+    /// <summary>Gets the title of the message about a file that isn't a supported save, with a file name placeholder.</summary>
+    public static string DiagnosticUnsupportedTitleFormat => Get(nameof(DiagnosticUnsupportedTitleFormat));
+
+    /// <summary>Gets the message about a file that isn't a supported save.</summary>
+    public static string DiagnosticUnsupportedText => Get(nameof(DiagnosticUnsupportedText));
+
+    /// <summary>Gets the title of the message about a game file, with a file name placeholder.</summary>
+    public static string DiagnosticGameTitleFormat => Get(nameof(DiagnosticGameTitleFormat));
+
+    /// <summary>Gets the message about a game file.</summary>
+    public static string DiagnosticGameText => Get(nameof(DiagnosticGameText));
+
+    /// <summary>Gets the title of the message about an emulator's save state, with a file name placeholder.</summary>
+    public static string DiagnosticSaveStateTitleFormat => Get(nameof(DiagnosticSaveStateTitleFormat));
+
+    /// <summary>Gets the message about an emulator's save state.</summary>
+    public static string DiagnosticSaveStateText => Get(nameof(DiagnosticSaveStateText));
+
+    /// <summary>Gets the title of the message about a save in DeSmuME's own format, with a file name placeholder.</summary>
+    public static string DiagnosticDeSmuMETitleFormat => Get(nameof(DiagnosticDeSmuMETitleFormat));
+
+    /// <summary>Gets the message about a save in DeSmuME's own format.</summary>
+    public static string DiagnosticDeSmuMEText => Get(nameof(DiagnosticDeSmuMEText));
+
+    /// <summary>Gets the title of the message about a compressed file, with a file name placeholder.</summary>
+    public static string DiagnosticArchiveTitleFormat => Get(nameof(DiagnosticArchiveTitleFormat));
+
+    /// <summary>Gets the message about a compressed file.</summary>
+    public static string DiagnosticArchiveText => Get(nameof(DiagnosticArchiveText));
+
+    /// <summary>Gets the title of the message about a damaged save, with a file name placeholder.</summary>
+    public static string DiagnosticMalformedTitleFormat => Get(nameof(DiagnosticMalformedTitleFormat));
+
+    /// <summary>Gets the message about a damaged save.</summary>
+    public static string DiagnosticMalformedText => Get(nameof(DiagnosticMalformedText));
+
+    /// <summary>Gets the title of the message about a file that couldn't be opened, with a file name placeholder.</summary>
+    public static string DiagnosticOpenFailedTitleFormat => Get(nameof(DiagnosticOpenFailedTitleFormat));
+
+    /// <summary>Gets the message about a file that FullDex may not read.</summary>
+    public static string DiagnosticAccessText => Get(nameof(DiagnosticAccessText));
+
+    /// <summary>Gets the message about a file that couldn't be read.</summary>
+    public static string DiagnosticReadText => Get(nameof(DiagnosticReadText));
+
+    /// <summary>Gets the sentence that says the save already open stays open after another file couldn't be opened.</summary>
+    public static string DiagnosticKeepsSave => Get(nameof(DiagnosticKeepsSave));
+
+    /// <summary>Gets the button that opens the file picker after a file couldn't be opened.</summary>
+    public static string ChooseAnotherFile => Get(nameof(ChooseAnotherFile));
 
     /// <summary>Gets a localized resource value for the current UI culture.</summary>
     /// <param name="key">The resource key.</param>

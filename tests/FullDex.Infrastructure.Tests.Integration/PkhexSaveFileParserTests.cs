@@ -90,6 +90,22 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<NotSupportedException>(exception);
     }
 
+    /// <summary>Verifies that a file larger than any save, such as a game, is rejected without reading it into memory.</summary>
+    [Fact]
+    public async Task Rejects_a_file_larger_than_any_save_without_reading_it()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        await using var game = new MemoryStream(new byte[0x80001]);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(game, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<NotSupportedException>(exception);
+        Assert.Equal(0, game.Position);
+    }
+
     /// <summary>Verifies that a Game Boy save one byte too long or too short is rejected before detection.</summary>
     /// <param name="lengthChange">The number of bytes added to or removed from the save.</param>
     [Theory]

@@ -10,7 +10,6 @@
   <data name="RecentSaveFormat" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="SaveFileNotFoundFormat" xml:space="preserve"><value>{0} wasn't found. It may have been moved, renamed, or deleted.</value></data>
   <data name="RecentSaveRemovedFormat" xml:space="preserve"><value>{0} wasn't found, so it was removed from the recent saves.</value></data>
-  <data name="SaveFileOpenFailedFormat" xml:space="preserve"><value>{0} couldn't be opened. Close any program that's using it and try again.</value></data>
   <data name="NewlyCaught" xml:space="preserve"><value>Newly caught</value></data>
   <data name="NewBadge" xml:space="preserve"><value>NEW</value></data>
   <data name="SaveReloadedFormat" xml:space="preserve"><value>{0} changed and was reloaded.</value></data>
@@ -42,14 +41,6 @@
   <data name="LoadedSaveFormat" xml:space="preserve"><value>Loaded {0} save file.</value></data>
   <data name="ReadingFileFormat" xml:space="preserve"><value>Reading {0}...</value></data>
   <data name="SpeciesNameFormat" xml:space="preserve"><value>Species #{0}</value></data>
-  <data name="UnsupportedFormat" xml:space="preserve"><value>Unsupported format</value></data>
-  <data name="MalformedFile" xml:space="preserve"><value>Malformed file</value></data>
-  <data name="FileAccessError" xml:space="preserve"><value>File access error</value></data>
-  <data name="FileReadError" xml:space="preserve"><value>File read error</value></data>
-  <data name="UnsupportedFormatMessage" xml:space="preserve"><value>This save file format is not supported yet.</value></data>
-  <data name="MalformedFileMessage" xml:space="preserve"><value>The selected save file is invalid or malformed.</value></data>
-  <data name="FileAccessErrorMessage" xml:space="preserve"><value>The selected save file could not be accessed.</value></data>
-  <data name="FileReadErrorMessage" xml:space="preserve"><value>The selected save file could not be read.</value></data>
   <data name="UnknownSpeciesName" xml:space="preserve"><value>?????</value></data>
   <data name="UnknownSpeciesAccessibleName" xml:space="preserve"><value>Unknown species</value></data>
   <data name="SpeciesAccessibleNameFormat" xml:space="preserve"><value>Number {0}, {1}, {2}</value></data>
@@ -549,4 +540,21 @@
   <data name="SaveHelpConsole" xml:space="preserve"><value>FullDex can't read them directly. Copy the save to this computer with a save backup tool first.</value></data>
   <data name="SaveHelpSafeTitle" xml:space="preserve"><value>Your save is safe</value></data>
   <data name="SaveHelpSafe" xml:space="preserve"><value>FullDex only reads the file. It never changes it.</value></data>
+  <data name="DiagnosticUnsupportedTitleFormat" xml:space="preserve"><value>{0} isn't a save that FullDex can read</value></data>
+  <data name="DiagnosticUnsupportedText" xml:space="preserve"><value>FullDex reads saves of the main Pokémon games from Red and Blue to Ultra Sun and Ultra Moon. If this is one of them, use the save file itself: it usually ends in .sav or .srm.</value></data>
+  <data name="DiagnosticGameTitleFormat" xml:space="preserve"><value>{0} is a game, not a save</value></data>
+  <data name="DiagnosticGameText" xml:space="preserve"><value>Choose the save file instead. It usually has the same name, ends in .sav or .srm, and is in the same folder or in one called "saves".</value></data>
+  <data name="DiagnosticSaveStateTitleFormat" xml:space="preserve"><value>{0} is a save state, not a save file</value></data>
+  <data name="DiagnosticSaveStateText" xml:space="preserve"><value>Save from the game's own menu, then choose the save file. It usually ends in .sav or .srm.</value></data>
+  <data name="DiagnosticDeSmuMETitleFormat" xml:space="preserve"><value>{0} is in DeSmuME's own format</value></data>
+  <data name="DiagnosticDeSmuMEText" xml:space="preserve"><value>In DeSmuME, open the game, choose File &gt; Export Backup Memory, and save it as a .sav file. Then open that file here.</value></data>
+  <data name="DiagnosticArchiveTitleFormat" xml:space="preserve"><value>{0} is a compressed file</value></data>
+  <data name="DiagnosticArchiveText" xml:space="preserve"><value>Extract it first, then open the save file that was inside.</value></data>
+  <data name="DiagnosticMalformedTitleFormat" xml:space="preserve"><value>{0} is damaged or incomplete</value></data>
+  <data name="DiagnosticMalformedText" xml:space="preserve"><value>Save again inside the game, then open the file once more. If you copied it, make a new copy. Saves of modified games (ROM hacks) may not work.</value></data>
+  <data name="DiagnosticOpenFailedTitleFormat" xml:space="preserve"><value>{0} couldn't be opened</value></data>
+  <data name="DiagnosticAccessText" xml:space="preserve"><value>FullDex doesn't have permission to read it. Copy the file to a folder of yours, such as Documents, and open the copy.</value></data>
+  <data name="DiagnosticReadText" xml:space="preserve"><value>Another program may be using it. Close the emulator and try again. If the file is on a USB drive or memory card, check that it's still connected.</value></data>
+  <data name="DiagnosticKeepsSave" xml:space="preserve"><value>The save you had open is still shown.</value></data>
+  <data name="ChooseAnotherFile" xml:space="preserve"><value>Choose another file</value></data>
 </root>

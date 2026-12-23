@@ -123,14 +123,21 @@ internal sealed class SaveSession : IDisposable
         try
         {
             await using var saveFile = await openRead();
-            shown = Show(await saveFileReader.ReadAsync(saveFile));
+            shown = Show(await saveFileReader.ReadAsync(saveFile), name);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            var format = exception is FileNotFoundException or DirectoryNotFoundException
-                ? UiText.SaveFileNotFoundFormat
-                : UiText.SaveFileOpenFailedFormat;
-            viewModel.StatusMessage = string.Format(format, name);
+            if (exception is FileNotFoundException or DirectoryNotFoundException)
+            {
+                viewModel.StatusMessage = string.Format(UiText.SaveFileNotFoundFormat, name);
+            }
+            else
+            {
+                viewModel.ShowDiagnostic(
+                    exception is UnauthorizedAccessException ? SaveFileDiagnosticKind.AccessDenied : SaveFileDiagnosticKind.ReadFailure,
+                    name);
+            }
+
             return;
         }
 
@@ -183,11 +190,11 @@ internal sealed class SaveSession : IDisposable
             : shown;
     }
 
-    private bool Show(SaveFileReadOutcome outcome)
+    private bool Show(SaveFileReadOutcome outcome, string name)
     {
         if (outcome.Result is not { } result)
         {
-            viewModel.ShowDiagnostic(outcome);
+            viewModel.ShowDiagnostic(outcome.DiagnosticKind ?? SaveFileDiagnosticKind.ReadFailure, name);
             return false;
         }
 

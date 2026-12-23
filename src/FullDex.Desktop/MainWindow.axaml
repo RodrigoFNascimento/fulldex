@@ -493,7 +493,9 @@
 					</DockPanel>
 				</Border>
 
-				<Border DockPanel.Dock="Top"
+				<!-- A file that couldn't be opened: what it is or what's wrong with it, and what to do. -->
+				<Border x:Name="DiagnosticBanner"
+						DockPanel.Dock="Top"
 						Classes="message error"
 						IsVisible="{Binding HasDiagnostic}"
 						Margin="10,0,10,10">
@@ -513,12 +515,29 @@
 									  Data="M3,2 H5 V6 H3 Z M3,7 H5 V8 H3 Z" />
 							</Canvas>
 						</Viewbox>
-						<Button DockPanel.Dock="Right"
-								Classes="noteAction"
-								Content="{x:Static resources:UiText.ReportProblem}"
-								automation:AutomationProperties.Name="{x:Static resources:UiText.ReportProblemAccessible}"
-								Click="ReportProblemButton_OnClick" />
-						<TextBlock Text="{Binding DiagnosticSummary}" />
+						<StackPanel Spacing="4">
+							<TextBlock FontWeight="SemiBold"
+									   automation:AutomationProperties.LiveSetting="Assertive"
+									   Text="{Binding DiagnosticTitle}" />
+							<TextBlock automation:AutomationProperties.LiveSetting="Assertive"
+									   Text="{Binding DiagnosticText}" />
+							<!-- The actions are below the text, so that they leave it the full width in a small window. -->
+							<WrapPanel Classes="messageActions">
+								<Button Classes="noteAction"
+										Content="{x:Static resources:UiText.ChooseAnotherFile}"
+										automation:AutomationProperties.Name="{x:Static resources:UiText.ChooseAnotherFile}"
+										Click="ChooseAnotherFileButton_OnClick" />
+								<Button Classes="noteAction"
+										IsVisible="{Binding CanReportDiagnostic}"
+										Content="{x:Static resources:UiText.ReportProblem}"
+										automation:AutomationProperties.Name="{x:Static resources:UiText.ReportProblemAccessible}"
+										Click="ReportProblemButton_OnClick" />
+								<Button Classes="noteAction"
+										Content="{x:Static resources:UiText.Dismiss}"
+										automation:AutomationProperties.Name="{x:Static resources:UiText.Dismiss}"
+										Click="DismissDiagnosticButton_OnClick" />
+							</WrapPanel>
+						</StackPanel>
 					</DockPanel>
 				</Border>
 

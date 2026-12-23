@@ -10,7 +10,6 @@
   <data name="RecentSaveFormat" xml:space="preserve"><value>{0} — {1}</value></data>
   <data name="SaveFileNotFoundFormat" xml:space="preserve"><value>No se encontró {0}. Puede que se haya movido, cambiado de nombre o eliminado.</value></data>
   <data name="RecentSaveRemovedFormat" xml:space="preserve"><value>No se encontró {0}, así que se quitó de las partidas recientes.</value></data>
-  <data name="SaveFileOpenFailedFormat" xml:space="preserve"><value>No se pudo abrir {0}. Cierra cualquier programa que lo esté usando e inténtalo de nuevo.</value></data>
   <data name="NewlyCaught" xml:space="preserve"><value>Capturado hace poco</value></data>
   <data name="NewBadge" xml:space="preserve"><value>NUEVO</value></data>
   <data name="SaveReloadedFormat" xml:space="preserve"><value>{0} cambió y se volvió a cargar.</value></data>
@@ -42,14 +41,6 @@
   <data name="LoadedSaveFormat" xml:space="preserve"><value>Archivo de guardado de {0} cargado.</value></data>
   <data name="ReadingFileFormat" xml:space="preserve"><value>Leyendo {0}...</value></data>
   <data name="SpeciesNameFormat" xml:space="preserve"><value>Especie n.º {0}</value></data>
-  <data name="UnsupportedFormat" xml:space="preserve"><value>Formato no compatible</value></data>
-  <data name="MalformedFile" xml:space="preserve"><value>Archivo no válido</value></data>
-  <data name="FileAccessError" xml:space="preserve"><value>Error de acceso al archivo</value></data>
-  <data name="FileReadError" xml:space="preserve"><value>Error al leer el archivo</value></data>
-  <data name="UnsupportedFormatMessage" xml:space="preserve"><value>Este formato de archivo de guardado aún no es compatible.</value></data>
-  <data name="MalformedFileMessage" xml:space="preserve"><value>El archivo de guardado seleccionado no es válido o está dañado.</value></data>
-  <data name="FileAccessErrorMessage" xml:space="preserve"><value>No se pudo acceder al archivo de guardado seleccionado.</value></data>
-  <data name="FileReadErrorMessage" xml:space="preserve"><value>No se pudo leer el archivo de guardado seleccionado.</value></data>
   <data name="UnknownSpeciesName" xml:space="preserve"><value>?????</value></data>
   <data name="UnknownSpeciesAccessibleName" xml:space="preserve"><value>Especie desconocida</value></data>
   <data name="SpeciesAccessibleNameFormat" xml:space="preserve"><value>Número {0}, {1}, {2}</value></data>
@@ -549,4 +540,21 @@
   <data name="SaveHelpConsole" xml:space="preserve"><value>FullDex no puede leerlos directamente. Copia antes la partida a este ordenador con una herramienta de copia de partidas.</value></data>
   <data name="SaveHelpSafeTitle" xml:space="preserve"><value>Tu partida está a salvo</value></data>
   <data name="SaveHelpSafe" xml:space="preserve"><value>FullDex solo lee el archivo. Nunca lo modifica.</value></data>
+  <data name="DiagnosticUnsupportedTitleFormat" xml:space="preserve"><value>{0} no es una partida que FullDex pueda leer</value></data>
+  <data name="DiagnosticUnsupportedText" xml:space="preserve"><value>FullDex lee partidas de los juegos principales de Pokémon, desde Rojo y Azul hasta Ultrasol y Ultraluna. Si es uno de ellos, usa el archivo de guardado: suele terminar en .sav o .srm.</value></data>
+  <data name="DiagnosticGameTitleFormat" xml:space="preserve"><value>{0} es un juego, no una partida</value></data>
+  <data name="DiagnosticGameText" xml:space="preserve"><value>Elige el archivo de guardado. Suele tener el mismo nombre, terminar en .sav o .srm y estar en la misma carpeta o en una llamada "saves".</value></data>
+  <data name="DiagnosticSaveStateTitleFormat" xml:space="preserve"><value>{0} es un estado guardado, no un archivo de guardado</value></data>
+  <data name="DiagnosticSaveStateText" xml:space="preserve"><value>Guarda desde el menú del propio juego y elige el archivo de guardado. Suele terminar en .sav o .srm.</value></data>
+  <data name="DiagnosticDeSmuMETitleFormat" xml:space="preserve"><value>{0} está en el formato propio de DeSmuME</value></data>
+  <data name="DiagnosticDeSmuMEText" xml:space="preserve"><value>En DeSmuME, abre el juego, elige File &gt; Export Backup Memory y guárdalo como archivo .sav. Después, abre ese archivo aquí.</value></data>
+  <data name="DiagnosticArchiveTitleFormat" xml:space="preserve"><value>{0} es un archivo comprimido</value></data>
+  <data name="DiagnosticArchiveText" xml:space="preserve"><value>Extráelo primero y abre el archivo de guardado que contenía.</value></data>
+  <data name="DiagnosticMalformedTitleFormat" xml:space="preserve"><value>{0} está dañado o incompleto</value></data>
+  <data name="DiagnosticMalformedText" xml:space="preserve"><value>Vuelve a guardar dentro del juego y abre el archivo otra vez. Si lo copiaste, haz una copia nueva. Las partidas de juegos modificados (ROM hacks) pueden no funcionar.</value></data>
+  <data name="DiagnosticOpenFailedTitleFormat" xml:space="preserve"><value>No se pudo abrir {0}</value></data>
+  <data name="DiagnosticAccessText" xml:space="preserve"><value>FullDex no tiene permiso para leerlo. Copia el archivo a una carpeta tuya, como Documentos, y abre la copia.</value></data>
+  <data name="DiagnosticReadText" xml:space="preserve"><value>Puede que otro programa lo esté usando. Cierra el emulador e inténtalo de nuevo. Si está en una memoria USB o tarjeta, comprueba que siga conectada.</value></data>
+  <data name="DiagnosticKeepsSave" xml:space="preserve"><value>Se sigue mostrando la partida que tenías abierta.</value></data>
+  <data name="ChooseAnotherFile" xml:space="preserve"><value>Elegir otro archivo</value></data>
 </root>

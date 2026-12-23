@@ -169,6 +169,7 @@ Each item builds part of the approved [redesign](ui-design.md#redesign) and upda
 Help for players who don't know what a save file is or what the app's words mean, without leaving the app.
 
 - [x] Explain on the welcome screen what a save file is and where to find it. See [UI design](ui-design.md#welcome-screen).
+- [x] Say what a file that can't be opened is, such as a game or a save state, and what to do next. See [UI design](ui-design.md#files-that-cant-be-opened).
 
 ## Completion tools
 
