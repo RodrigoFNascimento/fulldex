@@ -19,7 +19,7 @@
 					<SolidColorBrush x:Key="PokedexTrackBrush" Color="#D3CEC6" />
 					<SolidColorBrush x:Key="PokedexTextBrush" Color="#1D1F24" />
 					<SolidColorBrush x:Key="PokedexText2Brush" Color="#55585F" />
-					<SolidColorBrush x:Key="PokedexText3Brush" Color="#6F737A" />
+					<SolidColorBrush x:Key="PokedexText3Brush" Color="#64686F" />
 					<SolidColorBrush x:Key="PokedexInkBrush" Color="#1B1C20" />
 					<SolidColorBrush x:Key="PokedexAccentBrush" Color="#D7363E" />
 					<SolidColorBrush x:Key="PokedexGoldBrush" Color="#8F6200" />
@@ -171,7 +171,6 @@
 	</Style>
 	<Style Selector="TextBlock.countLabel">
 		<Setter Property="FontSize" Value="12" />
-		<Setter Property="Opacity" Value="0.9" />
 	</Style>
 	<Style Selector="TextBlock.completion">
 		<Setter Property="FontSize" Value="16" />
@@ -912,8 +911,10 @@
 		<!-- The focused search box already draws a thicker border in the Focus token. -->
 		<Setter Property="FocusAdorner" Value="{x:Null}" />
 	</Style>
+	<!-- The Fluent template draws the placeholder at half opacity, which leaves it too faint to read. -->
 	<Style Selector="TextBox.search /template/ TextBlock#PART_Watermark">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
+		<Setter Property="Opacity" Value="1" />
 	</Style>
 	<Style Selector="TextBox.search:pointerover">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />

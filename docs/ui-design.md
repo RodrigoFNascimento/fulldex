@@ -606,7 +606,7 @@ The mockup is `design-references/mockups/redesign-01.html`. Like the rest of `de
 
 ### Colors and themes
 
-The settings menu offers System, Light, and Dark, and System, which follows the operating system, is the default. Every color is a named token with a light and a dark value, defined once in the theme, so views use `DynamicResource` and switch while the app runs. Text meets a 4.5:1 contrast ratio on its surface, and white text meets it on the red accent and on every type badge.
+The settings menu offers System, Light, and Dark, and System, which follows the operating system, is the default. Every color is a named token with a light and a dark value, defined once in the theme, so views use `DynamicResource` and switch while the app runs. Text meets a 4.5:1 contrast ratio on its surface, and white text meets it on the red accent and on every type badge. The exception is the text that is dimmed on purpose, for species not seen and for species and forms the player doesn't own.
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
@@ -619,7 +619,7 @@ The settings menu offers System, Light, and Dark, and System, which follows the 
 | Track | `#D3CEC6` | `#3E434C` | Empty segments, map lines, places without species. |
 | Text | `#1D1F24` | `#ECEDEF` | Main text. |
 | Text 2 | `#55585F` | `#B0B4BB` | Secondary text. |
-| Text 3 | `#6F737A` | `#9499A1` | Labels, hints, placeholders, markers. |
+| Text 3 | `#64686F` | `#9499A1` | Labels, hints, placeholders, markers. |
 | Ink | `#1B1C20` | `#0E0F12` | Title tab, selected row, active buttons. |
 | Accent | `#D7363E` | `#D4373F` | Selected row's number area, tab marker, primary button, map places with 2 to 4 species. |
 | Gold | `#8F6200` | `#E2B04A` | Progress and status only: the "NEW" tag, reward bars, notes. |
