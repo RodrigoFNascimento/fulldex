@@ -10,7 +10,7 @@
   </ItemGroup>
   <ItemGroup>
 	<ProjectReference Include="..\FullDex.Application\FullDex.Application.csproj" />
-	<PackageReference Include="PKHeX.Core" Version="25.11.30" />
+	<PackageReference Include="PKHeX.Core" Version="26.12.2" />
 	<PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 </Project>

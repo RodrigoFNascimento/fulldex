@@ -112,7 +112,7 @@ internal static class PkhexStoredPokemon
         ArgumentNullException.ThrowIfNull(save);
 
         var items = new Dictionary<int, int>();
-        foreach (var item in save.Inventory.SelectMany(pouch => pouch.Items))
+        foreach (var item in save.Inventory.Pouches.SelectMany(pouch => pouch.Items))
         {
             if (item.Index > 0 && item.Count > 0)
             {

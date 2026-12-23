@@ -371,7 +371,7 @@ There's no official definition. Living-dex players use the term for a save that 
 
 - Eggs never count, wherever they are, because they haven't hatched.
 - X, Y, Omega Ruby, and Alpha Sapphire keep one more slot for a Pokémon a character holds during an event. What it holds and whether the player gets it back needs checking against real saves before it counts.
-- PKHeX.Core reads every place in the table. The party, the boxes, and the Day Care come from the save itself, and the other places from its extra slots, where PKHeX.Core 25.11.30 calls some of them `Misc`.
+- PKHeX.Core reads every place in the table. The party, the boxes, and the Day Care come from the save itself, and the other places from its extra slots, where PKHeX.Core 26.12.2 gives each place a type of its own.
 
 ### Owned on the Pokédex screen
 
@@ -415,14 +415,14 @@ The Collection screen shows the forms the player owns, so players can build a fo
 
 `StoredPokemon` in `src/FullDex.Domain` holds each Pokémon's species, form, place, held item, and whether it's shiny, `PokedexProgress.StoredPokemon` lists them, `PokedexProgress.BoxNames` holds the box names, and `PokedexProgress.Items` holds the items of the bag and the PC. `PkhexStoredPokemon` in `src/FullDex.Infrastructure` reads them. `CollectionViewModel` and `CollectionRowViewModel` in `src/FullDex.Desktop` build the Collection screen, and `StoredPokemonPlaces` words each place. The panel's forms are a second `FormsTabViewModel`, `MainWindowViewModel.CollectionForms`, which counts the Pokémon of each form and shares the loaded form sprites with the Forms tab.
 
-How PKHeX.Core 25.11.30 exposes the places:
+How PKHeX.Core 26.12.2 exposes the places:
 
 - The Day Cares come from `IDaycareStorage`, or `IDaycareMulti` in Omega Ruby and Alpha Sapphire. Their slots hold raw data, which `SaveFile.GetStoredSlot` reads correctly in every generation.
 - The other places come from `SaveFile.GetExtraSlots`, typed by `StorageSlotType`. Poké Pelago is returned only with `all: true`.
 - The extra `Daycare` slot is the Route 5 Day Care in FireRed and LeafGreen, but the Day Care's egg in Gold, Silver, and Crystal, so only the first counts.
 - Box names come from `IBoxDetailNameRead`. A box the player never renamed reads as blank, as spaces, or, in Generation IV, as U+FFFF characters, so those read as an empty name. Red, Blue, and Yellow can't name boxes, but PKHeX.Core reads them with English default names, so only saves that are also `IBoxDetailName` report names.
 - A blank `PKM` that PKHeX.Core creates has a personality value and trainer ID of 0, which makes it shiny; tests call `SetUnshiny` on the Pokémon they build.
-- The `Misc` slots are the Pokéwalker, the Pokémon Global Link, the event slot of X, Y, Omega Ruby, and Alpha Sapphire, and the Battle Agency rentals, so none of them counts.
+- The `GTS`, `Pokéwalker`, `PGL` (Pokémon Global Link), `Scripted` (the event slot of X, Y, Omega Ruby, and Alpha Sapphire), and `BattleAgency` slots don't count.
 
 ### Suggestions from owned Pokémon
 

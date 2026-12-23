@@ -8,7 +8,7 @@ The source code for each FullDex build is available from the FullDex repository 
 
 | Package | Version | License | Source |
 | --- | --- | --- | --- |
-| PKHeX.Core | 25.11.30 | GPL-3.0-or-later | <https://github.com/kwsch/PKHeX> |
+| PKHeX.Core | 26.12.2 | GPL-3.0-or-later | <https://github.com/kwsch/PKHeX> |
 | Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent | 11.3.23 | MIT | <https://github.com/AvaloniaUI/Avalonia> |
 | CommunityToolkit.Mvvm | 8.4.0 | MIT | <https://github.com/CommunityToolkit/dotnet> |
 | Velopack | 1.2.161 | MIT | <https://github.com/velopack/velopack> |

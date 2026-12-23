@@ -122,9 +122,9 @@ public sealed class PkhexStoredPokemonTests
         // Arrange
         var save = new SAV5B2W2();
         var reshiram = CreatePokemon(save, Species.Reshiram);
-        reshiram.EncryptedBoxData.CopyTo(save.Forest.Fused.Span);
+        reshiram.WriteEncryptedDataStored(save.Forest.Fused.Span);
         var lucario = CreatePokemon(save, Species.Lucario);
-        lucario.EncryptedBoxData.CopyTo(save.BattleBox[2].Span);
+        lucario.WriteEncryptedDataStored(save.BattleBox[2].Span);
 
         // Act
         var pokemon = PkhexStoredPokemon.Read(save);
@@ -141,7 +141,7 @@ public sealed class PkhexStoredPokemonTests
     {
         // Arrange
         var save = new SAV7SM();
-        CreatePokemon(save, Species.Rowlet).EncryptedBoxData.CopyTo(save.ResortSave[4].Span);
+        CreatePokemon(save, Species.Rowlet).WriteEncryptedDataStored(save.ResortSave[4].Span);
 
         // Act
         var pokemon = PkhexStoredPokemon.Read(save);
@@ -156,7 +156,7 @@ public sealed class PkhexStoredPokemonTests
     {
         // Arrange
         var save = new SAV5B2W2();
-        CreatePokemon(save, Species.Zorua).EncryptedBoxData.CopyTo(save.GTS.Upload.Span);
+        CreatePokemon(save, Species.Zorua).WriteEncryptedDataStored(save.GTS.Upload.Span);
 
         // Act
         var pokemon = PkhexStoredPokemon.Read(save);
@@ -296,11 +296,11 @@ public sealed class PkhexStoredPokemonTests
         const int metalCoat = 143;
         var parser = new PkhexSaveFileParser();
         var save = SyntheticGameBoySaves.CreateGameBoyColor(isCrystal: true);
-        var pouches = save.Inventory;
-        pouches.Single(pouch => pouch.Type == InventoryType.Items).GiveItem(save, thunderStone, 2);
-        pouches.Single(pouch => pouch.Type == InventoryType.PCItems).GiveItem(save, metalCoat, 1);
-        pouches.Single(pouch => pouch.Type == InventoryType.PCItems).GiveItem(save, thunderStone, 1);
-        save.Inventory = pouches;
+        var bag = save.Inventory;
+        bag.GetPouch(InventoryType.Items).GiveItem(bag, thunderStone, 2);
+        bag.GetPouch(InventoryType.PCItems).GiveItem(bag, metalCoat, 1);
+        bag.GetPouch(InventoryType.PCItems).GiveItem(bag, thunderStone, 1);
+        bag.CopyTo(save);
         await using var saveFile = new MemoryStream(SyntheticGameBoySaves.Write(save));
 
         // Act
@@ -356,7 +356,7 @@ public sealed class PkhexStoredPokemonTests
 
     private static void PutInDayCare(IDaycareStorage dayCare, PKM pokemon, int slot)
     {
-        pokemon.EncryptedBoxData.CopyTo(dayCare.GetDaycareSlot(slot).Span);
+        pokemon.WriteEncryptedDataStored(dayCare.GetDaycareSlot(slot).Span);
         dayCare.SetDaycareOccupied(slot, true);
     }
 }

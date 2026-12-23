@@ -113,8 +113,9 @@ internal static class PkhexLocations
     /// bundles can be received in the save's game.
     /// </summary>
     /// <remarks>
-    /// PKHeX.Core 25.11.30 bundles the Mew events of Red, Blue, and Yellow, no Gold, Silver, or Crystal events, and the
-    /// event distributions of Generations III to VII.
+    /// PKHeX.Core 26.12.2 bundles the Mew events of Red, Blue, and Yellow, no Gold, Silver, or Crystal events, and the
+    /// event distributions of Generations III to VII. It knows which Generation V games could receive each
+    /// Generation V event.
     /// </remarks>
     /// <param name="speciesId">The stable national species identifier.</param>
     /// <param name="form">The form whose events are wanted, 0 for the regular form.</param>
