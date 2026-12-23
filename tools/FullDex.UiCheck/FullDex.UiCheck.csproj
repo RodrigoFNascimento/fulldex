@@ -7,6 +7,9 @@
 	<IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+	<InternalsVisibleTo Include="FullDex.Desktop.Tests.Integration" />
+  </ItemGroup>
+  <ItemGroup>
 	<ProjectReference Include="..\..\src\FullDex.Desktop\FullDex.Desktop.csproj" />
 	<PackageReference Include="Avalonia.Headless" Version="11.3.23" />
 	<PackageReference Include="Avalonia.Skia" Version="11.3.23" />

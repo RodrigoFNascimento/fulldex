@@ -33,6 +33,7 @@ internal sealed class CheckSession : IDisposable
     public CheckSession(CheckOptions options)
     {
         this.options = options;
+        CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = options.Language;
         var saves = Directory.CreateDirectory(Path.Combine(options.Output, "saves")).FullName;
         var found = new List<string>();
         var recent = new List<string>();
@@ -80,7 +81,21 @@ internal sealed class CheckSession : IDisposable
         ShowState(recent, saves);
     }
 
-    private MainWindowViewModel ViewModel => (MainWindowViewModel)window.DataContext!;
+    /// <summary>
+    /// Gets the window's view model.
+    /// </summary>
+    public MainWindowViewModel ViewModel => (MainWindowViewModel)window.DataContext!;
+
+    /// <summary>
+    /// Gets the control with keyboard focus, or <see langword="null"/>.
+    /// </summary>
+    public Control? FocusedControl => window.FocusManager?.GetFocusedElement() as Control;
+
+    /// <summary>
+    /// Finds what is wrong with the visible part of the window.
+    /// </summary>
+    /// <returns>The problems.</returns>
+    public IReadOnlyList<WindowProblem> FindProblems() => WindowReport.Create(window, isFull: false).Problems;
 
     /// <summary>
     /// Does one step.
@@ -121,11 +136,15 @@ internal sealed class CheckSession : IDisposable
         }
 
         Settle();
-        Console.WriteLine($"{name}:{argument} -> {DescribeFocus()}");
+        if (!options.ShowsOnlyProblems)
+        {
+            Console.WriteLine($"{name}:{argument} -> {DescribeFocus()}");
+        }
     }
 
     /// <summary>
-    /// Writes the description of the window, and its problems, to the console.
+    /// Writes the description of the window, and its problems, to the console, or only the focus and the problems when the
+    /// options ask for that.
     /// </summary>
     public void PrintReport()
     {
@@ -133,7 +152,7 @@ internal sealed class CheckSession : IDisposable
         Console.WriteLine(string.Create(
             CultureInfo.InvariantCulture,
             $"== Window {window.ClientSize.Width:0}x{window.ClientSize.Height:0}, {ViewModel.Theme} theme, {DescribeFocus()}"));
-        foreach (var line in lines)
+        foreach (var line in options.ShowsOnlyProblems ? [] : lines)
         {
             Console.WriteLine(line);
         }
@@ -141,7 +160,7 @@ internal sealed class CheckSession : IDisposable
         Console.WriteLine($"== Problems: {problems.Count}");
         foreach (var problem in problems)
         {
-            Console.WriteLine(problem);
+            Console.WriteLine($"{problem.Kind}: {problem.Description}");
         }
     }
 
@@ -276,7 +295,7 @@ internal sealed class CheckSession : IDisposable
     }
 
     private string DescribeFocus() =>
-        $"focus: {(window.FocusManager?.GetFocusedElement() is Control control ? WindowReport.Describe(control) : "none")}";
+        $"focus: {(FocusedControl is { } control ? WindowReport.Describe(control) : "none")}";
 
     // Runs the window until its background work is done and nothing in it changes anymore.
     private void Settle(Func<bool>? isReady = null)

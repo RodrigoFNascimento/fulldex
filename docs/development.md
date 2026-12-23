@@ -49,7 +49,7 @@ Each `IDE0005` warning gives only the first line of a block of unused directives
 
 ### Checking a change in the app
 
-Tests don't show layout. The `tools/FullDex.UiCheck` console project shows the window without a screen, does key presses and clicks, and reports the visible controls, the focus, and cut-off text, with an image. It uses made-up saves and leaves your own FullDex data alone. Run it with `--help` for its options:
+The [window checks](desktop-quality-checks.md#window) find cut-off controls, but not whether a layout looks right. The `tools/FullDex.UiCheck` console project shows the window without a screen, does key presses and clicks, and reports the visible controls, the focus, and cut-off text, with an image. It uses made-up saves and leaves your own FullDex data alone. Run it with `--help` for its options:
 
 ```powershell
 dotnet run --project tools/FullDex.UiCheck -- --state Planner --size 760x520

@@ -9,6 +9,28 @@ using Avalonia.VisualTree;
 namespace FullDex.UiCheck;
 
 /// <summary>
+/// Names what can be wrong with a part of a window.
+/// </summary>
+internal enum WindowProblemKind
+{
+    /// <summary>A control or text is partly hidden, and the user can't scroll to the rest.</summary>
+    CutOff,
+
+    /// <summary>A text ends with an ellipsis, because it has too little room.</summary>
+    TextShortened,
+
+    /// <summary>A control has no name for a screen reader.</summary>
+    NoAccessibleName
+}
+
+/// <summary>
+/// Describes a problem with a part of a window.
+/// </summary>
+/// <param name="Kind">What is wrong.</param>
+/// <param name="Description">The control or text, and where it is.</param>
+internal sealed record WindowProblem(WindowProblemKind Kind, string Description);
+
+/// <summary>
 /// Describes a window as text: its visible controls and texts, where they are, and what is cut off.
 /// </summary>
 internal static class WindowReport
@@ -23,10 +45,10 @@ internal static class WindowReport
     /// <param name="window">The window.</param>
     /// <param name="isFull">Whether every visible item of a list is described, rather than the first few and the selected one.</param>
     /// <returns>A line for each control or text, and a line for each problem.</returns>
-    public static (IReadOnlyList<string> Lines, IReadOnlyList<string> Problems) Create(Window window, bool isFull)
+    public static (IReadOnlyList<string> Lines, IReadOnlyList<WindowProblem> Problems) Create(Window window, bool isFull)
     {
         var lines = new List<string>();
-        var problems = new List<string>();
+        var problems = new List<WindowProblem>();
         Visit(window, 0);
         return (lines, problems);
 
@@ -46,7 +68,7 @@ internal static class WindowReport
                     CheckArea(control);
                     if (GetLabel(control).Length == 0)
                     {
-                        problems.Add($"no accessible name: {Describe(control)}");
+                        problems.Add(new WindowProblem(WindowProblemKind.NoAccessibleName, Describe(control)));
                     }
 
                     depth++;
@@ -96,12 +118,12 @@ internal static class WindowReport
             var room = text.Bounds.Size.Deflate(text.Padding);
             if (layout.TextLines.Any(line => line.HasCollapsed))
             {
-                problems.Add($"text shortened with an ellipsis: \"{Shorten(text.Text)}\" {Format(GetArea(text, window))}");
+                problems.Add(new WindowProblem(WindowProblemKind.TextShortened, $"\"{Shorten(text.Text)}\" {Format(GetArea(text, window))}"));
             }
             else if (layout.Width > room.Width + Tolerance || layout.Height > room.Height + Tolerance)
             {
-                problems.Add(FormattableString.Invariant(
-                    $"text cut off: \"{Shorten(text.Text)}\" needs {layout.Width:0}x{layout.Height:0}, has {room.Width:0}x{room.Height:0} {Format(GetArea(text, window))}"));
+                problems.Add(new WindowProblem(WindowProblemKind.CutOff, FormattableString.Invariant(
+                    $"text \"{Shorten(text.Text)}\" needs {layout.Width:0}x{layout.Height:0}, has {room.Width:0}x{room.Height:0} {Format(GetArea(text, window))}")));
             }
             else if (!IsInsideItem(text))
             {
@@ -113,7 +135,7 @@ internal static class WindowReport
         {
             if (GetCutOff(control, window) is { } container)
             {
-                problems.Add($"cut off by {container}: {Describe(control)}");
+                problems.Add(new WindowProblem(WindowProblemKind.CutOff, $"{Describe(control)} by {container}"));
             }
         }
     }

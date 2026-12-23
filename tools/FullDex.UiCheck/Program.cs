@@ -30,6 +30,8 @@ internal static class Program
           --lang <language>  en (the default) or es.
           --all              Show unseen species, and all data of every species.
           --online           Download sprites and PokéAPI data. Without it, every download fails at once.
+          --problems         Print only the final focus and the problems, without the steps and the controls. Best for
+                             checking several sizes and themes, with a report step for each.
           --full             List every visible item of a list, rather than the first three and the selected one.
           --out <folder>     The folder for the images, FullDex.UiCheck in the temporary folder by default.
           --do "<steps>"     The steps, separated by semicolons.
@@ -44,8 +46,9 @@ internal static class Program
           report             Print the controls and problems now. The end of the run prints them anyway.
           shot[:<name>]      Save an image now. The end of the run saves final.png anyway.
 
-        Example:
+        Examples:
           dotnet run --project tools/FullDex.UiCheck -- --size 760x520 --do "key:Ctrl+F; type:pika; key:Enter"
+          dotnet run --project tools/FullDex.UiCheck -- --problems --do "report; size:760x520; report; theme:Dark"
         """;
 
     /// <summary>
@@ -65,16 +68,13 @@ internal static class Program
         try
         {
             var options = CheckOptions.Parse(args);
-            CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = options.Language;
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = options.Language;
             if (!options.IsOnline)
             {
                 NetworkBlock.Start();
             }
 
-            AppBuilder.Configure<CheckApp>()
-                .UseSkia()
-                .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
+            CreateAppBuilder()
                 .LogToTextWriter(new BindingErrorWriter(Console.Out), LogEventLevel.Warning, LogArea.Binding)
                 .SetupWithoutStarting();
             using var session = new CheckSession(options);
@@ -93,6 +93,15 @@ internal static class Program
             return 1;
         }
     }
+
+    /// <summary>
+    /// Creates the application that shows windows without a screen.
+    /// </summary>
+    /// <returns>The builder, for the caller to finish and start on the thread that will use the windows.</returns>
+    public static AppBuilder CreateAppBuilder() =>
+        AppBuilder.Configure<CheckApp>()
+            .UseSkia()
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
 
 /// <summary>

@@ -63,6 +63,9 @@ internal sealed class CheckOptions
     /// <summary>Gets a value indicating whether the report has every item of a long list.</summary>
     public bool IsFull { get; private set; }
 
+    /// <summary>Gets a value indicating whether only the final focus and the problems are written, without the steps and controls.</summary>
+    public bool ShowsOnlyProblems { get; private set; }
+
     /// <summary>Gets the folder for the images.</summary>
     public string Output { get; private set; } = Path.Combine(Path.GetTempPath(), "FullDex.UiCheck");
 
@@ -96,8 +99,14 @@ internal sealed class CheckOptions
                 case "--all": options.ShowsAll = true; break;
                 case "--online": options.IsOnline = true; break;
                 case "--full": options.IsFull = true; break;
+                case "--problems": options.ShowsOnlyProblems = true; break;
                 default: throw new ArgumentException($"Unknown option \"{name}\".");
             }
+        }
+
+        if (options.IsFull && options.ShowsOnlyProblems)
+        {
+            throw new ArgumentException("--full lists the controls, which --problems leaves out. Use one of them.");
         }
 
         if (options.SavePath is { } path && !File.Exists(path))

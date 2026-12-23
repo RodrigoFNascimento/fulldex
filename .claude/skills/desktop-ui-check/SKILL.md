@@ -9,17 +9,24 @@ description: Check a FullDex desktop UI change yourself before asking the user: 
 
 ## Check a change
 
-1. Run the tool on the screen that changed:
+1. Check the screen that changed at every size and in both themes with `--problems`, which prints only the final focus and the problems found. One run covers all six combinations:
+
+   ```powershell
+   dotnet run --project tools/FullDex.UiCheck -- --state Pokedex --problems --do "report; size:1000x700; report; size:760x520; report; theme:Dark; report; size:1000x700; report; size:1280x800"
+   ```
+
+   The end of a run prints a report too, so the last combination needs no `report` step. Run it again with `--lang es`, whose texts are longer. `--help` lists the states, options, and steps.
+
+2. Compare the problems with the same run before the change, because a text shortened with an ellipsis can be intended. The problems are text cut off or shortened, controls cut off, and controls without an accessible name.
+3. Leave out `--problems` for one state and size when you need the details: to look into a problem, check where controls are, or follow the focus. Each step then prints where the focus went and whether it shows the focus ring, and each report lists the visible controls with their names, areas, and states, about as many tokens as an image:
 
    ```powershell
    dotnet run --project tools/FullDex.UiCheck -- --state Pokedex --size 760x520 --do "key:Ctrl+F; type:saur; key:Enter; click:Stats"
    ```
 
-   `--help` lists the states, options, and steps. A run takes a few seconds.
+4. Open an image only to judge how the screen looks, which the problems don't tell. Add `--online` when the sprites matter.
 
-2. Read the text first. Each step prints where the focus went and whether it shows the focus ring. The end of the run lists the visible controls with their names, areas, and states, then the problems found: text cut off or shortened, controls cut off, and controls without an accessible name. A shortened text can be intended, so compare with the same run before the change.
-3. Open the image only to judge how the screen looks. Add `--online` when the sprites matter.
-4. Repeat for what the change can affect: the sizes 1280x800, 1000x700, and 760x520, both themes, and `--lang es`, whose texts are longer. Build once, then start `tools/FullDex.UiCheck/bin/Debug/net10.0/FullDex.UiCheck` directly to run several checks at the same time, each with its own `--out` folder.
+To run several checks at the same time, build once, then start `tools/FullDex.UiCheck/bin/Debug/net10.0/FullDex.UiCheck` directly, each with its own `--out` folder.
 
 What to know about the tool:
 
@@ -29,13 +36,15 @@ What to know about the tool:
 - File pickers and links that open in a browser do nothing.
 - Exit code 1 means a step couldn't be done, such as a click on a name that several controls share. Problems in the report don't change the exit code.
 
+`MainWindowTests` in `FullDex.Desktop.Tests.Integration` runs the same session in CI. When a change adds a keyboard path or a screen, add a test there.
+
 When the tool can't reach a state you need, add a state or a step to it rather than writing a separate program. In code that runs there, don't `await` on the main thread, and don't block on an async call with `.GetAwaiter().GetResult()` outside `Task.Run`: both wait forever for the UI thread. Don't start the real `App` either, because `CompositionRoot` reads and writes the user's own data folder.
 
 ## Compare before and after a refactor
 
 To show that a refactor changed nothing on screen, run the same steps on the old and the new code:
 
-1. Choose steps that go through every screen, with a `shot` after each, and Tab presses to record the Tab order. Run them at the three sizes and in both themes.
+1. Choose steps that go through every screen, with a `shot` after each, and Tab presses to record the Tab order. Run them at the three sizes and in both themes. Leave out `--problems`, because the comparison needs the whole text.
 2. Before editing, run them twice, with a different `--out` folder each time and the text saved to a file. Continue only when the images' hashes and the texts, apart from the image paths, are the same.
 3. Run them on the new code and compare with the first run.
 
