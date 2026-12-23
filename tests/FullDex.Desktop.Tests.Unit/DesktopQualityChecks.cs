@@ -19,7 +19,8 @@ public sealed class DesktopQualityChecks
         // Arrange
         var document = ViewMarkup.LoadAll();
         var controls = document.Descendants()
-            .Where(element => element.Name.LocalName is "Button" or "ListBox")
+            // The content of a detail tab takes focus too, so that the keyboard can scroll it.
+            .Where(element => element.Name.LocalName is "Button" or "ListBox" || (string?)element.Attribute("Classes") == "tabContent")
             .ToArray();
 
         // Act

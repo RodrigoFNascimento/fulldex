@@ -510,7 +510,8 @@
 				<Border Grid.Row="3"
 						Classes="descriptionBox"
 						IsVisible="{Binding IsInfoTabSelected}">
-					<ScrollViewer Classes="tabContent">
+					<ScrollViewer Classes="tabContent"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.InfoTab}">
 						<StackPanel Spacing="10"
 									Margin="0,0,8,0">
 							<Border Classes="description">
@@ -545,7 +546,8 @@
 				<Border Grid.Row="3"
 						Classes="statsBox"
 						IsVisible="{Binding IsStatsTabSelected}">
-					<ScrollViewer Classes="tabContent">
+					<ScrollViewer Classes="tabContent"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.StatsTab}">
 						<StackPanel Spacing="12"
 									Margin="0,0,8,0">
 							<StackPanel Spacing="4"
@@ -632,7 +634,8 @@
 				<Border Grid.Row="3"
 						Classes="statsBox"
 						IsVisible="{Binding IsMovesTabSelected}">
-					<ScrollViewer Classes="tabContent">
+					<ScrollViewer Classes="tabContent"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.MovesTab}">
 						<ItemsControl ItemsSource="{Binding MovesTab.Moves.Sections, FallbackValue={x:Null}}"
 									  Margin="0,0,8,0"
 									  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesMoves}">
@@ -697,7 +700,8 @@
 				<Border Grid.Row="3"
 						Classes="statsBox"
 						IsVisible="{Binding IsEvolutionTabSelected}">
-					<ScrollViewer Classes="tabContent">
+					<ScrollViewer Classes="tabContent"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.EvolutionTab}">
 						<StackPanel Spacing="4"
 									Margin="0,0,8,0">
 							<ItemsControl ItemsSource="{Binding SelectedSpeciesEvolution.Stages, FallbackValue={x:Null}}"
@@ -745,7 +749,8 @@
 				<Border Grid.Row="3"
 						Classes="statsBox"
 						IsVisible="{Binding IsAreaTabSelected}">
-					<ScrollViewer Classes="tabContent">
+					<ScrollViewer Classes="tabContent"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.AreaTab}">
 						<StackPanel Margin="0,0,8,0">
 							<Border Classes="mapBox"
 									IsVisible="{Binding AreaTab.Locations.HasMap, FallbackValue=False}"
@@ -793,7 +798,8 @@
 				<Border Grid.Row="3"
 						Classes="statsBox"
 						IsVisible="{Binding IsFormsTabSelected}">
-					<ScrollViewer Classes="tabContent">
+					<ScrollViewer Classes="tabContent"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.FormsTab}">
 						<StackPanel Spacing="6">
 							<!-- How many forms are seen, which the rows leave out to keep the list quiet. -->
 							<TextBlock Classes="statsHeading"

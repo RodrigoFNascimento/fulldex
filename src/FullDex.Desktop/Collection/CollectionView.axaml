@@ -183,7 +183,8 @@
 		<Border Classes="screen collectionPanel"
 				Margin="0,0,10,0">
 			<!-- The Where it is list can be long, so the panel scrolls with the keyboard, as the detail tabs' content does. -->
-			<ScrollViewer Classes="tabContent">
+			<ScrollViewer Classes="tabContent"
+						  automation:AutomationProperties.Name="{x:Static resources:UiText.CollectionWhereItIs}">
 				<StackPanel Classes="collectionPanelContent"
 							IsVisible="{Binding Collection.HasSelection}">
 					<Grid ColumnDefinitions="Auto,*"
