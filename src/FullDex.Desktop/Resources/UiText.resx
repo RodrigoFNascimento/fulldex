@@ -355,8 +355,6 @@
   <data name="SourceEventOnlineEnded" xml:space="preserve"><value>Event only · online service ended</value></data>
   <data name="SourceAnotherGame" xml:space="preserve"><value>From another game</value></data>
   <data name="PlanNoteSeparator" xml:space="preserve"><value> · </value></data>
-  <data name="PlannerHiddenDataFormat" xml:space="preserve"><value>{0} more with Show all species data</value></data>
-  <data name="PlannerHiddenUnseenFormat" xml:space="preserve"><value>{0} more with Show unseen Pokémon</value></data>
   <data name="GameRed" xml:space="preserve"><value>Red</value></data>
   <data name="GameBlue" xml:space="preserve"><value>Blue</value></data>
   <data name="GameGold" xml:space="preserve"><value>Gold</value></data>
@@ -477,9 +475,13 @@
   <data name="PlannerPlaces" xml:space="preserve"><value>Places</value></data>
   <data name="PlannerSpeciesList" xml:space="preserve"><value>Species for this goal</value></data>
   <data name="NoPlannerSpecies" xml:space="preserve"><value>No Pokémon to show for this goal.</value></data>
-  <data name="TurnOn" xml:space="preserve"><value>Turn on</value></data>
-  <data name="TurnOnShowAllSpeciesData" xml:space="preserve"><value>Turn on Show all species data</value></data>
-  <data name="TurnOnShowUnseenSpecies" xml:space="preserve"><value>Turn on Show unseen Pokémon</value></data>
+  <data name="PlannerHiddenFormat" xml:space="preserve"><value>{0} species hidden by your spoiler settings.</value></data>
+  <data name="PlannerHiddenCatchableFormat" xml:space="preserve"><value>{0} species that may be catchable now are hidden by your spoiler settings.</value></data>
+  <data name="PlannerAllHidden" xml:space="preserve"><value>Every species for this goal is hidden by your spoiler settings.</value></data>
+  <data name="ShowHiddenSpecies" xml:space="preserve"><value>Show them</value></data>
+  <data name="ShowHiddenSeenSpecies" xml:space="preserve"><value>Show seen ones</value></data>
+  <data name="ShowHiddenUnseenSpecies" xml:space="preserve"><value>Show unseen ones</value></data>
+  <data name="GoalCountAtLeastFormat" xml:space="preserve"><value>{0}+</value></data>
   <data name="OwnedFilter" xml:space="preserve"><value>Filter by owned Pokémon</value></data>
   <data name="OwnedOnly" xml:space="preserve"><value>Owned</value></data>
   <data name="NotOwned" xml:space="preserve"><value>Not owned</value></data>

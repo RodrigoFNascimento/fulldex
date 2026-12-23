@@ -743,12 +743,6 @@ public static class UiText
     /// <summary>Gets the separator between the parts of a line below a species name.</summary>
     public static string PlanNoteSeparator => Get(nameof(PlanNoteSeparator));
 
-    /// <summary>Gets the note on missing species the planner hides until species data is shown, with a count placeholder.</summary>
-    public static string PlannerHiddenDataFormat => Get(nameof(PlannerHiddenDataFormat));
-
-    /// <summary>Gets the note on missing species the planner hides until unseen species are shown, with a count placeholder.</summary>
-    public static string PlannerHiddenUnseenFormat => Get(nameof(PlannerHiddenUnseenFormat));
-
     /// <summary>Gets the accessible name of the settings button, which opens the display, spoiler, and update options.</summary>
     public static string SettingsMenu => Get(nameof(SettingsMenu));
 
@@ -1031,17 +1025,29 @@ public static class UiText
     /// <summary>Gets the accessible name of the Planner species list.</summary>
     public static string PlannerSpeciesList => Get(nameof(PlannerSpeciesList));
 
+    /// <summary>Gets the note on a goal's species that the spoiler settings hide, with a count placeholder.</summary>
+    public static string PlannerHiddenFormat => Get(nameof(PlannerHiddenFormat));
+
+    /// <summary>Gets the note on hidden species that might be catchable now, with a count placeholder.</summary>
+    public static string PlannerHiddenCatchableFormat => Get(nameof(PlannerHiddenCatchableFormat));
+
+    /// <summary>Gets the message shown when the spoiler settings hide every species of a goal.</summary>
+    public static string PlannerAllHidden => Get(nameof(PlannerAllHidden));
+
+    /// <summary>Gets the button that shows every hidden species of a goal.</summary>
+    public static string ShowHiddenSpecies => Get(nameof(ShowHiddenSpecies));
+
+    /// <summary>Gets the button that shows the hidden species the player has seen.</summary>
+    public static string ShowHiddenSeenSpecies => Get(nameof(ShowHiddenSeenSpecies));
+
+    /// <summary>Gets the button that shows the hidden species the player hasn't seen.</summary>
+    public static string ShowHiddenUnseenSpecies => Get(nameof(ShowHiddenUnseenSpecies));
+
+    /// <summary>Gets the count of a goal that may have more species, with a count placeholder.</summary>
+    public static string GoalCountAtLeastFormat => Get(nameof(GoalCountAtLeastFormat));
+
     /// <summary>Gets the message shown when the Planner goal lists no species.</summary>
     public static string NoPlannerSpecies => Get(nameof(NoPlannerSpecies));
-
-    /// <summary>Gets the button that turns on the option that hides missing species.</summary>
-    public static string TurnOn => Get(nameof(TurnOn));
-
-    /// <summary>Gets the accessible name of the button that turns on Show all species data.</summary>
-    public static string TurnOnShowAllSpeciesData => Get(nameof(TurnOnShowAllSpeciesData));
-
-    /// <summary>Gets the accessible name of the button that turns on Show unseen Pokémon.</summary>
-    public static string TurnOnShowUnseenSpecies => Get(nameof(TurnOnShowUnseenSpecies));
 
     /// <summary>Gets the accessible name of the Collection screen's All, Owned, and Not owned buttons.</summary>
     public static string OwnedFilter => Get(nameof(OwnedFilter));

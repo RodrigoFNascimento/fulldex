@@ -67,7 +67,8 @@ public sealed class MyGamesPlannerViewTests
         // Assert
         var goal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Elsewhere);
         Assert.Equal(UiText.GoalElsewhere, goal.Name);
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.GoalElsewhereFormat, 2), goal.Label);
+        // The count includes the unseen species that the options hide: every species but Abra, which LeafGreen has.
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.GoalElsewhereFormat, 150), goal.Label);
     }
 
     /// <summary>Verifies that All my games keeps the Planner, with In my games naming the games that can get each species.</summary>

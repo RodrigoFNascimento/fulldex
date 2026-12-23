@@ -36,6 +36,7 @@ internal sealed class PlannerViewModel : ObservableObject
     private MissingSpeciesMap? map;
     private (GameFamily Game, RegionMap? Map)? regionMap;
     private string hiddenNote = string.Empty;
+    private string showHiddenText = string.Empty;
     private string clockNote = string.Empty;
     private CancellationTokenSource? ratesCancellation;
     private (int Done, int Total)? ratesProgress;
@@ -173,6 +174,11 @@ internal sealed class PlannerViewModel : ObservableObject
     public bool HasNoSpecies => (source.Save is not null || source.ShownGames is not null) && Species.Count == 0;
 
     /// <summary>
+    /// Gets the message shown when the selected goal lists no species, which tells whether the display options hide them.
+    /// </summary>
+    public string NoSpeciesText => HasHiddenNote && ActiveGoal?.Goal != SpeciesGoal.CatchableNow ? UiText.PlannerAllHidden : UiText.NoPlannerSpecies;
+
+    /// <summary>
     /// Gets or sets the species highlighted in the Planner's list: the last one opened in the Pokédex screen, or the
     /// one moved to with the keyboard.
     /// </summary>
@@ -251,8 +257,8 @@ internal sealed class PlannerViewModel : ObservableObject
     public string MapLegend => ActiveGoal?.Goal == SpeciesGoal.CatchableNow ? UiText.CatchableNowMapLegend : UiText.PlannerMapLegend;
 
     /// <summary>
-    /// Gets the note on the missing species of the current view that the display options keep out of the catch planner,
-    /// for example "3 more with Show all species data", or an empty string when none are or no planner goal is selected.
+    /// Gets the note on the selected goal's species that the display options hide, for example "3 species hidden by your
+    /// spoiler settings", or an empty string when none are or no planner goal is selected.
     /// </summary>
     public string HiddenNote
     {
@@ -265,6 +271,21 @@ internal sealed class PlannerViewModel : ObservableObject
             }
         }
     }
+
+    /// <summary>
+    /// Gets the text of the note's button, which says which of the hidden species it shows.
+    /// </summary>
+    public string ShowHiddenText
+    {
+        get => showHiddenText;
+        private set => SetProperty(ref showHiddenText, value);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the selected goal hides a species whose name the list shows, so that "Show all
+    /// species data" alone lists more species.
+    /// </summary>
+    public bool HidesNamedSpecies { get; private set; }
 
     /// <summary>
     /// Gets a value indicating whether the catch planner hides species because of the display options.
@@ -501,13 +522,12 @@ internal sealed class PlannerViewModel : ObservableObject
                 // The count is known once the rates of every candidate are loaded.
                 options.Add(GetCatchableNowCandidates().Any(item => !chanceLoader.IsKnown(item.SpeciesId, index.Game, index.SaveGame))
                     ? new(SpeciesGoal.CatchableNow, null, UiText.GoalCatchableNow, UiText.GoalCatchableNow, UiText.GoalCountLoading)
-                    : CreateCountGoal(SpeciesGoal.CatchableNow, UiText.GoalCatchableNow, UiText.GoalCatchableNowFormat, FindCatchableNow().Count, culture));
+                    : CreateCatchableNowGoal(FindCatchableNow().Count, culture));
             }
 
             if (index.Places.Count > 0)
             {
-                var placed = FindMissingPlaces(culture).SelectMany(place => place.MissingSpeciesIds).Distinct().Count();
-                options.Add(CreateCountGoal(SpeciesGoal.Place, UiText.GoalPlace, UiText.GoalPlaceFormat, placed, culture));
+                options.Add(CreateCountGoal(SpeciesGoal.Place, UiText.GoalPlace, UiText.GoalPlaceFormat, FindGoalRows(SpeciesGoal.Place).Count, culture));
             }
         }
 
@@ -524,10 +544,10 @@ internal sealed class PlannerViewModel : ObservableObject
 
         if (source.GameIndex is not null)
         {
-            options.Add(CreateCountGoal(SpeciesGoal.Obtainable, UiText.GoalObtainable, UiText.GoalObtainableFormat, GetMissingSpecies(SpeciesGoal.Obtainable).Count, culture));
+            options.Add(CreateCountGoal(SpeciesGoal.Obtainable, UiText.GoalObtainable, UiText.GoalObtainableFormat, FindGoalRows(SpeciesGoal.Obtainable).Count, culture));
             options.Add(otherGames is { } others
                 ? CreateMyGamesGoal(SpeciesGoal.Elsewhere, UiText.GoalInMyOtherGames, UiText.GoalInMyOtherGamesFormat, others, culture)
-                : CreateCountGoal(SpeciesGoal.Elsewhere, UiText.GoalElsewhere, UiText.GoalElsewhereFormat, GetMissingSpecies(SpeciesGoal.Elsewhere).Count, culture));
+                : CreateCountGoal(SpeciesGoal.Elsewhere, UiText.GoalElsewhere, UiText.GoalElsewhereFormat, FindGoalRows(SpeciesGoal.Elsewhere).Count, culture));
         }
 
         if (source.ShownGames is { } games && myGamesIndexes is not null)
@@ -564,10 +584,23 @@ internal sealed class PlannerViewModel : ObservableObject
     private static SpeciesGoalOption CreateCountGoal(SpeciesGoal goal, string name, string labelFormat, int count, CultureInfo culture) =>
         new(goal, null, string.Format(culture, labelFormat, count), name, count.ToString(culture));
 
+    // The rates of hidden species aren't loaded, so while some could be catchable now the count is only a minimum, for
+    // example "12+", or "?" when no species is shown.
+    private SpeciesGoalOption CreateCatchableNowGoal(int shown, CultureInfo culture)
+    {
+        if (!FindGoalRows(SpeciesGoal.CatchableNow).Any(IsHidden))
+        {
+            return CreateCountGoal(SpeciesGoal.CatchableNow, UiText.GoalCatchableNow, UiText.GoalCatchableNowFormat, shown, culture);
+        }
+
+        var count = shown == 0 ? UiText.UnknownValue : string.Format(culture, UiText.GoalCountAtLeastFormat, shown);
+        return new(SpeciesGoal.CatchableNow, null, string.Format(culture, UiText.GoalCatchableNowFormat, count), UiText.GoalCatchableNow, count);
+    }
+
     // The count of a goal that compares the added saves is known once their indexes are built.
     private SpeciesGoalOption CreateMyGamesGoal(SpeciesGoal goal, string name, string labelFormat, SaveCollection games, CultureInfo culture) =>
         AreMyGamesIndexed(games)
-            ? CreateCountGoal(goal, name, labelFormat, GetMissingSpecies(goal).Count, culture)
+            ? CreateCountGoal(goal, name, labelFormat, FindGoalRows(goal).Count, culture)
             : new(goal, null, name, name, UiText.GoalCountLoading);
 
     private static SpeciesGoalOption CreateRewardGoal(PokedexReward reward, PokedexRewardProgress progress, CultureInfo culture)
@@ -586,17 +619,22 @@ internal sealed class PlannerViewModel : ObservableObject
                 progress.Required);
     }
 
-    // The planner places only the missing species whose detail panel shows their data, as the Area tab does. While
-    // other saves are added, From other games or events lists only the species one of them can get.
-    private HashSet<int> GetMissingSpecies(SpeciesGoal goal)
+    // The planner lists only the missing species whose detail panel shows their data, as the Area tab does.
+    private HashSet<int> GetMissingSpecies(SpeciesGoal goal) =>
+        FindGoalRows(goal).Where(row => !IsHidden(row)).Select(row => row.SpeciesId).ToHashSet();
+
+    private bool IsHidden(SpeciesStateViewModel row) => !ShowsSpeciesData(row);
+
+    // The missing species of a goal, with the ones the display options hide, which are counted but never listed. For
+    // Catchable now, they are the species with a wild encounter that may have a rate. While other saves are added, From
+    // other games or events has only the species one of them can get.
+    private List<SpeciesStateViewModel> FindGoalRows(SpeciesGoal goal)
     {
+        var missing = source.ViewSpecies.Where(row => !row.IsCaught);
         if (goal == SpeciesGoal.InMyGames)
         {
             return source.ShownGames is { } games && AreMyGamesIndexed(games)
-                ? source.ViewSpecies
-                    .Where(row => !row.IsCaught && ShowsSpeciesData(row) && FindMyGamesThatCanGet(games, row.SpeciesId).Count > 0)
-                    .Select(row => row.SpeciesId)
-                    .ToHashSet()
+                ? missing.Where(row => FindMyGamesThatCanGet(games, row.SpeciesId).Count > 0).ToList()
                 : [];
         }
 
@@ -605,14 +643,24 @@ internal sealed class PlannerViewModel : ObservableObject
             return [];
         }
 
-        return source.ViewSpecies
-            .Where(row => !row.IsCaught
-                && ShowsSpeciesData(row)
-                && index.GetAcquisition(row.SpeciesId) is { } acquisition
+        if (goal == SpeciesGoal.Place)
+        {
+            var placed = index.Places.SelectMany(place => place.SpeciesIds).ToHashSet();
+            return missing.Where(row => placed.Contains(row.SpeciesId)).ToList();
+        }
+
+        if (goal == SpeciesGoal.CatchableNow)
+        {
+            return missing
+                .Where(row => index.GetLocations(row.SpeciesId).Any(location => EncounterClock.CanHaveChances(location.Method) && location.IsIn(index.SaveGame)))
+                .ToList();
+        }
+
+        return missing
+            .Where(row => index.GetAcquisition(row.SpeciesId) is { } acquisition
                 && acquisition.IsObtainable == (goal == SpeciesGoal.Obtainable)
                 && (goal == SpeciesGoal.Obtainable || otherGames is not { } others || FindMyGamesThatCanGet(others, row.SpeciesId).Count > 0))
-            .Select(row => row.SpeciesId)
-            .ToHashSet();
+            .ToList();
     }
 
     // The places list only the missing species the planner can show, so a place with only hidden species isn't listed.
@@ -704,20 +752,22 @@ internal sealed class PlannerViewModel : ObservableObject
 
     private void UpdateHiddenNote()
     {
-        if (ActiveGoal?.Goal is not (SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere or SpeciesGoal.Place or SpeciesGoal.CatchableNow or SpeciesGoal.InMyGames))
-        {
-            HiddenNote = string.Empty;
-            return;
-        }
-
-        // Hidden species are counted once for the whole view, never by goal or place.
-        var hidden = source.ViewSpecies.Count(row => !row.IsCaught && !ShowsSpeciesData(row));
-        HiddenNote = hidden == 0
+        // Hidden species are counted for the whole goal, never by place.
+        var hidden = ActiveGoal?.Goal is SpeciesGoal.Obtainable or SpeciesGoal.Elsewhere or SpeciesGoal.Place or SpeciesGoal.CatchableNow or SpeciesGoal.InMyGames
+            ? FindGoalRows(ActiveGoal.Goal).Where(IsHidden).ToList()
+            : [];
+        var named = hidden.Count(row => row.ShowsIdentity);
+        HidesNamedSpecies = named > 0;
+        ShowHiddenText = named == hidden.Count ? UiText.ShowHiddenSpecies
+            : named > 0 ? UiText.ShowHiddenSeenSpecies
+            : UiText.ShowHiddenUnseenSpecies;
+        HiddenNote = hidden.Count == 0
             ? string.Empty
             : string.Format(
                 CultureInfo.CurrentCulture,
-                source.ShowAllSpeciesData ? UiText.PlannerHiddenUnseenFormat : UiText.PlannerHiddenDataFormat,
-                hidden);
+                ActiveGoal?.Goal == SpeciesGoal.CatchableNow ? UiText.PlannerHiddenCatchableFormat : UiText.PlannerHiddenFormat,
+                hidden.Count);
+        OnPropertyChanged(nameof(NoSpeciesText));
     }
 
     private IReadOnlySet<int>? GetGoalSpecies() => ActiveGoal switch
@@ -903,10 +953,8 @@ internal sealed class PlannerViewModel : ObservableObject
     private List<(int SpeciesId, RegionalForm? Form)> GetCatchableNowCandidates() =>
         source.GameIndex is not { } index
             ? []
-            : source.ViewSpecies
-                .Where(row => !row.IsCaught
-                    && ShowsSpeciesData(row)
-                    && index.GetLocations(row.SpeciesId).Any(location => EncounterClock.CanHaveChances(location.Method) && location.IsIn(index.SaveGame)))
+            : FindGoalRows(SpeciesGoal.CatchableNow)
+                .Where(row => !IsHidden(row))
                 .Select(row => (row.SpeciesId, GetRegionalForm(row.SpeciesId, index.Game)))
                 .ToList();
 

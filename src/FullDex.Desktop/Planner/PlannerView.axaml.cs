@@ -62,10 +62,10 @@ public partial class PlannerView : UserControl
         }
     }
 
-    private void TurnOnHiddenSpeciesButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private void ShowHiddenSpeciesButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         e.Handled = true;
-        ViewModel.TurnOnHiddenSpecies();
+        ViewModel.ShowHiddenPlannerSpecies();
     }
 
     private void PlannerMap_OnPlaceClicked(object? sender, RegionMapPlaceClickedEventArgs e)

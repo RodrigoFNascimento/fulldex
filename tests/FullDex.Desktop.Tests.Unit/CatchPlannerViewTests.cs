@@ -58,7 +58,7 @@ public sealed class CatchPlannerViewTests
         var kadabra = viewModel.Planner.Species[1];
         Assert.StartsWith(string.Format(culture, UiText.SourceEvolutionFormat, "Species 63"), kadabra.PlanNote, StringComparison.Ordinal);
         Assert.Equal(string.Format(culture, UiText.GoalObtainableFormat, 2), goal.Label);
-        Assert.Equal(string.Format(culture, UiText.PlannerHiddenUnseenFormat, 148), viewModel.Planner.HiddenNote);
+        Assert.False(viewModel.Planner.HasHiddenNote);
     }
 
     /// <summary>Verifies that species come from elsewhere when the save's game doesn't have them.</summary>
@@ -95,7 +95,9 @@ public sealed class CatchPlannerViewTests
 
         // Assert
         Assert.Empty(viewModel.Planner.Species);
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenDataFormat, 150), viewModel.Planner.HiddenNote);
+        Assert.Equal("2", viewModel.Planner.SelectedGoal?.Count);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenFormat, 2), viewModel.Planner.HiddenNote);
+        Assert.Equal(UiText.PlannerAllHidden, viewModel.Planner.NoSpeciesText);
     }
 
     /// <summary>Verifies that the place goal lists each place's missing species with how they're found there.</summary>
@@ -170,7 +172,8 @@ public sealed class CatchPlannerViewTests
         Assert.False(viewModel.Planner.HasPlaces);
         Assert.False(viewModel.Planner.HasMap);
         Assert.Empty(viewModel.Planner.Species);
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenDataFormat, 151), viewModel.Planner.HiddenNote);
+        Assert.Equal("2", viewModel.Planner.SelectedGoal?.Count);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenFormat, 2), viewModel.Planner.HiddenNote);
     }
 
     /// <summary>Verifies that a save that doesn't record its game offers its games, and that choosing one is remembered.</summary>
@@ -325,9 +328,9 @@ public sealed class CatchPlannerViewTests
         Assert.Equal(Kadabra, viewModel.SelectedSpecies?.SpeciesId);
     }
 
-    /// <summary>Verifies that the hidden-species note's button turns on the option that hides them, one option at a time.</summary>
+    /// <summary>Verifies that the hidden-species note's button shows the seen species first, without revealing unseen names.</summary>
     [Fact]
-    public async Task Turn_on_shows_the_species_the_options_hide()
+    public async Task Showing_hidden_species_shows_the_seen_ones_first()
     {
         // Arrange
         var viewModel = CreateViewModel(CreateProvider(), showAllSpeciesData: false);
@@ -335,17 +338,40 @@ public sealed class CatchPlannerViewTests
         await viewModel.GameIndexApplied;
         viewModel.ShowsPlanner = true;
         viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Obtainable);
-        var nameBefore = viewModel.TurnOnHiddenSpeciesAccessibleName;
+        var textBefore = viewModel.Planner.ShowHiddenText;
 
         // Act
-        viewModel.TurnOnHiddenSpecies();
+        viewModel.ShowHiddenPlannerSpecies();
 
         // Assert
-        Assert.Equal(UiText.TurnOnShowAllSpeciesData, nameBefore);
+        Assert.Equal(UiText.ShowHiddenSeenSpecies, textBefore);
         Assert.True(viewModel.ShowAllSpeciesData);
+        Assert.False(viewModel.ShowUnseenSpecies);
         Assert.Equal([Ekans, Abra], viewModel.Planner.Species.Select(row => row.SpeciesId));
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenUnseenFormat, 149), viewModel.Planner.HiddenNote);
-        Assert.Equal(UiText.TurnOnShowUnseenSpecies, viewModel.TurnOnHiddenSpeciesAccessibleName);
+        Assert.Equal("3", viewModel.Planner.SelectedGoal?.Count);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenFormat, 1), viewModel.Planner.HiddenNote);
+        Assert.Equal(UiText.ShowHiddenUnseenSpecies, viewModel.Planner.ShowHiddenText);
+    }
+
+    /// <summary>Verifies that the note's button turns on both options when only unseen species are hidden.</summary>
+    [Fact]
+    public async Task Showing_hidden_species_shows_unseen_ones_when_only_those_are_hidden()
+    {
+        // Arrange
+        var viewModel = CreateViewModel(CreateProvider(), showAllSpeciesData: false);
+        viewModel.ShowProgress(CreateResult(caught: [], seen: []));
+        await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Obtainable);
+
+        // Act
+        viewModel.ShowHiddenPlannerSpecies();
+
+        // Assert
+        Assert.True(viewModel.ShowAllSpeciesData);
+        Assert.True(viewModel.ShowUnseenSpecies);
+        Assert.Equal([Ekans, Abra, Kadabra], viewModel.Planner.Species.Select(row => row.SpeciesId));
+        Assert.False(viewModel.Planner.HasHiddenNote);
     }
 
     /// <summary>

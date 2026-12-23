@@ -125,8 +125,31 @@ public sealed class CatchableNowViewTests
 
         // Assert
         Assert.Empty(viewModel.Planner.Species);
-        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenDataFormat, 251), viewModel.Planner.HiddenNote);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenCatchableFormat, 3), viewModel.Planner.HiddenNote);
+        Assert.Equal(UiText.UnknownValue, viewModel.Planner.SelectedGoal?.Count);
+        Assert.Equal(UiText.NoPlannerSpecies, viewModel.Planner.NoSpeciesText);
         await chances.DidNotReceiveWithAnyArgs().GetChancesAsync(default, default, default, default, TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Verifies that the count is shown as a minimum while species that may be catchable now are hidden.</summary>
+    [Fact]
+    public async Task Catchable_now_count_is_a_minimum_while_some_species_are_hidden()
+    {
+        // Arrange
+        var clock = new FixedClock(new DateTimeOffset(2026, 11, 30, 22, 0, 0, TimeSpan.Zero));
+        var viewModel = CreateViewModel(CreateChances(), clock, showAllSpeciesData: true);
+        viewModel.ShowProgress(CreateResult(seen: [Sentret]));
+        await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
+
+        // Act
+        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
+        await viewModel.Planner.RatesLoaded;
+
+        // Assert
+        var culture = CultureInfo.CurrentCulture;
+        Assert.Equal(string.Format(culture, UiText.GoalCountAtLeastFormat, 1), viewModel.Planner.SelectedGoal?.Count);
+        Assert.Equal(string.Format(culture, UiText.PlannerHiddenCatchableFormat, 2), viewModel.Planner.HiddenNote);
     }
 
     /// <summary>Verifies that the goal offers its places with counts, maps them, and lists the species of the chosen one.</summary>

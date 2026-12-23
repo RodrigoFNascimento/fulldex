@@ -287,21 +287,14 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Gets the name a screen reader announces for the Turn on button of the hidden-species note: the option it turns on.
+    /// Turns on the options that keep the selected goal's species out of the Planner: "Show all species data" while it
+    /// alone lists more of them, and "Show unseen Pokémon" too once only unseen species are hidden.
     /// </summary>
-    public string TurnOnHiddenSpeciesAccessibleName => ShowAllSpeciesData ? UiText.TurnOnShowUnseenSpecies : UiText.TurnOnShowAllSpeciesData;
-
-    /// <summary>
-    /// Turns on the option that keeps missing species out of the Planner: "Show all species data" first, then "Show
-    /// unseen Pokémon".
-    /// </summary>
-    public void TurnOnHiddenSpecies()
+    public void ShowHiddenPlannerSpecies()
     {
-        if (!ShowAllSpeciesData)
-        {
-            ShowAllSpeciesData = true;
-        }
-        else
+        var showUnseen = !Planner.HidesNamedSpecies;
+        ShowAllSpeciesData = true;
+        if (showUnseen)
         {
             ShowUnseenSpecies = true;
         }
@@ -1047,8 +1040,6 @@ internal sealed class MainWindowViewModel : ObservableObject
                 {
                     row.SetShowAllSpeciesData(value);
                 }
-
-                OnPropertyChanged(nameof(TurnOnHiddenSpeciesAccessibleName));
 
                 // The type filter and order use only the types the detail panel shows.
                 RefreshLists();

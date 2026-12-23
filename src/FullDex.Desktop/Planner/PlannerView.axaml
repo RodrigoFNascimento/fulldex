@@ -20,7 +20,7 @@
 								   Text="{Binding Count}" />
 						<TextBlock Classes="goalName"
 								   Text="{Binding Name}"
-								   TextTrimming="CharacterEllipsis" />
+								   TextWrapping="Wrap" />
 					</DockPanel>
 					<local:SegmentedBar Classes="goalBar"
 										IsVisible="{Binding HasProgressBar}"
@@ -86,17 +86,18 @@
 		<Border Grid.Column="1"
 				Classes="screen">
 			<DockPanel Classes="plannerScreen">
-				<!-- The note counts the missing species the options hide, once for the whole view, and turns the option on. -->
+				<!-- The note counts the goal's species that the options hide, and its button turns the options on. -->
 				<Border DockPanel.Dock="Top"
 						Classes="message plannerNote"
 						IsVisible="{Binding Planner.HasHiddenNote}">
 					<DockPanel>
 						<Button DockPanel.Dock="Right"
 								Classes="noteAction"
-								Content="{x:Static resources:UiText.TurnOn}"
-								automation:AutomationProperties.Name="{Binding TurnOnHiddenSpeciesAccessibleName}"
-								Click="TurnOnHiddenSpeciesButton_OnClick" />
-						<TextBlock Text="{Binding Planner.HiddenNote}" />
+								Content="{Binding Planner.ShowHiddenText}"
+								automation:AutomationProperties.Name="{Binding Planner.ShowHiddenText}"
+								Click="ShowHiddenSpeciesButton_OnClick" />
+						<TextBlock Text="{Binding Planner.HiddenNote}"
+								   TextWrapping="Wrap" />
 					</DockPanel>
 				</Border>
 				<Border DockPanel.Dock="Top"
@@ -133,7 +134,7 @@
 								IsVisible="{Binding Planner.HasNoSpecies}"
 								HorizontalAlignment="Center"
 								VerticalAlignment="Center">
-							<TextBlock Text="{x:Static resources:UiText.NoPlannerSpecies}"
+							<TextBlock Text="{Binding Planner.NoSpeciesText}"
 									   TextWrapping="Wrap" />
 						</Border>
 						<!-- Choosing a species opens it in the Pokédex screen. -->
