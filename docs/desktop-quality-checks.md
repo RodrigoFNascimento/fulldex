@@ -8,7 +8,7 @@ This page describes the automated checks for the Avalonia desktop application. T
 
 Two more checks keep the [keyboard navigation](ui-design.md#keyboard-navigation) contract: the species list comes after the search box and before the detail tabs in the markup, so Tab follows that order, and every detail tab's `ScrollViewer` has the `tabContent` class, which makes it focusable and scrollable with the keyboard. A last check rejects tooltips, because no information may appear only on hover.
 
-`ThemeContrastTests` verifies that the theme's text colors have a contrast of at least 4.5:1 with the surfaces they appear on, in both themes, and white text with every type badge. When a view puts a text color on another surface, add the pair to the test. The test compares the tokens only, so it doesn't notice text made fainter with `Opacity`.
+`ThemeContrastTests` verifies that the theme's text colors have a contrast of at least 4.5:1 with the surfaces they appear on, in both themes, and white text with every type badge. When a view puts a text color on another surface, add the pair to the test. It also verifies that only the sprites of species not seen, and of species and forms the player doesn't own, are faded with `Opacity`. It doesn't notice other text made fainter with `Opacity`.
 
 The checks cover the markup contract, and the [window checks](#window) cover the main keyboard paths. Verify keyboard navigation and a screen reader manually on each supported desktop platform before a release.
 

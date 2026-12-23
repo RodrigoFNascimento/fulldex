@@ -83,6 +83,26 @@ public sealed class ThemeContrastTests
         Assert.Empty(unreadable);
     }
 
+    /// <summary>Verifies that entries not seen or not owned fade only their pictures, so that their text stays readable.</summary>
+    [Fact]
+    public void Only_pictures_are_faded_for_species_not_seen_or_not_owned()
+    {
+        // Arrange
+        var dimmingSelectors = LoadTheme().Descendants()
+            .Where(element => element.Name.LocalName == "Setter" && (string?)element.Attribute("Property") == "Opacity")
+            .SelectMany(setter => ((string)setter.Parent!.Attribute("Selector")!).Split(','))
+            .Where(selector => selector.Contains(".notSeen", StringComparison.Ordinal)
+                || selector.Contains(".notOwned", StringComparison.Ordinal))
+            .ToArray();
+
+        // Act
+        var targets = dimmingSelectors.Select(selector => selector.Trim().Split(' ')[^1]);
+
+        // Assert
+        Assert.NotEmpty(dimmingSelectors);
+        Assert.All(targets, target => Assert.Contains(target, new[] { "Image.revealedUnseen", "Panel.dim" }));
+    }
+
     private static Dictionary<string, string> LoadColors(string theme) =>
         LoadTheme().Descendants()
             .Single(element => element.Name.LocalName == "ResourceDictionary" && GetKey(element) == theme)

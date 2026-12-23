@@ -485,13 +485,6 @@
 	<Style Selector="Path.rowSelection">
 		<Setter Property="Fill" Value="{DynamicResource PokedexAccentBrush}" />
 	</Style>
-	<!-- Species not seen are dimmed, except when selected. -->
-	<Style Selector="Grid.rowContent.notSeen">
-		<Setter Property="Opacity" Value="0.55" />
-	</Style>
-	<Style Selector="ListBoxItem:selected Grid.rowContent.notSeen">
-		<Setter Property="Opacity" Value="1" />
-	</Style>
 
 	<Style Selector="TextBlock.rowText">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
@@ -505,6 +498,10 @@
 		<Setter Property="FontWeight" Value="SemiBold" />
 		<Setter Property="VerticalAlignment" Value="Center" />
 	</Style>
+	<!-- Species not seen have fainter text, except when selected. -->
+	<Style Selector="Grid.rowContent.notSeen TextBlock.rowText, Grid.rowContent.notSeen TextBlock.rowNumber">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
+	</Style>
 	<Style Selector="ListBoxItem:selected TextBlock.rowText, ListBoxItem:selected TextBlock.rowNumber">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
 	</Style>
@@ -513,6 +510,9 @@
 		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
 		<Setter Property="FontSize" Value="12.5" />
 		<Setter Property="Margin" Value="0,1,0,0" />
+	</Style>
+	<Style Selector="Grid.rowContent.notSeen TextBlock.rowNote">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
 	</Style>
 	<Style Selector="ListBoxItem:selected TextBlock.rowNote">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
@@ -605,12 +605,6 @@
 		<Setter Property="HorizontalAlignment" Value="Center" />
 		<Setter Property="Margin" Value="8,8,8,10" />
 	</Style>
-	<Style Selector="StackPanel.tileContent.notSeen">
-		<Setter Property="Opacity" Value="0.55" />
-	</Style>
-	<Style Selector="ListBoxItem:selected StackPanel.tileContent.notSeen">
-		<Setter Property="Opacity" Value="1" />
-	</Style>
 	<Style Selector="TextBlock.tileNumber">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
 		<Setter Property="FontSize" Value="13" />
@@ -623,6 +617,9 @@
 		<Setter Property="FontWeight" Value="SemiBold" />
 		<Setter Property="HorizontalAlignment" Value="Center" />
 		<Setter Property="Margin" Value="0,1,0,0" />
+	</Style>
+	<Style Selector="StackPanel.tileContent.notSeen TextBlock.tileNumber, StackPanel.tileContent.notSeen TextBlock.tileName">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
 	</Style>
 	<Style Selector="ListBoxItem:selected TextBlock.tileNumber, ListBoxItem:selected TextBlock.tileName">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
@@ -891,6 +888,13 @@
 	</Style>
 
 	<Style Selector=":is(Image).revealedUnseen">
+		<Setter Property="Opacity" Value="0.45" />
+	</Style>
+	<!-- In the list and the grid, the sprite of a species not seen is fainter still, except when selected. -->
+	<Style Selector="Grid.rowContent.notSeen > Image.revealedUnseen, StackPanel.tileContent.notSeen Image.revealedUnseen">
+		<Setter Property="Opacity" Value="0.25" />
+	</Style>
+	<Style Selector="ListBoxItem:selected Image.revealedUnseen">
 		<Setter Property="Opacity" Value="0.45" />
 	</Style>
 	<Style Selector="TextBox.search">
@@ -1729,17 +1733,20 @@
 	<Style Selector="ListBoxItem:selected TextBlock.collectionName, ListBoxItem:selected TextBlock.collectionCount">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
 	</Style>
+	<Style Selector="Grid.collectionColumns.notOwned > TextBlock.collectionNumber">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
+	</Style>
 	<Style Selector="ListBoxItem:selected TextBlock.collectionNumber, ListBoxItem:selected TextBlock.collectionPlaces, ListBoxItem:selected TextBlock.collectionForms">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnInkMutedBrush}" />
 	</Style>
-	<!-- A species the player doesn't own is dimmed, except its marker and name. -->
-	<Style Selector="Grid.collectionColumns.notOwned > :is(Control).dim">
+	<!-- A species the player doesn't own has a faded sprite. Its number uses a fainter color, set above, so that it stays readable. -->
+	<Style Selector="Grid.collectionColumns.notOwned > Panel.dim">
 		<Setter Property="Opacity" Value="0.5" />
 	</Style>
-	<Style Selector="ListBoxItem:selected Grid.collectionColumns.notOwned > :is(Control).dim">
+	<Style Selector="ListBoxItem:selected Grid.collectionColumns.notOwned > Panel.dim">
 		<Setter Property="Opacity" Value="1" />
 	</Style>
-	<!-- The Collection panel's forms: a form the player doesn't own is dimmed, except its marker and name. -->
+	<!-- The Collection panel's forms: a form the player doesn't own has a faded sprite. -->
 	<Style Selector="StackPanel.collectionForm TextBlock.formName">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
 		<Setter Property="FontSize" Value="12.5" />
@@ -1750,7 +1757,7 @@
 		<Setter Property="TextAlignment" Value="Center" />
 		<Setter Property="TextWrapping" Value="Wrap" />
 	</Style>
-	<Style Selector="StackPanel.collectionForm.notOwned > :is(Control).dim">
+	<Style Selector="StackPanel.collectionForm.notOwned > Panel.dim">
 		<Setter Property="Opacity" Value="0.5" />
 	</Style>
 </Styles>
