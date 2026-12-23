@@ -7,7 +7,7 @@ namespace FullDex.Application.Tests.Unit;
 /// </summary>
 public sealed class WrongFileKindsTests
 {
-    /// <summary>Verifies that games, save states, DeSmuME saves, and compressed files are recognized, in any letter case.</summary>
+    /// <summary>Verifies that games, save states, and compressed files are recognized, in any letter case.</summary>
     /// <param name="fileName">The file's name.</param>
     /// <param name="expected">The kind of file.</param>
     [Theory]
@@ -18,7 +18,6 @@ public sealed class WrongFileKindsTests
     [InlineData("Emerald.state.auto", WrongFileKind.SaveState)]
     [InlineData("Emerald.ss1", WrongFileKind.SaveState)]
     [InlineData("Black.ds0", WrongFileKind.SaveState)]
-    [InlineData("Black.dsv", WrongFileKind.DeSmuMESave)]
     [InlineData("saves.zip", WrongFileKind.Archive)]
     public void Recognizes_files_often_mistaken_for_a_save(string fileName, WrongFileKind expected)
     {

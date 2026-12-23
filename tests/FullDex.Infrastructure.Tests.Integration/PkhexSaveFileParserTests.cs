@@ -96,7 +96,7 @@ public sealed class PkhexSaveFileParserTests
     {
         // Arrange
         var parser = new PkhexSaveFileParser();
-        await using var game = new MemoryStream(new byte[0x80001]);
+        await using var game = new MemoryStream(new byte[0x8007B]);
 
         // Act
         var exception = await Record.ExceptionAsync(() => parser.ParseAsync(game, TestContext.Current.CancellationToken).AsTask());
@@ -582,4 +582,145 @@ public sealed class PkhexSaveFileParserTests
         // Assert
         Assert.IsType<NotSupportedException>(exception);
     }
+
+    /// <summary>Verifies that a Game Boy Advance save with mGBA's real-time clock footer is read, with its Pokédex progress.</summary>
+    [Fact]
+    public async Task Reads_an_emerald_save_with_an_mgba_clock_footer()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        await using var saveFile = new MemoryStream([.. CreateEmeraldSave(), .. MgbaClockFooter]);
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(SaveFileKind.GameBoyAdvance, result.Kind);
+        Assert.Equal(SaveGame.Emerald, result.Game);
+        Assert.Equal([(int)Species.Treecko], result.Progress.CaughtSpecies);
+    }
+
+    /// <summary>Verifies that the checksums are still checked when a Game Boy Advance save has a footer.</summary>
+    [Fact]
+    public async Task Rejects_an_emerald_save_with_an_mgba_clock_footer_and_an_invalid_checksum()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = CreateEmeraldSave();
+        bytes[0x10] ^= 0xFF;
+        await using var saveFile = new MemoryStream([.. bytes, .. MgbaClockFooter]);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<InvalidDataException>(exception);
+    }
+
+    /// <summary>Verifies that a valid Game Boy Advance save followed by data of any other length is rejected.</summary>
+    /// <param name="extraLength">The number of bytes after the save data.</param>
+    [Theory]
+    [InlineData(0x0F)]
+    [InlineData(0x11)]
+    [InlineData(0x2C)]
+    [InlineData(0x7A)]
+    public async Task Rejects_an_emerald_save_with_an_unknown_footer_length(int extraLength)
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        await using var saveFile = new MemoryStream([.. CreateEmeraldSave(), .. new byte[extraLength]]);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<NotSupportedException>(exception);
+    }
+
+    /// <summary>Verifies that a Generation IV save in a DeSmuME .dsv file is read.</summary>
+    [Fact]
+    public async Task Reads_a_heartgold_save_with_a_desmume_footer()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = SyntheticHeartGoldSoulSilverSaves.Create(GameVersion.HG);
+        await using var saveFile = new MemoryStream([.. bytes, .. CreateDeSmuMEFooter()]);
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(SaveFileKind.NintendoDs, result.Kind);
+        Assert.Equal(SaveGame.HeartGold, result.Game);
+    }
+
+    /// <summary>Verifies that a Generation V save in a DeSmuME .dsv file is read.</summary>
+    [Fact]
+    public async Task Reads_a_black_2_save_with_a_desmume_footer()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = new SAV5B2W2 { Version = GameVersion.B2 }.Write().ToArray();
+        await using var saveFile = new MemoryStream([.. bytes, .. CreateDeSmuMEFooter()]);
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(SaveFileKind.NintendoDs, result.Kind);
+        Assert.Equal(SaveGame.Black2, result.Game);
+    }
+
+    /// <summary>Verifies that data as long as DeSmuME's footer, but without its signature, isn't taken for the footer.</summary>
+    [Fact]
+    public async Task Rejects_a_black_2_save_when_the_desmume_footer_has_no_signature()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = new SAV5B2W2 { Version = GameVersion.B2 }.Write().ToArray();
+        await using var saveFile = new MemoryStream([.. bytes, .. new byte[CreateDeSmuMEFooter().Length]]);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<NotSupportedException>(exception);
+    }
+
+    /// <summary>Verifies that the checksums are still checked when a Nintendo DS save has a footer.</summary>
+    [Fact]
+    public async Task Rejects_a_black_2_save_with_a_desmume_footer_and_an_invalid_checksum()
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        var bytes = new SAV5B2W2 { Version = GameVersion.B2 }.Write().ToArray();
+        bytes[0x10] ^= 0xFF;
+        await using var saveFile = new MemoryStream([.. bytes, .. CreateDeSmuMEFooter()]);
+
+        // Act
+        var exception = await Record.ExceptionAsync(() => parser.ParseAsync(saveFile, TestContext.Current.CancellationToken).AsTask());
+
+        // Assert
+        Assert.IsType<InvalidDataException>(exception);
+    }
+
+    // The seven date and time bytes, the control byte, and the 64-bit time of the last clock read.
+    private static byte[] MgbaClockFooter =>
+        [0x26, 0x12, 0x23, 0x03, 0x10, 0x30, 0x00, 0x40, 0x00, 0xF1, 0x53, 0x65, 0x00, 0x00, 0x00, 0x00];
+
+    private static byte[] CreateEmeraldSave()
+    {
+        var save = SyntheticEmeraldSaves.Create();
+        save.SetSeen((ushort)Species.Treecko, true);
+        save.SetCaught((ushort)Species.Treecko, true);
+        return save.Write().ToArray();
+    }
+
+    // The note for people, six 32-bit numbers that describe the save memory, and the signature.
+    private static byte[] CreateDeSmuMEFooter() =>
+    [
+        .. "|<--Snip above here to create a raw sav by excluding this DeSmuME savedata footer:"u8,
+        .. new byte[6 * sizeof(uint)],
+        .. "|-DESMUME SAVE-|"u8
+    ];
 }

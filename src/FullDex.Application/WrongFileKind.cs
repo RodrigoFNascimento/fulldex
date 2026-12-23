@@ -11,9 +11,6 @@ public enum WrongFileKind
     /// <summary>A save state, which an emulator makes from its own menu in a format of its own.</summary>
     SaveState,
 
-    /// <summary>A save in DeSmuME's own format, which DeSmuME can export as a plain save.</summary>
-    DeSmuMESave,
-
     /// <summary>A compressed file, which may hold a save.</summary>
     Archive
 }
@@ -37,7 +34,6 @@ public static class WrongFileKinds
         return extension switch
         {
             ".gb" or ".gbc" or ".gba" or ".nds" or ".3ds" or ".cci" or ".cia" or ".cxi" => WrongFileKind.Game,
-            ".dsv" => WrongFileKind.DeSmuMESave,
             ".zip" or ".7z" or ".rar" => WrongFileKind.Archive,
             // VisualBoyAdvance, DeSmuME, melonDS, and Citra.
             ".sgm" or ".dst" or ".mln" or ".cst" => WrongFileKind.SaveState,

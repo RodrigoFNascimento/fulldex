@@ -54,7 +54,6 @@ public sealed class SaveDiagnosticViewTests
     [Theory]
     [InlineData("Emerald.gba", nameof(UiText.DiagnosticGameTitleFormat))]
     [InlineData("Emerald.state1", nameof(UiText.DiagnosticSaveStateTitleFormat))]
-    [InlineData("Black.dsv", nameof(UiText.DiagnosticDeSmuMETitleFormat))]
     [InlineData("saves.zip", nameof(UiText.DiagnosticArchiveTitleFormat))]
     public void Wrong_file_is_named_for_what_it_is(string fileName, string titleKey)
     {

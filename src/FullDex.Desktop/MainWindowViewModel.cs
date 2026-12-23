@@ -2067,7 +2067,6 @@ internal sealed class MainWindowViewModel : ObservableObject
     {
         (_, WrongFileKind.Game) => (UiText.DiagnosticGameTitleFormat, UiText.DiagnosticGameText),
         (_, WrongFileKind.SaveState) => (UiText.DiagnosticSaveStateTitleFormat, UiText.DiagnosticSaveStateText),
-        (_, WrongFileKind.DeSmuMESave) => (UiText.DiagnosticDeSmuMETitleFormat, UiText.DiagnosticDeSmuMEText),
         (_, WrongFileKind.Archive) => (UiText.DiagnosticArchiveTitleFormat, UiText.DiagnosticArchiveText),
         (SaveFileDiagnosticKind.UnsupportedFormat, _) => (UiText.DiagnosticUnsupportedTitleFormat, UiText.DiagnosticUnsupportedText),
         (SaveFileDiagnosticKind.MalformedFile, _) => (UiText.DiagnosticMalformedTitleFormat, UiText.DiagnosticMalformedText),

@@ -15,8 +15,14 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
     private const int SunMoonSaveLength = 0x6BE00;
     private const int UltraSunUltraMoonSaveLength = 0x6CC00;
 
-    // The largest supported size, the Nintendo DS save's.
-    private const int LargestSaveLength = NintendoDsSaveLength;
+    // mGBA adds its real-time clock state after the save data of games with a clock, such as Ruby, Sapphire, and Emerald.
+    private const int MgbaClockFooterLength = 0x10;
+
+    // DeSmuME ends its .dsv files with a footer, which PKHeX.Core removes only when it ends with DeSmuME's signature.
+    private const int DeSmuMEFooterLength = 0x7A;
+
+    // The largest supported size, a Nintendo DS save with DeSmuME's footer.
+    private const int LargestSaveLength = NintendoDsSaveLength + DeSmuMEFooterLength;
 
     // Emulators can add a footer of 0x10, 0x2C, or 0x30 bytes after Game Boy save data, which PKHeX.Core reads past.
     private static readonly int[] GameBoyFooterLengths = [0, 0x10, 0x2C, 0x30];
@@ -37,7 +43,9 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
         await saveFile.CopyToAsync(buffer, cancellationToken);
         if (!IsGameBoySaveLength(buffer.Length)
             && buffer.Length is not GameBoyAdvanceSaveLength
+            and not (GameBoyAdvanceSaveLength + MgbaClockFooterLength)
             and not NintendoDsSaveLength
+            and not (NintendoDsSaveLength + DeSmuMEFooterLength)
             and not XYSaveLength
             and not OmegaRubyAlphaSapphireSaveLength
             and not SunMoonSaveLength

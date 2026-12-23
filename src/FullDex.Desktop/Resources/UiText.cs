@@ -1241,12 +1241,6 @@ public static class UiText
     /// <summary>Gets the message about an emulator's save state.</summary>
     public static string DiagnosticSaveStateText => Get(nameof(DiagnosticSaveStateText));
 
-    /// <summary>Gets the title of the message about a save in DeSmuME's own format, with a file name placeholder.</summary>
-    public static string DiagnosticDeSmuMETitleFormat => Get(nameof(DiagnosticDeSmuMETitleFormat));
-
-    /// <summary>Gets the message about a save in DeSmuME's own format.</summary>
-    public static string DiagnosticDeSmuMEText => Get(nameof(DiagnosticDeSmuMEText));
-
     /// <summary>Gets the title of the message about a compressed file, with a file name placeholder.</summary>
     public static string DiagnosticArchiveTitleFormat => Get(nameof(DiagnosticArchiveTitleFormat));
 
@@ -1300,9 +1294,6 @@ public static class UiText
 
     /// <summary>Gets the title of the help on opening a save state.</summary>
     public static string HelpFileStateTitle => Get(nameof(HelpFileStateTitle));
-
-    /// <summary>Gets the title of the help on opening a save in DeSmuME's own format.</summary>
-    public static string HelpFileDeSmuMETitle => Get(nameof(HelpFileDeSmuMETitle));
 
     /// <summary>Gets the title of the help on opening a compressed file.</summary>
     public static string HelpFileArchiveTitle => Get(nameof(HelpFileArchiveTitle));

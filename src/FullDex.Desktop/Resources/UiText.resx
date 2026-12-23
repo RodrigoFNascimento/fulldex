@@ -546,8 +546,6 @@
   <data name="DiagnosticGameText" xml:space="preserve"><value>Choose the save file instead. It usually has the same name, ends in .sav or .srm, and is in the same folder or in one called "saves".</value></data>
   <data name="DiagnosticSaveStateTitleFormat" xml:space="preserve"><value>{0} is a save state, not a save file</value></data>
   <data name="DiagnosticSaveStateText" xml:space="preserve"><value>Save from the game's own menu, then choose the save file. It usually ends in .sav or .srm.</value></data>
-  <data name="DiagnosticDeSmuMETitleFormat" xml:space="preserve"><value>{0} is in DeSmuME's own format</value></data>
-  <data name="DiagnosticDeSmuMEText" xml:space="preserve"><value>In DeSmuME, open the game, choose File &gt; Export Backup Memory, and save it as a .sav file. Then open that file here.</value></data>
   <data name="DiagnosticArchiveTitleFormat" xml:space="preserve"><value>{0} is a compressed file</value></data>
   <data name="DiagnosticArchiveText" xml:space="preserve"><value>Extract it first, then open the save file that was inside.</value></data>
   <data name="DiagnosticMalformedTitleFormat" xml:space="preserve"><value>{0} is damaged or incomplete</value></data>
@@ -566,7 +564,6 @@
   <data name="HelpTopicFiles" xml:space="preserve"><value>When a file won't open</value></data>
   <data name="HelpFileGameTitle" xml:space="preserve"><value>It's a game (.gb, .gba, .nds, .3ds)</value></data>
   <data name="HelpFileStateTitle" xml:space="preserve"><value>It's a save state (.state, .ss1, .sgm)</value></data>
-  <data name="HelpFileDeSmuMETitle" xml:space="preserve"><value>It's a DeSmuME save (.dsv)</value></data>
   <data name="HelpFileArchiveTitle" xml:space="preserve"><value>It's a compressed file (.zip, .7z, .rar)</value></data>
   <data name="HelpFileDamagedTitle" xml:space="preserve"><value>It's damaged or incomplete</value></data>
   <data name="HelpFileLockedTitle" xml:space="preserve"><value>Another program is using it</value></data>

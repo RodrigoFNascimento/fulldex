@@ -45,7 +45,6 @@ internal sealed record HelpTopic(HelpTopicId Id, string Title, IReadOnlyList<Hel
         [
             new(UiText.HelpFileGameTitle, UiText.DiagnosticGameText),
             new(UiText.HelpFileStateTitle, UiText.DiagnosticSaveStateText),
-            new(UiText.HelpFileDeSmuMETitle, UiText.DiagnosticDeSmuMEText),
             new(UiText.HelpFileArchiveTitle, UiText.DiagnosticArchiveText),
             new(UiText.HelpFileDamagedTitle, UiText.DiagnosticMalformedText),
             new(UiText.HelpFileLockedTitle, UiText.DiagnosticReadText)

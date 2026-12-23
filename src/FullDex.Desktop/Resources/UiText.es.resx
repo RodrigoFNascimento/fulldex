@@ -546,8 +546,6 @@
   <data name="DiagnosticGameText" xml:space="preserve"><value>Elige el archivo de guardado. Suele tener el mismo nombre, terminar en .sav o .srm y estar en la misma carpeta o en una llamada "saves".</value></data>
   <data name="DiagnosticSaveStateTitleFormat" xml:space="preserve"><value>{0} es un estado guardado, no un archivo de guardado</value></data>
   <data name="DiagnosticSaveStateText" xml:space="preserve"><value>Guarda desde el menú del propio juego y elige el archivo de guardado. Suele terminar en .sav o .srm.</value></data>
-  <data name="DiagnosticDeSmuMETitleFormat" xml:space="preserve"><value>{0} está en el formato propio de DeSmuME</value></data>
-  <data name="DiagnosticDeSmuMEText" xml:space="preserve"><value>En DeSmuME, abre el juego, elige File &gt; Export Backup Memory y guárdalo como archivo .sav. Después, abre ese archivo aquí.</value></data>
   <data name="DiagnosticArchiveTitleFormat" xml:space="preserve"><value>{0} es un archivo comprimido</value></data>
   <data name="DiagnosticArchiveText" xml:space="preserve"><value>Extráelo primero y abre el archivo de guardado que contenía.</value></data>
   <data name="DiagnosticMalformedTitleFormat" xml:space="preserve"><value>{0} está dañado o incompleto</value></data>
@@ -566,7 +564,6 @@
   <data name="HelpTopicFiles" xml:space="preserve"><value>Si un archivo no se abre</value></data>
   <data name="HelpFileGameTitle" xml:space="preserve"><value>Es un juego (.gb, .gba, .nds, .3ds)</value></data>
   <data name="HelpFileStateTitle" xml:space="preserve"><value>Es un estado guardado (.state, .ss1, .sgm)</value></data>
-  <data name="HelpFileDeSmuMETitle" xml:space="preserve"><value>Es una partida de DeSmuME (.dsv)</value></data>
   <data name="HelpFileArchiveTitle" xml:space="preserve"><value>Es un archivo comprimido (.zip, .7z, .rar)</value></data>
   <data name="HelpFileDamagedTitle" xml:space="preserve"><value>Está dañado o incompleto</value></data>
   <data name="HelpFileLockedTitle" xml:space="preserve"><value>Otro programa lo está usando</value></data>

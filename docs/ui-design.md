@@ -714,7 +714,7 @@ There are no status lights in the top bar: they could only be explained in a too
 
 The banner names the file and what's wrong in its title, says what to do below it, and offers **Choose another file**, **Where is my save file?**, which opens the [help](#help) on that topic, and **Dismiss**. While a save is open, it says that the save stays shown. It hides when a save opens.
 
-- A file that isn't a save is named for what its extension says it is: a game, an emulator's save state, a DeSmuME save, or a compressed file. Each has its own next step. `WrongFileKinds` guesses the kind only after the file failed to read, because the name is never evidence of the format.
+- A file that isn't a save is named for what its extension says it is: a game, an emulator's save state, or a compressed file. Each has its own next step. `WrongFileKinds` guesses the kind only after the file failed to read, because the name is never evidence of the format.
 - **Report a problem** shows only when the file might be a save, because the other cases aren't a fault in FullDex.
 - A file larger than the largest save is refused before it's read, because a Nintendo 3DS game can be larger than memory holds.
 - A save that's missing uses the status line instead, because it may only be on a drive that isn't connected.

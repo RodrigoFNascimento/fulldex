@@ -25,7 +25,7 @@ Detection is an infrastructure concern. The application and domain layers receiv
 The infrastructure adapter must apply these rules in order:
 
 1. Read the input as a read-only save stream. Do not use the filename or `.sav` extension as evidence of format.
-2. Require exactly `0x80000` bytes (524,288 bytes), the standard Pokémon Nintendo DS save container size used by the supported families. Reject truncated, oversized, empty, and otherwise incorrectly sized input before format detection.
+2. Require exactly `0x80000` bytes (524,288 bytes), the standard Pokémon Nintendo DS save container size used by the supported families, or `0x8007A` bytes when the file ends with [DeSmuME's footer](#desmume-footer). Reject truncated, oversized, empty, and otherwise incorrectly sized input before format detection.
 3. Pass the complete byte sequence to the PKHeX.Core save-format detector used by the adapter. Do not infer the game family from a single offset, a title string, or file size alone.
 4. Accept the result only when PKHeX.Core identifies one of the five supported families in the table above.
 5. Run the family-specific structural and integrity validation supplied by the adapter and PKHeX.Core. Validation must cover the expected block layout, block identifiers, active backup selection, and checksums or integrity values required by that family.
@@ -59,7 +59,7 @@ Accept a file when the detector identifies the Black 2/White 2 save format and t
 
 Return an unsupported-format outcome when:
 
-- the input is not exactly `0x80000` bytes;
+- the input is not exactly `0x80000` bytes, or `0x8007A` bytes with DeSmuME's footer;
 - the detector cannot identify a supported Nintendo DS family;
 - the detector identifies a Generation I, II, III, Nintendo 3DS, GameCube, spin-off, or other unsupported format; or
 - the file has a plausible Nintendo DS shape but no supported family identity.
@@ -70,9 +70,24 @@ File extensions, filenames, language, region, and release labels are not detecti
 
 ## Save files
 
-FullDex opens a save file that you back up from your own game. It doesn't read cartridges directly. A Nintendo DS save is exactly `0x80000` bytes (512 KiB).
+FullDex opens a save file that you back up from your own game. It doesn't read cartridges directly. A Nintendo DS save is exactly `0x80000` bytes (512 KiB), without counting DeSmuME's footer.
 
 FullDex opens the file read-only and never writes to it. Copy the file after the game has finished saving, so that the save is complete.
+
+## DeSmuME footer
+
+DeSmuME keeps saves in `.dsv` files, which hold the raw save data followed by a footer of `0x7A` bytes (122 bytes). A `.dsv` file of a supported game is `0x8007A` bytes. The footer holds:
+
+| Offset | Size | Content |
+| --- | --- | --- |
+| `0x00` | 82 bytes | A note for people, which starts with `\|<--Snip above here` |
+| `0x52` | 20 bytes | Five little-endian 32-bit numbers: the written size, padded size, memory type, address size, and memory size |
+| `0x66` | 4 bytes | The footer version, `0` |
+| `0x6A` | 16 bytes | The signature `\|-DESMUME SAVE-\|` |
+
+The layout is `BackupDeviceFileSaveFooter` in DeSmuME's [`mc.h`](https://github.com/TASEmulators/desmume/blob/master/desmume/src/mc.h), and `BackupDevice::ensure` in [`mc.cpp`](https://github.com/TASEmulators/desmume/blob/master/desmume/src/mc.cpp) writes it.
+
+PKHeX.Core's `SaveHandlerDeSmuME` removes the footer before it identifies the save, but only when the file ends with the signature. A file of the same size without the signature is rejected. The checksums are validated as usual.
 
 ## Forms
 
