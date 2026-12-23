@@ -27,6 +27,7 @@ internal static class Program
           --save <path>      Open a real save instead. The file is only read.
           --size <w>x<h>     The window's size, 1280x800 by default.
           --theme <theme>    Light (the default) or Dark.
+          --interface <size> The interface size: Normal (the default), Large, or ExtraLarge. A small window shows less.
           --lang <language>  en (the default) or es.
           --all              Show unseen species, and all data of every species.
           --online           Download sprites and PokéAPI data. Without it, every download fails at once.
@@ -43,6 +44,7 @@ internal static class Program
                              contains it. Add #2 for the second of several.
           size:<w>x<h>       Resize the window.
           theme:<theme>      Change the theme.
+          interface:<size>   Change the interface size.
           report             Print the controls and problems now. The end of the run prints them anyway.
           shot[:<name>]      Save an image now. The end of the run saves final.png anyway.
 

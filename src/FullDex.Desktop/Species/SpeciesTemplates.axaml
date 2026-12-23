@@ -45,20 +45,16 @@
 			  automation:AutomationProperties.Name="{Binding AccessibleName}">
 			<Grid ColumnDefinitions="*,18">
 				<Border Classes="rowFill" />
-				<Path Grid.Column="1"
-					  Classes="rowFill"
-					  Data="M0,0 L1,0 L0,1 Z"
-					  Stretch="Fill" />
+				<local:SlantedEdge Grid.Column="1"
+								   Classes="rowFill" />
 			</Grid>
 			<Grid Classes="rowSelection"
 				  Width="176"
 				  HorizontalAlignment="Left"
 				  ColumnDefinitions="*,18">
 				<Border Classes="rowSelection" />
-				<Path Grid.Column="1"
-					  Classes="rowSelection"
-					  Data="M0,0 L1,0 L0,1 Z"
-					  Stretch="Fill" />
+				<local:SlantedEdge Grid.Column="1"
+								   Classes="rowSelection" />
 			</Grid>
 			<Grid Classes="rowContent"
 				  Classes.notSeen="{Binding IsNotSeen}"

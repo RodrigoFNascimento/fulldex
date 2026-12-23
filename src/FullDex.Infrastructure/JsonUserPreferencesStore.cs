@@ -9,7 +9,8 @@ namespace FullDex.Infrastructure;
 /// </summary>
 /// <remarks>
 /// A missing, unreadable, or invalid file loads the default preferences, a chosen game that isn't a known game is
-/// left out, and a theme that isn't a known theme loads <see cref="AppTheme.System"/>. A failed save leaves the previous file in place.
+/// left out, a theme that isn't a known theme loads <see cref="AppTheme.System"/>, and an interface size that isn't a known
+/// size loads <see cref="InterfaceSize.Normal"/>. A failed save leaves the previous file in place.
 /// The file is written to a temporary file first and then moved, so an interrupted save never leaves a partial file.
 /// </remarks>
 public sealed class JsonUserPreferencesStore : IUserPreferencesStore
@@ -44,11 +45,12 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
                 document?.ShowAllSpeciesData ?? UserPreferences.Default.ShowAllSpeciesData,
                 ReadPaths(document?.RecentSaves),
                 ReadSaveGames(document?.SaveGames),
-                ReadTheme(document?.Theme),
+                ReadName(document?.Theme, UserPreferences.Default.Theme),
                 document?.ShowSpeciesGrid ?? UserPreferences.Default.ShowSpeciesGrid,
                 ReadPaths(document?.CollectionSaves),
                 document?.CheckForUpdatesOnStartup ?? UserPreferences.Default.CheckForUpdatesOnStartup,
-                document?.SkippedVersion);
+                document?.SkippedVersion,
+                ReadName(document?.InterfaceSize, UserPreferences.Default.InterfaceSize));
         }
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException
@@ -73,7 +75,8 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
                 preferences.ShowSpeciesGrid,
                 preferences.CollectionSaves.ToArray(),
                 preferences.CheckForUpdatesOnStartup,
-                preferences.SkippedVersion),
+                preferences.SkippedVersion,
+                preferences.InterfaceSize.ToString()),
             SerializerOptions);
         var temporaryPath = $"{filePath}.{Guid.NewGuid():N}.tmp";
         try
@@ -113,12 +116,13 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
         return games;
     }
 
-    private static AppTheme ReadTheme(string? value) =>
-        Enum.TryParse<AppTheme>(value, ignoreCase: false, out var theme)
-        && Enum.IsDefined(theme)
+    private static T ReadName<T>(string? value, T defaultValue)
+        where T : struct, Enum =>
+        Enum.TryParse<T>(value, ignoreCase: false, out var result)
+        && Enum.IsDefined(result)
         && !int.TryParse(value, out _)
-            ? theme
-            : UserPreferences.Default.Theme;
+            ? result
+            : defaultValue;
 
     private static void TryDelete(string path)
     {
@@ -140,5 +144,6 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
         bool? ShowSpeciesGrid,
         string?[]? CollectionSaves,
         bool? CheckForUpdatesOnStartup,
-        string? SkippedVersion);
+        string? SkippedVersion,
+        string? InterfaceSize);
 }

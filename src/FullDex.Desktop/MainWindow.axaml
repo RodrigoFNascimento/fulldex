@@ -10,522 +10,547 @@
 		Icon="/Assets/Icon/FullDex.ico"
 		Width="1000"
 		Height="700"
-		MinWidth="760"
-		MinHeight="520"
+		MinWidth="{x:Static local:InterfaceScale.MinWidth}"
+		MinHeight="{x:Static local:InterfaceScale.MinHeight}"
 		DragDrop.AllowDrop="True"
 		DragDrop.DragEnter="Window_OnDragOver"
 		DragDrop.DragOver="Window_OnDragOver"
 		DragDrop.DragLeave="Window_OnDragLeave"
 		DragDrop.Drop="Window_OnDrop">
-	<Panel>
-		<DockPanel>
-			<Border DockPanel.Dock="Top"
-					Classes="bar topBar">
-				<DockPanel>
-					<!-- The title tab runs the full height of the bar, even when the groups wrap onto a second row. -->
-					<Grid DockPanel.Dock="Left"
-						  ColumnDefinitions="*,24">
-						<Border Classes="titleTab" />
-						<!-- The slant asks for no height, so the groups decide the bar's height. -->
-						<local:SlantedEdge Grid.Column="1"
-										   Classes="titleTab" />
-						<TextBlock Classes="titleText"
-								   Text="{x:Static resources:UiText.AppTitle}" />
-					</Grid>
-					<!-- The navigation between the screens: slanted buttons on the shell, with the shown screen on ink. -->
-					<StackPanel DockPanel.Dock="Left"
-								Classes="navigation"
-								IsVisible="{Binding HasNavigation}"
-								automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationScreens}">
-						<RadioButton Classes="navigation"
-									 GroupName="Screen"
-									 IsChecked="{Binding ShowsPokedex}"
-									 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationPokedex}">
-							<TextBlock Text="{x:Static resources:UiText.NavigationPokedex}" />
-						</RadioButton>
-						<RadioButton Classes="navigation"
-									 GroupName="Screen"
-									 IsVisible="{Binding Planner.HasGoals}"
-									 IsChecked="{Binding ShowsPlanner}"
-									 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationPlanner}">
-							<TextBlock Text="{x:Static resources:UiText.NavigationPlanner}" />
-						</RadioButton>
-						<RadioButton Classes="navigation"
-									 GroupName="Screen"
-									 IsChecked="{Binding ShowsCollection}"
-									 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationCollection}">
-							<TextBlock Text="{x:Static resources:UiText.NavigationCollection}" />
-						</RadioButton>
-					</StackPanel>
-					<!-- The readout, the save button, and the settings button keep to the right, and wrap onto a second row
-					     when the window is too narrow for one, instead of being clipped. -->
-					<WrapPanel ItemsAlignment="End"
-							   VerticalAlignment="Center"
-							   Margin="0,6,12,6">
-						<StackPanel Classes="barGroup progressReadout"
-									Orientation="Horizontal"
-									Spacing="14"
-									IsVisible="{Binding HasProgress}"
-									automation:AutomationProperties.Name="{Binding ProgressAccessibleName}">
-							<StackPanel Orientation="Horizontal"
-										Spacing="7">
-								<!-- The caught marker's pixel ball, on its 10-pixel grid at 2x. -->
-								<Viewbox Width="20"
-										 Height="20"
-										 Stretch="Fill"
-										 VerticalAlignment="Center">
-									<Canvas Width="10"
-											Height="10">
-										<Path Classes="ballOutline"
-											  Data="M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z" />
-										<Path Classes="ballRed"
-											  Data="M3,1 H7 V3 H6 V4 H5 V5 H4 V6 H3 V7 H1 V3 H2 V2 H3 Z" />
-										<Path Classes="ballWhite"
-											  Data="M7,2 H8 V3 H9 V7 H8 V8 H7 V9 H3 V8 H2 V7 H3 V6 H4 V5 H5 V4 H6 V3 H7 Z" />
-									</Canvas>
-								</Viewbox>
-								<TextBlock Classes="countValue"
-										   Text="{Binding CaughtCount}" />
-								<TextBlock Classes="countLabel countName"
-										   Text="{x:Static resources:UiText.CaughtCountLabel}" />
-								<Border Classes="change"
-										IsVisible="{Binding HasCaughtChange}">
-									<TextBlock Text="{Binding CaughtChangeText}" />
-								</Border>
-							</StackPanel>
-							<StackPanel Orientation="Horizontal"
-										Spacing="7">
-								<Viewbox Width="20"
-										 Height="20"
-										 Stretch="Fill"
-										 VerticalAlignment="Center">
-									<Canvas Width="10"
-											Height="10">
-										<Path Classes="shellSeenMarker"
-											  Data="M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z" />
-									</Canvas>
-								</Viewbox>
-								<TextBlock Classes="countValue"
-										   Text="{Binding SeenCount}" />
-								<TextBlock Classes="countLabel countName"
-										   Text="{x:Static resources:UiText.SeenCountLabel}" />
-								<Border Classes="change"
-										IsVisible="{Binding HasSeenChange}">
-									<TextBlock Text="{Binding SeenChangeText}" />
-								</Border>
-							</StackPanel>
-							<!-- Caught segments in gold, then seen segments, like a game's HP bar. -->
-							<local:SegmentedBar Classes="progressBar"
-												Width="178"
-												Height="14"
-												VerticalAlignment="Center"
-												SegmentCount="20"
-												MaxSegmentWidth="7"
-												Maximum="{Binding ViewTotal}"
-												Value="{Binding CaughtCount}"
-												SecondaryValue="{Binding SeenOnlyCount}"
-												Fill="{DynamicResource PokedexOnInkGoldBrush}"
-												SecondaryFill="{DynamicResource PokedexOnShellSeenBrush}"
-												Track="{DynamicResource PokedexShellButtonBrush}" />
-							<StackPanel Orientation="Horizontal"
-										Spacing="5">
-								<TextBlock Classes="completion"
-										   Text="{Binding CompletionText}" />
-								<TextBlock Classes="countLabel"
-										   Text="{Binding CompletionTotalText}" />
-							</StackPanel>
+	<!-- Enlarges everything in the window for the chosen interface size. Menus and drop-downs follow it by a style in the theme. -->
+	<LayoutTransformControl x:Name="ScaledContent">
+		<Panel>
+			<DockPanel>
+				<Border DockPanel.Dock="Top"
+						Classes="bar topBar">
+					<DockPanel>
+						<!-- The title tab runs the full height of the bar, even when the groups wrap onto a second row. -->
+						<Grid DockPanel.Dock="Left"
+							  ColumnDefinitions="*,24">
+							<Border Classes="titleTab" />
+							<!-- The slant asks for no height, so the groups decide the bar's height. -->
+							<local:SlantedEdge Grid.Column="1"
+											   Classes="titleTab" />
+							<TextBlock Classes="titleText"
+									   Text="{x:Static resources:UiText.AppTitle}" />
+						</Grid>
+						<!-- The navigation between the screens: slanted buttons on the shell, with the shown screen on ink. -->
+						<StackPanel DockPanel.Dock="Left"
+									Classes="navigation"
+									IsVisible="{Binding HasNavigation}"
+									automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationScreens}">
+							<RadioButton Classes="navigation"
+										 GroupName="Screen"
+										 IsChecked="{Binding ShowsPokedex}"
+										 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationPokedex}">
+								<TextBlock Text="{x:Static resources:UiText.NavigationPokedex}" />
+							</RadioButton>
+							<RadioButton Classes="navigation"
+										 GroupName="Screen"
+										 IsVisible="{Binding Planner.HasGoals}"
+										 IsChecked="{Binding ShowsPlanner}"
+										 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationPlanner}">
+								<TextBlock Text="{x:Static resources:UiText.NavigationPlanner}" />
+							</RadioButton>
+							<RadioButton Classes="navigation"
+										 GroupName="Screen"
+										 IsChecked="{Binding ShowsCollection}"
+										 automation:AutomationProperties.Name="{x:Static resources:UiText.NavigationCollection}">
+								<TextBlock Text="{x:Static resources:UiText.NavigationCollection}" />
+							</RadioButton>
 						</StackPanel>
-						<!-- The save button shows the open save, and its menu holds the path, the game choice, My games, the recent saves,
-						     Add to or Remove from my games, and Open another save. -->
-						<Button x:Name="SaveButton"
-								Classes="shellButton save barGroup"
-								IsVisible="{Binding HasProgress}"
-								automation:AutomationProperties.Name="{Binding SaveButtonAccessibleName}">
-							<StackPanel Orientation="Horizontal"
-										Spacing="12">
-								<StackPanel VerticalAlignment="Center">
-									<TextBlock Classes="saveTitle"
-											   Text="{Binding SaveTitle}" />
-									<TextBlock Classes="saveDetail"
-											   Text="{Binding SaveDetail}" />
+						<!-- The readout, the save button, and the settings button keep to the right, and wrap onto a second row
+						     when the window is too narrow for one, instead of being clipped. -->
+						<WrapPanel ItemsAlignment="End"
+								   VerticalAlignment="Center"
+								   Margin="0,6,12,6">
+							<StackPanel Classes="barGroup progressReadout"
+										Orientation="Horizontal"
+										Spacing="14"
+										IsVisible="{Binding HasProgress}"
+										automation:AutomationProperties.Name="{Binding ProgressAccessibleName}">
+								<StackPanel Orientation="Horizontal"
+											Spacing="7">
+									<!-- The caught marker's pixel ball, on its 10-pixel grid at 2x. -->
+									<Viewbox Width="20"
+											 Height="20"
+											 Stretch="Fill"
+											 VerticalAlignment="Center">
+										<Canvas Width="10"
+												Height="10">
+											<Path Classes="ballOutline"
+												  Data="M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z" />
+											<Path Classes="ballRed"
+												  Data="M3,1 H7 V3 H6 V4 H5 V5 H4 V6 H3 V7 H1 V3 H2 V2 H3 Z" />
+											<Path Classes="ballWhite"
+												  Data="M7,2 H8 V3 H9 V7 H8 V8 H7 V9 H3 V8 H2 V7 H3 V6 H4 V5 H5 V4 H6 V3 H7 Z" />
+										</Canvas>
+									</Viewbox>
+									<TextBlock Classes="countValue"
+											   Text="{Binding CaughtCount}" />
+									<TextBlock Classes="countLabel countName"
+											   Text="{x:Static resources:UiText.CaughtCountLabel}" />
+									<Border Classes="change"
+											IsVisible="{Binding HasCaughtChange}">
+										<TextBlock Text="{Binding CaughtChangeText}" />
+									</Border>
 								</StackPanel>
-								<!-- A pixel chevron on a 10 by 6 grid. -->
-								<Viewbox Width="10"
-										 Height="6"
-										 Stretch="Fill"
-										 VerticalAlignment="Center">
-									<Path Classes="shellIcon"
-										  Data="M0,0 H10 V2 H8 V4 H6 V6 H4 V4 H2 V2 H0 Z" />
-								</Viewbox>
+								<StackPanel Orientation="Horizontal"
+											Spacing="7">
+									<Viewbox Width="20"
+											 Height="20"
+											 Stretch="Fill"
+											 VerticalAlignment="Center">
+										<Canvas Width="10"
+												Height="10">
+											<Path Classes="shellSeenMarker"
+												  Data="M3,0 H7 V1 H9 V3 H10 V7 H9 V9 H7 V10 H3 V9 H1 V7 H0 V3 H1 V1 H3 Z" />
+										</Canvas>
+									</Viewbox>
+									<TextBlock Classes="countValue"
+											   Text="{Binding SeenCount}" />
+									<TextBlock Classes="countLabel countName"
+											   Text="{x:Static resources:UiText.SeenCountLabel}" />
+									<Border Classes="change"
+											IsVisible="{Binding HasSeenChange}">
+										<TextBlock Text="{Binding SeenChangeText}" />
+									</Border>
+								</StackPanel>
+								<!-- Caught segments in gold, then seen segments, like a game's HP bar. -->
+								<local:SegmentedBar Classes="progressBar"
+													Width="178"
+													Height="14"
+													VerticalAlignment="Center"
+													SegmentCount="20"
+													MaxSegmentWidth="7"
+													Maximum="{Binding ViewTotal}"
+													Value="{Binding CaughtCount}"
+													SecondaryValue="{Binding SeenOnlyCount}"
+													Fill="{DynamicResource PokedexOnInkGoldBrush}"
+													SecondaryFill="{DynamicResource PokedexOnShellSeenBrush}"
+													Track="{DynamicResource PokedexShellButtonBrush}" />
+								<StackPanel Orientation="Horizontal"
+											Spacing="5">
+									<TextBlock Classes="completion"
+											   Text="{Binding CompletionText}" />
+									<TextBlock Classes="countLabel"
+											   Text="{Binding CompletionTotalText}" />
+								</StackPanel>
 							</StackPanel>
-							<Button.Flyout>
-								<Flyout Placement="BottomEdgeAlignedRight"
-										FlyoutPresenterClasses="menu"
-										Opened="SaveFlyout_OnOpened">
-									<StackPanel x:Name="SaveMenuPanel"
-												Width="320"
-												KeyDown="SaveMenu_OnKeyDown">
-										<Border Classes="menuSection">
-											<StackPanel Spacing="6">
-												<TextBlock Classes="menuTitle"
-														   Text="{Binding SaveTitle}" />
-												<TextBlock Classes="menuHint"
-														   Text="{Binding SaveDetail}" />
-												<TextBlock Classes="menuHint"
-														   IsVisible="{Binding HasSavePath}"
-														   Text="{Binding SavePath}" />
-											</StackPanel>
-										</Border>
-										<Border Classes="menuSection divided"
-												IsVisible="{Binding HasGameChoices}">
-											<StackPanel Spacing="6">
-												<TextBlock Classes="menuHeading"
-														   Text="{x:Static resources:UiText.GameChoice}" />
-												<ListBox x:Name="GameChoiceList"
-														 Classes="segmented"
-														 ItemsSource="{Binding GameChoices}"
-														 SelectedItem="{Binding SelectedGameChoice}"
-														 automation:AutomationProperties.Name="{x:Static resources:UiText.GameChoice}">
-													<ListBox.ItemsPanel>
-														<ItemsPanelTemplate>
-															<WrapPanel ItemSpacing="3"
-																	   LineSpacing="3" />
-														</ItemsPanelTemplate>
-													</ListBox.ItemsPanel>
-												</ListBox>
-												<TextBlock Classes="menuHint"
-														   Text="{x:Static resources:UiText.GameChoiceHint}" />
-											</StackPanel>
-										</Border>
-										<!-- All my games combines the added saves; choosing an added save opens it. -->
-										<Border Classes="menuSection divided"
-												IsVisible="{Binding HasAllMyGames}">
-											<StackPanel Spacing="6">
-												<TextBlock Classes="menuHeading"
-														   Text="{x:Static resources:UiText.MyGamesHeading}" />
-												<Button x:Name="AllMyGamesButton"
-														Classes="menuItem"
-														IsVisible="{Binding !ShowsAllMyGames}"
-														automation:AutomationProperties.Name="{Binding AllMyGamesAccessibleName}"
-														Click="AllMyGamesButton_OnClick">
-													<StackPanel>
+							<!-- The save button shows the open save, and its menu holds the path, the game choice, My games, the recent saves,
+							     Add to or Remove from my games, and Open another save. -->
+							<Button x:Name="SaveButton"
+									Classes="shellButton save barGroup"
+									IsVisible="{Binding HasProgress}"
+									automation:AutomationProperties.Name="{Binding SaveButtonAccessibleName}">
+								<StackPanel Orientation="Horizontal"
+											Spacing="12">
+									<StackPanel VerticalAlignment="Center">
+										<TextBlock Classes="saveTitle"
+												   Text="{Binding SaveTitle}" />
+										<TextBlock Classes="saveDetail"
+												   Text="{Binding SaveDetail}" />
+									</StackPanel>
+									<!-- A pixel chevron on a 10 by 6 grid. -->
+									<Viewbox Width="10"
+											 Height="6"
+											 Stretch="Fill"
+											 VerticalAlignment="Center">
+										<Path Classes="shellIcon"
+											  Data="M0,0 H10 V2 H8 V4 H6 V6 H4 V4 H2 V2 H0 Z" />
+									</Viewbox>
+								</StackPanel>
+								<Button.Flyout>
+									<Flyout Placement="BottomEdgeAlignedRight"
+											FlyoutPresenterClasses="menu"
+											Opened="SaveFlyout_OnOpened">
+										<StackPanel x:Name="SaveMenuPanel"
+													Width="320"
+													KeyDown="SaveMenu_OnKeyDown">
+											<Border Classes="menuSection">
+												<StackPanel Spacing="6">
+													<TextBlock Classes="menuTitle"
+															   Text="{Binding SaveTitle}" />
+													<TextBlock Classes="menuHint"
+															   Text="{Binding SaveDetail}" />
+													<TextBlock Classes="menuHint"
+															   IsVisible="{Binding HasSavePath}"
+															   Text="{Binding SavePath}" />
+												</StackPanel>
+											</Border>
+											<Border Classes="menuSection divided"
+													IsVisible="{Binding HasGameChoices}">
+												<StackPanel Spacing="6">
+													<TextBlock Classes="menuHeading"
+															   Text="{x:Static resources:UiText.GameChoice}" />
+													<ListBox x:Name="GameChoiceList"
+															 Classes="segmented"
+															 ItemsSource="{Binding GameChoices}"
+															 SelectedItem="{Binding SelectedGameChoice}"
+															 automation:AutomationProperties.Name="{x:Static resources:UiText.GameChoice}">
+														<ListBox.ItemsPanel>
+															<ItemsPanelTemplate>
+																<WrapPanel ItemSpacing="3"
+																		   LineSpacing="3" />
+															</ItemsPanelTemplate>
+														</ListBox.ItemsPanel>
+													</ListBox>
+													<TextBlock Classes="menuHint"
+															   Text="{x:Static resources:UiText.GameChoiceHint}" />
+												</StackPanel>
+											</Border>
+											<!-- All my games combines the added saves; choosing an added save opens it. -->
+											<Border Classes="menuSection divided"
+													IsVisible="{Binding HasAllMyGames}">
+												<StackPanel Spacing="6">
+													<TextBlock Classes="menuHeading"
+															   Text="{x:Static resources:UiText.MyGamesHeading}" />
+													<Button x:Name="AllMyGamesButton"
+															Classes="menuItem"
+															IsVisible="{Binding !ShowsAllMyGames}"
+															automation:AutomationProperties.Name="{Binding AllMyGamesAccessibleName}"
+															Click="AllMyGamesButton_OnClick">
+														<StackPanel>
+															<TextBlock FontWeight="SemiBold"
+																	   Text="{x:Static resources:UiText.AllMyGames}" />
+															<TextBlock Classes="menuHint"
+																	   Text="{Binding MyGamesCountText}" />
+														</StackPanel>
+													</Button>
+													<ItemsControl ItemsSource="{Binding OtherMyGames}">
+														<ItemsControl.ItemTemplate>
+															<DataTemplate x:DataType="local:RecentSaveViewModel">
+																<Button Classes="menuItem"
+																		automation:AutomationProperties.Name="{Binding Label}"
+																		Click="MyGameButton_OnClick">
+																	<StackPanel>
+																		<TextBlock Text="{Binding FileName}" />
+																		<TextBlock Classes="menuHint"
+																				   Text="{Binding Folder}" />
+																	</StackPanel>
+																</Button>
+															</DataTemplate>
+														</ItemsControl.ItemTemplate>
+													</ItemsControl>
+												</StackPanel>
+											</Border>
+											<Border Classes="menuSection divided"
+													IsVisible="{Binding HasOtherRecentSaves}">
+												<StackPanel Spacing="6">
+													<TextBlock Classes="menuHeading"
+															   Text="{x:Static resources:UiText.RecentSavesHeading}" />
+													<ItemsControl ItemsSource="{Binding OtherRecentSaves}">
+														<ItemsControl.ItemTemplate>
+															<DataTemplate x:DataType="local:RecentSaveViewModel">
+																<Button Classes="menuItem"
+																		automation:AutomationProperties.Name="{Binding Label}"
+																		Click="RecentSaveButton_OnClick">
+																	<StackPanel>
+																		<TextBlock Text="{Binding FileName}" />
+																		<TextBlock Classes="menuHint"
+																				   Text="{Binding Folder}" />
+																	</StackPanel>
+																</Button>
+															</DataTemplate>
+														</ItemsControl.ItemTemplate>
+													</ItemsControl>
+												</StackPanel>
+											</Border>
+											<Border Classes="menuSection divided">
+												<StackPanel Spacing="6">
+													<Button Classes="menuItem"
+															IsVisible="{Binding CanAddToMyGames}"
+															automation:AutomationProperties.Name="{x:Static resources:UiText.AddToMyGames}"
+															Click="AddToMyGamesButton_OnClick">
 														<TextBlock FontWeight="SemiBold"
-																   Text="{x:Static resources:UiText.AllMyGames}" />
+																   Text="{x:Static resources:UiText.AddToMyGames}" />
+													</Button>
+													<Button Classes="menuItem"
+															IsVisible="{Binding CanRemoveFromMyGames}"
+															automation:AutomationProperties.Name="{x:Static resources:UiText.RemoveFromMyGames}"
+															Click="RemoveFromMyGamesButton_OnClick">
+														<TextBlock FontWeight="SemiBold"
+																   Text="{x:Static resources:UiText.RemoveFromMyGames}" />
+													</Button>
+													<Button Classes="menuItem"
+															automation:AutomationProperties.Name="{x:Static resources:UiText.OpenAnotherSave}"
+															Click="OpenAnotherSaveButton_OnClick">
+														<DockPanel>
+															<TextBlock DockPanel.Dock="Right"
+																	   Classes="menuHint"
+																	   Text="{x:Static local:MainWindowViewModel.OpenSaveShortcutHint}" />
+															<TextBlock FontWeight="SemiBold"
+																	   Text="{x:Static resources:UiText.OpenAnotherSave}" />
+														</DockPanel>
+													</Button>
+												</StackPanel>
+											</Border>
+										</StackPanel>
+									</Flyout>
+								</Button.Flyout>
+							</Button>
+							<!-- The settings menu is a flyout rather than a menu, so its options can be switches with an explanation. -->
+							<Button x:Name="SettingsButton"
+									Classes="shellButton settings barGroup"
+									automation:AutomationProperties.Name="{x:Static resources:UiText.SettingsMenu}">
+								<!-- A pixel icon of three sliders, drawn on the mockup's 10-by-11 grid at 1.8 pixels a cell:
+									 each line is one cell thick and nine long, with a knob one cell wide and three tall.
+									 F1 fills with the nonzero rule, so a knob that overlaps its line stays solid instead of leaving a hole. -->
+								<Path Classes="shellIcon"
+									  Width="18"
+									  Height="19.8"
+									  VerticalAlignment="Center"
+									  Data="F1 M0,1.8 H16.2 V3.6 H0 Z M3.6,0 H5.4 V5.4 H3.6 Z M0,9 H16.2 V10.8 H0 Z M10.8,7.2 H12.6 V12.6 H10.8 Z M0,16.2 H16.2 V18 H0 Z M5.4,14.4 H7.2 V19.8 H5.4 Z" />
+								<Button.Flyout>
+									<Flyout Placement="BottomEdgeAlignedRight"
+											FlyoutPresenterClasses="menu"
+											Opened="SettingsFlyout_OnOpened">
+										<StackPanel Width="320"
+													KeyDown="SettingsMenu_OnKeyDown">
+											<Border Classes="menuSection">
+												<StackPanel Spacing="6">
+													<TextBlock Classes="menuHeading"
+															   Text="{x:Static resources:UiText.Theme}" />
+													<ListBox x:Name="ThemeList"
+															 Classes="segmented"
+															 HorizontalAlignment="Left"
+															 ItemsSource="{Binding Themes}"
+															 SelectedItem="{Binding SelectedTheme}"
+															 automation:AutomationProperties.Name="{x:Static resources:UiText.Theme}">
+														<ListBox.ItemsPanel>
+															<ItemsPanelTemplate>
+																<StackPanel Orientation="Horizontal" Spacing="3" />
+															</ItemsPanelTemplate>
+														</ListBox.ItemsPanel>
+													</ListBox>
+												</StackPanel>
+											</Border>
+											<Border Classes="menuSection divided">
+												<StackPanel Spacing="6">
+													<TextBlock Classes="menuHeading"
+															   Text="{x:Static resources:UiText.InterfaceSize}" />
+													<ListBox x:Name="InterfaceSizeList"
+															 Classes="segmented"
+															 HorizontalAlignment="Left"
+															 ItemsSource="{Binding InterfaceSizes}"
+															 SelectedItem="{Binding SelectedInterfaceSize}"
+															 automation:AutomationProperties.Name="{x:Static resources:UiText.InterfaceSize}">
+														<ListBox.ItemsPanel>
+															<ItemsPanelTemplate>
+																<StackPanel Orientation="Horizontal" Spacing="3" />
+															</ItemsPanelTemplate>
+														</ListBox.ItemsPanel>
+													</ListBox>
+													<TextBlock Classes="menuHint"
+															   IsVisible="{Binding InterfaceSizeNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+															   automation:AutomationProperties.LiveSetting="Polite"
+															   Text="{Binding InterfaceSizeNote}" />
+												</StackPanel>
+											</Border>
+											<Border Classes="menuSection divided">
+												<StackPanel Spacing="6">
+													<TextBlock Classes="menuHeading"
+															   Text="{x:Static resources:UiText.SpoilerOptions}" />
+													<StackPanel>
+														<ToggleSwitch IsChecked="{Binding ShowUnseenSpecies}"
+																	  Content="{x:Static resources:UiText.ShowUnseenSpecies}"
+																	  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowUnseenSpecies}" />
 														<TextBlock Classes="menuHint"
-																   Text="{Binding MyGamesCountText}" />
+																   Text="{x:Static resources:UiText.ShowUnseenSpeciesHint}" />
 													</StackPanel>
-												</Button>
-												<ItemsControl ItemsSource="{Binding OtherMyGames}">
-													<ItemsControl.ItemTemplate>
-														<DataTemplate x:DataType="local:RecentSaveViewModel">
-															<Button Classes="menuItem"
-																	automation:AutomationProperties.Name="{Binding Label}"
-																	Click="MyGameButton_OnClick">
-																<StackPanel>
-																	<TextBlock Text="{Binding FileName}" />
-																	<TextBlock Classes="menuHint"
-																			   Text="{Binding Folder}" />
-																</StackPanel>
-															</Button>
-														</DataTemplate>
-													</ItemsControl.ItemTemplate>
-												</ItemsControl>
-											</StackPanel>
-										</Border>
-										<Border Classes="menuSection divided"
-												IsVisible="{Binding HasOtherRecentSaves}">
-											<StackPanel Spacing="6">
-												<TextBlock Classes="menuHeading"
-														   Text="{x:Static resources:UiText.RecentSavesHeading}" />
-												<ItemsControl ItemsSource="{Binding OtherRecentSaves}">
-													<ItemsControl.ItemTemplate>
-														<DataTemplate x:DataType="local:RecentSaveViewModel">
-															<Button Classes="menuItem"
-																	automation:AutomationProperties.Name="{Binding Label}"
-																	Click="RecentSaveButton_OnClick">
-																<StackPanel>
-																	<TextBlock Text="{Binding FileName}" />
-																	<TextBlock Classes="menuHint"
-																			   Text="{Binding Folder}" />
-																</StackPanel>
-															</Button>
-														</DataTemplate>
-													</ItemsControl.ItemTemplate>
-												</ItemsControl>
-											</StackPanel>
-										</Border>
-										<Border Classes="menuSection divided">
-											<StackPanel Spacing="6">
-												<Button Classes="menuItem"
-														IsVisible="{Binding CanAddToMyGames}"
-														automation:AutomationProperties.Name="{x:Static resources:UiText.AddToMyGames}"
-														Click="AddToMyGamesButton_OnClick">
-													<TextBlock FontWeight="SemiBold"
-															   Text="{x:Static resources:UiText.AddToMyGames}" />
-												</Button>
-												<Button Classes="menuItem"
-														IsVisible="{Binding CanRemoveFromMyGames}"
-														automation:AutomationProperties.Name="{x:Static resources:UiText.RemoveFromMyGames}"
-														Click="RemoveFromMyGamesButton_OnClick">
-													<TextBlock FontWeight="SemiBold"
-															   Text="{x:Static resources:UiText.RemoveFromMyGames}" />
-												</Button>
-												<Button Classes="menuItem"
-														automation:AutomationProperties.Name="{x:Static resources:UiText.OpenAnotherSave}"
-														Click="OpenAnotherSaveButton_OnClick">
-													<DockPanel>
-														<TextBlock DockPanel.Dock="Right"
-																   Classes="menuHint"
-																   Text="{x:Static local:MainWindowViewModel.OpenSaveShortcutHint}" />
-														<TextBlock FontWeight="SemiBold"
-																   Text="{x:Static resources:UiText.OpenAnotherSave}" />
-													</DockPanel>
-												</Button>
-											</StackPanel>
-										</Border>
-									</StackPanel>
-								</Flyout>
-							</Button.Flyout>
-						</Button>
-						<!-- The settings menu is a flyout rather than a menu, so its options can be switches with an explanation. -->
-						<Button x:Name="SettingsButton"
-								Classes="shellButton settings barGroup"
-								automation:AutomationProperties.Name="{x:Static resources:UiText.SettingsMenu}">
-							<!-- A pixel icon of three sliders, drawn on the mockup's 10-by-11 grid at 1.8 pixels a cell:
-								 each line is one cell thick and nine long, with a knob one cell wide and three tall.
-								 F1 fills with the nonzero rule, so a knob that overlaps its line stays solid instead of leaving a hole. -->
-							<Path Classes="shellIcon"
-								  Width="18"
-								  Height="19.8"
-								  VerticalAlignment="Center"
-								  Data="F1 M0,1.8 H16.2 V3.6 H0 Z M3.6,0 H5.4 V5.4 H3.6 Z M0,9 H16.2 V10.8 H0 Z M10.8,7.2 H12.6 V12.6 H10.8 Z M0,16.2 H16.2 V18 H0 Z M5.4,14.4 H7.2 V19.8 H5.4 Z" />
-							<Button.Flyout>
-								<Flyout Placement="BottomEdgeAlignedRight"
-										FlyoutPresenterClasses="menu"
-										Opened="SettingsFlyout_OnOpened">
-									<StackPanel Width="320"
-												KeyDown="SettingsMenu_OnKeyDown">
-										<Border Classes="menuSection">
-											<StackPanel Spacing="6">
-												<TextBlock Classes="menuHeading"
-														   Text="{x:Static resources:UiText.Theme}" />
-												<ListBox x:Name="ThemeList"
-														 Classes="segmented"
-														 HorizontalAlignment="Left"
-														 ItemsSource="{Binding Themes}"
-														 SelectedItem="{Binding SelectedTheme}"
-														 automation:AutomationProperties.Name="{x:Static resources:UiText.Theme}">
-													<ListBox.ItemsPanel>
-														<ItemsPanelTemplate>
-															<StackPanel Orientation="Horizontal" Spacing="3" />
-														</ItemsPanelTemplate>
-													</ListBox.ItemsPanel>
-												</ListBox>
-											</StackPanel>
-										</Border>
-										<Border Classes="menuSection divided">
-											<StackPanel Spacing="6">
-												<TextBlock Classes="menuHeading"
-														   Text="{x:Static resources:UiText.SpoilerOptions}" />
-												<StackPanel>
-													<ToggleSwitch IsChecked="{Binding ShowUnseenSpecies}"
-																  Content="{x:Static resources:UiText.ShowUnseenSpecies}"
-																  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowUnseenSpecies}" />
-													<TextBlock Classes="menuHint"
-															   Text="{x:Static resources:UiText.ShowUnseenSpeciesHint}" />
-												</StackPanel>
-												<StackPanel>
-													<ToggleSwitch IsChecked="{Binding ShowAllSpeciesData}"
-																  Content="{x:Static resources:UiText.ShowAllSpeciesData}"
-																  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowAllSpeciesData}" />
-													<TextBlock Classes="menuHint"
-															   Text="{x:Static resources:UiText.ShowAllSpeciesDataHint}" />
-												</StackPanel>
-											</StackPanel>
-										</Border>
-										<Border Classes="menuSection divided">
-											<StackPanel Spacing="6">
-												<TextBlock Classes="menuHeading"
-														   Text="{x:Static resources:UiText.UpdatesHeading}" />
-												<StackPanel>
-													<ToggleSwitch IsChecked="{Binding Updates.CheckOnStartup}"
-																  Content="{x:Static resources:UiText.CheckForUpdatesOnStartup}"
-																  automation:AutomationProperties.Name="{x:Static resources:UiText.CheckForUpdatesOnStartup}" />
-													<TextBlock Classes="menuHint"
-															   Text="{x:Static resources:UiText.CheckForUpdatesOnStartupHint}" />
-												</StackPanel>
-												<Button Classes="menuItem"
-														IsEnabled="{Binding !Updates.IsBusy}"
-														automation:AutomationProperties.Name="{Binding Updates.ActionText}"
-														automation:AutomationProperties.HelpText="{Binding Updates.StatusText}"
-														Click="UpdateButton_OnClick">
 													<StackPanel>
-														<TextBlock FontWeight="SemiBold"
-																   Text="{Binding Updates.ActionText}" />
-														<TextBlock Classes="menuItemHint"
-																   TextWrapping="Wrap"
-																   automation:AutomationProperties.LiveSetting="Polite"
-																   Text="{Binding Updates.StatusText}" />
+														<ToggleSwitch IsChecked="{Binding ShowAllSpeciesData}"
+																	  Content="{x:Static resources:UiText.ShowAllSpeciesData}"
+																	  automation:AutomationProperties.Name="{x:Static resources:UiText.ShowAllSpeciesData}" />
+														<TextBlock Classes="menuHint"
+																   Text="{x:Static resources:UiText.ShowAllSpeciesDataHint}" />
 													</StackPanel>
-												</Button>
-											</StackPanel>
-										</Border>
-										<Border Classes="menuSection divided">
-											<StackPanel Spacing="6">
-												<TextBlock Classes="menuHeading"
-														   Text="{x:Static resources:UiText.AboutHeading}" />
-												<Button Classes="menuItem"
-														automation:AutomationProperties.Name="{x:Static resources:UiText.SourceCodeOnGitHubAccessible}"
-														Click="SourceCodeButton_OnClick">
+												</StackPanel>
+											</Border>
+											<Border Classes="menuSection divided">
+												<StackPanel Spacing="6">
+													<TextBlock Classes="menuHeading"
+															   Text="{x:Static resources:UiText.UpdatesHeading}" />
 													<StackPanel>
-														<TextBlock FontWeight="SemiBold"
-																   Text="{x:Static resources:UiText.SourceCodeOnGitHub}" />
-														<TextBlock Classes="menuItemHint"
-																   Text="{x:Static local:MainWindow.SourceCodeDisplayAddress}" />
+														<ToggleSwitch IsChecked="{Binding Updates.CheckOnStartup}"
+																	  Content="{x:Static resources:UiText.CheckForUpdatesOnStartup}"
+																	  automation:AutomationProperties.Name="{x:Static resources:UiText.CheckForUpdatesOnStartup}" />
+														<TextBlock Classes="menuHint"
+																   Text="{x:Static resources:UiText.CheckForUpdatesOnStartupHint}" />
 													</StackPanel>
-												</Button>
-												<Button Classes="menuItem"
-														automation:AutomationProperties.Name="{x:Static resources:UiText.ReportProblemAccessible}"
-														Click="ReportProblemButton_OnClick">
-													<StackPanel>
-														<TextBlock FontWeight="SemiBold"
-																   Text="{x:Static resources:UiText.ReportProblem}" />
-														<TextBlock Classes="menuItemHint"
-																   TextWrapping="Wrap"
-																   Text="{x:Static resources:UiText.ReportProblemHint}" />
-													</StackPanel>
-												</Button>
-											</StackPanel>
-										</Border>
-									</StackPanel>
-								</Flyout>
-							</Button.Flyout>
-						</Button>
-					</WrapPanel>
-				</DockPanel>
-			</Border>
+													<Button Classes="menuItem"
+															IsEnabled="{Binding !Updates.IsBusy}"
+															automation:AutomationProperties.Name="{Binding Updates.ActionText}"
+															automation:AutomationProperties.HelpText="{Binding Updates.StatusText}"
+															Click="UpdateButton_OnClick">
+														<StackPanel>
+															<TextBlock FontWeight="SemiBold"
+																	   Text="{Binding Updates.ActionText}" />
+															<TextBlock Classes="menuItemHint"
+																	   TextWrapping="Wrap"
+																	   automation:AutomationProperties.LiveSetting="Polite"
+																	   Text="{Binding Updates.StatusText}" />
+														</StackPanel>
+													</Button>
+												</StackPanel>
+											</Border>
+											<Border Classes="menuSection divided">
+												<StackPanel Spacing="6">
+													<TextBlock Classes="menuHeading"
+															   Text="{x:Static resources:UiText.AboutHeading}" />
+													<Button Classes="menuItem"
+															automation:AutomationProperties.Name="{x:Static resources:UiText.SourceCodeOnGitHubAccessible}"
+															Click="SourceCodeButton_OnClick">
+														<StackPanel>
+															<TextBlock FontWeight="SemiBold"
+																	   Text="{x:Static resources:UiText.SourceCodeOnGitHub}" />
+															<TextBlock Classes="menuItemHint"
+																	   Text="{x:Static local:MainWindow.SourceCodeDisplayAddress}" />
+														</StackPanel>
+													</Button>
+													<Button Classes="menuItem"
+															automation:AutomationProperties.Name="{x:Static resources:UiText.ReportProblemAccessible}"
+															Click="ReportProblemButton_OnClick">
+														<StackPanel>
+															<TextBlock FontWeight="SemiBold"
+																	   Text="{x:Static resources:UiText.ReportProblem}" />
+															<TextBlock Classes="menuItemHint"
+																	   TextWrapping="Wrap"
+																	   Text="{x:Static resources:UiText.ReportProblemHint}" />
+														</StackPanel>
+													</Button>
+												</StackPanel>
+											</Border>
+										</StackPanel>
+									</Flyout>
+								</Button.Flyout>
+							</Button>
+						</WrapPanel>
+					</DockPanel>
+				</Border>
 
-			<!-- A newer version of FullDex, offered on every screen until it's installed or skipped. -->
-			<Border DockPanel.Dock="Top"
-					Classes="message"
-					IsVisible="{Binding Updates.ShowsNote}"
-					Margin="10,0,10,10">
-				<DockPanel>
-					<StackPanel DockPanel.Dock="Right"
-								Orientation="Horizontal"
-								IsEnabled="{Binding !Updates.IsBusy}">
-						<Button Classes="noteAction"
-								Content="{Binding Updates.ActionText}"
-								automation:AutomationProperties.Name="{Binding Updates.ActionText}"
-								Click="UpdateButton_OnClick" />
-						<Button Classes="noteAction"
-								Content="{x:Static resources:UiText.SkipThisVersion}"
-								automation:AutomationProperties.Name="{x:Static resources:UiText.SkipThisVersion}"
-								Click="SkipUpdateButton_OnClick" />
-					</StackPanel>
-					<TextBlock automation:AutomationProperties.LiveSetting="Polite"
-							   Text="{Binding Updates.StatusText}" />
-				</DockPanel>
-			</Border>
+				<!-- A newer version of FullDex, offered on every screen until it's installed or skipped. -->
+				<Border DockPanel.Dock="Top"
+						Classes="message"
+						IsVisible="{Binding Updates.ShowsNote}"
+						Margin="10,0,10,10">
+					<DockPanel>
+						<StackPanel DockPanel.Dock="Right"
+									Orientation="Horizontal"
+									IsEnabled="{Binding !Updates.IsBusy}">
+							<Button Classes="noteAction"
+									Content="{Binding Updates.ActionText}"
+									automation:AutomationProperties.Name="{Binding Updates.ActionText}"
+									Click="UpdateButton_OnClick" />
+							<Button Classes="noteAction"
+									Content="{x:Static resources:UiText.SkipThisVersion}"
+									automation:AutomationProperties.Name="{x:Static resources:UiText.SkipThisVersion}"
+									Click="SkipUpdateButton_OnClick" />
+						</StackPanel>
+						<TextBlock automation:AutomationProperties.LiveSetting="Polite"
+								   Text="{Binding Updates.StatusText}" />
+					</DockPanel>
+				</Border>
 
-			<!-- An unexpected error, shown on every screen until it's dismissed. -->
-			<Border x:Name="UnexpectedErrorBanner"
-					DockPanel.Dock="Top"
-					Classes="message error"
-					IsVisible="{Binding UnexpectedErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-					Margin="10,0,10,10">
-				<DockPanel>
-					<Viewbox DockPanel.Dock="Left"
-							 Width="16"
-							 Height="18"
-							 Stretch="Fill"
-							 Margin="0,0,10,0"
-							 VerticalAlignment="Center">
-						<Canvas Width="8"
-								Height="9">
-							<Path Classes="errorIcon"
-								  Data="M3,0 H5 V1 H6 V3 H7 V5 H8 V9 H0 V5 H1 V3 H2 V1 H3 Z" />
-							<Path Classes="errorIconMark"
-								  Data="M3,2 H5 V6 H3 Z M3,7 H5 V8 H3 Z" />
-						</Canvas>
-					</Viewbox>
-					<StackPanel DockPanel.Dock="Right"
-								Orientation="Horizontal">
-						<Button Classes="noteAction"
+				<!-- An unexpected error, shown on every screen until it's dismissed. -->
+				<Border x:Name="UnexpectedErrorBanner"
+						DockPanel.Dock="Top"
+						Classes="message error"
+						IsVisible="{Binding UnexpectedErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+						Margin="10,0,10,10">
+					<DockPanel>
+						<Viewbox DockPanel.Dock="Left"
+								 Width="16"
+								 Height="18"
+								 Stretch="Fill"
+								 Margin="0,0,10,0"
+								 VerticalAlignment="Center">
+							<Canvas Width="8"
+									Height="9">
+								<Path Classes="errorIcon"
+									  Data="M3,0 H5 V1 H6 V3 H7 V5 H8 V9 H0 V5 H1 V3 H2 V1 H3 Z" />
+								<Path Classes="errorIconMark"
+									  Data="M3,2 H5 V6 H3 Z M3,7 H5 V8 H3 Z" />
+							</Canvas>
+						</Viewbox>
+						<StackPanel DockPanel.Dock="Right"
+									Orientation="Horizontal">
+							<Button Classes="noteAction"
+									Content="{x:Static resources:UiText.ReportProblem}"
+									automation:AutomationProperties.Name="{x:Static resources:UiText.ReportProblemAccessible}"
+									Click="ReportProblemButton_OnClick" />
+							<Button Classes="noteAction"
+									Content="{x:Static resources:UiText.OpenErrorLog}"
+									automation:AutomationProperties.Name="{x:Static resources:UiText.OpenErrorLog}"
+									Click="OpenErrorLogButton_OnClick" />
+							<Button Classes="noteAction"
+									Content="{x:Static resources:UiText.Dismiss}"
+									automation:AutomationProperties.Name="{x:Static resources:UiText.Dismiss}"
+									Click="DismissUnexpectedErrorButton_OnClick" />
+						</StackPanel>
+						<TextBlock automation:AutomationProperties.LiveSetting="Assertive"
+								   Text="{Binding UnexpectedErrorMessage}" />
+					</DockPanel>
+				</Border>
+
+				<Border DockPanel.Dock="Top"
+						Classes="message error"
+						IsVisible="{Binding HasDiagnostic}"
+						Margin="10,0,10,10">
+					<DockPanel>
+						<!-- A pixel "!" on a 8 by 9 grid, drawn at twice its size. -->
+						<Viewbox DockPanel.Dock="Left"
+								 Width="16"
+								 Height="18"
+								 Stretch="Fill"
+								 Margin="0,0,10,0"
+								 VerticalAlignment="Center">
+							<Canvas Width="8"
+									Height="9">
+								<Path Classes="errorIcon"
+									  Data="M3,0 H5 V1 H6 V3 H7 V5 H8 V9 H0 V5 H1 V3 H2 V1 H3 Z" />
+								<Path Classes="errorIconMark"
+									  Data="M3,2 H5 V6 H3 Z M3,7 H5 V8 H3 Z" />
+							</Canvas>
+						</Viewbox>
+						<Button DockPanel.Dock="Right"
+								Classes="noteAction"
 								Content="{x:Static resources:UiText.ReportProblem}"
 								automation:AutomationProperties.Name="{x:Static resources:UiText.ReportProblemAccessible}"
 								Click="ReportProblemButton_OnClick" />
-						<Button Classes="noteAction"
-								Content="{x:Static resources:UiText.OpenErrorLog}"
-								automation:AutomationProperties.Name="{x:Static resources:UiText.OpenErrorLog}"
-								Click="OpenErrorLogButton_OnClick" />
-						<Button Classes="noteAction"
-								Content="{x:Static resources:UiText.Dismiss}"
-								automation:AutomationProperties.Name="{x:Static resources:UiText.Dismiss}"
-								Click="DismissUnexpectedErrorButton_OnClick" />
-					</StackPanel>
-					<TextBlock automation:AutomationProperties.LiveSetting="Assertive"
-							   Text="{Binding UnexpectedErrorMessage}" />
-				</DockPanel>
-			</Border>
+						<TextBlock Text="{Binding DiagnosticSummary}" />
+					</DockPanel>
+				</Border>
 
-			<Border DockPanel.Dock="Top"
-					Classes="message error"
-					IsVisible="{Binding HasDiagnostic}"
-					Margin="10,0,10,10">
-				<DockPanel>
-					<!-- A pixel "!" on a 8 by 9 grid, drawn at twice its size. -->
-					<Viewbox DockPanel.Dock="Left"
-							 Width="16"
-							 Height="18"
-							 Stretch="Fill"
-							 Margin="0,0,10,0"
-							 VerticalAlignment="Center">
-						<Canvas Width="8"
-								Height="9">
-							<Path Classes="errorIcon"
-								  Data="M3,0 H5 V1 H6 V3 H7 V5 H8 V9 H0 V5 H1 V3 H2 V1 H3 Z" />
-							<Path Classes="errorIconMark"
-								  Data="M3,2 H5 V6 H3 Z M3,7 H5 V8 H3 Z" />
-						</Canvas>
-					</Viewbox>
-					<Button DockPanel.Dock="Right"
-							Classes="noteAction"
-							Content="{x:Static resources:UiText.ReportProblem}"
-							automation:AutomationProperties.Name="{x:Static resources:UiText.ReportProblemAccessible}"
-							Click="ReportProblemButton_OnClick" />
-					<TextBlock Text="{Binding DiagnosticSummary}" />
-				</DockPanel>
-			</Border>
+				<!-- Clip, so a detail panel taller than a short window never paints over the top and bottom bars. -->
+				<Panel ClipToBounds="True">
+					<local:WelcomeView x:Name="WelcomeScreen"
+									   IsVisible="{Binding !HasProgress}" />
 
-			<!-- Clip, so a detail panel taller than a short window never paints over the top and bottom bars. -->
-			<Panel ClipToBounds="True">
-				<local:WelcomeView x:Name="WelcomeScreen"
-								   IsVisible="{Binding !HasProgress}" />
-
-				<!-- The screens sit inside the red shell, with shell-colored gaps around and between them. -->
-				<Panel IsVisible="{Binding HasProgress}"
-					   Margin="10,4,10,10">
-					<local:PokedexView x:Name="PokedexScreen"
-									   IsVisible="{Binding ShowsPokedex}" />
-					<local:PlannerView x:Name="PlannerScreen"
-									   IsVisible="{Binding ShowsPlanner}" />
-					<local:CollectionView x:Name="CollectionScreen"
-										  IsVisible="{Binding ShowsCollection}" />
+					<!-- The screens sit inside the red shell, with shell-colored gaps around and between them. -->
+					<Panel IsVisible="{Binding HasProgress}"
+						   Margin="10,4,10,10">
+						<local:PokedexView x:Name="PokedexScreen"
+										   IsVisible="{Binding ShowsPokedex}" />
+						<local:PlannerView x:Name="PlannerScreen"
+										   IsVisible="{Binding ShowsPlanner}" />
+						<local:CollectionView x:Name="CollectionScreen"
+											  IsVisible="{Binding ShowsCollection}" />
+					</Panel>
 				</Panel>
-			</Panel>
-		</DockPanel>
-		<!-- While a file is dragged over the window, a dark overlay with a dashed frame says what dropping it does. It
-		     doesn't take the pointer, so the drag stays over the controls below it. -->
-		<Border x:Name="DropOverlay"
-				Classes="dropOverlay"
-				IsVisible="False"
-				IsHitTestVisible="False">
-			<Panel>
-				<Rectangle Classes="dropFrame" />
-				<TextBlock Classes="dropText"
-						   Text="{x:Static resources:UiText.DropOverlayText}" />
-			</Panel>
-		</Border>
-	</Panel>
+			</DockPanel>
+			<!-- While a file is dragged over the window, a dark overlay with a dashed frame says what dropping it does. It
+			     doesn't take the pointer, so the drag stays over the controls below it. -->
+			<Border x:Name="DropOverlay"
+					Classes="dropOverlay"
+					IsVisible="False"
+					IsHitTestVisible="False">
+				<Panel>
+					<Rectangle Classes="dropFrame" />
+					<TextBlock Classes="dropText"
+							   Text="{x:Static resources:UiText.DropOverlayText}" />
+				</Panel>
+			</Border>
+		</Panel>
+	</LayoutTransformControl>
 </Window>

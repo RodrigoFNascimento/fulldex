@@ -18,7 +18,8 @@ The checks cover the markup contract, and the [window checks](#window) cover the
 
 - Ctrl+F, the screen shortcuts, Tab and Shift+Tab, Enter, and Escape move the focus as the [keyboard navigation](ui-design.md#keyboard-navigation) contract says.
 - Enter on a species in the Planner or the Collection opens it in the Pokédex screen.
-- No control or text is cut off on any screen at 1280 × 800, 1000 × 700, and 760 × 520, in Spanish, whose texts are usually longer than the English ones. A text shortened with an ellipsis is allowed.
+- No control or text is cut off on any screen at 1280 × 800, 1000 × 700, and 760 × 520, in Spanish, whose texts are usually longer than the English ones, nor at the 125% and 150% [interface sizes](ui-design.md#interface-size) in the smallest windows that show them. A text shortened with an ellipsis is allowed.
+- An open menu grows with the interface size and keeps its focus.
 
 The tests compare focus and areas rather than images, and use the Inter font on every operating system, because the system fonts give texts different sizes. Avalonia allows only one thread to use its windows, so `WindowThread` runs these tests one at a time. To see what a failing test saw, run the tool with the same state, size, and `--lang es`.
 

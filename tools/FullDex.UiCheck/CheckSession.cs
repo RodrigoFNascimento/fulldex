@@ -64,7 +64,8 @@ internal sealed class CheckSession : IDisposable
                 options.ShowsAll,
                 RecentSaves: recent,
                 Theme: options.Theme,
-                ShowSpeciesGrid: options.State == CheckState.Grid)),
+                ShowSpeciesGrid: options.State == CheckState.Grid,
+                InterfaceSize: options.InterfaceSize)),
             new PkhexSpeciesGameDataProvider(),
             new PokeApiGameTextProvider(client, cache),
             new PokeApiMoveDataProvider(client, cache),
@@ -125,6 +126,10 @@ internal sealed class CheckSession : IDisposable
                 var theme = CheckOptions.ParseName<AppTheme>(argument.Trim());
                 ViewModel.SelectedTheme = ViewModel.Themes.Single(option => option.Value == theme);
                 break;
+            case "interface":
+                var interfaceSize = CheckOptions.ParseName<InterfaceSize>(argument.Trim());
+                ViewModel.SelectedInterfaceSize = ViewModel.InterfaceSizes.Single(option => option.Value == interfaceSize);
+                break;
             case "report":
                 PrintReport();
                 return;
@@ -151,7 +156,7 @@ internal sealed class CheckSession : IDisposable
         var (lines, problems) = WindowReport.Create(window, options.IsFull);
         Console.WriteLine(string.Create(
             CultureInfo.InvariantCulture,
-            $"== Window {window.ClientSize.Width:0}x{window.ClientSize.Height:0}, {ViewModel.Theme} theme, {DescribeFocus()}"));
+            $"== Window {window.ClientSize.Width:0}x{window.ClientSize.Height:0}, {ViewModel.Theme} theme, {ViewModel.ShownInterfaceSize} interface, {DescribeFocus()}"));
         foreach (var line in options.ShowsOnlyProblems ? [] : lines)
         {
             Console.WriteLine(line);

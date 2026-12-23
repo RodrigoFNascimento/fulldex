@@ -78,7 +78,8 @@ public sealed class WelcomeScreenViewTests
 
         // Assert
         Assert.Equal("Panel", overlay.Parent!.Name.LocalName);
-        Assert.Equal(window, overlay.Parent.Parent);
+        Assert.Equal("LayoutTransformControl", overlay.Parent.Parent!.Name.LocalName);
+        Assert.Equal(window, overlay.Parent.Parent.Parent);
         Assert.Equal("False", (string?)overlay.Attribute("IsHitTestVisible"));
         Assert.Equal("False", (string?)overlay.Attribute("IsVisible"));
         Assert.Equal("Window_OnDragOver", (string?)window.Attribute(XName.Get("DragDrop.DragEnter")));

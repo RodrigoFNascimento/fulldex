@@ -253,6 +253,42 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(AppTheme.System, preferences.Theme);
     }
 
+    /// <summary>Verifies that the chosen interface size loads in a new store.</summary>
+    [Fact]
+    public void Interface_size_loads_in_a_new_store()
+    {
+        // Arrange
+        var saved = new UserPreferences(ShowUnseenSpecies: false, InterfaceSize: InterfaceSize.ExtraLarge);
+        new JsonUserPreferencesStore(FilePath).Save(saved);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(saved, preferences);
+        Assert.Equal(InterfaceSize.ExtraLarge, preferences.InterfaceSize);
+    }
+
+    /// <summary>Verifies that a missing or unknown interface size loads the normal size.</summary>
+    [Theory]
+    [InlineData("""{ "showUnseenSpecies": true }""")]
+    [InlineData("""{ "interfaceSize": "Huge" }""")]
+    [InlineData("""{ "interfaceSize": "2" }""")]
+    public void Missing_or_unknown_interface_size_loads_the_normal_size(string content)
+    {
+        // Arrange
+        Directory.CreateDirectory(directory);
+        File.WriteAllText(FilePath, content);
+        var store = new JsonUserPreferencesStore(FilePath);
+
+        // Act
+        var preferences = store.Load();
+
+        // Assert
+        Assert.Equal(InterfaceSize.Normal, preferences.InterfaceSize);
+    }
+
     /// <summary>Verifies that a file saved before recent saves existed, or with empty entries, loads only real paths.</summary>
     [Theory]
     [InlineData("""{ "showUnseenSpecies": true }""", new string[0])]

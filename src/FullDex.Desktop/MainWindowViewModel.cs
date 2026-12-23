@@ -32,6 +32,8 @@ internal sealed class MainWindowViewModel : ObservableObject
     private string seenChangeText = string.Empty;
     private string caughtChangeText = string.Empty;
     private SpeciesListOption<AppTheme> selectedTheme;
+    private SpeciesListOption<InterfaceSize> selectedInterfaceSize;
+    private InterfaceSize shownInterfaceSize;
     private bool showsSpeciesGrid;
     private string changeSinceLastSession = string.Empty;
     private Dictionary<string, SaveGame> chosenGames;
@@ -140,6 +142,14 @@ internal sealed class MainWindowViewModel : ObservableObject
             new(AppTheme.Dark, UiText.ThemeDark)
         ];
         selectedTheme = Themes.FirstOrDefault(option => option.Value == preferences.Theme) ?? Themes[0];
+        InterfaceSizes =
+        [
+            new(InterfaceSize.Normal, UiText.InterfaceSizeNormal),
+            new(InterfaceSize.Large, UiText.InterfaceSizeLarge),
+            new(InterfaceSize.ExtraLarge, UiText.InterfaceSizeExtraLarge)
+        ];
+        selectedInterfaceSize = InterfaceSizes.FirstOrDefault(option => option.Value == preferences.InterfaceSize) ?? InterfaceSizes[0];
+        shownInterfaceSize = selectedInterfaceSize.Value;
         Updates = new UpdatesViewModel(appUpdater, preferences, SavePreferences);
         MyGames = new MyGamesViewModel(preferences.CollectionSaves, SavePreferences);
         RecentSaves = new RecentSavesViewModel(preferences.RecentSaves, SavePreferences);
@@ -916,6 +926,61 @@ internal sealed class MainWindowViewModel : ObservableObject
     public AppTheme Theme => selectedTheme.Value;
 
     /// <summary>
+    /// Gets the interface sizes offered in the settings menu, from the smallest to the largest.
+    /// </summary>
+    public IReadOnlyList<SpeciesListOption<InterfaceSize>> InterfaceSizes { get; }
+
+    /// <summary>
+    /// Gets or sets the chosen interface size, which is remembered between launches.
+    /// </summary>
+    /// <remarks>
+    /// The window applies the size. Clearing the choice, as a list does when it loses its items, keeps the current size.
+    /// </remarks>
+    public SpeciesListOption<InterfaceSize>? SelectedInterfaceSize
+    {
+        get => selectedInterfaceSize;
+        set
+        {
+            if (value is not null && SetProperty(ref selectedInterfaceSize, value))
+            {
+                OnPropertyChanged(nameof(InterfaceSize));
+                OnPropertyChanged(nameof(InterfaceSizeNote));
+                SavePreferences();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the chosen interface size.
+    /// </summary>
+    public InterfaceSize InterfaceSize => selectedInterfaceSize.Value;
+
+    /// <summary>
+    /// Gets or sets the interface size the window shows, which is smaller than the chosen one when the window has too little room.
+    /// </summary>
+    public InterfaceSize ShownInterfaceSize
+    {
+        get => shownInterfaceSize;
+        set
+        {
+            if (SetProperty(ref shownInterfaceSize, value))
+            {
+                OnPropertyChanged(nameof(InterfaceSizeNote));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets the note that the window is too small for the chosen interface size, or an empty string when it isn't.
+    /// </summary>
+    public string InterfaceSizeNote => ShownInterfaceSize == InterfaceSize
+        ? string.Empty
+        : string.Format(
+            UiText.InterfaceSizeLimitedFormat,
+            InterfaceSizes.Single(option => option.Value == ShownInterfaceSize).Label,
+            selectedInterfaceSize.Label);
+
+    /// <summary>
     /// Gets or sets a value indicating whether the species show as a grid of tiles instead of a list, which is
     /// remembered between launches.
     /// </summary>
@@ -1670,7 +1735,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             ShowsSpeciesGrid,
             MyGames.Paths,
             Updates.CheckOnStartup,
-            Updates.SkippedVersion));
+            Updates.SkippedVersion,
+            InterfaceSize));
 
     private void CancelPokedexViewLoad()
     {

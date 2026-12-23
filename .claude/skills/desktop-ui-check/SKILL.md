@@ -15,7 +15,7 @@ description: Check a FullDex desktop UI change yourself before asking the user: 
    dotnet run --project tools/FullDex.UiCheck -- --state Pokedex --problems --do "report; size:1000x700; report; size:760x520; report; theme:Dark; report; size:1000x700; report; size:1280x800"
    ```
 
-   The end of a run prints a report too, so the last combination needs no `report` step. Run it again with `--lang es`, whose texts are longer. `--help` lists the states, options, and steps.
+   The end of a run prints a report too, so the last combination needs no `report` step. Run it again with `--lang es`, whose texts are longer, and with `--interface ExtraLarge --size 1140x780`, the 150% interface size with the least room. `--help` lists the states, options, and steps.
 
 2. Compare the problems with the same run before the change, because a text shortened with an ellipsis can be intended. The problems are text cut off or shortened, controls cut off, and controls without an accessible name.
 3. Leave out `--problems` for one state and size when you need the details: to look into a problem, check where controls are, or follow the focus. Each step then prints where the focus went and whether it shows the focus ring, and each report lists the visible controls with their names, areas, and states, about as many tokens as an image:

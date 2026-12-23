@@ -11,7 +11,9 @@ namespace FullDex.Desktop;
 /// </summary>
 /// <remarks>
 /// A <see cref="Path"/> with <see cref="Stretch.Fill"/> asks for all the height it's offered, which makes a bar that
-/// holds it as tall as the window. This control asks for no height, so the rest of the bar decides it.
+/// holds it as tall as the window. This control asks for no height, so the rest of the bar decides it. The fill starts
+/// one pixel before the control, over the shape it continues, because an enlarged interface can put the edge between them
+/// inside a pixel, where a gap would show.
 /// </remarks>
 internal sealed class SlantedEdge : Control
 {
@@ -40,7 +42,7 @@ internal sealed class SlantedEdge : Control
             return;
         }
 
-        var geometry = new PolylineGeometry([new Point(0, 0), new Point(size.Width, 0), new Point(0, size.Height)], isFilled: true);
+        var geometry = new PolylineGeometry([new Point(-1, 0), new Point(size.Width, 0), new Point(0, size.Height), new Point(-1, size.Height)], isFilled: true);
         context.DrawGeometry(Fill, null, geometry);
     }
 

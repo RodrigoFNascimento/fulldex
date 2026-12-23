@@ -346,6 +346,15 @@
 		<Setter Property="Fill" Value="{DynamicResource PokedexOnAccentBrush}" />
 	</Style>
 
+	<!-- Menus and drop-downs open outside the window's content, so they take its interface size from the control that opens them. -->
+	<Style Selector="Popup, ComboBox /template/ Popup">
+		<Setter Property="InheritsTransform" Value="True" />
+	</Style>
+	<!-- The Fluent theme shrinks a pressed button, and a menu that opens from it would keep that smaller size. -->
+	<Style Selector="Button.shellButton:pressed, Button.addFilter:pressed, Button.toolIcon:pressed">
+		<Setter Property="RenderTransform" Value="none" />
+	</Style>
+
 	<!-- Menus sit on a surface, in sections divided by a line. -->
 	<Style Selector="FlyoutPresenter.menu">
 		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
@@ -457,19 +466,19 @@
 	<Style Selector="Border.rowFill">
 		<Setter Property="Background" Value="{DynamicResource PokedexRowBrush}" />
 	</Style>
-	<Style Selector="Path.rowFill">
+	<Style Selector="local|SlantedEdge.rowFill">
 		<Setter Property="Fill" Value="{DynamicResource PokedexRowBrush}" />
 	</Style>
 	<Style Selector="ListBoxItem:pointerover Border.rowFill">
 		<Setter Property="Background" Value="{DynamicResource PokedexHoverBrush}" />
 	</Style>
-	<Style Selector="ListBoxItem:pointerover Path.rowFill">
+	<Style Selector="ListBoxItem:pointerover local|SlantedEdge.rowFill">
 		<Setter Property="Fill" Value="{DynamicResource PokedexHoverBrush}" />
 	</Style>
 	<Style Selector="ListBoxItem:selected Border.rowFill">
 		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
 	</Style>
-	<Style Selector="ListBoxItem:selected Path.rowFill">
+	<Style Selector="ListBoxItem:selected local|SlantedEdge.rowFill">
 		<Setter Property="Fill" Value="{DynamicResource PokedexInkBrush}" />
 	</Style>
 	<!-- The selected row puts its sprite, marker, and number on an accent block that ends in the same slant. -->
@@ -482,7 +491,7 @@
 	<Style Selector="Border.rowSelection">
 		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
 	</Style>
-	<Style Selector="Path.rowSelection">
+	<Style Selector="local|SlantedEdge.rowSelection">
 		<Setter Property="Fill" Value="{DynamicResource PokedexAccentBrush}" />
 	</Style>
 

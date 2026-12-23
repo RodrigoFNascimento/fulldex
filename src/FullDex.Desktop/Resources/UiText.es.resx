@@ -382,11 +382,16 @@
   <data name="GameMoon" xml:space="preserve"><value>Luna</value></data>
   <data name="GameUltraSun" xml:space="preserve"><value>Ultrasol</value></data>
   <data name="GameUltraMoon" xml:space="preserve"><value>Ultraluna</value></data>
-  <data name="SettingsMenu" xml:space="preserve"><value>Configuración: tema, opciones de spoilers y actualizaciones</value></data>
+  <data name="SettingsMenu" xml:space="preserve"><value>Configuración: tema, tamaño de la interfaz, opciones de spoilers y actualizaciones</value></data>
   <data name="Theme" xml:space="preserve"><value>Tema</value></data>
   <data name="ThemeSystem" xml:space="preserve"><value>Sistema</value></data>
   <data name="ThemeLight" xml:space="preserve"><value>Claro</value></data>
   <data name="ThemeDark" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="InterfaceSize" xml:space="preserve"><value>Tamaño de la interfaz</value></data>
+  <data name="InterfaceSizeNormal" xml:space="preserve"><value>100 %</value></data>
+  <data name="InterfaceSizeLarge" xml:space="preserve"><value>125 %</value></data>
+  <data name="InterfaceSizeExtraLarge" xml:space="preserve"><value>150 %</value></data>
+  <data name="InterfaceSizeLimitedFormat" xml:space="preserve"><value>En esta ventana cabe el {0}. Agrándala para ver el {1}.</value></data>
   <data name="SpoilerOptions" xml:space="preserve"><value>Spoilers</value></data>
   <data name="ShowUnseenSpeciesHint" xml:space="preserve"><value>Muestra los nombres y los sprites atenuados de las especies que no has visto.</value></data>
   <data name="ShowAllSpeciesDataHint" xml:space="preserve"><value>Muestra la entrada de la Pokédex y los datos de las especies que no has capturado.</value></data>

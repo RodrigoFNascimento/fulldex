@@ -749,7 +749,7 @@ public static class UiText
     /// <summary>Gets the note on missing species the planner hides until unseen species are shown, with a count placeholder.</summary>
     public static string PlannerHiddenUnseenFormat => Get(nameof(PlannerHiddenUnseenFormat));
 
-    /// <summary>Gets the accessible name of the settings button, which opens the theme and spoiler options.</summary>
+    /// <summary>Gets the accessible name of the settings button, which opens the display, spoiler, and update options.</summary>
     public static string SettingsMenu => Get(nameof(SettingsMenu));
 
     /// <summary>Gets the heading of the theme choice in the settings menu.</summary>
@@ -763,6 +763,21 @@ public static class UiText
 
     /// <summary>Gets the dark theme option.</summary>
     public static string ThemeDark => Get(nameof(ThemeDark));
+
+    /// <summary>Gets the heading of the interface size choice in the settings menu.</summary>
+    public static string InterfaceSize => Get(nameof(InterfaceSize));
+
+    /// <summary>Gets the normal interface size option.</summary>
+    public static string InterfaceSizeNormal => Get(nameof(InterfaceSizeNormal));
+
+    /// <summary>Gets the large interface size option.</summary>
+    public static string InterfaceSizeLarge => Get(nameof(InterfaceSizeLarge));
+
+    /// <summary>Gets the extra large interface size option.</summary>
+    public static string InterfaceSizeExtraLarge => Get(nameof(InterfaceSizeExtraLarge));
+
+    /// <summary>Gets the note on a window too small for the chosen interface size, with placeholders for the size shown and the size chosen.</summary>
+    public static string InterfaceSizeLimitedFormat => Get(nameof(InterfaceSizeLimitedFormat));
 
     /// <summary>Gets the heading of the spoiler options in the settings menu.</summary>
     public static string SpoilerOptions => Get(nameof(SpoilerOptions));

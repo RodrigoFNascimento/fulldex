@@ -51,6 +51,9 @@ internal sealed class CheckOptions
     /// <summary>Gets the theme.</summary>
     public AppTheme Theme { get; private set; } = AppTheme.Light;
 
+    /// <summary>Gets the chosen interface size.</summary>
+    public InterfaceSize InterfaceSize { get; private set; }
+
     /// <summary>Gets the language of the interface.</summary>
     public CultureInfo Language { get; private set; } = CultureInfo.GetCultureInfo("en");
 
@@ -93,6 +96,7 @@ internal sealed class CheckOptions
                 case "--save": options.SavePath = Path.GetFullPath(Value()); break;
                 case "--size": options.Size = ParseSize(Value()); break;
                 case "--theme": options.Theme = ParseName<AppTheme>(Value()); break;
+                case "--interface": options.InterfaceSize = ParseName<InterfaceSize>(Value()); break;
                 case "--lang": options.Language = CultureInfo.GetCultureInfo(Value()); break;
                 case "--out": options.Output = Path.GetFullPath(Value()); break;
                 case "--do": steps.AddRange(ParseSteps(Value())); break;

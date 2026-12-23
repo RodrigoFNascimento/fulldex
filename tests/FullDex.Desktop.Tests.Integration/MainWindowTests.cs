@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using FullDex.Application;
 using FullDex.UiCheck;
 using Xunit;
 
@@ -203,6 +204,69 @@ public sealed class MainWindowTests
         // Assert
         // Assert.Empty would shorten the descriptions, which say what to fix.
         Assert.True(cutOff.Length == 0, string.Join(Environment.NewLine, cutOff));
+    }
+
+    /// <summary>Verifies that no control or text is cut off when a larger interface leaves the layout its least room, in Spanish.</summary>
+    /// <param name="state">The screen.</param>
+    [Theory]
+    [InlineData("Saves")]
+    [InlineData("Pokedex")]
+    [InlineData("Grid")]
+    [InlineData("Planner")]
+    [InlineData("Collection")]
+    public async Task Nothing_is_cut_off_when_the_interface_is_larger(string state)
+    {
+        // Arrange
+        (string Size, string Interface)[] steps = [("950x650", "Large"), ("1140x780", "ExtraLarge")];
+
+        // Act
+        var (shown, cutOff) = await WindowThread.ShowAsync($"--state {state} --lang es", session =>
+        {
+            var sizes = new List<InterfaceSize>();
+            var problems = new List<string>();
+            foreach (var (size, interfaceSize) in steps)
+            {
+                session.Do("size", size);
+                session.Do("interface", interfaceSize);
+                sizes.Add(session.ViewModel.ShownInterfaceSize);
+                problems.AddRange(session.FindProblems()
+                    .Where(problem => problem.Kind == WindowProblemKind.CutOff)
+                    .Select(problem => $"{interfaceSize}: {problem.Description}"));
+            }
+
+            return (sizes, problems);
+        });
+
+        // Assert
+        Assert.Equal([InterfaceSize.Large, InterfaceSize.ExtraLarge], shown);
+        Assert.True(cutOff.Count == 0, string.Join(Environment.NewLine, cutOff));
+    }
+
+    /// <summary>Verifies that an open menu grows with the interface and keeps its focus.</summary>
+    /// <param name="button">The name of the button that opens the menu.</param>
+    [Theory]
+    [InlineData("SaveButton")]
+    [InlineData("SettingsButton")]
+    public async Task Open_menu_grows_with_the_interface(string button)
+    {
+        // Arrange
+        const string options = "--state Pokedex --size 1400x900";
+
+        // Act
+        var (normal, large, keepsFocus) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("click", button);
+            var focused = session.FocusedControl!;
+            var before = GetWidth(focused);
+            session.Do("interface", "ExtraLarge");
+            return (before, GetWidth(focused), session.FocusedControl == focused);
+        });
+
+        // Assert
+        Assert.Equal(normal * 1.5, large, tolerance: 1);
+        Assert.True(keepsFocus);
+
+        static double GetWidth(Control control) => WindowReport.GetArea(control, TopLevel.GetTopLevel(control)!).Width;
     }
 
     // Presses a key until a part of the window has focus, and returns each part on the way once.

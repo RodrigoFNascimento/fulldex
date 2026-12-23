@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Input;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using Avalonia.Threading;
@@ -78,11 +79,16 @@ public partial class MainWindow : Window
         CollectionScreen.SpeciesOpened += OpenInPokedex;
 
         ApplyTheme(ViewModel.Theme);
+        UpdateSize();
         ViewModel.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(MainWindowViewModel.Theme))
             {
                 ApplyTheme(ViewModel.Theme);
+            }
+            else if (args.PropertyName == nameof(MainWindowViewModel.InterfaceSize))
+            {
+                UpdateSize();
             }
             else if (args.PropertyName == nameof(MainWindowViewModel.ShowsSpeciesGrid))
             {
@@ -92,8 +98,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Marks the window as compact at widths up to 1,000 pixels, and as short at heights up to 640 pixels, where the theme
-    /// switches to the small-window layout.
+    /// Fits the interface size and the layout to the window when its size changes.
     /// </summary>
     /// <param name="change">The property change.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -101,15 +106,36 @@ public partial class MainWindow : Window
         base.OnPropertyChanged(change);
         if (change.Property == ClientSizeProperty)
         {
-            Classes.Set("compact", ClientSize.Width <= CompactWidth);
-            var isShort = ClientSize.Height <= ShortHeight;
-            if (Classes.Contains("short") != isShort)
-            {
-                Classes.Set("short", isShort);
-                // The size can change while InitializeComponent loads the markup, before the screen's field is set. The
-                // constructor sizes the row once it's loaded.
-                PokedexScreen?.ShowSpriteRow(!isShort);
-            }
+            UpdateSize();
+        }
+    }
+
+    // Enlarges the content for the chosen interface size, as far as the window has room. Then marks the window as compact
+    // when the content has a width of up to 1,000 pixels, and as short at a height of up to 640 pixels, where the theme
+    // switches to the small-window layout. A larger interface leaves less room, so the content's own pixels count.
+    private void UpdateSize()
+    {
+        // The size can change while InitializeComponent loads the markup, before the fields are set. The constructor calls
+        // this again, and sizes the row, once it's loaded.
+        if (ScaledContent is null)
+        {
+            return;
+        }
+
+        var size = InterfaceScale.Fit(ViewModel.InterfaceSize, ClientSize);
+        var scale = InterfaceScale.GetFactor(size);
+        if (ViewModel.ShownInterfaceSize != size || ScaledContent.LayoutTransform is null)
+        {
+            ScaledContent.LayoutTransform = new ScaleTransform(scale, scale);
+            ViewModel.ShownInterfaceSize = size;
+        }
+
+        Classes.Set("compact", ClientSize.Width / scale <= CompactWidth);
+        var isShort = ClientSize.Height / scale <= ShortHeight;
+        if (Classes.Contains("short") != isShort)
+        {
+            Classes.Set("short", isShort);
+            PokedexScreen.ShowSpriteRow(!isShort);
         }
     }
 
