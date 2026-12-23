@@ -1,47 +1,45 @@
 ---
 name: desktop-ui-check
-description: Check a FullDex desktop UI change yourself before asking the user: render MainWindow headlessly to a PNG and measure control bounds, compare the window before and after a refactor, or measure an HTML mockup in the browser pane. Use after changing XAML, styles, layout, or view models that affect what the window shows.
+description: Check a FullDex desktop UI change yourself before asking the user: run MainWindow headlessly with tools/FullDex.UiCheck, which reports controls, focus, and cut-off text and saves a PNG, compare the window before and after a refactor, or measure an HTML mockup in the browser pane. Use after changing XAML, styles, layout, or view models that affect what the window shows.
 ---
 
 # Checking desktop UI changes
 
-Computer use can't control a FullDex build started with `dotnet run`: `request_access` doesn't find the app by "FullDex" or "FullDex.Desktop", even while its window is open. Check layout and rendering headlessly first, then ask the user to check the change in the running app.
+`tools/FullDex.UiCheck` shows the real `MainWindow` without a screen, uses it with real key presses and clicks, and describes the result as text. Use it first, then ask the user to check the change in the running app. Computer use can't control a FullDex build started with `dotnet run`: `request_access` doesn't find the app by "FullDex" or "FullDex.Desktop", even while its window is open.
 
-## Render the window headlessly
+## Check a change
 
-1. Create a console project in the scratchpad that references FullDex.Desktop, Avalonia.Headless, and Avalonia.Skia. Set `<AssemblyName>FullDex.RegionMapTools</AssemblyName>` in its `.csproj`: FullDex.Desktop already grants that assembly internal access, so the program can use internal types such as `MainWindowViewModel` and `CompositionRoot` directly instead of through reflection.
-2. Give it copies of `preferences.json` and `save-history.json` from `%LOCALAPPDATA%/FullDex`, so the user's files don't change.
-3. Call `AppBuilder.Configure<T>().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false }).SetupWithoutStarting()` with a small `Application` subclass whose `Initialize` adds `FluentTheme` and a `StyleInclude` of `avares://FullDex/Themes/PokedexTheme.axaml`, rather than `App`.
-4. Build `MainWindow` with its public constructor from the Infrastructure types. Give the PokéAPI providers a cache folder in the scratchpad.
-5. After `Show()` or a change, call `Dispatcher.UIThread.RunJobs()` and `AvaloniaHeadlessPlatform.ForceRenderTimerTick()` a few times. To wait for sprites or other downloads, repeat those calls in a loop with a short `Thread.Sleep` between them.
-6. Save `CaptureRenderedFrame()` as a PNG and read it. Print controls' `Bounds` to check positions and sizes.
+1. Run the tool on the screen that changed:
 
-Don't start the real `App` in a headless check. It builds the window with `CompositionRoot`, which reads and writes the user's own FullDex data folder, and on Windows an environment variable can't redirect that folder. To check something `App` sets up, such as its unexpected error handler, repeat those lines in the program with scratch paths.
+   ```powershell
+   dotnet run --project tools/FullDex.UiCheck -- --state Pokedex --size 760x520 --do "key:Ctrl+F; type:saur; key:Enter; click:Stats"
+   ```
 
-### Threading pitfalls
+   `--help` lists the states, options, and steps. A run takes a few seconds.
 
-- Don't `await` in the console project, `await using` included: the code after an `await` runs on a thread-pool thread, where `RunJobs` doesn't run the UI thread's work, and the program hangs.
-- Blocking on an async call on the main thread with `.GetAwaiter().GetResult()` deadlocks too, because its continuation waits for the UI thread. Run it inside `Task.Run`, as in `Task.Run(async () => await parser.ParseAsync(stream, default)).GetAwaiter().GetResult()`.
+2. Read the text first. Each step prints where the focus went and whether it shows the focus ring. The end of the run lists the visible controls with their names, areas, and states, then the problems found: text cut off or shortened, controls cut off, and controls without an accessible name. A shortened text can be intended, so compare with the same run before the change.
+3. Open the image only to judge how the screen looks. Add `--online` when the sprites matter.
+4. Repeat for what the change can affect: the sizes 1280x800, 1000x700, and 760x520, both themes, and `--lang es`, whose texts are longer. Build once, then start `tools/FullDex.UiCheck/bin/Debug/net10.0/FullDex.UiCheck` directly to run several checks at the same time, each with its own `--out` folder.
 
-### Putting the window in the state you need
+What to know about the tool:
 
-- A `preferences.json` without recent saves keeps the window on the welcome screen, and an `ISaveFileLocator` that returns nothing keeps the user's own saves off it.
-- To show a save without a real save file, call `MainWindowViewModel.ShowProgress` with a `SaveFileReadResult` built in the program. A `PokedexProgress` with the `StoredPokemon` and `Forms` you need puts any mix of owned Pokémon and forms on screen. Then you can set `ShowsCollection` or `Collection.SelectedRow`.
-- To check one data template, such as the `SpeciesProgressMarker` markers, take it from the `Resources` of the view that uses it, such as `PokedexView`, which also finds the shared ones in `SpeciesTemplates.axaml`, and show it in a small `Window` of its own, with a `record` in the program that implements the template's internal data type as its content. Put a copy in a `Viewbox` to enlarge it and check the pixels. No save state is needed.
-- To debug focus or other window behavior, call the private handlers of `MainWindow`, such as `OpenInPokedex`, or of a screen's view through reflection, and list `AdornerLayer.GetAdornerLayer(control).Children` with their `Bounds` to see the focus rings Avalonia has drawn.
+- It never reads or writes the user's FullDex data. The saves are made up, and preferences and history stay in memory. `--save <path>` opens a real save, which it only reads.
+- Without `--online` every download fails at once, so two runs give identical images. The Info tab then says that its data couldn't be loaded.
+- The window doesn't get smaller than its minimum size. The report's first line gives the size it has.
+- File pickers and links that open in a browser do nothing.
+- Exit code 1 means a step couldn't be done, such as a click on a name that several controls share. Problems in the report don't change the exit code.
+
+When the tool can't reach a state you need, add a state or a step to it rather than writing a separate program. In code that runs there, don't `await` on the main thread, and don't block on an async call with `.GetAwaiter().GetResult()` outside `Task.Run`: both wait forever for the UI thread. Don't start the real `App` either, because `CompositionRoot` reads and writes the user's own data folder.
 
 ## Compare before and after a refactor
 
-To show that a refactor changed nothing on screen, run the same scripted session on the old and the new code and compare the results:
+To show that a refactor changed nothing on screen, run the same steps on the old and the new code:
 
-1. Before editing, write a program that goes through every screen, at the normal, compact, and 760 × 520 sizes and in both themes, using real key presses and clicks (`window.KeyPress`, `window.MouseDown`) instead of calling view model methods.
-2. After each step, save a screenshot and add a line to a log with the screen, the selection, the search text, the focused control, and whether it shows the focus ring. Walk the Tab order of each screen into the log too.
-3. Run it twice on the old code. Continue only when the images' hashes and the logs of both runs are the same.
-4. Run it on the new code and compare the hashes and the logs with the first run.
+1. Choose steps that go through every screen, with a `shot` after each, and Tab presses to record the Tab order. Run them at the three sizes and in both themes.
+2. Before editing, run them twice, with a different `--out` folder each time and the text saved to a file. Continue only when the images' hashes and the texts, apart from the image paths, are the same.
+3. Run them on the new code and compare with the first run.
 
-Don't skip the log: when a refactor broke Ctrl+F, the log showed it clearly, while only 1 of 31 screenshots changed.
-
-Block network access while the program runs, so downloaded sprites and entries don't change the images: set `HTTP_PROXY` and `HTTPS_PROXY` to an address that refuses connections, such as `http://127.0.0.1:1`. Clear both before building, or the package restore fails.
+Don't skip the text: when a refactor broke Ctrl+F, the log showed it clearly, while only 1 of 31 screenshots changed.
 
 ## Check an HTML mockup
 

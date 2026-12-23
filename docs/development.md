@@ -49,7 +49,13 @@ Each `IDE0005` warning gives only the first line of a block of unused directives
 
 ### Checking a change in the app
 
-Tests don't show layout, so look at a desktop change in the running app as well:
+Tests don't show layout. The `tools/FullDex.UiCheck` console project shows the window without a screen, does key presses and clicks, and reports the visible controls, the focus, and cut-off text, with an image. It uses made-up saves and leaves your own FullDex data alone. Run it with `--help` for its options:
+
+```powershell
+dotnet run --project tools/FullDex.UiCheck -- --state Planner --size 760x520
+```
+
+Look at a desktop change in the running app as well:
 
 - Use a save from the ignored `design-references/game/` folder, if the project owner has put one there, and copy it to a scratch folder first, so a test that edits or deletes the file leaves the original alone. Never commit a save.
 - The app reads and writes the real `preferences.json` (see [UI design](ui-design.md#preferences)). Back it up before a test changes it, for example to list recent saves, and restore it afterward. Write Windows paths with `/` or escaped `\\`: an unescaped `\` makes the file invalid, and the app then quietly loads the defaults. Every save the app reads is also recorded in `save-history.json` in the same folder (see [UI design](ui-design.md#changes-since-the-last-session)), so restore or delete that file too, or the next real session compares with the test saves.

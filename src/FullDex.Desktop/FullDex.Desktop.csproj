@@ -22,6 +22,7 @@
 	<InternalsVisibleTo Include="FullDex.Desktop.Tests.Unit" />
 	<InternalsVisibleTo Include="FullDex.Desktop.Tests.Integration" />
 	<InternalsVisibleTo Include="FullDex.RegionMapTools" />
+	<InternalsVisibleTo Include="FullDex.UiCheck" />
   </ItemGroup>
   <ItemGroup>
 	<PackageReference Include="Avalonia" Version="11.3.23" />

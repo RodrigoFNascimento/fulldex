@@ -132,6 +132,7 @@ tests/
   FullDex.Tests.Architecture/           Dependency rules between the projects
 tools/
   FullDex.RegionMapTools/  Developer commands for drawing and checking region maps
+  FullDex.UiCheck/         Developer command that checks the desktop window without a screen
 docs/                      Architecture, design, and contributor documentation
 .github/workflows/         Continuous integration on Windows, Linux, and macOS
 ```
