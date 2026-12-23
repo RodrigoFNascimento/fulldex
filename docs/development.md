@@ -101,6 +101,16 @@ docs: update development guide
 - The `CreateResult` helpers of the Planner view tests build a save of 151 species, so a species numbered above 151, such as Pichu, isn't in the view and no goal lists it. Pass a larger `total`, such as 386, when a test needs one.
 - xUnit v3 doesn't show `Console.WriteLine` output from a test. To time a change, write the results to a file in a temporary test, run it with `-c Release`, and delete the test afterward.
 
+### Running the tests faster
+
+`FullDex.Desktop.Tests.Integration` takes most of the time, because its window tests run one at a time. After one build, run its parts and the other projects at the same time, each in its own terminal, with `--no-build`:
+
+```powershell
+dotnet test tests/FullDex.Desktop.Tests.Integration --no-build --filter "FullyQualifiedName~MainWindowTests&DisplayName!~cut_off"
+dotnet test tests/FullDex.Desktop.Tests.Integration --no-build --filter "DisplayName~cut_off"
+dotnet test tests/FullDex.Desktop.Tests.Integration --no-build --filter "FullyQualifiedName!~MainWindowTests"
+```
+
 ### Test names
 
 Name each test as a short sentence that states the behavior it verifies. Start with a capital letter and put an underscore between the words:

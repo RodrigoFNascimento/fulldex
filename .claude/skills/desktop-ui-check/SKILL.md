@@ -30,6 +30,10 @@ To run several checks at the same time, build once, then start `tools/FullDex.Ui
 
 What to know about the tool:
 
+- Both spoiler options are off, as on a first launch. Check a new count, filter, or list that way as well as with `--all`: the Planner's goals showed 0 for species they only hid, which no check with `--all` could show.
+- `--save` with a file that isn't a save shows the message about a file that can't be opened. A text file renamed to `game.gba` or `notes.sav` is enough.
+- The window starts without focus. Press a key such as Tab before a test reads `FocusedControl`.
+- `click` matches every control with the name, so it fails when a list item and the panel it opens share one, as the help topics do. Move through the list with the arrow keys, or add `#1`.
 - It never reads or writes the user's FullDex data. The saves are made up, and preferences and history stay in memory. `--save <path>` opens a real save, which it only reads.
 - Without `--online` every download fails at once, so two runs give identical images. The Info tab then says that its data couldn't be loaded.
 - The window doesn't get smaller than its minimum size. The report's first line gives the size it has.
