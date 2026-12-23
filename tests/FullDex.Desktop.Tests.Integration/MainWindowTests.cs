@@ -175,6 +175,36 @@ public sealed class MainWindowTests
         Assert.False(isOpen);
     }
 
+    /// <summary>Verifies that the welcome screen explains where a save file is when asked, with every text in reach, in Spanish.</summary>
+    [Fact]
+    public async Task Welcome_screen_shows_and_hides_the_help_on_finding_a_save()
+    {
+        // Arrange
+        const string options = "--state Welcome --lang es --size 760x520";
+
+        // Act
+        var (before, shown, cutOff, after) = await WindowThread.ShowAsync(options, session =>
+        {
+            // The window starts without focus, and the texts are found through the focused control's window.
+            session.Do("key", "Tab");
+            var first = IsShown(session);
+            session.Do("click", "SaveHelpButton");
+            var second = IsShown(session);
+            var problems = session.FindProblems().Where(problem => problem.Kind == WindowProblemKind.CutOff).ToArray();
+            session.Do("key", "Space");
+            return (first, second, problems, IsShown(session));
+        });
+
+        // Assert
+        Assert.False(before);
+        Assert.True(shown);
+        Assert.Empty(cutOff);
+        Assert.False(after);
+
+        static bool IsShown(CheckSession session) => TopLevel.GetTopLevel(session.FocusedControl ?? throw new InvalidOperationException("Nothing has focus."))!
+            .GetVisualDescendants().OfType<TextBlock>().Any(text => text.IsEffectivelyVisible && text.Classes.Contains("helpText"));
+    }
+
     /// <summary>Verifies that no control or text is cut off at the normal, compact, and smallest window sizes, in Spanish, whose texts are longer.</summary>
     /// <param name="state">The screen.</param>
     [Theory]

@@ -538,4 +538,15 @@
   <data name="ShowingAllMyGamesFormat" xml:space="preserve"><value>Showing {0} saves together.</value></data>
   <data name="MyGamesLeftOutFormat" xml:space="preserve"><value>Left out because it wasn't found or couldn't be read: {0}.</value></data>
   <data name="MyGamesUnreadable" xml:space="preserve"><value>None of your games could be read, so the open save stays shown.</value></data>
+  <data name="SaveHelpHeading" xml:space="preserve"><value>Where is my save file?</value></data>
+  <data name="SaveHelpWhatTitle" xml:space="preserve"><value>What to look for</value></data>
+  <data name="SaveHelpWhat" xml:space="preserve"><value>A small file where the game keeps your progress. It usually has the game's name and ends in .sav or .srm. It isn't the game itself (the ROM) or a save state made from the emulator's menu.</value></data>
+  <data name="SaveHelpWhereTitle" xml:space="preserve"><value>Where emulators keep it</value></data>
+  <data name="SaveHelpWhere" xml:space="preserve"><value>Usually in the same folder as the game, or in a folder called "saves". If you don't see one, save inside the game first, then look again.</value></data>
+  <data name="SaveHelpNintendo3dsTitle" xml:space="preserve"><value>Nintendo 3DS games</value></data>
+  <data name="SaveHelpNintendo3ds" xml:space="preserve"><value>The save is a file called "main", with no ending. In Citra or Azahar, right-click the game and open its save data location.</value></data>
+  <data name="SaveHelpConsoleTitle" xml:space="preserve"><value>Cartridges and consoles</value></data>
+  <data name="SaveHelpConsole" xml:space="preserve"><value>FullDex can't read them directly. Copy the save to this computer with a save backup tool first.</value></data>
+  <data name="SaveHelpSafeTitle" xml:space="preserve"><value>Your save is safe</value></data>
+  <data name="SaveHelpSafe" xml:space="preserve"><value>FullDex only reads the file. It never changes it.</value></data>
 </root>

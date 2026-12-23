@@ -164,6 +164,12 @@ Each item builds part of the approved [redesign](ui-design.md#redesign) and upda
 - [x] Adapt the rest of the layout to small windows: the narrower detail panel, the sprite inside the card in short windows, the state drop-down, and the rows without type badges. The compact top bar and the Planner's stacked map came with the Planner screen, because the navigation and the side-by-side Planner didn't fit at the 760-pixel minimum without them.
 - [x] Add an app icon for the window and the Windows executable, with pixel-art small sizes and a vector master. See [UI design](ui-design.md#app-icon).
 
+## Ease of use
+
+Help for players who don't know what a save file is or what the app's words mean, without leaving the app.
+
+- [x] Explain on the welcome screen what a save file is and where to find it. See [UI design](ui-design.md#welcome-screen).
+
 ## Completion tools
 
 Tools that help players finish the Pokédex by answering what to catch next and where, ordered from easier to harder. Each phase builds on the ones before it.

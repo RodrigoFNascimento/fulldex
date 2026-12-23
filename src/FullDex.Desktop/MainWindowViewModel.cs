@@ -369,6 +369,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Gets the help on finding a save file, which the welcome screen shows on request.
+    /// </summary>
+    public IReadOnlyList<HelpEntry> SaveHelp { get; } = HelpEntry.CreateSaveHelp();
+
+    /// <summary>
     /// Gets the save-file diagnostic summary.
     /// </summary>
     public string DiagnosticSummary

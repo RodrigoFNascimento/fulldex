@@ -245,6 +245,42 @@
 		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
 	</Style>
+	<!-- A button that shows or hides more below it, such as the welcome screen's help. -->
+	<Style Selector="ToggleButton.disclosure">
+		<Setter Property="Background" Value="Transparent" />
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexText3Brush}" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="CornerRadius" Value="6" />
+		<Setter Property="Padding" Value="14,6" />
+		<Setter Property="FontSize" Value="13" />
+	</Style>
+	<Style Selector="ToggleButton.disclosure:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.disclosure:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexHoverBrush}" />
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexAccentBrush}" />
+	</Style>
+	<Style Selector="ToggleButton.disclosure:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.disclosure:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.disclosure:checked:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+	<Style Selector="Border.card.saveHelp">
+		<Setter Property="MaxWidth" Value="620" />
+		<Setter Property="Padding" Value="18,14,18,2" />
+	</Style>
+	<Style Selector="TextBlock.helpTitle">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontSize" Value="14" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+	<Style Selector="TextBlock.helpText, Border.card TextBlock.helpText">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="13.5" />
+		<Setter Property="LineHeight" Value="19" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
 	<Style Selector="Button.saveCard">
 		<Setter Property="Width" Value="250" />
 		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />

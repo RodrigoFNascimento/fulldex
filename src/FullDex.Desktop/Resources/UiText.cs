@@ -1217,6 +1217,39 @@ public static class UiText
     /// <summary>Gets the status shown when no added save can be read for All my games.</summary>
     public static string MyGamesUnreadable => Get(nameof(MyGamesUnreadable));
 
+    /// <summary>Gets the title of the help on finding a save file, and the welcome screen's button that shows it.</summary>
+    public static string SaveHelpHeading => Get(nameof(SaveHelpHeading));
+
+    /// <summary>Gets the title of the help on what a save file is.</summary>
+    public static string SaveHelpWhatTitle => Get(nameof(SaveHelpWhatTitle));
+
+    /// <summary>Gets the help on what a save file is.</summary>
+    public static string SaveHelpWhat => Get(nameof(SaveHelpWhat));
+
+    /// <summary>Gets the title of the help on where emulators keep saves.</summary>
+    public static string SaveHelpWhereTitle => Get(nameof(SaveHelpWhereTitle));
+
+    /// <summary>Gets the help on where emulators keep saves.</summary>
+    public static string SaveHelpWhere => Get(nameof(SaveHelpWhere));
+
+    /// <summary>Gets the title of the help on finding Nintendo 3DS saves.</summary>
+    public static string SaveHelpNintendo3dsTitle => Get(nameof(SaveHelpNintendo3dsTitle));
+
+    /// <summary>Gets the help on finding Nintendo 3DS saves.</summary>
+    public static string SaveHelpNintendo3ds => Get(nameof(SaveHelpNintendo3ds));
+
+    /// <summary>Gets the title of the help on saves from a cartridge or a console.</summary>
+    public static string SaveHelpConsoleTitle => Get(nameof(SaveHelpConsoleTitle));
+
+    /// <summary>Gets the help on saves from a cartridge or a console.</summary>
+    public static string SaveHelpConsole => Get(nameof(SaveHelpConsole));
+
+    /// <summary>Gets the title of the help that says FullDex doesn't change saves.</summary>
+    public static string SaveHelpSafeTitle => Get(nameof(SaveHelpSafeTitle));
+
+    /// <summary>Gets the help that says FullDex doesn't change saves.</summary>
+    public static string SaveHelpSafe => Get(nameof(SaveHelpSafe));
+
     /// <summary>Gets a localized resource value for the current UI culture.</summary>
     /// <param name="key">The resource key.</param>
     /// <returns>The localized resource value, or the key when no value exists.</returns>

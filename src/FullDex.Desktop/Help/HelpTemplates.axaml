@@ -1,0 +1,15 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+					xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+					xmlns:local="using:FullDex.Desktop">
+	<!-- One piece of help: its title, with the explanation below it. -->
+	<DataTemplate x:Key="HelpEntry"
+				  x:DataType="local:HelpEntry">
+		<StackPanel Spacing="2"
+					Margin="0,0,0,12">
+			<TextBlock Classes="helpTitle"
+					   Text="{Binding Title}" />
+			<TextBlock Classes="helpText"
+					   Text="{Binding Text}" />
+		</StackPanel>
+	</DataTemplate>
+</ResourceDictionary>

@@ -538,4 +538,15 @@
   <data name="ShowingAllMyGamesFormat" xml:space="preserve"><value>Mostrando {0} partidas juntas.</value></data>
   <data name="MyGamesLeftOutFormat" xml:space="preserve"><value>Se omitió porque no se encontró o no se pudo leer: {0}.</value></data>
   <data name="MyGamesUnreadable" xml:space="preserve"><value>No se pudo leer ninguno de tus juegos, así que se sigue mostrando la partida abierta.</value></data>
+  <data name="SaveHelpHeading" xml:space="preserve"><value>¿Dónde está mi archivo de guardado?</value></data>
+  <data name="SaveHelpWhatTitle" xml:space="preserve"><value>Qué buscar</value></data>
+  <data name="SaveHelpWhat" xml:space="preserve"><value>Un archivo pequeño donde el juego guarda tu progreso. Suele tener el nombre del juego y terminar en .sav o .srm. No es el juego en sí (la ROM) ni un estado guardado desde el menú del emulador.</value></data>
+  <data name="SaveHelpWhereTitle" xml:space="preserve"><value>Dónde lo guardan los emuladores</value></data>
+  <data name="SaveHelpWhere" xml:space="preserve"><value>Normalmente en la misma carpeta que el juego o en una carpeta llamada "saves". Si no lo ves, guarda primero dentro del juego y vuelve a mirar.</value></data>
+  <data name="SaveHelpNintendo3dsTitle" xml:space="preserve"><value>Juegos de Nintendo 3DS</value></data>
+  <data name="SaveHelpNintendo3ds" xml:space="preserve"><value>La partida es un archivo llamado "main", sin extensión. En Citra o Azahar, haz clic derecho en el juego y abre la ubicación de sus datos de guardado.</value></data>
+  <data name="SaveHelpConsoleTitle" xml:space="preserve"><value>Cartuchos y consolas</value></data>
+  <data name="SaveHelpConsole" xml:space="preserve"><value>FullDex no puede leerlos directamente. Copia antes la partida a este ordenador con una herramienta de copia de partidas.</value></data>
+  <data name="SaveHelpSafeTitle" xml:space="preserve"><value>Tu partida está a salvo</value></data>
+  <data name="SaveHelpSafe" xml:space="preserve"><value>FullDex solo lee el archivo. Nunca lo modifica.</value></data>
 </root>

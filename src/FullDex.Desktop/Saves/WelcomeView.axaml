@@ -5,6 +5,13 @@
 			 xmlns:automation="using:Avalonia.Automation"
 			 x:Class="FullDex.Desktop.WelcomeView"
 			 x:DataType="local:MainWindowViewModel">
+	<UserControl.Resources>
+		<ResourceDictionary>
+			<ResourceDictionary.MergedDictionaries>
+				<ResourceInclude Source="avares://FullDex/Help/HelpTemplates.axaml" />
+			</ResourceDictionary.MergedDictionaries>
+		</ResourceDictionary>
+	</UserControl.Resources>
 	<!-- The welcome screen: the app icon, how to open a save, and the saves on this computer as cards. -->
 	<Border Classes="screen"
 			Margin="10,4,10,10">
@@ -46,6 +53,17 @@
 				<TextBlock Classes="welcomeHint"
 						   IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
 						   Text="{Binding StatusMessage}" />
+				<!-- For players who have never looked for a save file. It opens in place, so nobody has to leave the screen. -->
+				<ToggleButton x:Name="SaveHelpButton"
+							  Classes="disclosure"
+							  HorizontalAlignment="Center"
+							  Content="{x:Static resources:UiText.SaveHelpHeading}"
+							  automation:AutomationProperties.Name="{x:Static resources:UiText.SaveHelpHeading}" />
+				<Border Classes="card saveHelp"
+						IsVisible="{Binding #SaveHelpButton.IsChecked}">
+					<ItemsControl ItemsSource="{Binding SaveHelp}"
+								  ItemTemplate="{StaticResource HelpEntry}" />
+				</Border>
 				<StackPanel Spacing="8"
 							Margin="0,14,0,0"
 							IsVisible="{Binding FoundSaves.HasSaves}">

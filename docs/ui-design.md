@@ -679,6 +679,8 @@ See [Planner](#planner) for what's built.
 
 When no save is open, the top bar shows only the title and the settings button, and the screen shows the app icon, "Open a save to see your Pokédex", an **Open save file…** button, and the hint to drop a save anywhere in the window. Below it, the saves on the computer show as cards with a cartridge-shaped label for the platform (GB, GBC, GBA, NDS, or 3DS), the game, the file name, the emulator, and when the save was last written. While a file is dragged over the window, a dark overlay with a dashed frame says "Drop the save file to open it".
 
+Below the hint, **Where is my save file?** opens a card in place that says what a save file is, where emulators keep it, how to find a Nintendo 3DS save, and that FullDex never changes it. It's closed at first, so the screen stays short for players who know. The texts name an emulator only where its steps differ, and they don't assume that the player knows words such as ROM or save state.
+
 This is built. The cards list the recent saves first, with "Opened recently" in place of the emulator, then the found saves (see [Finding saves on first launch](#finding-saves-on-first-launch)). A save that doesn't record its game shows both games of its family, for example "FireRed or LeafGreen". The cards wrap, three to a row at the default window size, and the screen scrolls when they don't fit. The overlay covers the whole window, top bar included, and doesn't take the pointer, so the drag keeps reaching the window below it; `MainWindow` shows it on DragEnter and DragOver when the drag carries a file, and hides it on DragLeave and Drop.
 
 ### Messages
