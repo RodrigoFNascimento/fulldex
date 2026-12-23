@@ -45,7 +45,7 @@ Accept a file when the detector identifies the Platinum save format and the Plat
 
 ### HeartGold/SoulSilver
 
-Accept a file when the detector identifies the HeartGold/SoulSilver save format and the HeartGold/SoulSilver-specific block layout and integrity values validate. Do not classify HeartGold/SoulSilver as a Generation IV base save based only on common block characteristics.
+Accept a file when the detector identifies the HeartGold/SoulSilver save format and the HeartGold/SoulSilver-specific block layout and integrity values validate. Do not classify HeartGold/SoulSilver as a Generation IV base save based only on common block characteristics. Record which game created the save from the game version in its trainer data, HeartGold or SoulSilver. When the value is neither, accept the save without a game, so that the player can choose it. Platinum saves store the same value, but Diamond and Pearl saves don't.
 
 ### Black/White
 

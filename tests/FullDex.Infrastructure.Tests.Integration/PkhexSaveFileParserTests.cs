@@ -191,6 +191,31 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<NotSupportedException>(exception);
     }
 
+    /// <summary>
+    /// Verifies that a HeartGold or SoulSilver save reports the game recorded in its data, and that a save whose
+    /// recorded value is neither game is still read, without a game.
+    /// </summary>
+    /// <param name="version">The game written into the synthetic save.</param>
+    /// <param name="expected">The game the parser should report.</param>
+    [Theory]
+    [InlineData(GameVersion.HG, SaveGame.HeartGold)]
+    [InlineData(GameVersion.SS, SaveGame.SoulSilver)]
+    [InlineData(GameVersion.Any, null)]
+    [InlineData(GameVersion.Pt, null)]
+    public async Task Reports_the_game_recorded_in_a_heartgold_or_soulsilver_save(GameVersion version, SaveGame? expected)
+    {
+        // Arrange
+        var parser = new PkhexSaveFileParser();
+        await using var saveFile = new MemoryStream(SyntheticHeartGoldSoulSilverSaves.Create(version));
+
+        // Act
+        var result = await parser.ParseAsync(saveFile, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.Equal(GameFamily.HeartGoldSoulSilver, result.Family);
+        Assert.Equal(expected, result.Game);
+    }
+
     /// <summary>Verifies that a Black 2 or White 2 save reports the game recorded in its data.</summary>
     /// <param name="version">The game written into the synthetic save.</param>
     /// <param name="expected">The game the parser should report.</param>

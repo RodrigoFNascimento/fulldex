@@ -4,10 +4,10 @@ namespace FullDex.Domain;
 /// Identifies the single game that created a save, among the games of its <see cref="GameFamily"/>.
 /// </summary>
 /// <remarks>
-/// Emerald, Black and White, Black 2 and White 2, and the Nintendo 3DS saves record which game created them. Red and
-/// Blue, Gold and Silver, Ruby and Sapphire, FireRed and LeafGreen, Diamond and Pearl, and HeartGold and SoulSilver
-/// saves don't, so the player chooses their game. Yellow, Crystal, and Platinum are the only games of their family, so
-/// they have no value here.
+/// Emerald, HeartGold and SoulSilver, Black and White, Black 2 and White 2, and the Nintendo 3DS saves record which game
+/// created them. Red and Blue, Gold and Silver, Ruby and Sapphire, FireRed and LeafGreen, and Diamond and Pearl saves
+/// don't, so the player chooses their game. Yellow, Crystal, and Platinum are the only games of their family, so they
+/// have no value here.
 /// </remarks>
 public enum SaveGame
 {
@@ -141,7 +141,8 @@ public static class GameFamilyGames
     /// <returns>
     /// The games the player chooses between, or an empty list when every save of the family records its game or the
     /// family has one game. Emerald saves are told apart, so a Ruby, Sapphire, or Emerald save that doesn't record its
-    /// game is Ruby or Sapphire.
+    /// game is Ruby or Sapphire. HeartGold and SoulSilver saves record their game, but the player still chooses when the
+    /// recorded value is neither game.
     /// </returns>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when the game family isn't supported.</exception>
     public static IReadOnlyList<SaveGame> GetUnrecordedGames(this GameFamily family) => family switch

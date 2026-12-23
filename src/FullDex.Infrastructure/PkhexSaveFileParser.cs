@@ -233,11 +233,18 @@ public sealed class PkhexSaveFileParser : ISaveFileParser
     /// <param name="save">The parsed save file.</param>
     /// <returns>
     /// The game, or <see langword="null"/> when the save doesn't record it. Emerald has a save layout of its own, and
-    /// Generation V and later saves record their game in the trainer data. Saves of the other paired games record neither.
+    /// HeartGold, SoulSilver, Generation V, and later saves record their game in the trainer data. Saves of the other
+    /// paired games record neither.
     /// </returns>
     internal static SaveGame? GetGame(SaveFile save) => save switch
     {
         SAV3E => SaveGame.Emerald,
+        SAV4HGSS => save.Version switch
+        {
+            GameVersion.HG => SaveGame.HeartGold,
+            GameVersion.SS => SaveGame.SoulSilver,
+            _ => null
+        },
         SAV5 => save.Version switch
         {
             GameVersion.B => SaveGame.Black,

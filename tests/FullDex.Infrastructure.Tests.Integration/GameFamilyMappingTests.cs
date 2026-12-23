@@ -38,8 +38,8 @@ public sealed class GameFamilyMappingTests
     }
 
     /// <summary>
-    /// Verifies that Emerald and the Generation V to VII games are told apart from the other games of their family,
-    /// and that the other paired games aren't.
+    /// Verifies that Emerald, HeartGold, SoulSilver, and the Generation V to VII games are told apart from the other
+    /// games of their family, and that the other paired games aren't.
     /// </summary>
     [Fact]
     public void Single_game_is_known_only_when_the_save_records_it()
@@ -51,7 +51,8 @@ public sealed class GameFamilyMappingTests
             (new SAV3RS(), null),
             (new SAV3E(), SaveGame.Emerald),
             (new SAV4DP(), null),
-            (new SAV4HGSS(), null),
+            (new SAV4HGSS { Version = GameVersion.HG }, SaveGame.HeartGold),
+            (new SAV4HGSS { Version = GameVersion.SS }, SaveGame.SoulSilver),
             (new SAV5BW { Version = GameVersion.B }, SaveGame.Black),
             (new SAV5BW { Version = GameVersion.W }, SaveGame.White),
             (new SAV5B2W2 { Version = GameVersion.B2 }, SaveGame.Black2),
