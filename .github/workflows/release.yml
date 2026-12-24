@@ -126,7 +126,10 @@ jobs:
 
       - name: Write release notes
         run: |
-          previous="$(git describe --tags --abbrev=0 --match 'v*' "$GITHUB_REF_NAME^" 2>/dev/null || true)"
+          # A stable release follows the previous stable one, so its notes include the changes of the prereleases between them.
+          stable_only=(--exclude '*-*')
+          case "$GITHUB_REF_NAME" in *-*) stable_only=() ;; esac
+          previous="$(git describe --tags --abbrev=0 --match 'v*' "${stable_only[@]}" "$GITHUB_REF_NAME^" 2>/dev/null || true)"
           range="${previous:+$previous..}$GITHUB_REF_NAME"
 
           section() {

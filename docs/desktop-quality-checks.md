@@ -74,7 +74,7 @@ Velopack makes the Windows installer and portable `.zip` file, and the Linux App
 
 Installed copies read `releases.win.json` or `releases.linux.json` from the release and download the `.nupkg` file it names, so don't rename or delete those files. Keep the package ID, `FullDexApp`: installed copies look for updates with that ID, and Velopack owns the folder with that name in the user's local application data. The ID must never be `FullDex`, because that folder holds the user's settings and save history. The `vpk` tool in the workflow must have the same version as the `Velopack` package, which an automated check verifies.
 
-The release notes list the `feat`, `fix`, and `perf` commits since the previous version tag, and breaking changes marked with `!`, so write those commit descriptions for users.
+The release notes list the `feat`, `fix`, and `perf` commits since the previous version tag, and breaking changes marked with `!`, so write those commit descriptions for users. The notes of a stable release start from the previous stable version, so they include the changes of the prereleases between them.
 
 The packages aren't signed, so Windows SmartScreen and macOS Gatekeeper warn when users open them for the first time.
 
