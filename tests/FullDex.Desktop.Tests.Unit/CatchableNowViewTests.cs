@@ -26,6 +26,9 @@ public sealed class CatchableNowViewTests
 
     private static readonly SaveIdentity Identity = new(SaveFileKind.GameBoyColor, GameFamily.GoldSilver, "GOLD", 1);
 
+    // Runs one piece of work at a time, as the app's UI thread does.
+    private readonly TaskScheduler uiThread = new ConcurrentExclusiveSchedulerPair().ExclusiveScheduler;
+
     /// <summary>Verifies that the goal lists the species that can be caught at night, with where and how.</summary>
     [Fact]
     public async Task Catchable_now_goal_lists_the_species_with_an_encounter_now()
@@ -38,7 +41,7 @@ public sealed class CatchableNowViewTests
         viewModel.ShowsPlanner = true;
 
         // Act
-        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow));
         await viewModel.Planner.RatesLoaded;
 
         // Assert
@@ -71,7 +74,7 @@ public sealed class CatchableNowViewTests
         viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
         await viewModel.GameIndexApplied;
         viewModel.ShowsPlanner = true;
-        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow));
         await viewModel.Planner.RatesLoaded;
 
         // Act
@@ -98,7 +101,7 @@ public sealed class CatchableNowViewTests
         viewModel.ShowsPlanner = true;
 
         // Act
-        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow));
         await viewModel.Planner.RatesLoaded;
 
         // Assert
@@ -120,7 +123,7 @@ public sealed class CatchableNowViewTests
         viewModel.ShowsPlanner = true;
 
         // Act
-        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow));
         await viewModel.Planner.RatesLoaded;
 
         // Assert
@@ -143,7 +146,7 @@ public sealed class CatchableNowViewTests
         viewModel.ShowsPlanner = true;
 
         // Act
-        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow));
         await viewModel.Planner.RatesLoaded;
 
         // Assert
@@ -162,7 +165,7 @@ public sealed class CatchableNowViewTests
         viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
         await viewModel.GameIndexApplied;
         viewModel.ShowsPlanner = true;
-        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow));
         await viewModel.Planner.RatesLoaded;
 
         // Act
@@ -197,10 +200,10 @@ public sealed class CatchableNowViewTests
         viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
         await viewModel.GameIndexApplied;
         viewModel.ShowsPlanner = true;
-        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Place);
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Place));
 
         // Act
-        viewModel.Planner.SelectedPlace = viewModel.Planner.Places.Single(place => place.Place.Name == "Route 30");
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedPlace = viewModel.Planner.Places.Single(place => place.Place.Name == "Route 30"));
         await viewModel.Planner.RatesLoaded;
 
         // Assert
@@ -244,11 +247,11 @@ public sealed class CatchableNowViewTests
         viewModel.ShowProgress(CreateResult(seen: [Sentret, Hoothoot, Ledyba]));
         await viewModel.GameIndexApplied;
         viewModel.ShowsPlanner = true;
-        viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Place);
-        viewModel.Planner.SelectedPlace = viewModel.Planner.Places.Single(place => place.Place.Name == "Route 29");
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.Place));
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedPlace = viewModel.Planner.Places.Single(place => place.Place.Name == "Route 29"));
 
         // Act
-        viewModel.Planner.SelectedPlace = viewModel.Planner.Places.Single(place => place.Place.Name == "Route 30");
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedPlace = viewModel.Planner.Places.Single(place => place.Place.Name == "Route 30"));
         gate.SetResult();
         await viewModel.Planner.RatesLoaded;
 
@@ -258,6 +261,11 @@ public sealed class CatchableNowViewTests
             string.Format(culture, UiText.PlaceEncounterVersionsFormat, UiText.Get("EncounterWalking"), UiText.EncounterNotNow),
             viewModel.Planner.Species.Single(row => row.SpeciesId == Ledyba).PlanNote);
     }
+
+    // Choosing a goal or place starts a load that must wait until the choice is applied. Without a UI thread, the load would
+    // run on another thread at the same time, and either one could write the note last.
+    private Task RunOnUiThreadAsync(Action action) =>
+        Task.Factory.StartNew(action, TestContext.Current.CancellationToken, TaskCreationOptions.None, uiThread);
 
     private static IEncounterChanceProvider CreateChances()
     {
