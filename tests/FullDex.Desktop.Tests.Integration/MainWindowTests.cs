@@ -1,3 +1,6 @@
+using System.Text.RegularExpressions;
+using Avalonia.Automation;
+using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using FullDex.Application;
@@ -66,7 +69,7 @@ public sealed class MainWindowTests
     public async Task Tab_moves_from_the_search_box_to_the_list_the_detail_tabs_and_the_tab_content()
     {
         // Arrange
-        string[] parts = ["SearchBox", "SpeciesList", "DetailTabList", "tabContent"];
+        string[] parts = ["SearchBox", "SpeciesList", "DetailCard", "DetailTabList", "tabContent"];
 
         // Act
         var (forward, back) = await WindowThread.ShowAsync("--state Pokedex", session =>
@@ -379,6 +382,295 @@ public sealed class MainWindowTests
 
         static double GetWidth(Control control) => WindowReport.GetArea(control, TopLevel.GetTopLevel(control)!).Width;
     }
+
+    /// <summary>Verifies that every row and choice has a name for screen readers, which read a row's object when it has none.</summary>
+    /// <param name="state">The screen.</param>
+    /// <param name="button">The name of a button whose menu is opened first, or an empty string.</param>
+    [Theory]
+    [InlineData("Pokedex", "")]
+    [InlineData("Pokedex", "SaveButton")]
+    [InlineData("Pokedex", "SettingsButton")]
+    [InlineData("Grid", "")]
+    [InlineData("Planner", "")]
+    [InlineData("Collection", "")]
+    [InlineData("AllGames", "")]
+    public async Task Screen_readers_get_a_name_for_every_row(string state, string button)
+    {
+        // Arrange
+        var options = $"--state {state}";
+
+        // Act
+        var names = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("key", "Tab");
+            if (button.Length > 0)
+            {
+                session.Do("click", button);
+            }
+
+            return TopLevel.GetTopLevel(session.FocusedControl)!.GetVisualDescendants()
+                .OfType<ItemsControl>()
+                .Where(list => list is ListBox or ComboBox && list.IsEffectivelyVisible)
+                .SelectMany(list => list.GetRealizedContainers().Select(GetSpokenName)
+                    .Concat(list is ComboBox ? list.Items.Select(item => item?.ToString() ?? string.Empty) : []))
+                .ToArray();
+        });
+
+        // Assert
+        Assert.NotEmpty(names);
+        Assert.DoesNotContain(names, name => string.IsNullOrWhiteSpace(name) || name.Contains("FullDex.", StringComparison.Ordinal) || name.Contains(" { ", StringComparison.Ordinal));
+    }
+
+    /// <summary>Verifies that a species' row is announced with its number, name, and state.</summary>
+    /// <param name="state">The screen.</param>
+    [Theory]
+    [InlineData("Pokedex")]
+    [InlineData("Grid")]
+    [InlineData("Collection")]
+    public async Task Screen_readers_announce_the_focused_species(string state)
+    {
+        // Arrange
+        var options = $"--state {state}";
+
+        // Act
+        var (spoken, expected) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("key", "Ctrl+F");
+            session.Do("type", "ivysaur");
+            session.Do("key", "Enter");
+            var row = session.FocusedControl!;
+            return (GetSpokenName(row), row.DataContext switch
+            {
+                SpeciesStateViewModel species => species.AccessibleName,
+                CollectionRowViewModel owned => owned.AccessibleName,
+                _ => null
+            });
+        });
+
+        // Assert
+        Assert.Contains("Ivysaur", spoken, StringComparison.Ordinal);
+        Assert.Equal(expected, spoken);
+    }
+
+    /// <summary>Verifies that moving to a help topic's content reads all of its text.</summary>
+    [Fact]
+    public async Task Screen_readers_read_the_text_of_a_help_topic()
+    {
+        // Arrange
+        const string options = "--state Pokedex";
+
+        // Act
+        var (spoken, topic) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("key", "F1");
+            session.Do("key", "Down");
+            Walk(session, "Tab", "tabContent");
+            return (GetSpokenName(session.FocusedControl!), session.ViewModel.Help.SelectedTopic!);
+        });
+
+        // Assert
+        Assert.All(topic.Entries, entry =>
+        {
+            // The title ends as a sentence, so that it isn't read together with the text.
+            Assert.Matches($"{Regex.Escape(entry.Title)}[.?]\n{Regex.Escape(entry.Text)}", spoken);
+        });
+    }
+
+    /// <summary>Verifies that the welcome screen's help on finding a save can be reached with Tab and is read whole.</summary>
+    [Fact]
+    public async Task Screen_readers_read_the_help_on_finding_a_save()
+    {
+        // Arrange
+        const string options = "--state Welcome";
+
+        // Act
+        var (spoken, entries) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("click", "SaveHelpButton");
+            session.Do("key", "Tab");
+            return (GetSpokenName(session.FocusedControl!), session.ViewModel.SaveHelp);
+        });
+
+        // Assert
+        Assert.All(entries, entry => Assert.Contains(entry.Text, spoken, StringComparison.Ordinal));
+    }
+
+    /// <summary>Verifies that moving to a detail tab's content reads its data, not only the tab's name.</summary>
+    /// <param name="tab">The tab.</param>
+    /// <param name="expected">A part of Bulbasaur's data in the tab.</param>
+    [Theory]
+    [InlineData("Info", "Catch rate: 45.")]
+    [InlineData("Info", "Effort value yield: 1 Special Attack.")]
+    [InlineData("Stats", "HP: 45.")]
+    [InlineData("Stats", "Special Attack: 65.\nSpecial Defense: 65.")]
+    [InlineData("Stats", "Ice.\nHalf damage")]
+    [InlineData("Moves", "Level.\nMove.\nType.\nCategory.\nPower.\n1, Tackle")]
+    [InlineData("Evolution", "Ivysaur")]
+    [InlineData("Area", "Pallet Town, Gift or special encounter, Level 5.")]
+    public async Task Screen_readers_read_the_content_of_a_detail_tab(string tab, string expected)
+    {
+        // Arrange
+        const string options = "--state Pokedex --all";
+
+        // Act
+        var spoken = await WindowThread.ShowAsync(options, session =>
+        {
+            // The open tab's content has the same name, and comes after the tab.
+            session.Do("click", $"{tab}#1");
+            Walk(session, "Tab", "tabContent");
+            return GetSpokenName(session.FocusedControl!);
+        });
+
+        // Assert
+        Assert.StartsWith($"{tab}.\n", spoken, StringComparison.Ordinal);
+        Assert.Contains(expected, spoken, StringComparison.Ordinal);
+    }
+
+    /// <summary>Verifies that a species' row and its card are read with its types, which are only badges on the screen.</summary>
+    [Fact]
+    public async Task Screen_readers_read_the_types_on_the_row_and_the_card()
+    {
+        // Arrange
+        const string options = "--state Pokedex";
+
+        // Act
+        var (row, card) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("key", "Ctrl+F");
+            session.Do("type", "ivysaur");
+            session.Do("key", "Enter");
+            var spokenRow = GetSpokenName(session.FocusedControl!);
+            Walk(session, "Tab", "DetailCard");
+            return (spokenRow, GetSpokenName(session.FocusedControl!));
+        });
+
+        // Assert
+        Assert.EndsWith("Ivysaur, Caught, Grass, Poison", row, StringComparison.Ordinal);
+        Assert.StartsWith(row, card, StringComparison.Ordinal);
+    }
+
+    /// <summary>Verifies that the arrow keys read the Planner's species one by one without leaving the Planner.</summary>
+    [Fact]
+    public async Task Arrow_keys_move_through_the_planner_species_without_opening_them()
+    {
+        // Arrange
+        const string options = "--state Planner";
+
+        // Act
+        var (spoken, expected, showsPlanner) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.ViewModel.Planner.SelectedGoal = session.ViewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
+            Walk(session, "Tab", "PlannerList");
+            var names = new List<string> { GetSpokenName(session.FocusedControl!) };
+            for (var i = 0; i < 2; i++)
+            {
+                session.Do("key", "Down");
+                names.Add(GetSpokenName(session.FocusedControl!));
+            }
+
+            return (names, session.ViewModel.Planner.Species.Take(3).Select(species => species.AccessibleName).ToArray(), session.ViewModel.ShowsPlanner);
+        });
+
+        // Assert
+        Assert.Equal(expected, spoken);
+        Assert.True(showsPlanner);
+    }
+
+    /// <summary>Verifies that the Collection panel reads where each Pokémon of the selected species is.</summary>
+    [Fact]
+    public async Task Screen_readers_read_where_each_owned_pokemon_is()
+    {
+        // Arrange
+        const string options = "--state Collection";
+
+        // Act
+        var (spoken, places) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.ViewModel.Collection.SelectedRow = session.ViewModel.Collection.Rows.First(row => row.IsOwned);
+            Walk(session, "Tab", "tabContent");
+            return (GetSpokenName(session.FocusedControl!), session.ViewModel.Collection.SelectedRow.Places.Select(place => place.AccessibleName).ToArray());
+        });
+
+        // Assert
+        Assert.NotEmpty(places);
+        Assert.All(places, place => Assert.Contains(place, spoken, StringComparison.Ordinal));
+    }
+
+    /// <summary>Verifies that Tab reaches the Planner's notes about hidden species and the time of day, and they're read.</summary>
+    [Fact]
+    public async Task Screen_readers_read_the_notes_of_the_planner()
+    {
+        // Arrange
+        const string options = "--state Planner --game Crystal";
+
+        // Act
+        var (spoken, hidden, clock) = await WindowThread.ShowAsync(options, session =>
+        {
+            var planner = session.ViewModel.Planner;
+            planner.SelectedGoal = planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow);
+            var names = new List<string>();
+            for (var i = 0; i < MostTabStops; i++)
+            {
+                session.Do("key", "Tab");
+                names.Add(GetSpokenName(session.FocusedControl!));
+            }
+
+            return (names, planner.HiddenNote, planner.ClockNote);
+        });
+
+        // Assert
+        Assert.NotEmpty(hidden);
+        Assert.NotEmpty(clock);
+        Assert.Contains(spoken, name => name.StartsWith(hidden, StringComparison.Ordinal));
+        Assert.Contains(clock, spoken);
+    }
+
+    /// <summary>Verifies that a new status message, such as the result of an export, is announced without moving the focus.</summary>
+    [Fact]
+    public async Task Screen_readers_announce_a_new_status_message()
+    {
+        // Arrange
+        const string message = "Exported 3 species.";
+
+        // Act
+        var (spoken, setting) = await WindowThread.ShowAsync("--state Pokedex", session =>
+        {
+            session.Do("key", "Ctrl+F");
+            var status = TopLevel.GetTopLevel(session.FocusedControl)!.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "StatusText");
+            session.ViewModel.StatusMessage = message;
+            return (GetSpokenName(status), ControlAutomationPeer.CreatePeerForElement(status).GetLiveSetting());
+        });
+
+        // Assert
+        Assert.Equal(message, spoken);
+        Assert.Equal(AutomationLiveSetting.Polite, setting);
+    }
+
+    /// <summary>Verifies that the items of the list's menus have a name.</summary>
+    /// <param name="button">The label of the button that opens the menu.</param>
+    /// <param name="expected">The name of an item.</param>
+    [Theory]
+    [InlineData("More actions", "Export missing species…")]
+    [InlineData("Add a filter", "Type")]
+    public async Task Screen_readers_get_a_name_for_every_menu_item(string button, string expected)
+    {
+        // Arrange
+        const string options = "--state Pokedex";
+
+        // Act
+        var names = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("click", button);
+            return TopLevel.GetTopLevel(session.FocusedControl)!.GetVisualDescendants().OfType<MenuItem>().Select(GetSpokenName).ToArray();
+        });
+
+        // Assert
+        Assert.Contains(expected, names);
+        Assert.DoesNotContain(names, name => name.Contains("Avalonia.", StringComparison.Ordinal));
+    }
+
+    // The name that the operating system gives a screen reader for a control.
+    private static string GetSpokenName(Control control) => ControlAutomationPeer.CreatePeerForElement(control).GetName();
 
     // Presses a key until a part of the window has focus, and returns each part on the way once.
     private static IReadOnlyList<string?> Walk(CheckSession session, string keys, string part)

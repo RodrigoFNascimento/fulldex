@@ -51,6 +51,7 @@
 						   Text="{x:Static resources:UiText.DragAndDropInstruction}" />
 				<!-- Until a save is open, the list's status line isn't shown, so the welcome screen says what happened. -->
 				<TextBlock Classes="welcomeHint"
+						   automation:AutomationProperties.LiveSetting="Polite"
 						   IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
 						   Text="{Binding StatusMessage}" />
 				<!-- For players who have never looked for a save file. It opens in place, so nobody has to leave the screen. -->
@@ -59,11 +60,16 @@
 							  HorizontalAlignment="Center"
 							  Content="{x:Static resources:UiText.SaveHelpHeading}"
 							  automation:AutomationProperties.Name="{x:Static resources:UiText.SaveHelpHeading}" />
-				<Border Classes="card saveHelp"
-						IsVisible="{Binding #SaveHelpButton.IsChecked}">
-					<ItemsControl ItemsSource="{Binding SaveHelp}"
-								  ItemTemplate="{StaticResource HelpEntry}" />
-				</Border>
+				<!-- It takes focus like the help screen's content, so Tab reaches it and a screen reader reads it. -->
+				<local:ReadablePane Classes="tabContent"
+									MaxWidth="620"
+									IsVisible="{Binding #SaveHelpButton.IsChecked}"
+									automation:AutomationProperties.Name="{x:Static resources:UiText.SaveHelpHeading}">
+					<Border Classes="card saveHelp">
+						<ItemsControl ItemsSource="{Binding SaveHelp}"
+									  ItemTemplate="{StaticResource HelpEntry}" />
+					</Border>
+				</local:ReadablePane>
 				<StackPanel Spacing="8"
 							Margin="0,14,0,0"
 							IsVisible="{Binding FoundSaves.HasSaves}">

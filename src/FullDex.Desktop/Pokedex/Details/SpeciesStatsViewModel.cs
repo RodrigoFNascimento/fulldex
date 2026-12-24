@@ -31,7 +31,7 @@ internal sealed record SpeciesStatRow(string Label, int Value, string ValueText)
     /// <summary>
     /// Gets the name and value that assistive technologies announce for the row.
     /// </summary>
-    public string AccessibleName => $"{Label}: {ValueText}";
+    public string AccessibleName => $"{SpokenText.Expand(Label)}: {ValueText}";
 }
 
 /// <summary>

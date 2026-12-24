@@ -80,6 +80,21 @@
   <data name="DetailNumberFormat" xml:space="preserve"><value>N.º {0}</value></data>
   <data name="HeightAccessibleName" xml:space="preserve"><value>Altura</value></data>
   <data name="WeightAccessibleName" xml:space="preserve"><value>Peso</value></data>
+  <data name="SpokenMetersFormat" xml:space="preserve"><value>{0:0.0} metros</value></data>
+  <data name="SpokenKilogramsFormat" xml:space="preserve"><value>{0:0.0} kilogramos</value></data>
+  <data name="SpokenPoundsFormat" xml:space="preserve"><value>{0:0.0} libras</value></data>
+  <data name="SpokenOneFoot" xml:space="preserve"><value>1 pie</value></data>
+  <data name="SpokenFeetFormat" xml:space="preserve"><value>{0} pies</value></data>
+  <data name="SpokenOneInch" xml:space="preserve"><value>1 pulgada</value></data>
+  <data name="SpokenInchesFormat" xml:space="preserve"><value>{0} pulgadas</value></data>
+  <data name="SpokenSpecialAttack" xml:space="preserve"><value>Ataque Especial</value></data>
+  <data name="SpokenSpecialDefense" xml:space="preserve"><value>Defensa Especial</value></data>
+  <data name="SpokenEffortValueYield" xml:space="preserve"><value>Puntos de esfuerzo</value></data>
+  <data name="SpokenBaseExperience" xml:space="preserve"><value>Experiencia base</value></data>
+  <data name="SpokenLevel" xml:space="preserve"><value>Nivel</value></data>
+  <data name="SpokenMachineNumber" xml:space="preserve"><value>Número</value></data>
+  <data name="SpokenCategory" xml:space="preserve"><value>Categoría</value></data>
+  <data name="SpokenPower" xml:space="preserve"><value>Potencia</value></data>
   <data name="SpeciesTypes" xml:space="preserve"><value>Tipos</value></data>
   <data name="LoadingSpeciesDetails" xml:space="preserve"><value>Cargando los datos de la Pokédex...</value></data>
   <data name="SpeciesDetailsUnavailable" xml:space="preserve"><value>No se pudieron cargar los datos de la Pokédex. Comprueba tu conexión a internet y vuelve a seleccionar el Pokémon.</value></data>
@@ -464,7 +479,7 @@
   <data name="GoalRewardCountFormat" xml:space="preserve"><value>{0}/{1} {2}</value></data>
   <data name="RewardComplete" xml:space="preserve"><value>Completo</value></data>
   <data name="PlannerPlaces" xml:space="preserve"><value>Lugares</value></data>
-  <data name="PlannerSpeciesList" xml:space="preserve"><value>Especies de este objetivo</value></data>
+  <data name="PlannerSpeciesList" xml:space="preserve"><value>Especies de este objetivo. Arriba y Abajo las recorren, e Intro abre una en la Pokédex.</value></data>
   <data name="NoPlannerSpecies" xml:space="preserve"><value>No hay Pokémon que mostrar para este objetivo.</value></data>
   <data name="PlannerHiddenFormat" xml:space="preserve"><value>Especies ocultas por tus opciones de spoilers: {0}.</value></data>
   <data name="PlannerHiddenCatchableFormat" xml:space="preserve"><value>Especies ocultas por tus opciones de spoilers que quizá puedas capturar ahora: {0}.</value></data>

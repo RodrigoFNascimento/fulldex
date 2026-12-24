@@ -94,16 +94,21 @@
 						<Button DockPanel.Dock="Right"
 								Classes="noteAction"
 								Content="{Binding Planner.ShowHiddenText}"
-								automation:AutomationProperties.Name="{Binding Planner.ShowHiddenText}"
+								automation:AutomationProperties.Name="{Binding Planner.ShowHiddenAccessibleName}"
 								Click="ShowHiddenSpeciesButton_OnClick" />
-						<TextBlock Text="{Binding Planner.HiddenNote}"
+						<TextBlock automation:AutomationProperties.LiveSetting="Polite"
+								   Text="{Binding Planner.HiddenNote}"
 								   TextWrapping="Wrap" />
 					</DockPanel>
 				</Border>
 				<Border DockPanel.Dock="Top"
 						Classes="message plannerNote"
 						IsVisible="{Binding Planner.HasClockNote}">
-					<TextBlock Text="{Binding Planner.ClockNote}" />
+					<!-- Tab reaches the note, because no control repeats it. -->
+					<TextBlock Classes="liveNote"
+							   Classes.loading="{Binding Planner.IsLoadingRates}"
+							   Focusable="True"
+							   Text="{Binding Planner.ClockNote}" />
 				</Border>
 				<!-- The map, the places, and the species side by side, or the map above the others in a small window. Goals
 				     without places give the species the full width. -->
@@ -134,7 +139,9 @@
 								IsVisible="{Binding Planner.HasNoSpecies}"
 								HorizontalAlignment="Center"
 								VerticalAlignment="Center">
-							<TextBlock Text="{Binding Planner.NoSpeciesText}"
+							<TextBlock Classes="liveNote"
+									   Focusable="True"
+									   Text="{Binding Planner.NoSpeciesText}"
 									   TextWrapping="Wrap" />
 						</Border>
 						<!-- Choosing a species opens it in the Pokédex screen. -->

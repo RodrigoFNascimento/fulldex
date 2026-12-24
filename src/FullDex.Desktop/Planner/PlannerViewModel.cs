@@ -38,6 +38,7 @@ internal sealed class PlannerViewModel : ObservableObject
     private string hiddenNote = string.Empty;
     private string showHiddenText = string.Empty;
     private string clockNote = string.Empty;
+    private bool isLoadingRates;
     private CancellationTokenSource? ratesCancellation;
     private (int Done, int Total)? ratesProgress;
     private ITimer? clockTimer;
@@ -268,6 +269,7 @@ internal sealed class PlannerViewModel : ObservableObject
             if (SetProperty(ref hiddenNote, value))
             {
                 OnPropertyChanged(nameof(HasHiddenNote));
+                OnPropertyChanged(nameof(ShowHiddenAccessibleName));
             }
         }
     }
@@ -278,8 +280,19 @@ internal sealed class PlannerViewModel : ObservableObject
     public string ShowHiddenText
     {
         get => showHiddenText;
-        private set => SetProperty(ref showHiddenText, value);
+        private set
+        {
+            if (SetProperty(ref showHiddenText, value))
+            {
+                OnPropertyChanged(nameof(ShowHiddenAccessibleName));
+            }
+        }
     }
+
+    /// <summary>
+    /// Gets the name announced for the note's button: the note, which can't take focus itself, then the button's text.
+    /// </summary>
+    public string ShowHiddenAccessibleName => $"{HiddenNote} {ShowHiddenText}";
 
     /// <summary>
     /// Gets a value indicating whether the selected goal hides a species whose name the list shows, so that "Show all
@@ -313,6 +326,15 @@ internal sealed class PlannerViewModel : ObservableObject
     /// Gets a value indicating whether the Catchable now goal has a note to show.
     /// </summary>
     public bool HasClockNote => ClockNote.Length > 0;
+
+    /// <summary>
+    /// Gets a value indicating whether the clock note counts the encounter rates while they load.
+    /// </summary>
+    public bool IsLoadingRates
+    {
+        get => isLoadingRates;
+        private set => SetProperty(ref isLoadingRates, value);
+    }
 
     /// <summary>
     /// Gets the task that completes when the most recent load of the Catchable now goal's encounter rates is applied.
@@ -1145,6 +1167,8 @@ internal sealed class PlannerViewModel : ObservableObject
             parts.Add(string.Format(culture, UiText.CatchableNowFailedFormat, failed));
         }
 
+        // Set this first, so that the finished note is announced and the steps of a load aren't.
+        IsLoadingRates = ratesProgress is not null;
         ClockNote = string.Join(" ", parts);
     }
 

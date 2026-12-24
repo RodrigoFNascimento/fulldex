@@ -21,7 +21,7 @@ internal sealed record MoveRowViewModel(int MoveId, string LearnText, string Nam
     /// </summary>
     public string AccessibleName => string.Join(
         ", ",
-        new[] { LearnText, Name, Type?.Label ?? string.Empty, Category, $"{UiText.PowerColumn} {Power}" }.Where(value => value.Length > 0));
+        new[] { LearnText, Name, Type?.Label ?? string.Empty, Category, $"{UiText.SpokenPower} {Power}" }.Where(value => value.Length > 0));
 }
 
 /// <summary>
@@ -30,7 +30,13 @@ internal sealed record MoveRowViewModel(int MoveId, string LearnText, string Nam
 /// <param name="Title">The localized learn method, for example "Level-up".</param>
 /// <param name="LearnHeader">The header of the level or machine column, or an empty string when the method has neither.</param>
 /// <param name="Rows">The moves in display order.</param>
-internal sealed record MoveSectionViewModel(string Title, string LearnHeader, IReadOnlyList<MoveRowViewModel> Rows);
+internal sealed record MoveSectionViewModel(string Title, string LearnHeader, IReadOnlyList<MoveRowViewModel> Rows)
+{
+    /// <summary>
+    /// Gets the header of the level or machine column that assistive technologies announce.
+    /// </summary>
+    public string LearnHeaderAccessibleName => SpokenText.Expand(LearnHeader);
+}
 
 /// <summary>
 /// Describes the moves the selected species learns, shown in the Moves tab.

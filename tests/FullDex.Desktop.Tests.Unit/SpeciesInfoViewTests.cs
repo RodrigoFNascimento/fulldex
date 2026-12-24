@@ -290,6 +290,59 @@ public sealed class SpeciesInfoViewTests
         };
     }
 
+    /// <summary>Verifies that the card is read with the category, height, and weight, and leaves out their placeholders.</summary>
+    [Fact]
+    public void Card_text_has_the_measures_only_when_they_are_known()
+    {
+        // Arrange
+        var details = CreateDetails();
+        var culture = CultureInfo.InvariantCulture;
+
+        // Act
+        var known = SpeciesInfoViewModel.FromDetails(details, culture);
+        var unknown = SpeciesInfoViewModel.Unknown(culture);
+
+        // Assert
+        Assert.Equal(
+            $"{details.Category}.\n{UiText.HeightAccessibleName}: {SpeciesMeasurements.SpeakHeight(details.HeightMeters, culture)}.\n{UiText.WeightAccessibleName}: {SpeciesMeasurements.SpeakWeight(details.WeightKilograms, culture)}.",
+            known.AccessibleText);
+        Assert.Empty(unknown.AccessibleText);
+    }
+
+    /// <summary>Verifies that screen readers get units as words, with one foot and one inch in the singular.</summary>
+    /// <param name="cultureName">The culture whose measurement system applies.</param>
+    /// <param name="meters">The height in meters.</param>
+    /// <param name="expectedHeight">The height that is read.</param>
+    /// <param name="expectedWeight">The weight of 37.5 kilograms that is read.</param>
+    [Theory]
+    [InlineData("en-GB", 0.6, "0.6 meters", "37.5 kilograms")]
+    [InlineData("en-US", 1.1, "3 feet 7 inches", "82.7 pounds")]
+    [InlineData("en-US", 0.33, "1 foot 1 inch", "82.7 pounds")]
+    [InlineData("en-US", 0.2, "8 inches", "82.7 pounds")]
+    [InlineData("es-ES", 0.6, "0,6 metros", "37,5 kilogramos")]
+    public void Spoken_measures_write_out_their_units(string cultureName, double meters, string expectedHeight, string expectedWeight)
+    {
+        // Arrange
+        var culture = CultureInfo.GetCultureInfo(cultureName);
+        var original = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = culture;
+
+        try
+        {
+            // Act
+            var height = SpeciesMeasurements.SpeakHeight((decimal)meters, culture);
+            var weight = SpeciesMeasurements.SpeakWeight(37.5m, culture);
+
+            // Assert
+            Assert.Equal(expectedHeight, height);
+            Assert.Equal(expectedWeight, weight);
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = original;
+        }
+    }
+
     private static SpeciesDetails CreateDetails() => new(
         CaughtSpeciesId,
         "Cruel Pokémon",

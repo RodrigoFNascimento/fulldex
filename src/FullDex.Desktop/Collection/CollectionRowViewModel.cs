@@ -138,8 +138,14 @@ internal sealed class CollectionRowViewModel : ObservableObject
     /// Gets the row as a screen reader announces it: the name, then how many the player has and where.
     /// </summary>
     public string AccessibleName => IsOwned
-        ? string.Format(CultureInfo.CurrentCulture, UiText.CollectionRowOwnedAccessibleFormat, Species.AccessibleName, OwnedCount, PlacesText)
-        : string.Format(CultureInfo.CurrentCulture, UiText.CollectionRowNotOwnedAccessibleFormat, Species.AccessibleName);
+        ? string.Format(CultureInfo.CurrentCulture, UiText.CollectionRowOwnedAccessibleFormat, Species.AccessibleIdentity, OwnedCount, PlacesText)
+        : string.Format(CultureInfo.CurrentCulture, UiText.CollectionRowNotOwnedAccessibleFormat, Species.AccessibleIdentity);
+
+    /// <summary>
+    /// Returns the accessible name, which assistive technologies announce for the row.
+    /// </summary>
+    /// <returns>The localized name.</returns>
+    public override string ToString() => AccessibleName;
 
     /// <summary>
     /// Announces again the text that includes the species' name, after an option hid or revealed it.

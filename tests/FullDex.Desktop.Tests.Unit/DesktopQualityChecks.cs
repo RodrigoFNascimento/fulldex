@@ -82,8 +82,8 @@ public sealed class DesktopQualityChecks
     }
 
     /// <summary>
-    /// Verifies every detail tab's content and the Collection panel can take keyboard focus, so they can be scrolled with
-    /// the keyboard.
+    /// Verifies every detail tab's content, the Collection panel, and the help texts can take keyboard focus, so they can be
+    /// scrolled with the keyboard.
     /// </summary>
     [Fact]
     public void Detail_tab_content_scrolls_with_the_keyboard()
@@ -95,12 +95,12 @@ public sealed class DesktopQualityChecks
         // The Planner's goal column and the welcome screen scroll by themselves: their goals and save cards take focus, and
         // a focused one scrolls into view.
         var scrollViewers = document.Descendants()
-            .Where(element => element.Name.LocalName == "ScrollViewer" && (string?)element.Attribute("Classes") is not ("goalColumn" or "welcomeScroll"))
+            .Where(element => element.Name.LocalName is "ScrollViewer" or "ReadablePane" && (string?)element.Attribute("Classes") is not ("goalColumn" or "welcomeScroll"))
             .Select(element => (string?)element.Attribute("Classes"))
             .ToArray();
 
         // Assert
-        Assert.Equal(8, scrollViewers.Length);
+        Assert.Equal(9, scrollViewers.Length);
         Assert.All(scrollViewers, classes => Assert.Equal("tabContent", classes));
     }
 

@@ -124,6 +124,18 @@
 	<Style Selector="ScrollViewer.tabContent">
 		<Setter Property="Focusable" Value="True" />
 	</Style>
+	<!-- These controls clip to their bounds, so the adorner layer mustn't clip the ring outside them the same way. -->
+	<Style Selector="ScrollViewer.tabContent, TextBlock.liveNote, Border.detailCard">
+		<Setter Property="FocusAdorner">
+			<FocusAdornerTemplate>
+				<Border BorderThickness="2"
+						BorderBrush="{DynamicResource PokedexFocusBrush}"
+						CornerRadius="4"
+						Margin="-2"
+						AdornerLayer.IsClipEnabled="False" />
+			</FocusAdornerTemplate>
+		</Setter>
+	</Style>
 
 	<!-- The top and bottom bars are part of the red shell. -->
 	<Style Selector="Border.bar">
@@ -1377,6 +1389,13 @@
 		<Setter Property="LineHeight" Value="18" />
 		<Setter Property="TextWrapping" Value="Wrap" />
 		<Setter Property="VerticalAlignment" Value="Center" />
+	</Style>
+	<!-- Screen readers announce a live note when it changes, but not each step while it counts a load. -->
+	<Style Selector="TextBlock.liveNote">
+		<Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+	</Style>
+	<Style Selector="TextBlock.liveNote.loading">
+		<Setter Property="AutomationProperties.LiveSetting" Value="Off" />
 	</Style>
 	<Style Selector="Border.message.loading">
 		<Setter Property="BorderBrush" Value="{DynamicResource PokedexText3Brush}" />

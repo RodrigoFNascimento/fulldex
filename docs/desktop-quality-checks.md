@@ -20,6 +20,7 @@ The checks cover the markup contract, and the [window checks](#window) cover the
 - Enter on a species in the Planner or the Collection opens it in the Pokédex screen.
 - No control or text is cut off on any screen at 1280 × 800, 1000 × 700, and 760 × 520, in Spanish, whose texts are usually longer than the English ones, nor at the 125% and 150% [interface sizes](ui-design.md#interface-size) in the smallest windows that show them. A text shortened with an ellipsis is allowed.
 - An open menu grows with the interface size and keeps its focus.
+- Screen readers get a name for every row, choice, and menu item, the Planner's notes, and the whole text of the help, the detail tabs, and the Collection panel. A list row's name comes from its object's `ToString()`, not from the `AutomationProperties.Name` inside its template, so a new row type must override it.
 
 The tests compare focus and areas rather than images, and use the Inter font on every operating system, because the system fonts give texts different sizes. Avalonia allows only one thread to use its windows, so `WindowThread` runs these tests one at a time. To see what a failing test saw, run the tool with the same state, size, and `--lang es`.
 

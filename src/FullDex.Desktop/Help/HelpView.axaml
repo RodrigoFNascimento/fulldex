@@ -54,15 +54,15 @@
 					<TextBlock Classes="helpTopicTitle"
 							   Text="{Binding Help.SelectedTopic.Title}" />
 				</DockPanel>
-				<ScrollViewer x:Name="HelpContent"
-							  Classes="tabContent"
-							  automation:AutomationProperties.Name="{Binding Help.SelectedTopic.Title}">
+				<local:ReadablePane x:Name="HelpContent"
+									Classes="tabContent"
+									automation:AutomationProperties.Name="{Binding Help.SelectedTopic.Title}">
 					<ItemsControl ItemsSource="{Binding Help.SelectedTopic.Entries}"
 								  ItemTemplate="{StaticResource HelpEntry}"
 								  HorizontalAlignment="Left"
 								  MaxWidth="680"
 								  Margin="0,0,14,0" />
-				</ScrollViewer>
+				</local:ReadablePane>
 			</DockPanel>
 		</Border>
 	</Grid>

@@ -18,7 +18,8 @@ internal sealed class SpeciesInfoViewModel
         string heightText,
         string weightText,
         string description,
-        bool isLoading = false)
+        bool isLoading = false,
+        string accessibleText = "")
     {
         Category = category;
         Types = types;
@@ -26,7 +27,13 @@ internal sealed class SpeciesInfoViewModel
         WeightText = weightText;
         Description = description;
         IsLoading = isLoading;
+        AccessibleText = accessibleText;
     }
+
+    /// <summary>
+    /// Gets the category, height, and weight as assistive technologies read them, or an empty string instead of placeholders.
+    /// </summary>
+    public string AccessibleText { get; }
 
     /// <summary>
     /// Gets the category, for example "Cruel Pokémon", or a placeholder.
@@ -109,6 +116,9 @@ internal sealed class SpeciesInfoViewModel
             details.Types.Select(type => new PokemonTypeBadge(type)).ToArray(),
             SpeciesMeasurements.FormatHeight(details.HeightMeters, culture),
             SpeciesMeasurements.FormatWeight(details.WeightKilograms, culture),
-            details.Description ?? string.Empty);
+            details.Description ?? string.Empty,
+            accessibleText: $"{details.Category}.{SpokenText.SentenceSeparator}"
+                + $"{UiText.HeightAccessibleName}: {SpeciesMeasurements.SpeakHeight(details.HeightMeters, culture)}.{SpokenText.SentenceSeparator}"
+                + $"{UiText.WeightAccessibleName}: {SpeciesMeasurements.SpeakWeight(details.WeightKilograms, culture)}.");
     }
 }

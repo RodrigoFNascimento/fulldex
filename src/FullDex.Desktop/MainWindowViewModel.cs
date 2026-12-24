@@ -775,6 +775,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         {
             if (SetProperty(ref selectedSpecies, value))
             {
+                OnPropertyChanged(nameof(SelectedSpeciesCardText));
                 RefreshSelectedSpeciesInfo();
             }
         }
@@ -786,8 +787,21 @@ internal sealed class MainWindowViewModel : ObservableObject
     public SpeciesInfoViewModel SelectedSpeciesInfo
     {
         get => selectedSpeciesInfo;
-        private set => SetProperty(ref selectedSpeciesInfo, value);
+        private set
+        {
+            if (SetProperty(ref selectedSpeciesInfo, value))
+            {
+                OnPropertyChanged(nameof(SelectedSpeciesCardText));
+            }
+        }
     }
+
+    /// <summary>
+    /// Gets the info card of the selected species as assistive technologies read it when it takes focus.
+    /// </summary>
+    public string SelectedSpeciesCardText => SelectedSpecies is { } species
+        ? $"{species.AccessibleName}.{SpokenText.SentenceSeparator}{SelectedSpeciesInfo.AccessibleText}".TrimEnd()
+        : string.Empty;
 
     /// <summary>
     /// Gets the base stats shown in the Stats tab, or <see langword="null"/> when the selected species doesn't show them.

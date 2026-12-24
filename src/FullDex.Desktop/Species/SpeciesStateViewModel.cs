@@ -174,9 +174,22 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     public bool IsNotSeen => ProgressState == SpeciesProgressState.NotSeen;
 
     /// <summary>
-    /// Gets the name announced by assistive technologies for the species.
+    /// Gets the name announced by assistive technologies for the species: <see cref="AccessibleIdentity"/>, then the types
+    /// and the line below the name, when they're shown.
     /// </summary>
     public string AccessibleName
+    {
+        get
+        {
+            var name = string.Join(UiText.ListSeparator, TypeBadges.Select(type => type.Label).Prepend(AccessibleIdentity));
+            return HasPlanNote ? $"{name}.{SpokenText.SentenceSeparator}{PlanNote}" : name;
+        }
+    }
+
+    /// <summary>
+    /// Gets the number, the name, the state, and the count of forms as assistive technologies announce them.
+    /// </summary>
+    public string AccessibleIdentity
     {
         get
         {
@@ -186,14 +199,15 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
                 NumberText,
                 ShowsIdentity ? Name : UiText.UnknownSpeciesAccessibleName,
                 IsNewlyCaught ? UiText.NewlyCaught : State);
-            if (HasFormCount)
-            {
-                name = $"{name}, {FormCountText}";
-            }
-
-            return HasPlanNote ? $"{name}. {PlanNote}" : name;
+            return HasFormCount ? $"{name}, {FormCountText}" : name;
         }
     }
+
+    /// <summary>
+    /// Returns the accessible name, which assistive technologies announce for the species' row or tile.
+    /// </summary>
+    /// <returns>The localized name.</returns>
+    public override string ToString() => AccessibleName;
 
     /// <summary>
     /// Gets the URL of the regular PokéSprite asset, or <see langword="null"/> when the name has no asset.
@@ -226,6 +240,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
     {
         Types = types;
         OnPropertyChanged(nameof(TypeBadges));
+        OnPropertyChanged(nameof(AccessibleName));
     }
 
     /// <summary>
@@ -237,6 +252,7 @@ internal sealed class SpeciesStateViewModel : ObservableObject, ISpeciesProgress
         if (SetProperty(ref showAllSpeciesData, showAll, nameof(ShowsData)))
         {
             OnPropertyChanged(nameof(TypeBadges));
+            OnPropertyChanged(nameof(AccessibleName));
         }
     }
 

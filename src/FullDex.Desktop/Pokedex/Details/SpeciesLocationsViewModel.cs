@@ -27,7 +27,7 @@ internal sealed record SpeciesLocationRow(string AreaName, string Method, string
     /// <summary>
     /// Gets the values that assistive technologies announce for the row.
     /// </summary>
-    public string AccessibleName => string.Join(", ", new[] { AreaName, Method, Chance, Levels, Versions }.Where(value => value.Length > 0));
+    public string AccessibleName => string.Join(", ", new[] { AreaName, Method, Chance, SpokenText.Expand(Levels), Versions }.Where(value => value.Length > 0));
 }
 
 /// <summary>

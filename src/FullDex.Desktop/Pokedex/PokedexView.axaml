@@ -35,7 +35,9 @@
 								   Classes="statusNote"
 								   IsVisible="{Binding IsWatchingSave}"
 								   Text="{x:Static resources:UiText.WatchingSave}" />
-						<TextBlock Text="{Binding StatusMessage}"
+						<TextBlock x:Name="StatusText"
+								   automation:AutomationProperties.LiveSetting="Polite"
+								   Text="{Binding StatusMessage}"
 								   TextTrimming="CharacterEllipsis" />
 					</DockPanel>
 				</Border>
@@ -281,7 +283,9 @@
 						</Viewbox>
 						<Button.Flyout>
 							<MenuFlyout Placement="BottomEdgeAlignedRight">
-								<MenuItem Click="ExportMissingButton_OnClick">
+								<MenuItem automation:AutomationProperties.Name="{x:Static resources:UiText.ExportMissing}"
+										  automation:AutomationProperties.HelpText="{x:Static resources:UiText.ExportMissingHint}"
+										  Click="ExportMissingButton_OnClick">
 									<MenuItem.Header>
 										<StackPanel>
 											<TextBlock Text="{x:Static resources:UiText.ExportMissing}" />
@@ -425,8 +429,11 @@
 							  Data="M2,0 H6 V1 H7 V3 H6 V4 H5 V6 H3 V4 H4 V3 H5 V1 H3 V2 H1 V1 H2 Z M3,7 H5 V8 H3 Z" />
 					</Viewbox>
 				</Panel>
-				<Border Grid.Row="1"
-						Classes="detailCard">
+				<!-- Tab reaches the card, so that a screen reader reads it. -->
+				<local:ReadableCard x:Name="DetailCard"
+									Grid.Row="1"
+									Classes="detailCard"
+									automation:AutomationProperties.Name="{Binding SelectedSpeciesCardText}">
 					<Grid ColumnDefinitions="Auto,*"
 						  RowDefinitions="Auto,Auto,Auto">
 						<!-- In a short window, the sprite moves into the card at 2x, beside the number, name, and category.
@@ -508,7 +515,7 @@
 							</Grid>
 						</Border>
 					</Grid>
-				</Border>
+				</local:ReadableCard>
 				<ListBox x:Name="DetailTabList"
 						 Grid.Row="2"
 						 Classes="detailTabs"
@@ -532,8 +539,8 @@
 				<Border Grid.Row="3"
 						Classes="descriptionBox"
 						IsVisible="{Binding IsInfoTabSelected}">
-					<ScrollViewer Classes="tabContent"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.InfoTab}">
+					<local:ReadablePane Classes="tabContent"
+										automation:AutomationProperties.Name="{x:Static resources:UiText.InfoTab}">
 						<StackPanel Spacing="10"
 									Margin="0,0,8,0">
 							<Border Classes="description">
@@ -563,13 +570,13 @@
 								</ItemsControl.ItemTemplate>
 							</ItemsControl>
 						</StackPanel>
-					</ScrollViewer>
+					</local:ReadablePane>
 				</Border>
 				<Border Grid.Row="3"
 						Classes="statsBox"
 						IsVisible="{Binding IsStatsTabSelected}">
-					<ScrollViewer Classes="tabContent"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.StatsTab}">
+					<local:ReadablePane Classes="tabContent"
+										automation:AutomationProperties.Name="{x:Static resources:UiText.StatsTab}">
 						<StackPanel Spacing="12"
 									Margin="0,0,8,0">
 							<StackPanel Spacing="4"
@@ -651,13 +658,13 @@
 								</ItemsControl>
 							</StackPanel>
 						</StackPanel>
-					</ScrollViewer>
+					</local:ReadablePane>
 				</Border>
 				<Border Grid.Row="3"
 						Classes="statsBox"
 						IsVisible="{Binding IsMovesTabSelected}">
-					<ScrollViewer Classes="tabContent"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.MovesTab}">
+					<local:ReadablePane Classes="tabContent"
+										automation:AutomationProperties.Name="{x:Static resources:UiText.MovesTab}">
 						<ItemsControl ItemsSource="{Binding MovesTab.Moves.Sections, FallbackValue={x:Null}}"
 									  Margin="0,0,8,0"
 									  automation:AutomationProperties.Name="{x:Static resources:UiText.SpeciesMoves}">
@@ -673,16 +680,19 @@
 												   Text="{Binding Title}" />
 										<Grid Classes="moveHeader"
 											  ColumnDefinitions="48,*,80,72,40">
-											<TextBlock Text="{Binding LearnHeader}" />
+											<TextBlock Text="{Binding LearnHeader}"
+													   automation:AutomationProperties.Name="{Binding LearnHeaderAccessibleName}" />
 											<TextBlock Grid.Column="1"
 													   Text="{x:Static resources:UiText.MoveColumn}" />
 											<TextBlock Grid.Column="2"
 													   Text="{x:Static resources:UiText.TypeColumn}" />
 											<TextBlock Grid.Column="3"
-													   Text="{x:Static resources:UiText.CategoryColumn}" />
+													   Text="{x:Static resources:UiText.CategoryColumn}"
+													   automation:AutomationProperties.Name="{x:Static resources:UiText.SpokenCategory}" />
 											<TextBlock Grid.Column="4"
 													   Classes="statValue"
-													   Text="{x:Static resources:UiText.PowerColumn}" />
+													   Text="{x:Static resources:UiText.PowerColumn}"
+													   automation:AutomationProperties.Name="{x:Static resources:UiText.SpokenPower}" />
 										</Grid>
 										<ItemsControl ItemsSource="{Binding Rows}"
 													  automation:AutomationProperties.Name="{Binding Title}">
@@ -717,13 +727,13 @@
 								</DataTemplate>
 							</ItemsControl.ItemTemplate>
 						</ItemsControl>
-					</ScrollViewer>
+					</local:ReadablePane>
 				</Border>
 				<Border Grid.Row="3"
 						Classes="statsBox"
 						IsVisible="{Binding IsEvolutionTabSelected}">
-					<ScrollViewer Classes="tabContent"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.EvolutionTab}">
+					<local:ReadablePane Classes="tabContent"
+										automation:AutomationProperties.Name="{x:Static resources:UiText.EvolutionTab}">
 						<StackPanel Spacing="4"
 									Margin="0,0,8,0">
 							<ItemsControl ItemsSource="{Binding SelectedSpeciesEvolution.Stages, FallbackValue={x:Null}}"
@@ -766,13 +776,13 @@
 									   Text="{x:Static resources:UiText.DoesNotEvolve}"
 									   IsVisible="{Binding SelectedSpeciesEvolution.DoesNotEvolve, FallbackValue=False}" />
 						</StackPanel>
-					</ScrollViewer>
+					</local:ReadablePane>
 				</Border>
 				<Border Grid.Row="3"
 						Classes="statsBox"
 						IsVisible="{Binding IsAreaTabSelected}">
-					<ScrollViewer Classes="tabContent"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.AreaTab}">
+					<local:ReadablePane Classes="tabContent"
+										automation:AutomationProperties.Name="{x:Static resources:UiText.AreaTab}">
 						<StackPanel Margin="0,0,8,0">
 							<Border Classes="mapBox"
 									IsVisible="{Binding AreaTab.Locations.HasMap, FallbackValue=False}"
@@ -815,13 +825,13 @@
 									   Text="{x:Static resources:UiText.NotFoundInGame}"
 									   IsVisible="{Binding AreaTab.Locations.IsNotFound, FallbackValue=False}" />
 						</StackPanel>
-					</ScrollViewer>
+					</local:ReadablePane>
 				</Border>
 				<Border Grid.Row="3"
 						Classes="statsBox"
 						IsVisible="{Binding IsFormsTabSelected}">
-					<ScrollViewer Classes="tabContent"
-								  automation:AutomationProperties.Name="{x:Static resources:UiText.FormsTab}">
+					<local:ReadablePane Classes="tabContent"
+										automation:AutomationProperties.Name="{x:Static resources:UiText.FormsTab}">
 						<StackPanel Spacing="6">
 							<!-- How many forms are seen, which the rows leave out to keep the list quiet. -->
 							<TextBlock Classes="statsHeading"
@@ -865,7 +875,7 @@
 								</ItemsControl.ItemTemplate>
 							</ItemsControl>
 						</StackPanel>
-					</ScrollViewer>
+					</local:ReadablePane>
 				</Border>
 			</Grid>
 		</Border>

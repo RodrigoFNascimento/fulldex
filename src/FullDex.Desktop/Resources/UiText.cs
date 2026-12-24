@@ -440,6 +440,51 @@ public static class UiText
     /// <summary>Gets the weight name announced by assistive technologies.</summary>
     public static string WeightAccessibleName => Get(nameof(WeightAccessibleName));
 
+    /// <summary>Gets the height in meters as assistive technologies read it, with a number placeholder.</summary>
+    public static string SpokenMetersFormat => Get(nameof(SpokenMetersFormat));
+
+    /// <summary>Gets the weight in kilograms as assistive technologies read it, with a number placeholder.</summary>
+    public static string SpokenKilogramsFormat => Get(nameof(SpokenKilogramsFormat));
+
+    /// <summary>Gets the weight in pounds as assistive technologies read it, with a number placeholder.</summary>
+    public static string SpokenPoundsFormat => Get(nameof(SpokenPoundsFormat));
+
+    /// <summary>Gets the height of one foot as assistive technologies read it.</summary>
+    public static string SpokenOneFoot => Get(nameof(SpokenOneFoot));
+
+    /// <summary>Gets the feet of a height as assistive technologies read it, with a number placeholder.</summary>
+    public static string SpokenFeetFormat => Get(nameof(SpokenFeetFormat));
+
+    /// <summary>Gets the height of one inch as assistive technologies read it.</summary>
+    public static string SpokenOneInch => Get(nameof(SpokenOneInch));
+
+    /// <summary>Gets the inches of a height as assistive technologies read it, with a number placeholder.</summary>
+    public static string SpokenInchesFormat => Get(nameof(SpokenInchesFormat));
+
+    /// <summary>Gets the Special Attack stat, written out for assistive technologies.</summary>
+    public static string SpokenSpecialAttack => Get(nameof(SpokenSpecialAttack));
+
+    /// <summary>Gets the Special Defense stat, written out for assistive technologies.</summary>
+    public static string SpokenSpecialDefense => Get(nameof(SpokenSpecialDefense));
+
+    /// <summary>Gets the EV yield label, written out for assistive technologies.</summary>
+    public static string SpokenEffortValueYield => Get(nameof(SpokenEffortValueYield));
+
+    /// <summary>Gets the base experience label, written out for assistive technologies.</summary>
+    public static string SpokenBaseExperience => Get(nameof(SpokenBaseExperience));
+
+    /// <summary>Gets the short form of level, written out for assistive technologies.</summary>
+    public static string SpokenLevel => Get(nameof(SpokenLevel));
+
+    /// <summary>Gets the header of the machine column, written out for assistive technologies.</summary>
+    public static string SpokenMachineNumber => Get(nameof(SpokenMachineNumber));
+
+    /// <summary>Gets the header of the move category column, written out for assistive technologies.</summary>
+    public static string SpokenCategory => Get(nameof(SpokenCategory));
+
+    /// <summary>Gets the header of the move power column, written out for assistive technologies.</summary>
+    public static string SpokenPower => Get(nameof(SpokenPower));
+
     /// <summary>Gets the accessible name of the species type list.</summary>
     public static string SpeciesTypes => Get(nameof(SpeciesTypes));
 
