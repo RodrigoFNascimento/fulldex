@@ -145,7 +145,7 @@ The HTML report is in the ignored `StrykerOutput` folder. Before you act on it:
 
 - Always pass `--test-runner mtp`. With the default runner, no mutant reaches the xUnit v3 tests, and the score is 0%. Stryker labels this runner a preview.
 - Ignore the survivors that only remove a null check or change the text of an exception.
-- Confirm any other survivor before writing a test for it. Make the change in the code by hand, run the unit and integration tests of every layer, and undo the change. Stryker runs only one test project, so a test of another layer may already catch the mutant. It also reports false survivors, for example in the code that fills the static tables of `TypeChart`.
+- Confirm any other survivor before writing a test for it. Make the change in the code by hand, run the unit and integration tests of every layer, and undo the change. If the change doesn't compile because of a warning, add `-p:TreatWarningsAsErrors=false` to the test command: a failed build doesn't mean that a test caught the mutant. Stryker runs only one test project, so a test of another layer may already catch the mutant. It also reports false survivors, for example in the code that fills the static tables of `TypeChart`.
 - Run it once at a time. Runs at the same time share files in the temporary folder, and their results aren't reliable.
 
 ### Test names
