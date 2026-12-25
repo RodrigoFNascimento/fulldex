@@ -93,4 +93,26 @@ public sealed class GameFamilyGamesTests
         Assert.True(MythicalPokemon.Contains(807));
         Assert.False(MythicalPokemon.Contains(150));
     }
+
+    /// <summary>
+    /// Verifies that each generation adds its Mythical Pokémon to those of the earlier ones.
+    /// </summary>
+    [Theory]
+    [InlineData(3, 4, 386)]
+    [InlineData(4, 9, 493)]
+    [InlineData(5, 13, 649)]
+    [InlineData(6, 16, 721)]
+    [InlineData(7, 21, 809)]
+    public void Mythical_pokemon_include_those_of_the_latest_generation(int latest, int count, int lastSpeciesId)
+    {
+        // Arrange
+        var generation = latest;
+
+        // Act
+        var species = MythicalPokemon.UpTo(generation);
+
+        // Assert
+        Assert.Equal(count, species.Count);
+        Assert.Equal(lastSpeciesId, species[^1]);
+    }
 }
