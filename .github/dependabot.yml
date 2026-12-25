@@ -1,0 +1,34 @@
+version: 2
+
+updates:
+  # An update of a package that ships with the app also needs its new version in THIRD-PARTY-NOTICES.md. An update of
+  # Velopack also needs the same version of the vpk tool in release.yml, or a test fails.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      avalonia:
+        patterns:
+          - "Avalonia*"
+      tests:
+        patterns:
+          - "coverlet.*"
+          - "Microsoft.NET.Test.Sdk"
+          - "NSubstitute"
+          - "xunit.*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns:
+          - "*"

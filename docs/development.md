@@ -60,14 +60,18 @@ Look at a desktop change in the running app as well:
 
 ## Updating packages
 
-List the packages that have a newer version, and those with a known vulnerability:
+[Dependabot](../.github/dependabot.yml) opens pull requests every month for newer packages and GitHub Actions.
+
+To check by hand, list the packages that have a newer version, and those with a known vulnerability:
 
 ```powershell
 dotnet list FullDex.slnx package --outdated
 dotnet list FullDex.slnx package --vulnerable --include-transitive
 ```
 
-When you update a package that ships with the app, also update its version in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md). The automated check verifies only that the file is published, not that its versions match the project files.
+When you update a package that ships with the app, also update its version in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md). The automated check verifies only that the file is published, not that its versions match the project files. When you update Velopack, also update the version of the `vpk` tool in the [release workflow](../.github/workflows/release.yml).
+
+A Dependabot pull request makes neither change, so add them to its branch before merging it.
 
 The projects stay on .NET 10. As of December 2026, .NET 10 and .NET 11 both reach end of support on November 14, 2028, and no dependency needs .NET 11, so moving to it wouldn't extend support.
 
