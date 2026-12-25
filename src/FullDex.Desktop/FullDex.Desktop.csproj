@@ -28,7 +28,7 @@
 	<PackageReference Include="Avalonia" Version="11.3.23" />
 	<PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
 	<PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
-	<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+	<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
   <ItemGroup>
 	<AvaloniaResource Include="Assets\Icon\FullDex.ico" />
