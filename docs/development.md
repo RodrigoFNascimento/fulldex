@@ -124,6 +124,30 @@ dotnet test tests/FullDex.Desktop.Tests.Integration --no-build --filter "Display
 dotnet test tests/FullDex.Desktop.Tests.Integration --no-build --filter "FullyQualifiedName!~MainWindowTests"
 ```
 
+### Finding gaps with mutation testing
+
+Stryker changes the code in small ways, called mutants, and checks whether a test fails for each one. Use it when you want to know how well the tests cover a rule you changed. It isn't part of CI, and there's no score to reach.
+
+Install the version pinned in [.config/dotnet-tools.json](../.config/dotnet-tools.json):
+
+```powershell
+dotnet tool restore
+```
+
+Then run it from the folder of the test project, naming the project to change and the files you're interested in:
+
+```powershell
+cd tests/FullDex.Domain.Tests.Unit
+dotnet stryker --project FullDex.Domain.csproj --test-runner mtp --mutate "**/MythicalPokemon.cs"
+```
+
+The HTML report is in the ignored `StrykerOutput` folder. Before you act on it:
+
+- Always pass `--test-runner mtp`. With the default runner, no mutant reaches the xUnit v3 tests, and the score is 0%. Stryker labels this runner a preview.
+- Ignore the survivors that only remove a null check or change the text of an exception.
+- Confirm any other survivor before writing a test for it. Make the change in the code by hand, run the unit and integration tests of every layer, and undo the change. Stryker runs only one test project, so a test of another layer may already catch the mutant. It also reports false survivors, for example in the code that fills the static tables of `TypeChart`.
+- Run it once at a time. Runs at the same time share files in the temporary folder, and their results aren't reliable.
+
 ### Test names
 
 Name each test as a short sentence that states the behavior it verifies. Start with a capital letter and put an underscore between the words:

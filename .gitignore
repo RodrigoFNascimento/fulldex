@@ -432,3 +432,6 @@ FodyWeavers.xsd
 
 # Local UI reference screenshots (copyrighted game captures; never commit)
 design-references/
+
+# Stryker mutation test reports
+StrykerOutput/
