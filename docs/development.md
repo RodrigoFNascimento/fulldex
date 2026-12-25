@@ -4,7 +4,7 @@ This guide is for contributors setting up FullDex or continuing implementation i
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 10 SDK, the version CI installs. The .NET 11 SDK also builds the solution, and runs the app and tests if the .NET 10 runtime is installed, but its compiler warnings can differ from those in CI.
 - A desktop environment supported by Avalonia
 - User-supplied save files for manual validation; never commit them
 
@@ -67,6 +67,19 @@ Look at a desktop change in the running app as well:
 - Bulbapedia refuses automated page fetches with HTTP 403, but its pages load in a real browser, such as an agent's built-in browser pane. Use it to check game facts, such as reward requirements, and write them in FullDex's own words.
 - Stop the app before the next build, or the build fails with MSB3027 because the files in `bin/Debug` are locked.
 - To test a real update without publishing a release, pack two versions of a small throwaway app that compiles `GitHubAppUpdater.cs` and `IAppUpdater.cs`, and serve the newer one from a local server that answers `/api/v3/repos/<owner>/<name>/releases` like GitHub. Pass `http://localhost/<owner>/<name>` as the repository and listen on port 80, because Velopack's `GithubSource` drops the port from the address.
+
+## Updating packages
+
+List the packages that have a newer version, and those with a known vulnerability:
+
+```powershell
+dotnet list FullDex.slnx package --outdated
+dotnet list FullDex.slnx package --vulnerable --include-transitive
+```
+
+When you update a package that ships with the app, also update its version in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md). The automated check verifies only that the file is published, not that its versions match the project files.
+
+The projects stay on .NET 10. As of December 2026, .NET 10 and .NET 11 both reach end of support on November 14, 2028, and no dependency needs .NET 11, so moving to it wouldn't extend support.
 
 ## Continuous integration
 
