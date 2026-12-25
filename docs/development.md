@@ -75,6 +75,8 @@ A Dependabot pull request makes neither change, so add them to its branch before
 
 The projects stay on .NET 10. As of December 2026, .NET 10 and .NET 11 both reach end of support on November 14, 2028, and no dependency needs .NET 11, so moving to it wouldn't extend support.
 
+The tests stay on xUnit v3 package version 3, and Dependabot skips version 4. With version 4, `dotnet test` stops working on the .NET 10 SDK until the repository switches it to Microsoft.Testing.Platform, which also changes the test commands and the `--filter` option.
+
 ## Continuous integration
 
 The [CI workflow](../.github/workflows/ci.yml) restores, builds, and tests the solution in the Release configuration on Windows, Linux, and macOS, because the desktop project publishes for all three. It runs on every pull request and on every push to `main`, and you can start it by hand from the Actions tab. A failure on one operating system doesn't cancel the others, so each run shows which platforms are affected. A separate job [checks the format](#checking-the-format) on Linux. The release workflow runs both too before it publishes; see [releases](desktop-quality-checks.md#releases).

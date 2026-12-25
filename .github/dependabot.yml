@@ -20,6 +20,10 @@ updates:
           - "Microsoft.NET.Test.Sdk"
           - "NSubstitute"
           - "xunit.*"
+    ignore:
+      # See "Updating packages" in docs/development.md.
+      - dependency-name: "xunit.v3"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
