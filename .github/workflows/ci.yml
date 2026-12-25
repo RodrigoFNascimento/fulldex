@@ -43,3 +43,21 @@ jobs:
 
       - name: Test
         run: dotnet test FullDex.slnx --no-build --configuration Release
+
+  format:
+    name: Check the format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Set up .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore FullDex.slnx
+
+      - name: Check the format
+        run: dotnet format FullDex.slnx --no-restore --verify-no-changes

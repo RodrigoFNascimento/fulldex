@@ -1,0 +1,15 @@
+root = true
+
+[*]
+
+# Without this, dotnet format on Windows asks for CRLF in some places. See .gitattributes.
+end_of_line = lf
+
+[*.cs]
+
+# Namespaces are file-scoped.
+csharp_style_namespace_declarations = file_scoped
+dotnet_diagnostic.IDE0161.severity = warning
+
+# Unused using directives fail the format check in continuous integration.
+dotnet_diagnostic.IDE0005.severity = warning

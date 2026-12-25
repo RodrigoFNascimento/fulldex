@@ -55,6 +55,7 @@ Before opening a pull request:
 
 - Run the relevant focused tests, then the full test suite.
 - Confirm that the solution builds with .NET 10.
+- Run the [format check](docs/development.md#checking-the-format).
 - Confirm that documentation reflects the supported behavior.
 - Confirm that new dependencies are justified and scoped to the outermost layer that needs them.
 - Confirm that no prohibited data or assets are included.

@@ -1,6 +1,5 @@
 using System.Globalization;
 using FullDex.Application;
-using FullDex.Desktop.Resources;
 using FullDex.Domain;
 using NSubstitute;
 using Xunit;

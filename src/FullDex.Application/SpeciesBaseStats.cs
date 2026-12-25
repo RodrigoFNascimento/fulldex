@@ -1,5 +1,3 @@
-using FullDex.Domain;
-
 namespace FullDex.Application;
 
 /// <summary>

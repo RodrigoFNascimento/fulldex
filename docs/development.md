@@ -27,25 +27,15 @@ Run the narrowest test project first while developing a component, then run the 
 
 The build has no known warnings, so treat any warning as new. The desktop project suppresses AVLN3001, which Avalonia reports because `MainWindow` has no parameterless constructor.
 
-### Finding unused usings
+### Checking the format
 
-A normal build doesn't report unused `using` directives, and `dotnet format --diagnostics IDE0005` finishes without reporting them either. Save this rule set outside the repository, for example as `usings.ruleset`:
-
-```xml
-<RuleSet Name="Usings" ToolsVersion="17.0">
-  <Rules AnalyzerId="Microsoft.CodeAnalysis.CSharp" RuleNamespace="Microsoft.CodeAnalysis.CSharp">
-    <Rule Id="IDE0005" Action="Warning" />
-  </Rules>
-</RuleSet>
-```
-
-Then build with it, giving the full path of the file:
+Check the format, the unused `using` directives, and the namespace style, which a normal build doesn't report:
 
 ```powershell
-dotnet build FullDex.slnx --no-incremental -p:GenerateDocumentationFile=true -p:EnforceCodeStyleInBuild=true -p:CodeAnalysisRuleSet=<full path>/usings.ruleset
+dotnet format FullDex.slnx --no-restore --verify-no-changes
 ```
 
-Each `IDE0005` warning gives only the first line of a block of unused directives, so build again after removing them, until none are left. Ignore the other warnings, which come from generating the documentation file.
+Run the command without `--verify-no-changes` to fix what it finds. CI runs the same check. The rules are in [.editorconfig](../.editorconfig).
 
 ### Checking a change in the app
 
@@ -83,7 +73,7 @@ The projects stay on .NET 10. As of December 2026, .NET 10 and .NET 11 both reac
 
 ## Continuous integration
 
-The [CI workflow](../.github/workflows/ci.yml) restores, builds, and tests the solution in the Release configuration on Windows, Linux, and macOS, because the desktop project publishes for all three. It runs on every pull request and on every push to `main`, and you can start it by hand from the Actions tab. A failure on one operating system doesn't cancel the others, so each run shows which platforms are affected. The release workflow runs it too before it publishes; see [releases](desktop-quality-checks.md#releases).
+The [CI workflow](../.github/workflows/ci.yml) restores, builds, and tests the solution in the Release configuration on Windows, Linux, and macOS, because the desktop project publishes for all three. It runs on every pull request and on every push to `main`, and you can start it by hand from the Actions tab. A failure on one operating system doesn't cancel the others, so each run shows which platforms are affected. A separate job [checks the format](#checking-the-format) on Linux. The release workflow runs both too before it publishes; see [releases](desktop-quality-checks.md#releases).
 
 The `tools/FullDex.RegionMapTools` console project lists a game's places with encounters and draws previews of the region maps. See the region-maps skill in [.claude/skills/region-maps](../.claude/skills/region-maps/SKILL.md) for its commands and the map workflow.
 
@@ -174,6 +164,7 @@ Use synthetic byte arrays for unit tests when they cover a block or bitfield rul
 
 - The solution builds with .NET 10.
 - Compiler warnings introduced by the latest changes are addressed.
+- The [format check](#checking-the-format) passes.
 - Relevant tests pass.
 - No ROMs, save files, sprites, extracted game text, or proprietary binaries are included.
 - New external data has source, version, license, and update notes.
