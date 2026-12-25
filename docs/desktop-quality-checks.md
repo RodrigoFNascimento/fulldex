@@ -24,10 +24,6 @@ The checks cover the markup contract, and the [window checks](#window) cover the
 
 The tests compare focus and areas rather than images, and use the Inter font on every operating system, because the system fonts give texts different sizes. Avalonia allows only one thread to use its windows, so `WindowThread` runs these tests one at a time. To see what a failing test saw, run the tool with the same state, size, and `--lang es`.
 
-## Ease of use
-
-No automated check tells whether a new player understands the app. Before a release that changes a main screen, ask three to five people who have never used FullDex to open a save and find a Pokémon they can catch now. Don't help them. Note who finishes, how long each step takes, and where they hesitate or open the help, then fix what stopped more than one of them.
-
 ## Localization
 
 User-facing desktop text belongs in `src/FullDex.Desktop/Resources/UiText.resx`. Add a culture-specific resource file with the same keys when adding a translation. The automated check loads the neutral and Spanish resources and confirms they produce different localized headings.
