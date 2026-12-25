@@ -115,7 +115,7 @@
 					<TextBox x:Name="CollectionSearchBox"
 							 Classes="search"
 							 Text="{Binding Collection.SearchText}"
-							 Watermark="{x:Static resources:UiText.SearchSpeciesPlaceholder}"
+							 PlaceholderText="{x:Static resources:UiText.SearchSpeciesPlaceholder}"
 							 automation:AutomationProperties.Name="{x:Static resources:UiText.SearchSpecies}"
 							 KeyDown="CollectionSearchBox_OnKeyDown">
 						<TextBox.InnerLeftContent>

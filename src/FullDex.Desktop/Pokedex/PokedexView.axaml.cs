@@ -20,7 +20,12 @@ public partial class PokedexView : UserControl
     /// <summary>
     /// Initializes a new instance of the <see cref="PokedexView"/> class.
     /// </summary>
-    public PokedexView() => InitializeComponent();
+    public PokedexView()
+    {
+        InitializeComponent();
+        SpeciesList.PassEnterToWindow();
+        SpeciesGrid.PassEnterToWindow();
+    }
 
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;
 

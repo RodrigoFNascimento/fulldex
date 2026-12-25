@@ -153,6 +153,29 @@ public sealed class MainWindowTests
         Assert.True(showsPokedex);
     }
 
+    /// <summary>Verifies that Enter on a species of the Pokédex screen moves focus on to the detail tabs.</summary>
+    /// <param name="state">The view of the Pokédex screen.</param>
+    /// <param name="list">The name of the view's list.</param>
+    [Theory]
+    [InlineData("Pokedex", "SpeciesList")]
+    [InlineData("Grid", "SpeciesGrid")]
+    public async Task Enter_on_a_species_of_the_pokedex_screen_moves_to_the_detail_tabs(string state, string list)
+    {
+        // Arrange
+        var options = $"--state {state}";
+
+        // Act
+        var part = await WindowThread.ShowAsync(options, session =>
+        {
+            Walk(session, "Tab", list);
+            session.Do("key", "Enter");
+            return GetFocusedPart(session);
+        });
+
+        // Assert
+        Assert.Equal("DetailTabList", part);
+    }
+
     /// <summary>Verifies that Escape closes a top bar menu and returns focus to the button that opened it.</summary>
     /// <param name="button">The name of the button.</param>
     [Theory]

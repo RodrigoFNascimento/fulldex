@@ -4,6 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using FullDex.Application;
@@ -185,7 +186,7 @@ internal sealed class CheckSession : IDisposable
 
         var path = Path.Combine(options.Output, name + ".png");
         using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("The window has no frame.");
-        frame.Save(path);
+        frame.Save(path, PngBitmapEncoderOptions.Default);
         Console.WriteLine($"Image: {path}");
     }
 

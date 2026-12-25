@@ -305,7 +305,7 @@ internal static class Program
         using var image = new Bitmap(screenshot);
         using var copy = new WriteableBitmap(image.PixelSize, image.Dpi, PixelFormat.Bgra8888, AlphaFormat.Opaque);
         using var buffer = copy.Lock();
-        image.CopyPixels(buffer, AlphaFormat.Opaque);
+        image.CopyPixels(buffer);
         var pixels = new byte[image.PixelSize.Width * image.PixelSize.Height * 4];
         for (var row = 0; row < image.PixelSize.Height; row++)
         {
@@ -318,6 +318,7 @@ internal static class Program
     private static void StartAvalonia() =>
         AppBuilder.Configure<Avalonia.Application>()
             .UseSkia()
+            .UseHarfBuzz()
             .WithInterFont()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
@@ -333,7 +334,7 @@ internal static class Program
             new PixelSize((int)Math.Ceiling(size.Width * scale), (int)Math.Ceiling(size.Height * scale)),
             new Vector(96 * scale, 96 * scale));
         bitmap.Render(root);
-        bitmap.Save(output);
+        bitmap.Save(output, PngBitmapEncoderOptions.Default);
         Console.WriteLine($"Saved {output}");
     }
 

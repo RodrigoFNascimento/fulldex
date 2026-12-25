@@ -12,7 +12,7 @@
 	<ProjectReference Include="..\..\src\FullDex.Infrastructure\FullDex.Infrastructure.csproj" />
 	<ProjectReference Include="..\..\src\FullDex.Desktop\FullDex.Desktop.csproj" />
 	<ProjectReference Include="..\..\tools\FullDex.UiCheck\FullDex.UiCheck.csproj" />
-	<PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
+	<PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
 	<PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
 	<PackageReference Include="xunit.v3" Version="3.2.2" />
 	<PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />

@@ -103,6 +103,7 @@ internal static class Program
     public static AppBuilder CreateAppBuilder() =>
         AppBuilder.Configure<CheckApp>()
             .UseSkia()
+            .UseHarfBuzz()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
 }
 

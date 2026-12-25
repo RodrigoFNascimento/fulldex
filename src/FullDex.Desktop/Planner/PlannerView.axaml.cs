@@ -18,7 +18,11 @@ public partial class PlannerView : UserControl
     /// <summary>
     /// Initializes a new instance of the <see cref="PlannerView"/> class.
     /// </summary>
-    public PlannerView() => InitializeComponent();
+    public PlannerView()
+    {
+        InitializeComponent();
+        PlannerList.PassEnterToWindow();
+    }
 
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;
 

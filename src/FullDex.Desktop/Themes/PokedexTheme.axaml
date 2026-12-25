@@ -998,7 +998,7 @@
 		<Setter Property="FocusAdorner" Value="{x:Null}" />
 	</Style>
 	<!-- The Fluent template draws the placeholder at half opacity, which leaves it too faint to read. -->
-	<Style Selector="TextBox.search /template/ TextBlock#PART_Watermark">
+	<Style Selector="TextBox.search /template/ TextBlock#PART_Placeholder">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
 		<Setter Property="Opacity" Value="1" />
 	</Style>

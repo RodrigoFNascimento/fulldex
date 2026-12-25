@@ -18,7 +18,11 @@ public partial class CollectionView : UserControl
     /// <summary>
     /// Initializes a new instance of the <see cref="CollectionView"/> class.
     /// </summary>
-    public CollectionView() => InitializeComponent();
+    public CollectionView()
+    {
+        InitializeComponent();
+        CollectionList.PassEnterToWindow();
+    }
 
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;
 

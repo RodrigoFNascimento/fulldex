@@ -58,7 +58,7 @@
 					<TextBox x:Name="SearchBox"
 							 Classes="search"
 							 Text="{Binding Filters.SearchText}"
-							 Watermark="{x:Static resources:UiText.SearchSpeciesPlaceholder}"
+							 PlaceholderText="{x:Static resources:UiText.SearchSpeciesPlaceholder}"
 							 automation:AutomationProperties.Name="{x:Static resources:UiText.SearchSpecies}"
 							 KeyDown="SearchBox_OnKeyDown">
 						<TextBox.InnerLeftContent>
