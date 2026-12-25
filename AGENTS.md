@@ -69,8 +69,11 @@ See [the development guide](docs/development.md) and [the desktop quality checks
 - Inspect the relevant existing files before editing them.
 - Follow the repository's existing language, framework, naming, formatting, and architectural conventions.
 - Prefer minimal, maintainable changes over workarounds or unrelated cleanup.
+- If you can't determine a requirement or pattern from the code, tests, or documentation, ask instead of inventing it.
+- Offer an ADR in `docs/adr` only for a decision that is hard to reverse, is surprising without its context, and had real alternatives. To change an accepted decision, add an ADR that replaces it and update the status of the old one instead of rewriting it.
+- Name an argument whose meaning isn't clear at the call, especially a boolean or a number, as in `Refresh(keepSelection: true)`.
 - Update `docs/roadmap.md` when a planned feature is completed, and keep its checkbox state accurate.
-- Validate changes with the narrowest relevant tests or build checks before finishing.
+- Validate changes with the narrowest relevant tests or build checks before finishing. Report which checks you ran and their results, and never claim one that you didn't run.
 - Fix compiler warnings, which fail the build, instead of suppressing them.
 - After changing C# files, run `dotnet format FullDex.slnx --no-restore --verify-no-changes` and fix what it reports, such as unused `using` directives.
 - Add XML documentation comments to all public and internal members. Do not duplicate comments on interface implementations when documentation is inherited automatically, and do not document members used only by framework conventions.
