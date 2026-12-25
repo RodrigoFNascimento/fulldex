@@ -4,7 +4,7 @@ This guide is for contributors setting up FullDex or continuing implementation i
 
 ## Prerequisites
 
-- .NET 10 SDK, the version CI installs. The .NET 11 SDK also builds the solution, and runs the app and tests if the .NET 10 runtime is installed, but its compiler warnings can differ from those in CI.
+- .NET 10 SDK, the version CI installs. The .NET 11 SDK also builds the solution, and runs the app and tests if the .NET 10 runtime is installed, but its compiler warnings can differ from those in CI, and a warning fails the build.
 - A desktop environment supported by Avalonia
 - User-supplied save files for manual validation; never commit them
 
@@ -25,7 +25,7 @@ dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
 
 Run the narrowest test project first while developing a component, then run the full solution test suite before opening a pull request.
 
-The build has no known warnings, so treat any warning as new. The desktop project suppresses AVLN3001, which Avalonia reports because `MainWindow` has no parameterless constructor.
+[Directory.Build.props](../Directory.Build.props) sets the target framework and the compiler options of every project. It treats warnings as errors, except NuGet vulnerability alerts, which appear without a code change. Evaluate those when they appear. The desktop project suppresses AVLN3001, which Avalonia reports because `MainWindow` has no parameterless constructor.
 
 ### Checking the format
 
@@ -76,8 +76,6 @@ The projects stay on .NET 10. As of December 2026, .NET 10 and .NET 11 both reac
 The [CI workflow](../.github/workflows/ci.yml) restores, builds, and tests the solution in the Release configuration on Windows, Linux, and macOS, because the desktop project publishes for all three. It runs on every pull request and on every push to `main`, and you can start it by hand from the Actions tab. A failure on one operating system doesn't cancel the others, so each run shows which platforms are affected. A separate job [checks the format](#checking-the-format) on Linux. The release workflow runs both too before it publishes; see [releases](desktop-quality-checks.md#releases).
 
 The `tools/FullDex.RegionMapTools` console project lists a game's places with encounters and draws previews of the region maps. See the region-maps skill in [.claude/skills/region-maps](../.claude/skills/region-maps/SKILL.md) for its commands and the map workflow.
-
-Treat compiler warnings as issues: address every warning introduced by the latest changes before finishing, and verify the result with a build.
 
 ## XML documentation
 

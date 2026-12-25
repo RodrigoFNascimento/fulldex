@@ -71,7 +71,7 @@ See [the development guide](docs/development.md) and [the desktop quality checks
 - Prefer minimal, maintainable changes over workarounds or unrelated cleanup.
 - Update `docs/roadmap.md` when a planned feature is completed, and keep its checkbox state accurate.
 - Validate changes with the narrowest relevant tests or build checks before finishing.
-- Address every compiler warning introduced by the latest changes before finishing.
+- Fix compiler warnings, which fail the build, instead of suppressing them.
 - After changing C# files, run `dotnet format FullDex.slnx --no-restore --verify-no-changes` and fix what it reports, such as unused `using` directives.
 - Add XML documentation comments to all public and internal members. Do not duplicate comments on interface implementations when documentation is inherited automatically, and do not document members used only by framework conventions.
 - Write commit messages in the Conventional Commits format (see the `conventional-commit` skill).
