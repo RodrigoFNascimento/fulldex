@@ -41,6 +41,20 @@ FullDex checks for a newer version when it starts and offers to install it. On m
 
 The packages aren't signed, so Windows and macOS warn the first time you open FullDex. To check a download, compare its SHA-256 hash with the release's `SHA256SUMS.txt` file.
 
+## Uninstall
+
+If you installed FullDex on Windows with the setup package, open **Settings** > **Apps** > **Installed apps** and uninstall FullDex there. For the other packages, delete the file or folder that you run FullDex from.
+
+Either way, your settings, progress history, cached PokéAPI data, and error log stay on your computer, so they're still there if you install FullDex again. To remove them too, close FullDex and delete its data folder:
+
+| System | Data folder |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\FullDex` |
+| Linux | `~/.local/share/FullDex`, or `$XDG_DATA_HOME/FullDex` if you set that variable |
+| macOS | `~/Library/Application Support/FullDex` |
+
+You can't recover the progress history after you delete it. Your save files aren't in this folder, unless you put them there yourself.
+
 ## Features
 
 ### Opening saves
