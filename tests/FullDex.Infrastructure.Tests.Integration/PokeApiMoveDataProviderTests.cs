@@ -27,7 +27,9 @@ public sealed class PokeApiMoveDataProviderTests : IDisposable
 
     private readonly string cacheDirectory = Path.Combine(Path.GetTempPath(), "FullDexTests", Guid.NewGuid().ToString("N"));
 
-    /// <summary>Removes the temporary cache directory.</summary>
+    /// <summary>
+    /// Removes the temporary cache directory.
+    /// </summary>
     public void Dispose()
     {
         if (Directory.Exists(cacheDirectory))
@@ -36,7 +38,9 @@ public sealed class PokeApiMoveDataProviderTests : IDisposable
         }
     }
 
-    /// <summary>Verifies that each game gets the power it used, from the first change after its version group.</summary>
+    /// <summary>
+    /// Verifies that each game gets the power it used, from the first change after its version group.
+    /// </summary>
     [Theory]
     [InlineData(GameFamily.FireRedLeafGreen, 35)]
     [InlineData(GameFamily.HeartGoldSoulSilver, 35)]
@@ -60,7 +64,9 @@ public sealed class PokeApiMoveDataProviderTests : IDisposable
         Assert.Equal(["https://pokeapi.co/api/v2/move/33/"], handler.RequestedUris.Select(uri => uri.ToString()));
     }
 
-    /// <summary>Verifies that a cached move is reused by a new provider without a request, keeping only the fields FullDex uses.</summary>
+    /// <summary>
+    /// Verifies that a cached move is reused by a new provider without a request, keeping only the fields FullDex uses.
+    /// </summary>
     [Fact]
     public async Task Reuses_disk_cache_without_request()
     {
@@ -82,7 +88,9 @@ public sealed class PokeApiMoveDataProviderTests : IDisposable
             StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that a failed request is reported as unavailable move data.</summary>
+    /// <summary>
+    /// Verifies that a failed request is reported as unavailable move data.
+    /// </summary>
     [Fact]
     public async Task Failed_request_throws_unavailable()
     {

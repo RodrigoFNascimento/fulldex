@@ -9,7 +9,9 @@ namespace FullDex.Infrastructure.Tests.Integration;
 /// </summary>
 public sealed class GameFamilyMappingTests
 {
-    /// <summary>Verifies the game family of each supported save.</summary>
+    /// <summary>
+    /// Verifies the game family of each supported save.
+    /// </summary>
     [Fact]
     public void Each_supported_save_maps_to_its_game_family()
     {

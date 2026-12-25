@@ -13,7 +13,9 @@ public sealed class PokeApiEncounterChanceProviderTests
         { "id": 7, "name": "test-route-area", "location": { "name": "test-route", "url": "https://pokeapi.co/api/v2/location/3/" }, "pokemon_encounters": [] }
         """;
 
-    /// <summary>Verifies that a location with several game indices in one generation has chances under each of them.</summary>
+    /// <summary>
+    /// Verifies that a location with several game indices in one generation has chances under each of them.
+    /// </summary>
     [Fact]
     public void Location_lists_every_game_index_of_a_generation()
     {
@@ -29,7 +31,9 @@ public sealed class PokeApiEncounterChanceProviderTests
         Assert.Equal([37, 85], indices["generation-v"]);
     }
 
-    /// <summary>Verifies that an invalid encounter document is reported as unavailable chances.</summary>
+    /// <summary>
+    /// Verifies that an invalid encounter document is reported as unavailable chances.
+    /// </summary>
     [Fact]
     public void Invalid_encounter_throws_unavailable()
     {
@@ -43,7 +47,9 @@ public sealed class PokeApiEncounterChanceProviderTests
         Assert.IsType<EncounterChanceUnavailableException>(exception);
     }
 
-    /// <summary>Verifies that a location area document of another area is rejected.</summary>
+    /// <summary>
+    /// Verifies that a location area document of another area is rejected.
+    /// </summary>
     [Fact]
     public void Location_area_of_another_area_throws_unavailable()
     {
@@ -57,7 +63,9 @@ public sealed class PokeApiEncounterChanceProviderTests
         Assert.IsType<EncounterChanceUnavailableException>(exception);
     }
 
-    /// <summary>Verifies that slots without a time of day count toward every time, as in Diamond, Pearl, and Platinum.</summary>
+    /// <summary>
+    /// Verifies that slots without a time of day count toward every time, as in Diamond, Pearl, and Platinum.
+    /// </summary>
     [Fact]
     public void Untimed_slots_count_toward_every_time()
     {
@@ -80,7 +88,9 @@ public sealed class PokeApiEncounterChanceProviderTests
             chances[(1, EncounterMethod.Walking)]);
     }
 
-    /// <summary>Verifies that timed slots add up and default states are ignored, as in HeartGold and SoulSilver.</summary>
+    /// <summary>
+    /// Verifies that timed slots add up and default states are ignored, as in HeartGold and SoulSilver.
+    /// </summary>
     [Fact]
     public void Night_slots_add_up_and_ignore_default_states()
     {
@@ -104,7 +114,9 @@ public sealed class PokeApiEncounterChanceProviderTests
         Assert.Equal([new EncounterChance(85, 85, [EncounterCondition.Night])], chances[(1, EncounterMethod.Walking)]);
     }
 
-    /// <summary>Verifies that a chance that's the same at every time of day has no conditions.</summary>
+    /// <summary>
+    /// Verifies that a chance that's the same at every time of day has no conditions.
+    /// </summary>
     [Fact]
     public void Same_chance_at_every_time_has_no_conditions()
     {
@@ -123,7 +135,9 @@ public sealed class PokeApiEncounterChanceProviderTests
         Assert.Equal([new EncounterChance(30, 30, [])], chances[(1, EncounterMethod.Walking)]);
     }
 
-    /// <summary>Verifies that a game without conditions, such as FireRed, gets one chance.</summary>
+    /// <summary>
+    /// Verifies that a game without conditions, such as FireRed, gets one chance.
+    /// </summary>
     [Fact]
     public void Slots_without_conditions_add_up()
     {
@@ -137,7 +151,10 @@ public sealed class PokeApiEncounterChanceProviderTests
         Assert.Equal([new EncounterChance(35, 35, [])], chances[(1, EncounterMethod.Walking)]);
     }
 
-    /// <summary>Verifies that slots that need the Poké Radar, a swarm, or a GBA cartridge are separate chances after the base chance.</summary>
+    /// <summary>
+    /// Verifies that slots that need the Poké Radar, a swarm, or a GBA cartridge are separate chances after the base
+    /// chance.
+    /// </summary>
     [Fact]
     public void Special_slots_are_separate_chances()
     {
@@ -165,7 +182,10 @@ public sealed class PokeApiEncounterChanceProviderTests
             chances[(1, EncounterMethod.Walking)]);
     }
 
-    /// <summary>Verifies that the chances of several games, areas, and tree groups become a range that leaves out the ones without the encounter.</summary>
+    /// <summary>
+    /// Verifies that the chances of several games, areas, and tree groups become a range that leaves out the ones
+    /// without the encounter.
+    /// </summary>
     [Fact]
     public void Games_areas_and_tables_merge_into_ranges()
     {
@@ -189,7 +209,9 @@ public sealed class PokeApiEncounterChanceProviderTests
         Assert.Equal([new EncounterChance(5, 5, [EncounterCondition.Night])], chances[(2, EncounterMethod.Walking)]);
     }
 
-    /// <summary>Verifies that the Bug-Catching Contest and Generation V spots map to the methods FullDex shows.</summary>
+    /// <summary>
+    /// Verifies that the Bug-Catching Contest and Generation V spots map to the methods FullDex shows.
+    /// </summary>
     [Fact]
     public void Contest_and_spots_map_to_methods()
     {
@@ -213,7 +235,9 @@ public sealed class PokeApiEncounterChanceProviderTests
             chances[(3, EncounterMethod.SuperRod)]);
     }
 
-    /// <summary>Verifies that X and Y hordes, ambushes, flowers, and rough terrain map to the methods FullDex shows.</summary>
+    /// <summary>
+    /// Verifies that X and Y hordes, ambushes, flowers, and rough terrain map to the methods FullDex shows.
+    /// </summary>
     [Fact]
     public void X_and_y_methods_map_to_methods()
     {
@@ -245,7 +269,9 @@ public sealed class PokeApiEncounterChanceProviderTests
         Assert.False(chances.ContainsKey((4, EncounterMethod.Walking)));
     }
 
-    /// <summary>Verifies that Sun and Moon walking, surfing, fishing, and bubbling spots are chances of one wild encounter.</summary>
+    /// <summary>
+    /// Verifies that Sun and Moon walking, surfing, fishing, and bubbling spots are chances of one wild encounter.
+    /// </summary>
     [Fact]
     public void Sun_and_moon_tables_are_chances_of_one_wild_encounter()
     {

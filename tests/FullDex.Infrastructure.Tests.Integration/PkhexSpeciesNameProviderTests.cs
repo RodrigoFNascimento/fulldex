@@ -7,7 +7,9 @@ namespace FullDex.Infrastructure.Tests.Integration;
 /// </summary>
 public sealed class PkhexSpeciesNameProviderTests
 {
-    /// <summary>Verifies that the first species resolves to its canonical name.</summary>
+    /// <summary>
+    /// Verifies that the first species resolves to its canonical name.
+    /// </summary>
     [Fact]
     public void Resolves_bulbasaur_name()
     {
@@ -21,7 +23,9 @@ public sealed class PkhexSpeciesNameProviderTests
         Assert.Equal("Bulbasaur", name);
     }
 
-    /// <summary>Verifies that an invalid species identifier has no name.</summary>
+    /// <summary>
+    /// Verifies that an invalid species identifier has no name.
+    /// </summary>
     [Fact]
     public void Returns_null_for_invalid_species_identifier()
     {

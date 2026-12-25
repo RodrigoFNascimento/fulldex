@@ -17,7 +17,9 @@ public sealed class SpeciesFormsViewTests
     private const int Bidoof = 399;
     private const string BaseUrl = "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/";
 
-    /// <summary>Verifies that a species whose forms the save records counts the forms seen, which head its Forms tab.</summary>
+    /// <summary>
+    /// Verifies that a species whose forms the save records counts the forms seen, which head its Forms tab.
+    /// </summary>
     [Fact]
     public void Species_counts_the_forms_seen()
     {
@@ -34,7 +36,9 @@ public sealed class SpeciesFormsViewTests
         Assert.Contains(row.FormCountText, row.AccessibleName, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that a species hidden as ????? shows no form count, so forms never reveal more than the list.</summary>
+    /// <summary>
+    /// Verifies that a species hidden as ????? shows no form count, so forms never reveal more than the list.
+    /// </summary>
     [Fact]
     public void Hidden_species_shows_no_form_count()
     {
@@ -50,7 +54,9 @@ public sealed class SpeciesFormsViewTests
         Assert.Empty(row.FormCountText);
     }
 
-    /// <summary>Verifies that a seen species shows the Forms tab, with unseen forms hidden as ?????.</summary>
+    /// <summary>
+    /// Verifies that a seen species shows the Forms tab, with unseen forms hidden as ?????.
+    /// </summary>
     [Fact]
     public void Seen_species_shows_forms_tab_with_unseen_forms_hidden()
     {
@@ -70,7 +76,9 @@ public sealed class SpeciesFormsViewTests
         Assert.Equal([false, true, false], forms.Select(form => form.ShowsIdentity));
     }
 
-    /// <summary>Verifies that "Show unseen Pokémon" reveals the names and faded sprites of the unseen forms.</summary>
+    /// <summary>
+    /// Verifies that "Show unseen Pokémon" reveals the names and faded sprites of the unseen forms.
+    /// </summary>
     [Fact]
     public void Showing_unseen_species_reveals_unseen_forms()
     {
@@ -91,7 +99,9 @@ public sealed class SpeciesFormsViewTests
             forms.Select(form => form.SpriteUrl));
     }
 
-    /// <summary>Verifies that a species whose forms the game doesn't record has no Forms tab.</summary>
+    /// <summary>
+    /// Verifies that a species whose forms the game doesn't record has no Forms tab.
+    /// </summary>
     [Fact]
     public void Species_without_recorded_forms_has_no_forms_tab()
     {

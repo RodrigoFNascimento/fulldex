@@ -16,7 +16,9 @@ public sealed class MainWindowTests
 {
     private const int MostTabStops = 40;
 
-    /// <summary>Verifies that Ctrl+F focuses the search box of the screen that is open.</summary>
+    /// <summary>
+    /// Verifies that Ctrl+F focuses the search box of the screen that is open.
+    /// </summary>
     /// <param name="state">The screen.</param>
     /// <param name="searchBox">The name of its search box.</param>
     [Theory]
@@ -39,7 +41,9 @@ public sealed class MainWindowTests
         Assert.Equal(searchBox, focused);
     }
 
-    /// <summary>Verifies that a search can be typed, followed to its result, and cleared without the mouse.</summary>
+    /// <summary>
+    /// Verifies that a search can be typed, followed to its result, and cleared without the mouse.
+    /// </summary>
     [Fact]
     public async Task Enter_moves_from_the_search_box_to_the_match_and_escape_clears_the_search()
     {
@@ -64,7 +68,9 @@ public sealed class MainWindowTests
         Assert.Empty(clearedText);
     }
 
-    /// <summary>Verifies that Tab reaches the parts of the Pokédex screen in the order they are read, and Shift+Tab goes back.</summary>
+    /// <summary>
+    /// Verifies that Tab reaches the parts of the Pokédex screen in the order they are read, and Shift+Tab goes back.
+    /// </summary>
     [Fact]
     public async Task Tab_moves_from_the_search_box_to_the_list_the_detail_tabs_and_the_tab_content()
     {
@@ -84,7 +90,9 @@ public sealed class MainWindowTests
         Assert.Equal(parts.Reverse(), back.Where(parts.Contains));
     }
 
-    /// <summary>Verifies that each screen's shortcut shows it and moves focus into it, with a focus ring.</summary>
+    /// <summary>
+    /// Verifies that each screen's shortcut shows it and moves focus into it, with a focus ring.
+    /// </summary>
     /// <param name="keys">The shortcut.</param>
     /// <param name="part">The part of the screen that gets the focus, or <see langword="null"/> for a group of goals.</param>
     /// <param name="screen">The type of the screen's view.</param>
@@ -113,7 +121,9 @@ public sealed class MainWindowTests
         Assert.True(hasRing);
     }
 
-    /// <summary>Verifies that Enter on a species of another screen opens it in the Pokédex screen, with focus on it.</summary>
+    /// <summary>
+    /// Verifies that Enter on a species of another screen opens it in the Pokédex screen, with focus on it.
+    /// </summary>
     /// <param name="state">The screen.</param>
     /// <param name="list">The name of its species list.</param>
     [Theory]
@@ -153,7 +163,9 @@ public sealed class MainWindowTests
         Assert.True(showsPokedex);
     }
 
-    /// <summary>Verifies that Enter on a species of the Pokédex screen moves focus on to the detail tabs.</summary>
+    /// <summary>
+    /// Verifies that Enter on a species of the Pokédex screen moves focus on to the detail tabs.
+    /// </summary>
     /// <param name="state">The view of the Pokédex screen.</param>
     /// <param name="list">The name of the view's list.</param>
     [Theory]
@@ -176,7 +188,9 @@ public sealed class MainWindowTests
         Assert.Equal("DetailTabList", part);
     }
 
-    /// <summary>Verifies that Escape closes a top bar menu and returns focus to the button that opened it.</summary>
+    /// <summary>
+    /// Verifies that Escape closes a top bar menu and returns focus to the button that opened it.
+    /// </summary>
     /// <param name="button">The name of the button.</param>
     [Theory]
     [InlineData("SaveButton")]
@@ -201,7 +215,9 @@ public sealed class MainWindowTests
         Assert.False(isOpen);
     }
 
-    /// <summary>Verifies that the welcome screen explains where a save file is when asked, with every text in reach, in Spanish.</summary>
+    /// <summary>
+    /// Verifies that the welcome screen explains where a save file is when asked, with every text in reach, in Spanish.
+    /// </summary>
     [Fact]
     public async Task Welcome_screen_shows_and_hides_the_help_on_finding_a_save()
     {
@@ -231,7 +247,9 @@ public sealed class MainWindowTests
             .GetVisualDescendants().OfType<TextBlock>().Any(text => text.IsEffectivelyVisible && text.Classes.Contains("helpText"));
     }
 
-    /// <summary>Verifies that F1 shows the help with focus on its topics, and Escape returns to what had focus.</summary>
+    /// <summary>
+    /// Verifies that F1 shows the help with focus on its topics, and Escape returns to what had focus.
+    /// </summary>
     /// <param name="state">The screen the help is opened from.</param>
     [Theory]
     [InlineData("Pokedex")]
@@ -260,7 +278,9 @@ public sealed class MainWindowTests
         Assert.False(stillShown);
     }
 
-    /// <summary>Verifies that Tab stays out of the screen that the help covers.</summary>
+    /// <summary>
+    /// Verifies that Tab stays out of the screen that the help covers.
+    /// </summary>
     [Fact]
     public async Task Tab_does_not_reach_the_screen_behind_the_help()
     {
@@ -280,7 +300,9 @@ public sealed class MainWindowTests
         Assert.DoesNotContain("SpeciesList", parts);
     }
 
-    /// <summary>Verifies that no part of a help topic is cut off at any supported size, in Spanish.</summary>
+    /// <summary>
+    /// Verifies that no part of a help topic is cut off at any supported size, in Spanish.
+    /// </summary>
     [Fact]
     public async Task No_help_topic_is_cut_off()
     {
@@ -312,7 +334,10 @@ public sealed class MainWindowTests
         Assert.True(cutOff.Count == 0, string.Join(Environment.NewLine, cutOff));
     }
 
-    /// <summary>Verifies that no control or text is cut off at the normal, compact, and smallest window sizes, in Spanish, whose texts are longer.</summary>
+    /// <summary>
+    /// Verifies that no control or text is cut off at the normal, compact, and smallest window sizes, in Spanish, whose
+    /// texts are longer.
+    /// </summary>
     /// <param name="state">The screen.</param>
     [Theory]
     [InlineData("Welcome")]
@@ -343,7 +368,10 @@ public sealed class MainWindowTests
         Assert.True(cutOff.Length == 0, string.Join(Environment.NewLine, cutOff));
     }
 
-    /// <summary>Verifies that no control or text is cut off when a larger interface leaves the layout its least room, in Spanish.</summary>
+    /// <summary>
+    /// Verifies that no control or text is cut off when a larger interface leaves the layout its least room, in
+    /// Spanish.
+    /// </summary>
     /// <param name="state">The screen.</param>
     [Theory]
     [InlineData("Saves")]
@@ -379,7 +407,9 @@ public sealed class MainWindowTests
         Assert.True(cutOff.Count == 0, string.Join(Environment.NewLine, cutOff));
     }
 
-    /// <summary>Verifies that an open menu grows with the interface and keeps its focus.</summary>
+    /// <summary>
+    /// Verifies that an open menu grows with the interface and keeps its focus.
+    /// </summary>
     /// <param name="button">The name of the button that opens the menu.</param>
     [Theory]
     [InlineData("SaveButton")]
@@ -406,7 +436,9 @@ public sealed class MainWindowTests
         static double GetWidth(Control control) => WindowReport.GetArea(control, TopLevel.GetTopLevel(control)!).Width;
     }
 
-    /// <summary>Verifies that every row and choice has a name for screen readers, which read a row's object when it has none.</summary>
+    /// <summary>
+    /// Verifies that every row and choice has a name for screen readers, which read a row's object when it has none.
+    /// </summary>
     /// <param name="state">The screen.</param>
     /// <param name="button">The name of a button whose menu is opened first, or an empty string.</param>
     [Theory]
@@ -444,7 +476,9 @@ public sealed class MainWindowTests
         Assert.DoesNotContain(names, name => string.IsNullOrWhiteSpace(name) || name.Contains("FullDex.", StringComparison.Ordinal) || name.Contains(" { ", StringComparison.Ordinal));
     }
 
-    /// <summary>Verifies that a species' row is announced with its number, name, and state.</summary>
+    /// <summary>
+    /// Verifies that a species' row is announced with its number, name, and state.
+    /// </summary>
     /// <param name="state">The screen.</param>
     [Theory]
     [InlineData("Pokedex")]
@@ -475,7 +509,9 @@ public sealed class MainWindowTests
         Assert.Equal(expected, spoken);
     }
 
-    /// <summary>Verifies that moving to a help topic's content reads all of its text.</summary>
+    /// <summary>
+    /// Verifies that moving to a help topic's content reads all of its text.
+    /// </summary>
     [Fact]
     public async Task Screen_readers_read_the_text_of_a_help_topic()
     {
@@ -499,7 +535,9 @@ public sealed class MainWindowTests
         });
     }
 
-    /// <summary>Verifies that the welcome screen's help on finding a save can be reached with Tab and is read whole.</summary>
+    /// <summary>
+    /// Verifies that the welcome screen's help on finding a save can be reached with Tab and is read whole.
+    /// </summary>
     [Fact]
     public async Task Screen_readers_read_the_help_on_finding_a_save()
     {
@@ -518,7 +556,9 @@ public sealed class MainWindowTests
         Assert.All(entries, entry => Assert.Contains(entry.Text, spoken, StringComparison.Ordinal));
     }
 
-    /// <summary>Verifies that moving to a detail tab's content reads its data, not only the tab's name.</summary>
+    /// <summary>
+    /// Verifies that moving to a detail tab's content reads its data, not only the tab's name.
+    /// </summary>
     /// <param name="tab">The tab.</param>
     /// <param name="expected">A part of Bulbasaur's data in the tab.</param>
     [Theory]
@@ -549,7 +589,9 @@ public sealed class MainWindowTests
         Assert.Contains(expected, spoken, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that a species' row and its card are read with its types, which are only badges on the screen.</summary>
+    /// <summary>
+    /// Verifies that a species' row and its card are read with its types, which are only badges on the screen.
+    /// </summary>
     [Fact]
     public async Task Screen_readers_read_the_types_on_the_row_and_the_card()
     {
@@ -572,7 +614,9 @@ public sealed class MainWindowTests
         Assert.StartsWith(row, card, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that the arrow keys read the Planner's species one by one without leaving the Planner.</summary>
+    /// <summary>
+    /// Verifies that the arrow keys read the Planner's species one by one without leaving the Planner.
+    /// </summary>
     [Fact]
     public async Task Arrow_keys_move_through_the_planner_species_without_opening_them()
     {
@@ -599,7 +643,9 @@ public sealed class MainWindowTests
         Assert.True(showsPlanner);
     }
 
-    /// <summary>Verifies that the Collection panel reads where each Pokémon of the selected species is.</summary>
+    /// <summary>
+    /// Verifies that the Collection panel reads where each Pokémon of the selected species is.
+    /// </summary>
     [Fact]
     public async Task Screen_readers_read_where_each_owned_pokemon_is()
     {
@@ -619,7 +665,9 @@ public sealed class MainWindowTests
         Assert.All(places, place => Assert.Contains(place, spoken, StringComparison.Ordinal));
     }
 
-    /// <summary>Verifies that Tab reaches the Planner's notes about hidden species and the time of day, and they're read.</summary>
+    /// <summary>
+    /// Verifies that Tab reaches the Planner's notes about hidden species and the time of day, and they're read.
+    /// </summary>
     [Fact]
     public async Task Screen_readers_read_the_notes_of_the_planner()
     {
@@ -648,7 +696,9 @@ public sealed class MainWindowTests
         Assert.Contains(clock, spoken);
     }
 
-    /// <summary>Verifies that a new status message, such as the result of an export, is announced without moving the focus.</summary>
+    /// <summary>
+    /// Verifies that a new status message, such as the result of an export, is announced without moving the focus.
+    /// </summary>
     [Fact]
     public async Task Screen_readers_announce_a_new_status_message()
     {
@@ -669,7 +719,9 @@ public sealed class MainWindowTests
         Assert.Equal(AutomationLiveSetting.Polite, setting);
     }
 
-    /// <summary>Verifies that the items of the list's menus have a name.</summary>
+    /// <summary>
+    /// Verifies that the items of the list's menus have a name.
+    /// </summary>
     /// <param name="button">The label of the button that opens the menu.</param>
     /// <param name="expected">The name of an item.</param>
     [Theory]

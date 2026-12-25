@@ -9,7 +9,9 @@ namespace FullDex.Application.Tests.Unit;
 /// </summary>
 public sealed class SaveFileReaderTests
 {
-    /// <summary>Verifies that unsupported files produce a typed diagnostic.</summary>
+    /// <summary>
+    /// Verifies that unsupported files produce a typed diagnostic.
+    /// </summary>
     [Fact]
     public async Task Returns_an_unsupported_format_diagnostic_for_unsupported_files()
     {
@@ -27,7 +29,9 @@ public sealed class SaveFileReaderTests
         Assert.Equal(SaveFileDiagnosticKind.UnsupportedFormat, outcome.DiagnosticKind);
     }
 
-    /// <summary>Verifies that malformed files produce a typed diagnostic.</summary>
+    /// <summary>
+    /// Verifies that malformed files produce a typed diagnostic.
+    /// </summary>
     [Fact]
     public async Task Returns_a_malformed_file_diagnostic_for_invalid_data()
     {
@@ -45,7 +49,9 @@ public sealed class SaveFileReaderTests
         Assert.Equal(SaveFileDiagnosticKind.MalformedFile, outcome.DiagnosticKind);
     }
 
-    /// <summary>Verifies that successful parsing returns the parser result.</summary>
+    /// <summary>
+    /// Verifies that successful parsing returns the parser result.
+    /// </summary>
     [Fact]
     public async Task Returns_the_parser_result_when_reading_succeeds()
     {

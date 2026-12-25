@@ -12,7 +12,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class MissingSpeciesExportTests
 {
-    /// <summary>Verifies that the missing species are those not caught, whatever the search and state filter show.</summary>
+    /// <summary>
+    /// Verifies that the missing species are those not caught, whatever the search and state filter show.
+    /// </summary>
     [Fact]
     public void Missing_species_ignore_search_and_filter()
     {
@@ -28,7 +30,9 @@ public sealed class MissingSpeciesExportTests
         Assert.Equal([2, 3], missing.Select(row => row.SpeciesId));
     }
 
-    /// <summary>Verifies that the CSV has a header, the list's numbers, names, and states, and keeps hidden names hidden.</summary>
+    /// <summary>
+    /// Verifies that the CSV has a header, the list's numbers, names, and states, and keeps hidden names hidden.
+    /// </summary>
     [Fact]
     public void Csv_lists_number_name_and_state_without_revealing_hidden_names()
     {
@@ -50,7 +54,9 @@ public sealed class MissingSpeciesExportTests
             lines);
     }
 
-    /// <summary>Verifies that a name with a comma or a quote is quoted in the CSV.</summary>
+    /// <summary>
+    /// Verifies that a name with a comma or a quote is quoted in the CSV.
+    /// </summary>
     [Fact]
     public void Csv_quotes_names_with_commas_and_quotes()
     {
@@ -64,7 +70,9 @@ public sealed class MissingSpeciesExportTests
         Assert.Contains("001,\"Mr. \"\"Mime\"\", Jr.\",", csv, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that plain text lists one species per line.</summary>
+    /// <summary>
+    /// Verifies that plain text lists one species per line.
+    /// </summary>
     [Fact]
     public void Plain_text_lists_one_species_per_line()
     {
@@ -84,7 +92,9 @@ public sealed class MissingSpeciesExportTests
             text.Split('\n', StringSplitOptions.RemoveEmptyEntries));
     }
 
-    /// <summary>Verifies that a .txt file name chooses plain text and any other chooses CSV.</summary>
+    /// <summary>
+    /// Verifies that a .txt file name chooses plain text and any other chooses CSV.
+    /// </summary>
     [Theory]
     [InlineData("missing.txt", true)]
     [InlineData("MISSING.TXT", true)]

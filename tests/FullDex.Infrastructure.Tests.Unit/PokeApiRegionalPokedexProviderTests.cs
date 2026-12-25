@@ -8,7 +8,9 @@ namespace FullDex.Infrastructure.Tests.Unit;
 /// </summary>
 public sealed class PokeApiRegionalPokedexProviderTests
 {
-    /// <summary>Verifies that invalid responses are rejected.</summary>
+    /// <summary>
+    /// Verifies that invalid responses are rejected.
+    /// </summary>
     [Theory]
     [InlineData("{ not json")]
     [InlineData("""{ "pokemon_entries": [] }""")]

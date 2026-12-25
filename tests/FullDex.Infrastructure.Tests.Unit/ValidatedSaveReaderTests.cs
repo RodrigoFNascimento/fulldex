@@ -7,7 +7,9 @@ namespace FullDex.Infrastructure.Tests.Unit;
 /// </summary>
 public sealed class ValidatedSaveReaderTests
 {
-    /// <summary>Verifies that blocks are bounded and returned independently of the source.</summary>
+    /// <summary>
+    /// Verifies that blocks are bounded and returned independently of the source.
+    /// </summary>
     [Fact]
     public void Reads_a_bounded_copy_of_a_block()
     {
@@ -27,7 +29,9 @@ public sealed class ValidatedSaveReaderTests
         Assert.Throws<InvalidDataException>(() => reader.ReadBlock(3, 2));
     }
 
-    /// <summary>Verifies that bitfields are read least-significant bit first.</summary>
+    /// <summary>
+    /// Verifies that bitfields are read least-significant bit first.
+    /// </summary>
     [Fact]
     public void Reads_a_bitfield_in_least_significant_bit_order()
     {
@@ -43,7 +47,9 @@ public sealed class ValidatedSaveReaderTests
             bits);
     }
 
-    /// <summary>Verifies that invalid bitfield ranges are rejected before reading.</summary>
+    /// <summary>
+    /// Verifies that invalid bitfield ranges are rejected before reading.
+    /// </summary>
     [Fact]
     public void Rejects_invalid_bitfield_ranges()
     {
@@ -61,7 +67,9 @@ public sealed class ValidatedSaveReaderTests
         Assert.IsType<InvalidDataException>(negativeOffset);
     }
 
-    /// <summary>Verifies that empty save data is rejected.</summary>
+    /// <summary>
+    /// Verifies that empty save data is rejected.
+    /// </summary>
     [Fact]
     public void Rejects_empty_save_data()
     {

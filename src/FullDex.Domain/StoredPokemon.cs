@@ -36,24 +36,38 @@ public sealed record StoredPokemon(
 /// </remarks>
 public enum StoragePlace
 {
-    /// <summary>The party.</summary>
+    /// <summary>
+    /// The party.
+    /// </summary>
     Party,
 
-    /// <summary>A box of the PC.</summary>
+    /// <summary>
+    /// A box of the PC.
+    /// </summary>
     Box,
 
-    /// <summary>A Day Care.</summary>
+    /// <summary>
+    /// A Day Care.
+    /// </summary>
     DayCare,
 
-    /// <summary>The Battle Box of Generation V and VI.</summary>
+    /// <summary>
+    /// The Battle Box of Generation V and VI.
+    /// </summary>
     BattleBox,
 
-    /// <summary>Poké Pelago in Sun, Moon, Ultra Sun, and Ultra Moon.</summary>
+    /// <summary>
+    /// Poké Pelago in Sun, Moon, Ultra Sun, and Ultra Moon.
+    /// </summary>
     PokePelago,
 
-    /// <summary>Fused with Kyurem: a Reshiram or Zekrom the DNA Splicers separate again.</summary>
+    /// <summary>
+    /// Fused with Kyurem: a Reshiram or Zekrom the DNA Splicers separate again.
+    /// </summary>
     FusedWithKyurem,
 
-    /// <summary>Fused with Necrozma: a Solgaleo or Lunala the N-Solarizer or N-Lunarizer separates again.</summary>
+    /// <summary>
+    /// Fused with Necrozma: a Solgaleo or Lunala the N-Solarizer or N-Lunarizer separates again.
+    /// </summary>
     FusedWithNecrozma
 }

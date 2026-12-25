@@ -9,7 +9,9 @@ namespace FullDex.Infrastructure.Tests.Integration;
 /// </summary>
 public sealed class GenerationOneSpeciesDataTests
 {
-    /// <summary>Verifies that Generation I stats have one Special stat, which the total counts once.</summary>
+    /// <summary>
+    /// Verifies that Generation I stats have one Special stat, which the total counts once.
+    /// </summary>
     [Fact]
     public void Base_stats_have_a_single_special_stat()
     {
@@ -24,7 +26,10 @@ public sealed class GenerationOneSpeciesDataTests
         Assert.Equal(590, stats?.Total);
     }
 
-    /// <summary>Verifies that the cartridge's type numbers become types, with Generation I types such as pure Electric Magnemite.</summary>
+    /// <summary>
+    /// Verifies that the cartridge's type numbers become types, with Generation I types such as pure Electric
+    /// Magnemite.
+    /// </summary>
     [Fact]
     public void Types_use_the_generation_one_types()
     {
@@ -42,7 +47,9 @@ public sealed class GenerationOneSpeciesDataTests
         Assert.Equal(new SpeciesTypes(PokemonType.Electric), magnemite);
     }
 
-    /// <summary>Verifies that the data Generation I games don't have is left out instead of showing placeholder values.</summary>
+    /// <summary>
+    /// Verifies that the data Generation I games don't have is left out instead of showing placeholder values.
+    /// </summary>
     [Fact]
     public void Data_the_games_do_not_have_is_left_out()
     {
@@ -65,7 +72,9 @@ public sealed class GenerationOneSpeciesDataTests
         Assert.Null(training.BaseFriendship);
     }
 
-    /// <summary>Verifies that Yellow reads its own table, in which Pikachu is harder to catch than in Red and Blue.</summary>
+    /// <summary>
+    /// Verifies that Yellow reads its own table, in which Pikachu is harder to catch than in Red and Blue.
+    /// </summary>
     [Fact]
     public void Yellow_reads_its_own_table()
     {
@@ -79,7 +88,9 @@ public sealed class GenerationOneSpeciesDataTests
         Assert.Equal(163, yellow?.CatchRate);
     }
 
-    /// <summary>Verifies that Generation I learnsets number their machines from TM01 to TM50 and HM01 to HM05.</summary>
+    /// <summary>
+    /// Verifies that Generation I learnsets number their machines from TM01 to TM50 and HM01 to HM05.
+    /// </summary>
     [Fact]
     public void Learnsets_number_generation_one_machines()
     {
@@ -99,7 +110,9 @@ public sealed class GenerationOneSpeciesDataTests
         Assert.Empty(learnset.Tutor!);
     }
 
-    /// <summary>Verifies that Generation I evolutions have only that generation's species and methods.</summary>
+    /// <summary>
+    /// Verifies that Generation I evolutions have only that generation's species and methods.
+    /// </summary>
     [Fact]
     public void Evolutions_have_only_generation_one_species()
     {
@@ -117,7 +130,9 @@ public sealed class GenerationOneSpeciesDataTests
         Assert.Equal([25, 26], pikachu.Stages.Select(stage => stage.SpeciesId));
     }
 
-    /// <summary>Verifies that gifts, one-time encounters, and trades list the place where the game gives them.</summary>
+    /// <summary>
+    /// Verifies that gifts, one-time encounters, and trades list the place where the game gives them.
+    /// </summary>
     [Fact]
     public void Gifts_one_time_encounters_and_trades_have_their_places()
     {
@@ -136,7 +151,9 @@ public sealed class GenerationOneSpeciesDataTests
         Assert.All(snorlax.Concat(mrMime), location => Assert.NotEqual(0, location.LocationId));
     }
 
-    /// <summary>Verifies that an encounter only one of Red and Blue has names that game, without the Japanese Green label.</summary>
+    /// <summary>
+    /// Verifies that an encounter only one of Red and Blue has names that game, without the Japanese Green label.
+    /// </summary>
     [Fact]
     public void Version_exclusive_encounters_name_red_or_blue()
     {

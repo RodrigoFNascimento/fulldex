@@ -12,7 +12,9 @@ public sealed class SaveFileWatcherTests : IDisposable
 
     private readonly string directory = Path.Combine(Path.GetTempPath(), "FullDexTests", Guid.NewGuid().ToString("N"));
 
-    /// <summary>Creates the temporary directory.</summary>
+    /// <summary>
+    /// Creates the temporary directory.
+    /// </summary>
     public SaveFileWatcherTests()
     {
         Directory.CreateDirectory(directory);
@@ -21,10 +23,14 @@ public sealed class SaveFileWatcherTests : IDisposable
 
     private string SavePath => Path.Combine(directory, "game.sav");
 
-    /// <summary>Removes the temporary directory.</summary>
+    /// <summary>
+    /// Removes the temporary directory.
+    /// </summary>
     public void Dispose() => Directory.Delete(directory, recursive: true);
 
-    /// <summary>Verifies that several quick writes, as an emulator writing in chunks makes, are reported once.</summary>
+    /// <summary>
+    /// Verifies that several quick writes, as an emulator writing in chunks makes, are reported once.
+    /// </summary>
     [Fact]
     public async Task Writes_in_chunks_are_reported_once()
     {
@@ -50,7 +56,9 @@ public sealed class SaveFileWatcherTests : IDisposable
         Assert.Equal(1, Volatile.Read(ref changes));
     }
 
-    /// <summary>Verifies that a temporary file renamed over the save is reported.</summary>
+    /// <summary>
+    /// Verifies that a temporary file renamed over the save is reported.
+    /// </summary>
     [Fact]
     public async Task Temporary_file_renamed_over_the_save_is_reported()
     {
@@ -67,7 +75,9 @@ public sealed class SaveFileWatcherTests : IDisposable
         await reported.Task.WaitAsync(Timeout, TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Verifies that an event that leaves the save's size and last write time as they were isn't reported.</summary>
+    /// <summary>
+    /// Verifies that an event that leaves the save's size and last write time as they were isn't reported.
+    /// </summary>
     [Fact]
     public async Task Unchanged_save_is_not_reported()
     {
@@ -87,7 +97,9 @@ public sealed class SaveFileWatcherTests : IDisposable
         Assert.Equal(0, Volatile.Read(ref changes));
     }
 
-    /// <summary>Verifies that changes to other files in the folder aren't reported.</summary>
+    /// <summary>
+    /// Verifies that changes to other files in the folder aren't reported.
+    /// </summary>
     [Fact]
     public async Task Other_files_are_ignored()
     {

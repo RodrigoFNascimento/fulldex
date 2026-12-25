@@ -11,7 +11,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class SpeciesGridViewTests
 {
-    /// <summary>Verifies that the species show as a list on first launch.</summary>
+    /// <summary>
+    /// Verifies that the species show as a list on first launch.
+    /// </summary>
     [Fact]
     public void List_view_shows_when_no_view_is_saved()
     {
@@ -26,7 +28,9 @@ public sealed class SpeciesGridViewTests
         Assert.False(viewModel.ShowsSpeciesGrid);
     }
 
-    /// <summary>Verifies that the grid view chosen in an earlier session is restored.</summary>
+    /// <summary>
+    /// Verifies that the grid view chosen in an earlier session is restored.
+    /// </summary>
     [Fact]
     public void Saved_grid_view_is_restored()
     {
@@ -43,7 +47,9 @@ public sealed class SpeciesGridViewTests
         Assert.False(viewModel.ShowsSpeciesList);
     }
 
-    /// <summary>Verifies that choosing the grid saves it with the other options and announces both views.</summary>
+    /// <summary>
+    /// Verifies that choosing the grid saves it with the other options and announces both views.
+    /// </summary>
     [Fact]
     public void Choosing_the_grid_saves_it()
     {
@@ -85,7 +91,9 @@ public sealed class SpeciesGridViewTests
         Assert.False(viewModel.ShowsSpeciesGrid);
     }
 
-    /// <summary>Verifies that the grid shows the list's species and selection in a virtualized tile panel.</summary>
+    /// <summary>
+    /// Verifies that the grid shows the list's species and selection in a virtualized tile panel.
+    /// </summary>
     [Fact]
     public void Grid_shares_the_list_species_and_virtualizes_its_tiles()
     {
@@ -106,7 +114,9 @@ public sealed class SpeciesGridViewTests
         Assert.Equal(nameof(VirtualizingTileGrid), gridPanel.Name.LocalName);
     }
 
-    /// <summary>Verifies that the columns share the width and are never fewer than one.</summary>
+    /// <summary>
+    /// Verifies that the columns share the width and are never fewer than one.
+    /// </summary>
     /// <param name="width">The available width.</param>
     /// <param name="expected">The expected number of columns.</param>
     [Theory]

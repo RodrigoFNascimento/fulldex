@@ -9,7 +9,9 @@ namespace FullDex.Infrastructure.Tests.Unit;
 /// </summary>
 public sealed class PokeApiMoveDataProviderTests
 {
-    /// <summary>Verifies that a status move has no power.</summary>
+    /// <summary>
+    /// Verifies that a status move has no power.
+    /// </summary>
     [Fact]
     public void Status_move_has_no_power()
     {

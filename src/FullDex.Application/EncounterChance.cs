@@ -29,91 +29,149 @@ public sealed record EncounterChance(int MinPercent, int MaxPercent, IReadOnlyLi
 /// </summary>
 public enum EncounterCondition
 {
-    /// <summary>In the morning.</summary>
+    /// <summary>
+    /// In the morning.
+    /// </summary>
     Morning,
 
-    /// <summary>During the day.</summary>
+    /// <summary>
+    /// During the day.
+    /// </summary>
     Day,
 
-    /// <summary>At night.</summary>
+    /// <summary>
+    /// At night.
+    /// </summary>
     Night,
 
-    /// <summary>In spring.</summary>
+    /// <summary>
+    /// In spring.
+    /// </summary>
     Spring,
 
-    /// <summary>In summer.</summary>
+    /// <summary>
+    /// In summer.
+    /// </summary>
     Summer,
 
-    /// <summary>In autumn.</summary>
+    /// <summary>
+    /// In autumn.
+    /// </summary>
     Autumn,
 
-    /// <summary>In winter.</summary>
+    /// <summary>
+    /// In winter.
+    /// </summary>
     Winter,
 
-    /// <summary>During a swarm or mass outbreak.</summary>
+    /// <summary>
+    /// During a swarm or mass outbreak.
+    /// </summary>
     Swarm,
 
-    /// <summary>With the Poké Radar.</summary>
+    /// <summary>
+    /// With the Poké Radar.
+    /// </summary>
     PokeRadar,
 
-    /// <summary>With Pokémon Ruby in the Nintendo DS's Game Boy Advance slot.</summary>
+    /// <summary>
+    /// With Pokémon Ruby in the Nintendo DS's Game Boy Advance slot.
+    /// </summary>
     RubyInserted,
 
-    /// <summary>With Pokémon Sapphire in the Nintendo DS's Game Boy Advance slot.</summary>
+    /// <summary>
+    /// With Pokémon Sapphire in the Nintendo DS's Game Boy Advance slot.
+    /// </summary>
     SapphireInserted,
 
-    /// <summary>With Pokémon Emerald in the Nintendo DS's Game Boy Advance slot.</summary>
+    /// <summary>
+    /// With Pokémon Emerald in the Nintendo DS's Game Boy Advance slot.
+    /// </summary>
     EmeraldInserted,
 
-    /// <summary>With Pokémon FireRed in the Nintendo DS's Game Boy Advance slot.</summary>
+    /// <summary>
+    /// With Pokémon FireRed in the Nintendo DS's Game Boy Advance slot.
+    /// </summary>
     FireRedInserted,
 
-    /// <summary>With Pokémon LeafGreen in the Nintendo DS's Game Boy Advance slot.</summary>
+    /// <summary>
+    /// With Pokémon LeafGreen in the Nintendo DS's Game Boy Advance slot.
+    /// </summary>
     LeafGreenInserted,
 
-    /// <summary>With the Hoenn Sound playing on the Pokégear radio.</summary>
+    /// <summary>
+    /// With the Hoenn Sound playing on the Pokégear radio.
+    /// </summary>
     HoennSound,
 
-    /// <summary>With the Sinnoh Sound playing on the Pokégear radio.</summary>
+    /// <summary>
+    /// With the Sinnoh Sound playing on the Pokégear radio.
+    /// </summary>
     SinnohSound,
 
-    /// <summary>In dark grass.</summary>
+    /// <summary>
+    /// In dark grass.
+    /// </summary>
     DarkGrass,
 
-    /// <summary>In shaking grass.</summary>
+    /// <summary>
+    /// In shaking grass.
+    /// </summary>
     ShakingGrass,
 
-    /// <summary>In a dust cloud.</summary>
+    /// <summary>
+    /// In a dust cloud.
+    /// </summary>
     DustCloud,
 
-    /// <summary>In the shadow of a flying Pokémon on a bridge.</summary>
+    /// <summary>
+    /// In the shadow of a flying Pokémon on a bridge.
+    /// </summary>
     BridgeShadow,
 
-    /// <summary>In rippling water.</summary>
+    /// <summary>
+    /// In rippling water.
+    /// </summary>
     RipplingWater,
 
-    /// <summary>In yellow flowers.</summary>
+    /// <summary>
+    /// In yellow flowers.
+    /// </summary>
     YellowFlowers,
 
-    /// <summary>In purple flowers.</summary>
+    /// <summary>
+    /// In purple flowers.
+    /// </summary>
     PurpleFlowers,
 
-    /// <summary>In red flowers.</summary>
+    /// <summary>
+    /// In red flowers.
+    /// </summary>
     RedFlowers,
 
-    /// <summary>In rough terrain.</summary>
+    /// <summary>
+    /// In rough terrain.
+    /// </summary>
     RoughTerrain,
 
-    /// <summary>Walking in grass, caves, sand, or other wild areas, as one of the Generation VII wild tables.</summary>
+    /// <summary>
+    /// Walking in grass, caves, sand, or other wild areas, as one of the Generation VII wild tables.
+    /// </summary>
     Walking,
 
-    /// <summary>Surfing, as one of the Generation VII wild tables.</summary>
+    /// <summary>
+    /// Surfing, as one of the Generation VII wild tables.
+    /// </summary>
     Surfing,
 
-    /// <summary>Fishing, as one of the Generation VII wild tables.</summary>
+    /// <summary>
+    /// Fishing, as one of the Generation VII wild tables.
+    /// </summary>
     Fishing,
 
-    /// <summary>Fishing at a bubbling spot, as one of the Generation VII wild tables.</summary>
+    /// <summary>
+    /// Fishing at a bubbling spot, as one of the Generation VII wild tables.
+    /// </summary>
     BubblingSpot
 }
 

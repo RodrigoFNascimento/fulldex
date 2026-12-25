@@ -104,7 +104,9 @@ internal sealed class SaveFileWatcher : IDisposable
     /// <param name="LastWriteTimeUtc">When the file was last written.</param>
     private readonly record struct FileStamp(long Length, DateTime LastWriteTimeUtc)
     {
-        /// <summary>Reads the stamp of a file.</summary>
+        /// <summary>
+        /// Reads the stamp of a file.
+        /// </summary>
         /// <param name="path">The full path of the file.</param>
         /// <returns>The stamp, or <see langword="null"/> when the file doesn't exist or can't be read.</returns>
         public static FileStamp? Read(string path)

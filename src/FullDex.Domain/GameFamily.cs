@@ -10,49 +10,79 @@ namespace FullDex.Domain;
 /// </remarks>
 public enum GameFamily
 {
-    /// <summary>Pokémon Red and Blue.</summary>
+    /// <summary>
+    /// Pokémon Red and Blue.
+    /// </summary>
     RedBlue,
 
-    /// <summary>Pokémon Yellow.</summary>
+    /// <summary>
+    /// Pokémon Yellow.
+    /// </summary>
     Yellow,
 
-    /// <summary>Pokémon Gold and Silver.</summary>
+    /// <summary>
+    /// Pokémon Gold and Silver.
+    /// </summary>
     GoldSilver,
 
-    /// <summary>Pokémon Crystal.</summary>
+    /// <summary>
+    /// Pokémon Crystal.
+    /// </summary>
     Crystal,
 
-    /// <summary>Pokémon FireRed and LeafGreen.</summary>
+    /// <summary>
+    /// Pokémon FireRed and LeafGreen.
+    /// </summary>
     FireRedLeafGreen,
 
-    /// <summary>Pokémon Ruby, Sapphire, and Emerald.</summary>
+    /// <summary>
+    /// Pokémon Ruby, Sapphire, and Emerald.
+    /// </summary>
     RubySapphireEmerald,
 
-    /// <summary>Pokémon Diamond and Pearl.</summary>
+    /// <summary>
+    /// Pokémon Diamond and Pearl.
+    /// </summary>
     DiamondPearl,
 
-    /// <summary>Pokémon Platinum.</summary>
+    /// <summary>
+    /// Pokémon Platinum.
+    /// </summary>
     Platinum,
 
-    /// <summary>Pokémon HeartGold and SoulSilver.</summary>
+    /// <summary>
+    /// Pokémon HeartGold and SoulSilver.
+    /// </summary>
     HeartGoldSoulSilver,
 
-    /// <summary>Pokémon Black and White.</summary>
+    /// <summary>
+    /// Pokémon Black and White.
+    /// </summary>
     BlackWhite,
 
-    /// <summary>Pokémon Black 2 and White 2.</summary>
+    /// <summary>
+    /// Pokémon Black 2 and White 2.
+    /// </summary>
     Black2White2,
 
-    /// <summary>Pokémon X and Y.</summary>
+    /// <summary>
+    /// Pokémon X and Y.
+    /// </summary>
     XY,
 
-    /// <summary>Pokémon Omega Ruby and Alpha Sapphire.</summary>
+    /// <summary>
+    /// Pokémon Omega Ruby and Alpha Sapphire.
+    /// </summary>
     OmegaRubyAlphaSapphire,
 
-    /// <summary>Pokémon Sun and Moon.</summary>
+    /// <summary>
+    /// Pokémon Sun and Moon.
+    /// </summary>
     SunMoon,
 
-    /// <summary>Pokémon Ultra Sun and Ultra Moon.</summary>
+    /// <summary>
+    /// Pokémon Ultra Sun and Ultra Moon.
+    /// </summary>
     UltraSunUltraMoon
 }
 

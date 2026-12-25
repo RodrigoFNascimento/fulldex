@@ -9,12 +9,16 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class ThemeContrastTests
 {
-    /// <summary>The least contrast that WCAG 2 level AA accepts for text of a normal size.</summary>
+    /// <summary>
+    /// The least contrast that WCAG 2 level AA accepts for text of a normal size.
+    /// </summary>
     private const double MinimumTextContrast = 4.5;
 
     private static readonly XNamespace XamlNamespace = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-    /// <summary>Gets each theme with a text token and a surface token that the views use together.</summary>
+    /// <summary>
+    /// Gets each theme with a text token and a surface token that the views use together.
+    /// </summary>
     public static TheoryData<string, string, string> TextOnSurfaces
     {
         get
@@ -46,7 +50,9 @@ public sealed class ThemeContrastTests
         }
     }
 
-    /// <summary>Verifies that text has enough contrast with the surface behind it.</summary>
+    /// <summary>
+    /// Verifies that text has enough contrast with the surface behind it.
+    /// </summary>
     /// <param name="theme">The theme to check.</param>
     /// <param name="text">The text color's token, without the prefix and suffix that all tokens share.</param>
     /// <param name="surface">The surface color's token, without the prefix and suffix that all tokens share.</param>
@@ -66,7 +72,9 @@ public sealed class ThemeContrastTests
             $"{text} on {surface} in the {theme} theme has a contrast of {contrast:F2}:1.");
     }
 
-    /// <summary>Verifies that the white text of the type badges has enough contrast with every type's color.</summary>
+    /// <summary>
+    /// Verifies that the white text of the type badges has enough contrast with every type's color.
+    /// </summary>
     [Fact]
     public void White_text_has_enough_contrast_with_every_type_badge()
     {
@@ -83,7 +91,9 @@ public sealed class ThemeContrastTests
         Assert.Empty(unreadable);
     }
 
-    /// <summary>Verifies that entries not seen or not owned fade only their pictures, so that their text stays readable.</summary>
+    /// <summary>
+    /// Verifies that entries not seen or not owned fade only their pictures, so that their text stays readable.
+    /// </summary>
     [Fact]
     public void Only_pictures_are_faded_for_species_not_seen_or_not_owned()
     {

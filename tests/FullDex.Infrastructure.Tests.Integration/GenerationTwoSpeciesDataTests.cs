@@ -9,7 +9,10 @@ namespace FullDex.Infrastructure.Tests.Integration;
 /// </summary>
 public sealed class GenerationTwoSpeciesDataTests
 {
-    /// <summary>Verifies that the cartridge's type numbers become types, including the Steel and Dark types new in Generation II.</summary>
+    /// <summary>
+    /// Verifies that the cartridge's type numbers become types, including the Steel and Dark types new in Generation
+    /// II.
+    /// </summary>
     [Fact]
     public void Types_include_steel_and_dark()
     {
@@ -27,7 +30,9 @@ public sealed class GenerationTwoSpeciesDataTests
         Assert.Equal(new SpeciesTypes(PokemonType.Electric, PokemonType.Steel), magnemite);
     }
 
-    /// <summary>Verifies that Generation II stats split Special Attack and Special Defense.</summary>
+    /// <summary>
+    /// Verifies that Generation II stats split Special Attack and Special Defense.
+    /// </summary>
     [Fact]
     public void Base_stats_have_two_special_stats()
     {
@@ -41,7 +46,9 @@ public sealed class GenerationTwoSpeciesDataTests
         Assert.Equal(new SpeciesBaseStats(45, 49, 65, 49, 65, 45), stats);
     }
 
-    /// <summary>Verifies that abilities and EV yield are left out, and that gender, friendship, and breeding are shown.</summary>
+    /// <summary>
+    /// Verifies that abilities and EV yield are left out, and that gender, friendship, and breeding are shown.
+    /// </summary>
     [Fact]
     public void Abilities_and_effort_values_are_left_out()
     {
@@ -65,7 +72,10 @@ public sealed class GenerationTwoSpeciesDataTests
         Assert.Equal(2560, breeding?.HatchSteps);
     }
 
-    /// <summary>Verifies that Crystal lists its move tutors, that Gold and Silver have none, and that Generation II numbers its own machines.</summary>
+    /// <summary>
+    /// Verifies that Crystal lists its move tutors, that Gold and Silver have none, and that Generation II numbers its
+    /// own machines.
+    /// </summary>
     [Fact]
     public void Crystal_has_move_tutors()
     {
@@ -86,7 +96,9 @@ public sealed class GenerationTwoSpeciesDataTests
         Assert.NotEmpty(pichu.Egg!);
     }
 
-    /// <summary>Verifies that Generation II evolutions keep their friendship, time-of-day, held-item, and stat methods.</summary>
+    /// <summary>
+    /// Verifies that Generation II evolutions keep their friendship, time-of-day, held-item, and stat methods.
+    /// </summary>
     [Fact]
     public void Evolutions_keep_generation_two_methods()
     {
@@ -109,7 +121,9 @@ public sealed class GenerationTwoSpeciesDataTests
         Assert.Equal([183, 184], marill.Stages.Select(stage => stage.SpeciesId));
     }
 
-    /// <summary>Verifies the places of trades, roaming Pokémon, and phone-call swarms.</summary>
+    /// <summary>
+    /// Verifies the places of trades, roaming Pokémon, and phone-call swarms.
+    /// </summary>
     [Fact]
     public void Trades_roaming_pokemon_and_swarms_have_their_places()
     {
@@ -128,7 +142,9 @@ public sealed class GenerationTwoSpeciesDataTests
         Assert.All(machop.Concat(raikou), location => Assert.NotEqual("(Can't Tell)", location.AreaName));
     }
 
-    /// <summary>Verifies that an encounter only one of Gold and Silver has names that game.</summary>
+    /// <summary>
+    /// Verifies that an encounter only one of Gold and Silver has names that game.
+    /// </summary>
     [Fact]
     public void Version_exclusive_encounters_name_gold_or_silver()
     {

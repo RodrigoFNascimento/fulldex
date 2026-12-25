@@ -17,7 +17,9 @@ public sealed class SpeciesInfoViewTests
     private const int SeenSpeciesId = 2;
     private const int NotSeenSpeciesId = 3;
 
-    /// <summary>Verifies that selecting a caught species shows its entry for the save's game.</summary>
+    /// <summary>
+    /// Verifies that selecting a caught species shows its entry for the save's game.
+    /// </summary>
     [Fact]
     public async Task Caught_species_shows_its_entry()
     {
@@ -41,7 +43,9 @@ public sealed class SpeciesInfoViewTests
         Assert.False(info.IsLoading);
     }
 
-    /// <summary>Verifies that a species whose regional form the save's game uses gets that form's entry and sprite.</summary>
+    /// <summary>
+    /// Verifies that a species whose regional form the save's game uses gets that form's entry and sprite.
+    /// </summary>
     [Fact]
     public async Task Regional_form_gets_its_entry_and_sprite()
     {
@@ -70,7 +74,9 @@ public sealed class SpeciesInfoViewTests
         Assert.DoesNotContain("-alola", viewModel.Species.Single(row => row.SpeciesId == 1).SpriteUrl, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that a species that is seen but not caught shows placeholders without a request.</summary>
+    /// <summary>
+    /// Verifies that a species that is seen but not caught shows placeholders without a request.
+    /// </summary>
     [Fact]
     public async Task Seen_species_shows_placeholders_without_request()
     {
@@ -91,7 +97,9 @@ public sealed class SpeciesInfoViewTests
         Assert.Empty(provider.ReceivedCalls());
     }
 
-    /// <summary>Verifies that a failed request shows placeholders and explains the failure.</summary>
+    /// <summary>
+    /// Verifies that a failed request shows placeholders and explains the failure.
+    /// </summary>
     [Fact]
     public async Task Unavailable_entry_shows_failure_message()
     {
@@ -112,7 +120,9 @@ public sealed class SpeciesInfoViewTests
         Assert.Equal(UiText.SpeciesDetailsUnavailable, viewModel.SelectedSpeciesInfo.Description);
     }
 
-    /// <summary>Verifies that an entry loaded once is shown again without another request.</summary>
+    /// <summary>
+    /// Verifies that an entry loaded once is shown again without another request.
+    /// </summary>
     [Fact]
     public async Task Loaded_entry_is_reused()
     {
@@ -143,7 +153,9 @@ public sealed class SpeciesInfoViewTests
             Arg.Any<CancellationToken>());
     }
 
-    /// <summary>Verifies that a species that is seen but not caught shows its entry when all species data is shown.</summary>
+    /// <summary>
+    /// Verifies that a species that is seen but not caught shows its entry when all species data is shown.
+    /// </summary>
     [Fact]
     public async Task Seen_species_shows_entry_when_all_data_is_shown()
     {
@@ -164,7 +176,9 @@ public sealed class SpeciesInfoViewTests
         Assert.Equal("Cruel Pokémon", viewModel.SelectedSpeciesInfo.Category);
     }
 
-    /// <summary>Verifies that turning on the option shows the entry of the selected species without selecting it again.</summary>
+    /// <summary>
+    /// Verifies that turning on the option shows the entry of the selected species without selecting it again.
+    /// </summary>
     [Fact]
     public async Task Turning_on_all_data_shows_entry_of_selected_species()
     {
@@ -186,7 +200,9 @@ public sealed class SpeciesInfoViewTests
         Assert.Equal("Cruel Pokémon", viewModel.SelectedSpeciesInfo.Category);
     }
 
-    /// <summary>Verifies that showing all species data never reveals the entry of a species hidden as <c>?????</c>.</summary>
+    /// <summary>
+    /// Verifies that showing all species data never reveals the entry of a species hidden as <c>?????</c>.
+    /// </summary>
     [Fact]
     public async Task Hidden_unseen_species_shows_placeholders_when_all_data_is_shown()
     {
@@ -211,7 +227,9 @@ public sealed class SpeciesInfoViewTests
             Arg.Any<CancellationToken>());
     }
 
-    /// <summary>Verifies that an unseen species shows its entry when both unseen species and all species data are shown.</summary>
+    /// <summary>
+    /// Verifies that an unseen species shows its entry when both unseen species and all species data are shown.
+    /// </summary>
     [Fact]
     public async Task Revealed_unseen_species_shows_entry_when_all_data_is_shown()
     {
@@ -234,7 +252,9 @@ public sealed class SpeciesInfoViewTests
         Assert.Equal("Cruel Pokémon", viewModel.SelectedSpeciesInfo.Category);
     }
 
-    /// <summary>Verifies that sizes use feet, inches, and pounds in the United States, as the game does.</summary>
+    /// <summary>
+    /// Verifies that sizes use feet, inches, and pounds in the United States, as the game does.
+    /// </summary>
     [Fact]
     public void Imperial_regions_show_feet_and_pounds()
     {
@@ -250,7 +270,9 @@ public sealed class SpeciesInfoViewTests
         Assert.Equal("82.7 lbs.", weight);
     }
 
-    /// <summary>Verifies that sizes use meters and kilograms in metric regions, with the culture's decimal separator.</summary>
+    /// <summary>
+    /// Verifies that sizes use meters and kilograms in metric regions, with the culture's decimal separator.
+    /// </summary>
     [Fact]
     public void Metric_regions_show_meters_and_kilograms()
     {
@@ -266,7 +288,9 @@ public sealed class SpeciesInfoViewTests
         Assert.Equal("37,5 kg", weight);
     }
 
-    /// <summary>Verifies that every type has a localized name.</summary>
+    /// <summary>
+    /// Verifies that every type has a localized name.
+    /// </summary>
     [Fact]
     public void Every_type_has_a_localized_name()
     {
@@ -290,7 +314,9 @@ public sealed class SpeciesInfoViewTests
         };
     }
 
-    /// <summary>Verifies that the card is read with the category, height, and weight, and leaves out their placeholders.</summary>
+    /// <summary>
+    /// Verifies that the card is read with the category, height, and weight, and leaves out their placeholders.
+    /// </summary>
     [Fact]
     public void Card_text_has_the_measures_only_when_they_are_known()
     {
@@ -309,7 +335,9 @@ public sealed class SpeciesInfoViewTests
         Assert.Empty(unknown.AccessibleText);
     }
 
-    /// <summary>Verifies that screen readers get units as words, with one foot and one inch in the singular.</summary>
+    /// <summary>
+    /// Verifies that screen readers get units as words, with one foot and one inch in the singular.
+    /// </summary>
     /// <param name="cultureName">The culture whose measurement system applies.</param>
     /// <param name="meters">The height in meters.</param>
     /// <param name="expectedHeight">The height that is read.</param>

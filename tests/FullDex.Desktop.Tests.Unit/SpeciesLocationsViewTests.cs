@@ -13,7 +13,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class SpeciesLocationsViewTests
 {
-    /// <summary>Verifies that each row names the area, method, levels, and the games that have it.</summary>
+    /// <summary>
+    /// Verifies that each row names the area, method, levels, and the games that have it.
+    /// </summary>
     [Fact]
     public void Rows_describe_area_method_levels_and_games()
     {
@@ -37,7 +39,9 @@ public sealed class SpeciesLocationsViewTests
         Assert.False(viewModel.IsNotFound);
     }
 
-    /// <summary>Verifies that the region map highlights the lines and stops where the species is found.</summary>
+    /// <summary>
+    /// Verifies that the region map highlights the lines and stops where the species is found.
+    /// </summary>
     [Fact]
     public void Map_highlights_the_species_locations()
     {
@@ -56,7 +60,9 @@ public sealed class SpeciesLocationsViewTests
         Assert.False(viewModel.Map.IsHighlighted(town.LocationIds));
     }
 
-    /// <summary>Verifies that a caught species shows the Area tab, with a note when it can't be found in the game.</summary>
+    /// <summary>
+    /// Verifies that a caught species shows the Area tab, with a note when it can't be found in the game.
+    /// </summary>
     [Fact]
     public async Task Species_not_found_shows_area_tab_with_note()
     {
@@ -76,7 +82,9 @@ public sealed class SpeciesLocationsViewTests
         Assert.True(viewModel.AreaTab.Locations!.IsNotFound);
     }
 
-    /// <summary>Verifies that chances show the conditions they need, ranges, and separators between chances.</summary>
+    /// <summary>
+    /// Verifies that chances show the conditions they need, ranges, and separators between chances.
+    /// </summary>
     [Fact]
     public void Chances_show_conditions_and_ranges()
     {
@@ -102,7 +110,9 @@ public sealed class SpeciesLocationsViewTests
             text);
     }
 
-    /// <summary>Verifies that only the chance that depends on the clock and applies now is marked.</summary>
+    /// <summary>
+    /// Verifies that only the chance that depends on the clock and applies now is marked.
+    /// </summary>
     [Fact]
     public void Chances_mark_the_one_that_applies_now()
     {
@@ -127,7 +137,9 @@ public sealed class SpeciesLocationsViewTests
         Assert.DoesNotContain(string.Format(culture, UiText.ChanceNowFormat, string.Empty).Trim(), parts[2], StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that a row shows the chance of its own area and method, and announces it.</summary>
+    /// <summary>
+    /// Verifies that a row shows the chance of its own area and method, and announces it.
+    /// </summary>
     [Fact]
     public void Row_shows_chance_of_its_area_and_method()
     {
@@ -153,7 +165,9 @@ public sealed class SpeciesLocationsViewTests
         Assert.False(viewModel.Rows[1].HasChance);
     }
 
-    /// <summary>Verifies that chances load only once the Area tab is selected, for the save's single game.</summary>
+    /// <summary>
+    /// Verifies that chances load only once the Area tab is selected, for the save's single game.
+    /// </summary>
     [Fact]
     public async Task Chances_load_when_area_tab_is_selected()
     {
@@ -178,7 +192,9 @@ public sealed class SpeciesLocationsViewTests
         Assert.Equal(string.Format(CultureInfo.InvariantCulture, UiText.PercentFormat, 20), viewModel.AreaTab.Locations!.Rows[0].Chance);
     }
 
-    /// <summary>Verifies that chances that can't be loaded leave the rows without them and show a status message.</summary>
+    /// <summary>
+    /// Verifies that chances that can't be loaded leave the rows without them and show a status message.
+    /// </summary>
     [Fact]
     public async Task Unavailable_chances_keep_rows_and_show_status()
     {
@@ -198,7 +214,9 @@ public sealed class SpeciesLocationsViewTests
         Assert.Equal(UiText.EncounterChancesUnavailable, viewModel.StatusMessage);
     }
 
-    /// <summary>Verifies that the Area tab asks for the encounters of the save's single game when the save records it.</summary>
+    /// <summary>
+    /// Verifies that the Area tab asks for the encounters of the save's single game when the save records it.
+    /// </summary>
     [Fact]
     public async Task Area_tab_asks_for_the_single_game_when_the_save_records_it()
     {
@@ -217,7 +235,9 @@ public sealed class SpeciesLocationsViewTests
         gameDataProvider.Received().GetLocations(2, GameFamily.Black2White2, Arg.Any<string>(), SaveGame.White2);
     }
 
-    /// <summary>Verifies that a seen species hides the Area tab until "Show all species data" is on.</summary>
+    /// <summary>
+    /// Verifies that a seen species hides the Area tab until "Show all species data" is on.
+    /// </summary>
     [Fact]
     public async Task Seen_species_hides_area_tab_without_all_species_data()
     {

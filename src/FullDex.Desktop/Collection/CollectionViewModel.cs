@@ -285,12 +285,18 @@ internal sealed record CollectionSave(
 /// </summary>
 internal enum CollectionFilter
 {
-    /// <summary>Every species of the view.</summary>
+    /// <summary>
+    /// Every species of the view.
+    /// </summary>
     All,
 
-    /// <summary>The species the player owns.</summary>
+    /// <summary>
+    /// The species the player owns.
+    /// </summary>
     Owned,
 
-    /// <summary>The species the player doesn't own, the living dex's checklist.</summary>
+    /// <summary>
+    /// The species the player doesn't own, the living dex's checklist.
+    /// </summary>
     NotOwned
 }

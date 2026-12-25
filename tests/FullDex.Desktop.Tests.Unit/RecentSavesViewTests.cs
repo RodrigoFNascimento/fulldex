@@ -9,7 +9,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class RecentSavesViewTests
 {
-    /// <summary>Verifies that the remembered saves load from the preferences, the latest first.</summary>
+    /// <summary>
+    /// Verifies that the remembered saves load from the preferences, the latest first.
+    /// </summary>
     [Fact]
     public void Saved_recent_saves_load_from_preferences()
     {
@@ -26,7 +28,9 @@ public sealed class RecentSavesViewTests
         Assert.Equal([Rooted("b.sav"), Rooted("a.sav")], viewModel.RecentSaves.Paths);
     }
 
-    /// <summary>Verifies that opening a save moves it to the top and saves the list with the display options.</summary>
+    /// <summary>
+    /// Verifies that opening a save moves it to the top and saves the list with the display options.
+    /// </summary>
     [Fact]
     public void Remembering_a_save_moves_it_to_the_top_and_saves_it()
     {
@@ -43,7 +47,9 @@ public sealed class RecentSavesViewTests
         preferencesStore.Received(1).Save(new UserPreferences(true, RecentSaves: [Rooted("a.sav"), Rooted("b.sav")]));
     }
 
-    /// <summary>Verifies that saving the recent saves keeps the saves added to the player's games.</summary>
+    /// <summary>
+    /// Verifies that saving the recent saves keeps the saves added to the player's games.
+    /// </summary>
     [Fact]
     public void Remembering_a_save_keeps_the_added_saves()
     {
@@ -62,7 +68,9 @@ public sealed class RecentSavesViewTests
             CollectionSaves: [Rooted("red.sav"), Rooted("gold.sav")]));
     }
 
-    /// <summary>Verifies that reopening the save already at the top doesn't save the preferences again.</summary>
+    /// <summary>
+    /// Verifies that reopening the save already at the top doesn't save the preferences again.
+    /// </summary>
     [Fact]
     public void Remembering_the_latest_save_again_changes_nothing()
     {
@@ -78,7 +86,9 @@ public sealed class RecentSavesViewTests
         Assert.Equal(0, changes);
     }
 
-    /// <summary>Verifies that the same file spelled with the other directory separator isn't listed twice.</summary>
+    /// <summary>
+    /// Verifies that the same file spelled with the other directory separator isn't listed twice.
+    /// </summary>
     [Fact]
     public void Same_file_with_other_separators_is_listed_once()
     {
@@ -95,7 +105,9 @@ public sealed class RecentSavesViewTests
         Assert.Equal([path, Rooted("b.sav")], recentSaves.Paths);
     }
 
-    /// <summary>Verifies that the list keeps only the latest saves.</summary>
+    /// <summary>
+    /// Verifies that the list keeps only the latest saves.
+    /// </summary>
     [Fact]
     public void List_forgets_the_oldest_save_beyond_its_capacity()
     {
@@ -112,7 +124,9 @@ public sealed class RecentSavesViewTests
         Assert.DoesNotContain(paths[^1], recentSaves.Paths);
     }
 
-    /// <summary>Verifies that a forgotten save leaves the list.</summary>
+    /// <summary>
+    /// Verifies that a forgotten save leaves the list.
+    /// </summary>
     [Fact]
     public void Forgetting_a_save_removes_it()
     {
@@ -129,7 +143,9 @@ public sealed class RecentSavesViewTests
         Assert.Equal(1, changes);
     }
 
-    /// <summary>Verifies that a menu item names the file and then its folder.</summary>
+    /// <summary>
+    /// Verifies that a menu item names the file and then its folder.
+    /// </summary>
     [Fact]
     public void Menu_item_names_the_file_and_its_folder()
     {

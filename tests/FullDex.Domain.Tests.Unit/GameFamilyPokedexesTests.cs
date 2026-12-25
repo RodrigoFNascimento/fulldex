@@ -7,7 +7,9 @@ namespace FullDex.Domain.Tests.Unit;
 /// </summary>
 public sealed class GameFamilyPokedexesTests
 {
-    /// <summary>Verifies the regional Pokédexes of each game family.</summary>
+    /// <summary>
+    /// Verifies the regional Pokédexes of each game family.
+    /// </summary>
     [Fact]
     public void Each_game_family_has_its_regional_pokedexes()
     {

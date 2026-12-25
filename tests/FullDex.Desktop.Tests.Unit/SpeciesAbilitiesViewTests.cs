@@ -14,7 +14,9 @@ public sealed class SpeciesAbilitiesViewTests
 {
     private const int SpeciesId = 1;
 
-    /// <summary>Verifies that a caught species shows its regular and hidden abilities by name.</summary>
+    /// <summary>
+    /// Verifies that a caught species shows its regular and hidden abilities by name.
+    /// </summary>
     [Fact]
     public async Task Caught_species_shows_ability_names()
     {
@@ -36,7 +38,10 @@ public sealed class SpeciesAbilitiesViewTests
         Assert.True(viewModel.InfoTab.HasDataRows);
     }
 
-    /// <summary>Verifies that two regular abilities share one row, and a game without hidden abilities has no hidden ability row.</summary>
+    /// <summary>
+    /// Verifies that two regular abilities share one row, and a game without hidden abilities has no hidden ability
+    /// row.
+    /// </summary>
     [Fact]
     public async Task Two_regular_abilities_share_one_row()
     {
@@ -55,7 +60,9 @@ public sealed class SpeciesAbilitiesViewTests
         Assert.Equal([new SpeciesDataRow(UiText.AbilitiesLabel, "Static / Lightningrod")], viewModel.InfoTab.DataRows);
     }
 
-    /// <summary>Verifies that a seen species hides its abilities without requesting names.</summary>
+    /// <summary>
+    /// Verifies that a seen species hides its abilities without requesting names.
+    /// </summary>
     [Fact]
     public async Task Seen_species_hides_abilities_without_request()
     {
@@ -74,7 +81,9 @@ public sealed class SpeciesAbilitiesViewTests
         _ = textProvider.DidNotReceive().GetAbilityNameAsync(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<CancellationToken>());
     }
 
-    /// <summary>Verifies that names that can't be loaded show a placeholder instead of an error.</summary>
+    /// <summary>
+    /// Verifies that names that can't be loaded show a placeholder instead of an error.
+    /// </summary>
     [Fact]
     public async Task Unavailable_names_show_placeholder()
     {

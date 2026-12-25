@@ -12,7 +12,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class SpeciesListViewModelTests
 {
-    /// <summary>Verifies that a species that has not been seen keeps its name and sprite hidden.</summary>
+    /// <summary>
+    /// Verifies that a species that has not been seen keeps its name and sprite hidden.
+    /// </summary>
     [Fact]
     public void Not_seen_species_hides_name_and_sprite()
     {
@@ -29,7 +31,9 @@ public sealed class SpeciesListViewModelTests
         Assert.DoesNotContain("Axew", row.AccessibleName, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that revealing a species that has not been seen shows its name and keeps its state.</summary>
+    /// <summary>
+    /// Verifies that revealing a species that has not been seen shows its name and keeps its state.
+    /// </summary>
     [Fact]
     public void Revealed_not_seen_species_shows_name()
     {
@@ -46,7 +50,9 @@ public sealed class SpeciesListViewModelTests
         Assert.Equal(UiText.NotSeen, row.State);
     }
 
-    /// <summary>Verifies that unseen species stay hidden until the window option shows them.</summary>
+    /// <summary>
+    /// Verifies that unseen species stay hidden until the window option shows them.
+    /// </summary>
     [Fact]
     public async Task Unseen_species_are_hidden_by_default()
     {
@@ -65,7 +71,9 @@ public sealed class SpeciesListViewModelTests
         Assert.All(viewModel.Species, row => Assert.False(row.ShowsIdentity));
     }
 
-    /// <summary>Verifies that unseen species are shown when the saved preferences say so.</summary>
+    /// <summary>
+    /// Verifies that unseen species are shown when the saved preferences say so.
+    /// </summary>
     [Fact]
     public async Task Saved_preference_shows_unseen_species()
     {
@@ -87,7 +95,9 @@ public sealed class SpeciesListViewModelTests
         preferencesStore.DidNotReceive().Save(Arg.Any<UserPreferences>());
     }
 
-    /// <summary>Verifies that changing the unseen species option saves it for the next launch.</summary>
+    /// <summary>
+    /// Verifies that changing the unseen species option saves it for the next launch.
+    /// </summary>
     [Fact]
     public void Changing_unseen_option_saves_preference()
     {
@@ -105,7 +115,9 @@ public sealed class SpeciesListViewModelTests
         preferencesStore.Received(1).Save(new UserPreferences(ShowUnseenSpecies: true));
     }
 
-    /// <summary>Verifies that changing the all species data option saves it with the unseen species option.</summary>
+    /// <summary>
+    /// Verifies that changing the all species data option saves it with the unseen species option.
+    /// </summary>
     [Fact]
     public void Changing_all_data_option_saves_preference()
     {
@@ -122,7 +134,9 @@ public sealed class SpeciesListViewModelTests
         preferencesStore.Received(1).Save(new UserPreferences(ShowUnseenSpecies: true, ShowAllSpeciesData: true));
     }
 
-    /// <summary>Verifies that the all species data option is restored from the saved preferences.</summary>
+    /// <summary>
+    /// Verifies that the all species data option is restored from the saved preferences.
+    /// </summary>
     [Fact]
     public void Saved_preference_shows_all_species_data()
     {
@@ -139,7 +153,9 @@ public sealed class SpeciesListViewModelTests
         Assert.False(viewModel.ShowUnseenSpecies);
     }
 
-    /// <summary>Verifies that selecting a species shows the Info tab.</summary>
+    /// <summary>
+    /// Verifies that selecting a species shows the Info tab.
+    /// </summary>
     [Fact]
     public async Task Selected_species_shows_info_tab()
     {
@@ -158,7 +174,9 @@ public sealed class SpeciesListViewModelTests
         Assert.True(viewModel.IsInfoTabSelected);
     }
 
-    /// <summary>Verifies that a caught species with base stats for the save's game shows the Stats tab.</summary>
+    /// <summary>
+    /// Verifies that a caught species with base stats for the save's game shows the Stats tab.
+    /// </summary>
     [Fact]
     public async Task Caught_species_with_base_stats_shows_stats_tab()
     {
@@ -179,7 +197,9 @@ public sealed class SpeciesListViewModelTests
         Assert.Equal([45, 49, 49, 65, 65, 45], viewModel.SelectedSpeciesStats?.Stats.Select(row => row.Value));
     }
 
-    /// <summary>Verifies that a seen species hides its base stats until "Show all species data" is on.</summary>
+    /// <summary>
+    /// Verifies that a seen species hides its base stats until "Show all species data" is on.
+    /// </summary>
     [Fact]
     public async Task Seen_species_shows_stats_tab_only_with_all_species_data()
     {
@@ -202,7 +222,9 @@ public sealed class SpeciesListViewModelTests
         Assert.NotNull(viewModel.SelectedSpeciesStats);
     }
 
-    /// <summary>Verifies that the Stats tab stays selected for the next species that has stats.</summary>
+    /// <summary>
+    /// Verifies that the Stats tab stays selected for the next species that has stats.
+    /// </summary>
     [Fact]
     public async Task Stats_tab_stays_selected_when_species_changes()
     {
@@ -223,7 +245,9 @@ public sealed class SpeciesListViewModelTests
         Assert.False(viewModel.IsInfoTabSelected);
     }
 
-    /// <summary>Verifies that a species without stats for the save's game doesn't show the Stats tab.</summary>
+    /// <summary>
+    /// Verifies that a species without stats for the save's game doesn't show the Stats tab.
+    /// </summary>
     [Fact]
     public async Task Species_without_base_stats_hides_stats_tab()
     {
@@ -243,7 +267,9 @@ public sealed class SpeciesListViewModelTests
         Assert.Null(viewModel.SelectedSpeciesStats);
     }
 
-    /// <summary>Verifies that the base stat rows are labeled in the order the games list them.</summary>
+    /// <summary>
+    /// Verifies that the base stat rows are labeled in the order the games list them.
+    /// </summary>
     [Fact]
     public void Base_stat_rows_follow_game_order()
     {
@@ -261,7 +287,9 @@ public sealed class SpeciesListViewModelTests
         Assert.Equal("21", viewModel.TotalText);
     }
 
-    /// <summary>Verifies that a Generation I species shows one Special row instead of Special Attack and Special Defense.</summary>
+    /// <summary>
+    /// Verifies that a Generation I species shows one Special row instead of Special Attack and Special Defense.
+    /// </summary>
     [Fact]
     public void Single_special_stat_shows_one_special_row()
     {
@@ -279,7 +307,9 @@ public sealed class SpeciesListViewModelTests
         Assert.Equal("16", viewModel.TotalText);
     }
 
-    /// <summary>Verifies that the type effectiveness groups follow the multiplier order and skip regular damage.</summary>
+    /// <summary>
+    /// Verifies that the type effectiveness groups follow the multiplier order and skip regular damage.
+    /// </summary>
     [Fact]
     public void Type_effectiveness_groups_attacking_types_by_multiplier()
     {
@@ -298,7 +328,9 @@ public sealed class SpeciesListViewModelTests
         Assert.StartsWith(UiText.QuarterDamage, viewModel.Groups[2].AccessibleName, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that a species with types but no base stats for the save's game still shows the Stats tab.</summary>
+    /// <summary>
+    /// Verifies that a species with types but no base stats for the save's game still shows the Stats tab.
+    /// </summary>
     [Fact]
     public async Task Species_with_types_and_no_base_stats_shows_stats_tab()
     {
@@ -320,7 +352,9 @@ public sealed class SpeciesListViewModelTests
         Assert.NotNull(viewModel.SelectedSpeciesTypeEffectiveness);
     }
 
-    /// <summary>Verifies that a seen species hides its type effectiveness until "Show all species data" is on.</summary>
+    /// <summary>
+    /// Verifies that a seen species hides its type effectiveness until "Show all species data" is on.
+    /// </summary>
     [Fact]
     public async Task Seen_species_hides_type_effectiveness_without_all_species_data()
     {
@@ -341,7 +375,9 @@ public sealed class SpeciesListViewModelTests
         Assert.NotNull(viewModel.SelectedSpeciesTypeEffectiveness);
     }
 
-    /// <summary>Verifies that the training rows follow the Info tab order and format the EV yield with stat names.</summary>
+    /// <summary>
+    /// Verifies that the training rows follow the Info tab order and format the EV yield with stat names.
+    /// </summary>
     [Fact]
     public void Training_rows_follow_info_tab_order()
     {
@@ -363,7 +399,9 @@ public sealed class SpeciesListViewModelTests
             rows);
     }
 
-    /// <summary>Verifies that a training value the save's games disagree on is left out.</summary>
+    /// <summary>
+    /// Verifies that a training value the save's games disagree on is left out.
+    /// </summary>
     [Fact]
     public void Training_rows_leave_out_unknown_values()
     {
@@ -378,7 +416,9 @@ public sealed class SpeciesListViewModelTests
         Assert.Equal(4, rows.Count);
     }
 
-    /// <summary>Verifies that the breeding rows name the egg groups and give the hatch time in steps.</summary>
+    /// <summary>
+    /// Verifies that the breeding rows name the egg groups and give the hatch time in steps.
+    /// </summary>
     [Fact]
     public void Breeding_rows_name_egg_groups_and_hatch_steps()
     {
@@ -397,7 +437,9 @@ public sealed class SpeciesListViewModelTests
             rows);
     }
 
-    /// <summary>Verifies that a caught species shows its training rows in the Info tab.</summary>
+    /// <summary>
+    /// Verifies that a caught species shows its training rows in the Info tab.
+    /// </summary>
     [Fact]
     public async Task Caught_species_shows_training_rows()
     {
@@ -417,7 +459,9 @@ public sealed class SpeciesListViewModelTests
         Assert.True(viewModel.InfoTab.HasDataRows);
     }
 
-    /// <summary>Verifies that the tab shortcut does nothing before a save is loaded.</summary>
+    /// <summary>
+    /// Verifies that the tab shortcut does nothing before a save is loaded.
+    /// </summary>
     [Fact]
     public void Tab_shortcut_without_species_selects_nothing()
     {
@@ -432,7 +476,9 @@ public sealed class SpeciesListViewModelTests
         Assert.Null(viewModel.SelectedDetailTab);
     }
 
-    /// <summary>Verifies that moving between tabs wraps around at both ends, as Ctrl+Tab and Ctrl+Shift+Tab do.</summary>
+    /// <summary>
+    /// Verifies that moving between tabs wraps around at both ends, as Ctrl+Tab and Ctrl+Shift+Tab do.
+    /// </summary>
     [Theory]
     [InlineData(nameof(SpeciesDetailTab.Info), true, nameof(SpeciesDetailTab.Stats))]
     [InlineData(nameof(SpeciesDetailTab.Area), true, nameof(SpeciesDetailTab.Info))]
@@ -457,7 +503,9 @@ public sealed class SpeciesListViewModelTests
         Assert.Equal(expected, adjacent?.Tab);
     }
 
-    /// <summary>Verifies that a caught species shows its padded number, name, and sprite.</summary>
+    /// <summary>
+    /// Verifies that a caught species shows its padded number, name, and sprite.
+    /// </summary>
     [Fact]
     public void Caught_species_shows_number_name_and_sprite()
     {
@@ -475,7 +523,9 @@ public sealed class SpeciesListViewModelTests
         Assert.False(row.IsSeenOnly);
     }
 
-    /// <summary>Verifies that loading progress selects the first species for the detail panel.</summary>
+    /// <summary>
+    /// Verifies that loading progress selects the first species for the detail panel.
+    /// </summary>
     [Fact]
     public async Task Showing_progress_selects_first_species()
     {

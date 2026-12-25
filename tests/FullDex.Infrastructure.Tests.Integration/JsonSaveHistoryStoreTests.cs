@@ -16,7 +16,9 @@ public sealed class JsonSaveHistoryStoreTests : IDisposable
 
     private string FilePath => Path.Combine(directory, "save-history.json");
 
-    /// <summary>Removes the temporary directory.</summary>
+    /// <summary>
+    /// Removes the temporary directory.
+    /// </summary>
     public void Dispose()
     {
         if (Directory.Exists(directory))
@@ -25,7 +27,9 @@ public sealed class JsonSaveHistoryStoreTests : IDisposable
         }
     }
 
-    /// <summary>Verifies that a save that hasn't been read before has no history.</summary>
+    /// <summary>
+    /// Verifies that a save that hasn't been read before has no history.
+    /// </summary>
     [Fact]
     public void Missing_file_has_no_history()
     {
@@ -39,7 +43,9 @@ public sealed class JsonSaveHistoryStoreTests : IDisposable
         Assert.Null(progress);
     }
 
-    /// <summary>Verifies that saved progress loads in a new store, as on the next launch, for that save only.</summary>
+    /// <summary>
+    /// Verifies that saved progress loads in a new store, as on the next launch, for that save only.
+    /// </summary>
     [Fact]
     public void Saved_progress_loads_in_a_new_store_for_that_save_only()
     {
@@ -60,7 +66,9 @@ public sealed class JsonSaveHistoryStoreTests : IDisposable
         Assert.Equal(1, progress.CaughtCount);
     }
 
-    /// <summary>Verifies that saving again replaces the save's previous progress and leaves no temporary files.</summary>
+    /// <summary>
+    /// Verifies that saving again replaces the save's previous progress and leaves no temporary files.
+    /// </summary>
     [Fact]
     public void Saving_again_replaces_previous_progress()
     {
@@ -76,7 +84,9 @@ public sealed class JsonSaveHistoryStoreTests : IDisposable
         Assert.Equal([FilePath], Directory.GetFiles(directory));
     }
 
-    /// <summary>Verifies that an invalid file has no history instead of failing.</summary>
+    /// <summary>
+    /// Verifies that an invalid file has no history instead of failing.
+    /// </summary>
     [Theory]
     [InlineData("not json")]
     [InlineData("null")]
@@ -97,7 +107,9 @@ public sealed class JsonSaveHistoryStoreTests : IDisposable
         Assert.Null(progress);
     }
 
-    /// <summary>Verifies that a history that can't be written doesn't throw.</summary>
+    /// <summary>
+    /// Verifies that a history that can't be written doesn't throw.
+    /// </summary>
     [Fact]
     public void Failed_save_does_not_throw()
     {

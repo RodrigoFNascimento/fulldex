@@ -10,7 +10,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class FilterChipViewTests
 {
-    /// <summary>Verifies that adding a filter shows its chip and takes it out of the Filter menu.</summary>
+    /// <summary>
+    /// Verifies that adding a filter shows its chip and takes it out of the Filter menu.
+    /// </summary>
     [Fact]
     public void Adding_a_filter_shows_its_chip()
     {
@@ -28,7 +30,9 @@ public sealed class FilterChipViewTests
         Assert.False(viewModel.Filters.CanAddFilter);
     }
 
-    /// <summary>Verifies that a filter the save can't use is neither offered nor shown.</summary>
+    /// <summary>
+    /// Verifies that a filter the save can't use is neither offered nor shown.
+    /// </summary>
     [Fact]
     public void Unavailable_filter_is_not_offered()
     {
@@ -44,7 +48,9 @@ public sealed class FilterChipViewTests
         Assert.False(viewModel.Filters.ShowsTypeChip);
     }
 
-    /// <summary>Verifies that removing a chip stops filtering the list by it.</summary>
+    /// <summary>
+    /// Verifies that removing a chip stops filtering the list by it.
+    /// </summary>
     [Fact]
     public void Removing_a_chip_clears_its_filter()
     {
@@ -65,7 +71,9 @@ public sealed class FilterChipViewTests
         Assert.Equal(251, viewModel.VisibleSpecies.Count);
     }
 
-    /// <summary>Verifies that opening a save removes the chips of the previous one.</summary>
+    /// <summary>
+    /// Verifies that opening a save removes the chips of the previous one.
+    /// </summary>
     [Fact]
     public void Opening_a_save_removes_the_chips()
     {

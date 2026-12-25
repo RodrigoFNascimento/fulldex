@@ -7,7 +7,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class PokespriteImageLoaderTests
 {
-    /// <summary>Verifies that a missing URL does not attempt a network request.</summary>
+    /// <summary>
+    /// Verifies that a missing URL does not attempt a network request.
+    /// </summary>
     [Fact]
     public async Task Returns_null_when_url_is_missing()
     {
@@ -21,7 +23,9 @@ public sealed class PokespriteImageLoaderTests
         Assert.Null(image);
     }
 
-    /// <summary>Verifies that a row exposes the image assigned by the loader path.</summary>
+    /// <summary>
+    /// Verifies that a row exposes the image assigned by the loader path.
+    /// </summary>
     [Fact]
     public void Exposes_sprite_assigned_to_species_row()
     {

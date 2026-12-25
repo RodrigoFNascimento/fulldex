@@ -15,7 +15,9 @@ public sealed class CollectionScreenViewTests
     private const int TotalSpecies = 420;
     private const int Burmy = 412;
 
-    /// <summary>Verifies that each row counts the Pokémon of its species and names each place once, in the game's order.</summary>
+    /// <summary>
+    /// Verifies that each row counts the Pokémon of its species and names each place once, in the game's order.
+    /// </summary>
     [Fact]
     public void Rows_count_the_pokemon_and_name_each_place_once()
     {
@@ -45,7 +47,9 @@ public sealed class CollectionScreenViewTests
         Assert.Empty(notOwned.PlacesText);
     }
 
-    /// <summary>Verifies that the where column names three places and counts the others.</summary>
+    /// <summary>
+    /// Verifies that the where column names three places and counts the others.
+    /// </summary>
     [Fact]
     public void Where_column_counts_the_places_that_do_not_fit()
     {
@@ -62,7 +66,9 @@ public sealed class CollectionScreenViewTests
             viewModel.Collection.Rows[0].PlacesText);
     }
 
-    /// <summary>Verifies that the header counts the owned species of the view and the Pokémon the player owns.</summary>
+    /// <summary>
+    /// Verifies that the header counts the owned species of the view and the Pokémon the player owns.
+    /// </summary>
     [Fact]
     public void Summary_counts_owned_species_and_pokemon()
     {
@@ -78,7 +84,9 @@ public sealed class CollectionScreenViewTests
             viewModel.Collection.Summary);
     }
 
-    /// <summary>Verifies that the Owned and Not owned buttons list the owned species or the others, whatever their marker.</summary>
+    /// <summary>
+    /// Verifies that the Owned and Not owned buttons list the owned species or the others, whatever their marker.
+    /// </summary>
     [Fact]
     public void Owned_and_not_owned_buttons_filter_the_rows()
     {
@@ -101,7 +109,9 @@ public sealed class CollectionScreenViewTests
         Assert.Equal(2, collection.SelectedRow?.SpeciesId);
     }
 
-    /// <summary>Verifies that the search matches names the screen shows, and never a hidden name.</summary>
+    /// <summary>
+    /// Verifies that the search matches names the screen shows, and never a hidden name.
+    /// </summary>
     [Fact]
     public void Search_never_matches_a_hidden_name()
     {
@@ -120,7 +130,9 @@ public sealed class CollectionScreenViewTests
         Assert.Contains(2, revealed);
     }
 
-    /// <summary>Verifies the panel's notes for a species the player doesn't own, which follow its marker.</summary>
+    /// <summary>
+    /// Verifies the panel's notes for a species the player doesn't own, which follow its marker.
+    /// </summary>
     [Fact]
     public void Panel_explains_why_the_player_has_none()
     {
@@ -139,7 +151,9 @@ public sealed class CollectionScreenViewTests
         Assert.Equal(UiText.CollectionYouHaveNone, rows[0].HaveText);
     }
 
-    /// <summary>Verifies that a reload updates the rows and keeps the search, the button, and the selected species.</summary>
+    /// <summary>
+    /// Verifies that a reload updates the rows and keeps the search, the button, and the selected species.
+    /// </summary>
     [Fact]
     public void Reloading_updates_the_rows_and_keeps_the_selection()
     {
@@ -157,7 +171,9 @@ public sealed class CollectionScreenViewTests
         Assert.Equal(2, viewModel.Collection.SelectedRow?.OwnedCount);
     }
 
-    /// <summary>Verifies that every save offers the Collection screen, and that opening a species shows it in the Pokédex.</summary>
+    /// <summary>
+    /// Verifies that every save offers the Collection screen, and that opening a species shows it in the Pokédex.
+    /// </summary>
     [Fact]
     public void Collection_screen_opens_a_species_in_the_pokedex()
     {
@@ -239,7 +255,9 @@ public sealed class CollectionScreenViewTests
         Assert.Empty(collection.Rows[0].FormsText);
     }
 
-    /// <summary>Verifies that the second Day Care of FireRed and LeafGreen is the one on Route 5.</summary>
+    /// <summary>
+    /// Verifies that the second Day Care of FireRed and LeafGreen is the one on Route 5.
+    /// </summary>
     [Fact]
     public void Second_day_care_of_firered_and_leafgreen_is_named_route_5()
     {
@@ -331,7 +349,9 @@ public sealed class CollectionScreenViewTests
         Assert.All(viewModel.FormsTab.Forms, form => Assert.False(form.ShowsOwned));
     }
 
-    /// <summary>Verifies that ordinals pick the format of their last digits, with 11 to 13 as exceptions.</summary>
+    /// <summary>
+    /// Verifies that ordinals pick the format of their last digits, with 11 to 13 as exceptions.
+    /// </summary>
     [Theory]
     [InlineData(1, nameof(UiText.OrdinalOneFormat))]
     [InlineData(2, nameof(UiText.OrdinalTwoFormat))]

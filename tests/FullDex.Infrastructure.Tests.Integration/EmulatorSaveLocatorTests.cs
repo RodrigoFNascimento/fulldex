@@ -11,7 +11,9 @@ public sealed class EmulatorSaveLocatorTests : IDisposable
 
     private readonly string directory = Path.Combine(Path.GetTempPath(), "FullDexTests", Guid.NewGuid().ToString("N"));
 
-    /// <summary>Removes the temporary directory.</summary>
+    /// <summary>
+    /// Removes the temporary directory.
+    /// </summary>
     public void Dispose()
     {
         if (Directory.Exists(directory))
@@ -20,7 +22,9 @@ public sealed class EmulatorSaveLocatorTests : IDisposable
         }
     }
 
-    /// <summary>Verifies that save files are found by extension and size, and other files are skipped.</summary>
+    /// <summary>
+    /// Verifies that save files are found by extension and size, and other files are skipped.
+    /// </summary>
     [Fact]
     public void Finds_save_files_by_extension_and_size()
     {
@@ -40,7 +44,9 @@ public sealed class EmulatorSaveLocatorTests : IDisposable
         Assert.All(candidates, candidate => Assert.Equal("RetroArch", candidate.Emulator));
     }
 
-    /// <summary>Verifies that a Citra save, a file named main in a game's data folder, is found.</summary>
+    /// <summary>
+    /// Verifies that a Citra save, a file named main in a game's data folder, is found.
+    /// </summary>
     [Fact]
     public void Finds_nintendo_3ds_main_saves()
     {
@@ -59,7 +65,9 @@ public sealed class EmulatorSaveLocatorTests : IDisposable
         Assert.Equal("Citra", candidate.Emulator);
     }
 
-    /// <summary>Verifies that the most recently written saves come first and missing folders are skipped.</summary>
+    /// <summary>
+    /// Verifies that the most recently written saves come first and missing folders are skipped.
+    /// </summary>
     [Fact]
     public void Lists_recent_saves_first_and_skips_missing_folders()
     {
@@ -82,7 +90,9 @@ public sealed class EmulatorSaveLocatorTests : IDisposable
         Assert.Equal([newer, older], candidates.Select(candidate => candidate.Path));
     }
 
-    /// <summary>Verifies the emulator save folders of each operating system.</summary>
+    /// <summary>
+    /// Verifies the emulator save folders of each operating system.
+    /// </summary>
     [Fact]
     public void Each_operating_system_has_emulator_save_folders()
     {

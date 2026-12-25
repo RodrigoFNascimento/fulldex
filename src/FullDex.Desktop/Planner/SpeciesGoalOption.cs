@@ -7,28 +7,44 @@ namespace FullDex.Desktop;
 /// </summary>
 internal enum SpeciesGoal
 {
-    /// <summary>Species not caught yet whose previous evolution stage the player owns.</summary>
+    /// <summary>
+    /// Species not caught yet whose previous evolution stage the player owns.
+    /// </summary>
     ReadyToEvolve,
 
-    /// <summary>First-stage species not caught yet that a Pokémon the player owns can hatch.</summary>
+    /// <summary>
+    /// First-stage species not caught yet that a Pokémon the player owns can hatch.
+    /// </summary>
     ReadyToBreed,
 
-    /// <summary>Species a Pokédex completion reward still needs.</summary>
+    /// <summary>
+    /// Species a Pokédex completion reward still needs.
+    /// </summary>
     Reward,
 
-    /// <summary>Species not caught yet that the save's game has, in the wild, by evolving, or otherwise.</summary>
+    /// <summary>
+    /// Species not caught yet that the save's game has, in the wild, by evolving, or otherwise.
+    /// </summary>
     Obtainable,
 
-    /// <summary>Species not caught yet that come only from another game or an event.</summary>
+    /// <summary>
+    /// Species not caught yet that come only from another game or an event.
+    /// </summary>
     Elsewhere,
 
-    /// <summary>Species not caught yet that are found in one place of the save's game.</summary>
+    /// <summary>
+    /// Species not caught yet that are found in one place of the save's game.
+    /// </summary>
     Place,
 
-    /// <summary>Species not caught yet with a wild encounter that happens at the computer's current time and season.</summary>
+    /// <summary>
+    /// Species not caught yet with a wild encounter that happens at the computer's current time and season.
+    /// </summary>
     CatchableNow,
 
-    /// <summary>Species not caught yet in All my games that one of the player's games can get.</summary>
+    /// <summary>
+    /// Species not caught yet in All my games that one of the player's games can get.
+    /// </summary>
     InMyGames
 }
 
@@ -37,13 +53,20 @@ internal enum SpeciesGoal
 /// </summary>
 internal enum SpeciesGoalGroup
 {
-    /// <summary>Where to catch the missing species: Catchable now and Missing by place.</summary>
+    /// <summary>
+    /// Where to catch the missing species: Catchable now and Missing by place.
+    /// </summary>
     WhereToCatch,
 
-    /// <summary>How to get the missing species: Ready to evolve, Ready to breed, Obtainable in this save, From other games or events, and In my games.</summary>
+    /// <summary>
+    /// How to get the missing species: Ready to evolve, Ready to breed, Obtainable in this save, From other games or
+    /// events, and In my games.
+    /// </summary>
     HowToGet,
 
-    /// <summary>The Pokédex rewards of the current view, such as the diploma and the Shiny Charm.</summary>
+    /// <summary>
+    /// The Pokédex rewards of the current view, such as the diploma and the Shiny Charm.
+    /// </summary>
     Rewards
 }
 

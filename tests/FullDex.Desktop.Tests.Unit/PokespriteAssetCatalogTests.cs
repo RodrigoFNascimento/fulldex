@@ -7,7 +7,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class PokespriteAssetCatalogTests
 {
-    /// <summary>Verifies canonical species names map to the regular PokéSprite path.</summary>
+    /// <summary>
+    /// Verifies canonical species names map to the regular PokéSprite path.
+    /// </summary>
     [Fact]
     public void Maps_canonical_species_name_to_sprite_url()
     {
@@ -23,7 +25,9 @@ public sealed class PokespriteAssetCatalogTests
             url);
     }
 
-    /// <summary>Verifies an Alolan form maps to its PokéSprite sprite.</summary>
+    /// <summary>
+    /// Verifies an Alolan form maps to its PokéSprite sprite.
+    /// </summary>
     [Fact]
     public void Maps_alolan_form_to_its_sprite_url()
     {
@@ -39,7 +43,9 @@ public sealed class PokespriteAssetCatalogTests
             url);
     }
 
-    /// <summary>Verifies punctuation and gender markers map to PokéSprite slugs.</summary>
+    /// <summary>
+    /// Verifies punctuation and gender markers map to PokéSprite slugs.
+    /// </summary>
     [Fact]
     public void Maps_punctuation_and_gender_markers_to_sprite_slug()
     {
@@ -53,7 +59,9 @@ public sealed class PokespriteAssetCatalogTests
         Assert.EndsWith("/nidoran-f.png", url, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that accented letters lose their accents, as PokéSprite names its files.</summary>
+    /// <summary>
+    /// Verifies that accented letters lose their accents, as PokéSprite names its files.
+    /// </summary>
     [Theory]
     [InlineData("Flabébé", "/flabebe.png")]
     [InlineData("Flabébé", "/flabebe.png")]
@@ -70,7 +78,9 @@ public sealed class PokespriteAssetCatalogTests
         Assert.EndsWith(expectedEnding, url, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that an empty display name does not produce a broken URL.</summary>
+    /// <summary>
+    /// Verifies that an empty display name does not produce a broken URL.
+    /// </summary>
     [Fact]
     public void Returns_null_for_empty_display_name()
     {
@@ -84,7 +94,10 @@ public sealed class PokespriteAssetCatalogTests
         Assert.Null(url);
     }
 
-    /// <summary>Verifies that a form maps to its PokéSprite sprite, including the forms whose sprite names differ from the games' form names.</summary>
+    /// <summary>
+    /// Verifies that a form maps to its PokéSprite sprite, including the forms whose sprite names differ from the
+    /// games' form names.
+    /// </summary>
     /// <param name="name">The species name.</param>
     /// <param name="form">The form number.</param>
     /// <param name="formName">The form's English name.</param>

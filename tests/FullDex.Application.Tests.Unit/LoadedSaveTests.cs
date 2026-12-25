@@ -11,7 +11,9 @@ public sealed class LoadedSaveTests
 {
     private static readonly SaveIdentity Trainer = new(SaveFileKind.GameBoyAdvance, GameFamily.FireRedLeafGreen, "Red", 31415);
 
-    /// <summary>Verifies that a save that doesn't record its game uses the game the player chose for it earlier.</summary>
+    /// <summary>
+    /// Verifies that a save that doesn't record its game uses the game the player chose for it earlier.
+    /// </summary>
     [Fact]
     public void Open_uses_the_remembered_game_when_the_save_does_not_record_its_game()
     {
@@ -28,7 +30,9 @@ public sealed class LoadedSaveTests
         Assert.Equal(SaveGame.LeafGreen, save.Game);
     }
 
-    /// <summary>Verifies that a remembered game that isn't one of the save's choices is ignored.</summary>
+    /// <summary>
+    /// Verifies that a remembered game that isn't one of the save's choices is ignored.
+    /// </summary>
     [Fact]
     public void Open_ignores_a_remembered_game_of_another_family()
     {
@@ -44,7 +48,9 @@ public sealed class LoadedSaveTests
         Assert.Null(save.Game);
     }
 
-    /// <summary>Verifies that a save that records its game offers no choice and ignores a remembered one.</summary>
+    /// <summary>
+    /// Verifies that a save that records its game offers no choice and ignores a remembered one.
+    /// </summary>
     [Fact]
     public void Open_ignores_a_remembered_game_when_the_save_records_its_game()
     {
@@ -62,7 +68,9 @@ public sealed class LoadedSaveTests
         Assert.Equal(SaveGame.White, save.Game);
     }
 
-    /// <summary>Verifies that opening a save loads the earlier session's progress and records the new one.</summary>
+    /// <summary>
+    /// Verifies that opening a save loads the earlier session's progress and records the new one.
+    /// </summary>
     [Fact]
     public void Open_loads_the_last_session_and_records_the_read()
     {
@@ -80,7 +88,10 @@ public sealed class LoadedSaveTests
         history.Received(1).Save(Trainer, result.Progress);
     }
 
-    /// <summary>Verifies that opening the same save again keeps the earlier session's progress instead of the read just recorded.</summary>
+    /// <summary>
+    /// Verifies that opening the same save again keeps the earlier session's progress instead of the read just
+    /// recorded.
+    /// </summary>
     [Fact]
     public void Open_keeps_the_last_session_of_the_same_save()
     {
@@ -99,7 +110,9 @@ public sealed class LoadedSaveTests
         history.Received(1).Load(Trainer);
     }
 
-    /// <summary>Verifies that a save without an identity keeps no history.</summary>
+    /// <summary>
+    /// Verifies that a save without an identity keeps no history.
+    /// </summary>
     [Fact]
     public void Open_keeps_no_history_without_an_identity()
     {
@@ -115,7 +128,9 @@ public sealed class LoadedSaveTests
         history.DidNotReceiveWithAnyArgs().Save(default!, default!);
     }
 
-    /// <summary>Verifies that a new read of the same save replaces the latest read and is recorded.</summary>
+    /// <summary>
+    /// Verifies that a new read of the same save replaces the latest read and is recorded.
+    /// </summary>
     [Fact]
     public void Reload_replaces_the_read_of_the_same_save()
     {
@@ -134,7 +149,9 @@ public sealed class LoadedSaveTests
         history.Received(1).Save(Trainer, reread.Progress);
     }
 
-    /// <summary>Verifies that a read of another trainer's save isn't treated as the same save.</summary>
+    /// <summary>
+    /// Verifies that a read of another trainer's save isn't treated as the same save.
+    /// </summary>
     [Fact]
     public void Reload_rejects_another_save()
     {
@@ -151,7 +168,9 @@ public sealed class LoadedSaveTests
         Assert.IsType<ArgumentException>(exception);
     }
 
-    /// <summary>Verifies that choosing a game changes the save's game only when the choice changes.</summary>
+    /// <summary>
+    /// Verifies that choosing a game changes the save's game only when the choice changes.
+    /// </summary>
     [Fact]
     public void ChooseGame_reports_whether_the_choice_changed()
     {
@@ -168,7 +187,9 @@ public sealed class LoadedSaveTests
         Assert.Equal(SaveGame.FireRed, save.Game);
     }
 
-    /// <summary>Verifies that a game outside the save's choices is rejected.</summary>
+    /// <summary>
+    /// Verifies that a game outside the save's choices is rejected.
+    /// </summary>
     [Fact]
     public void ChooseGame_rejects_a_game_outside_the_choices()
     {
@@ -182,7 +203,10 @@ public sealed class LoadedSaveTests
         Assert.IsType<ArgumentOutOfRangeException>(exception);
     }
 
-    /// <summary>Verifies that the changes since the last session count newly seen and newly caught species among those asked for.</summary>
+    /// <summary>
+    /// Verifies that the changes since the last session count newly seen and newly caught species among those asked
+    /// for.
+    /// </summary>
     [Fact]
     public void CountChangesSinceLastSession_counts_the_new_species()
     {

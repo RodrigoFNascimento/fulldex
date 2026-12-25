@@ -12,7 +12,9 @@ public sealed class EncounterClockTests
     private const int Route30 = 30;
     private const int NationalPark = 18;
 
-    /// <summary>Verifies the times of day of the games whose encounters depend on them.</summary>
+    /// <summary>
+    /// Verifies the times of day of the games whose encounters depend on them.
+    /// </summary>
     /// <param name="game">The game family.</param>
     /// <param name="saveGame">The game that created the save.</param>
     /// <param name="hour">The computer's hour.</param>
@@ -40,7 +42,9 @@ public sealed class EncounterClockTests
         Assert.Null(moment.Season);
     }
 
-    /// <summary>Verifies that the Generation V season changes every month and repeats every four months.</summary>
+    /// <summary>
+    /// Verifies that the Generation V season changes every month and repeats every four months.
+    /// </summary>
     /// <param name="month">The computer's month.</param>
     /// <param name="expected">The expected season.</param>
     [Theory]
@@ -61,7 +65,9 @@ public sealed class EncounterClockTests
         Assert.Null(moment.TimeOfDay);
     }
 
-    /// <summary>Verifies which conditions keep a chance from applying.</summary>
+    /// <summary>
+    /// Verifies which conditions keep a chance from applying.
+    /// </summary>
     [Fact]
     public void AppliesAt_follows_the_time_and_season_and_never_counts_swarms()
     {
@@ -85,7 +91,9 @@ public sealed class EncounterClockTests
         Assert.True(spring);
     }
 
-    /// <summary>Verifies that only the encounters with a chance now are found, and the contest only on its days.</summary>
+    /// <summary>
+    /// Verifies that only the encounters with a chance now are found, and the contest only on its days.
+    /// </summary>
     [Fact]
     public void FindAvailable_keeps_the_encounters_that_happen_now()
     {
@@ -118,7 +126,9 @@ public sealed class EncounterClockTests
         Assert.Equal(["Route 29", "National Park"], tuesday.Select(encounter => encounter.Location.AreaName));
     }
 
-    /// <summary>Verifies that an encounter of the other game of the pair is left out once the save's game is chosen.</summary>
+    /// <summary>
+    /// Verifies that an encounter of the other game of the pair is left out once the save's game is chosen.
+    /// </summary>
     [Fact]
     public void FindAvailable_leaves_out_the_other_games_encounters()
     {

@@ -9,10 +9,14 @@ namespace FullDex.Desktop;
 /// </remarks>
 internal sealed class UnexpectedErrorPolicy
 {
-    /// <summary>The number of errors within <see cref="Period"/> from which FullDex closes.</summary>
+    /// <summary>
+    /// The number of errors within <see cref="Period"/> from which FullDex closes.
+    /// </summary>
     public const int MaximumErrors = 5;
 
-    /// <summary>The period in which errors are counted together.</summary>
+    /// <summary>
+    /// The period in which errors are counted together.
+    /// </summary>
     public static readonly TimeSpan Period = TimeSpan.FromSeconds(10);
 
     private readonly Queue<DateTimeOffset> recent = new();

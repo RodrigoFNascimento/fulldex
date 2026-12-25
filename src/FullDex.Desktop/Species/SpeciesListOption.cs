@@ -20,16 +20,24 @@ internal sealed record SpeciesListOption<T>(T Value, string Label)
 /// </summary>
 internal enum SpeciesFilterChip
 {
-    /// <summary>The type the listed species must have.</summary>
+    /// <summary>
+    /// The type the listed species must have.
+    /// </summary>
     Type,
 
-    /// <summary>The generation that introduced the listed species.</summary>
+    /// <summary>
+    /// The generation that introduced the listed species.
+    /// </summary>
     Generation,
 
-    /// <summary>The move the listed species must learn.</summary>
+    /// <summary>
+    /// The move the listed species must learn.
+    /// </summary>
     Move,
 
-    /// <summary>The ability the listed species must be able to have.</summary>
+    /// <summary>
+    /// The ability the listed species must be able to have.
+    /// </summary>
     Ability
 }
 
@@ -38,12 +46,18 @@ internal enum SpeciesFilterChip
 /// </summary>
 internal enum SpeciesSortOrder
 {
-    /// <summary>The order of the Pokédex being shown.</summary>
+    /// <summary>
+    /// The order of the Pokédex being shown.
+    /// </summary>
     Number,
 
-    /// <summary>Grouped by primary type, then by secondary type, in type order.</summary>
+    /// <summary>
+    /// Grouped by primary type, then by secondary type, in type order.
+    /// </summary>
     Type,
 
-    /// <summary>Grouped by the generation that introduced each species.</summary>
+    /// <summary>
+    /// Grouped by the generation that introduced each species.
+    /// </summary>
     Generation
 }

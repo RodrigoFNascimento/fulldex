@@ -11,7 +11,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class HelpViewTests
 {
-    /// <summary>Verifies that every topic has a title and texts of its own in each language, and none is a missing key.</summary>
+    /// <summary>
+    /// Verifies that every topic has a title and texts of its own in each language, and none is a missing key.
+    /// </summary>
     /// <param name="culture">The language.</param>
     [Theory]
     [InlineData("en")]
@@ -34,7 +36,10 @@ public sealed class HelpViewTests
         Assert.All(topics, topic => Assert.Contains(' ', topic.Title));
     }
 
-    /// <summary>Verifies that each state filter shows the marker its species have in the list, and that the help explains each marker.</summary>
+    /// <summary>
+    /// Verifies that each state filter shows the marker its species have in the list, and that the help explains each
+    /// marker.
+    /// </summary>
     [Fact]
     public void State_filters_and_help_show_every_marker()
     {
@@ -57,7 +62,9 @@ public sealed class HelpViewTests
         Assert.Equal(states, explained.ToHashSet());
     }
 
-    /// <summary>Verifies that the help opens on the asked topic, and otherwise on the last one that was read.</summary>
+    /// <summary>
+    /// Verifies that the help opens on the asked topic, and otherwise on the last one that was read.
+    /// </summary>
     [Fact]
     public void Help_opens_on_the_asked_topic_or_the_last_one_read()
     {
@@ -76,7 +83,9 @@ public sealed class HelpViewTests
         Assert.True(help.IsShown);
     }
 
-    /// <summary>Verifies that opening a save, or choosing the screen that is behind the help, shows that screen.</summary>
+    /// <summary>
+    /// Verifies that opening a save, or choosing the screen that is behind the help, shows that screen.
+    /// </summary>
     [Fact]
     public void Opening_a_save_or_choosing_a_screen_closes_the_help()
     {

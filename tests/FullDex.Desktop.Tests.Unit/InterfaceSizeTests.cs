@@ -10,7 +10,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class InterfaceSizeTests
 {
-    /// <summary>Verifies that the window shows the largest size, up to the chosen one, that leaves the layout its least size.</summary>
+    /// <summary>
+    /// Verifies that the window shows the largest size, up to the chosen one, that leaves the layout its least size.
+    /// </summary>
     /// <param name="chosen">The size the player chose.</param>
     /// <param name="width">The window's width.</param>
     /// <param name="height">The window's height.</param>
@@ -39,7 +41,9 @@ public sealed class InterfaceSizeTests
         Assert.Equal(expected, shown);
     }
 
-    /// <summary>Verifies that the interface has its normal size when no size is saved.</summary>
+    /// <summary>
+    /// Verifies that the interface has its normal size when no size is saved.
+    /// </summary>
     [Fact]
     public void Normal_size_is_chosen_when_no_size_is_saved()
     {
@@ -54,7 +58,9 @@ public sealed class InterfaceSizeTests
         Assert.Empty(viewModel.InterfaceSizeNote);
     }
 
-    /// <summary>Verifies that choosing a size saves it with the other options and announces the change.</summary>
+    /// <summary>
+    /// Verifies that choosing a size saves it with the other options and announces the change.
+    /// </summary>
     [Fact]
     public void Choosing_a_size_saves_it()
     {
@@ -74,7 +80,9 @@ public sealed class InterfaceSizeTests
             new UserPreferences(ShowUnseenSpecies: true, Theme: AppTheme.Dark, InterfaceSize: InterfaceSize.Large));
     }
 
-    /// <summary>Verifies that changing another option keeps the saved size.</summary>
+    /// <summary>
+    /// Verifies that changing another option keeps the saved size.
+    /// </summary>
     [Fact]
     public void Saved_size_is_kept_when_another_option_changes()
     {
@@ -91,7 +99,9 @@ public sealed class InterfaceSizeTests
             new UserPreferences(ShowUnseenSpecies: true, InterfaceSize: InterfaceSize.ExtraLarge));
     }
 
-    /// <summary>Verifies that a note names both sizes while the window shows less than the chosen one.</summary>
+    /// <summary>
+    /// Verifies that a note names both sizes while the window shows less than the chosen one.
+    /// </summary>
     [Fact]
     public void Note_names_the_shown_and_chosen_sizes_when_the_window_is_too_small()
     {

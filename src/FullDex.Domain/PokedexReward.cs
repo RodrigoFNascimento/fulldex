@@ -5,10 +5,14 @@ namespace FullDex.Domain;
 /// </summary>
 public enum PokedexRewardKind
 {
-    /// <summary>The diploma from the Game Freak lead developer.</summary>
+    /// <summary>
+    /// The diploma from the Game Freak lead developer.
+    /// </summary>
     Diploma,
 
-    /// <summary>The Shiny Charm, a key item that raises the chance of finding Shiny Pokémon.</summary>
+    /// <summary>
+    /// The Shiny Charm, a key item that raises the chance of finding Shiny Pokémon.
+    /// </summary>
     ShinyCharm
 }
 
@@ -17,10 +21,14 @@ public enum PokedexRewardKind
 /// </summary>
 public enum PokedexRewardCount
 {
-    /// <summary>Every required species must be seen, as for the Sinnoh diplomas.</summary>
+    /// <summary>
+    /// Every required species must be seen, as for the Sinnoh diplomas.
+    /// </summary>
     Seen,
 
-    /// <summary>Every required species must be caught.</summary>
+    /// <summary>
+    /// Every required species must be caught.
+    /// </summary>
     Caught
 }
 

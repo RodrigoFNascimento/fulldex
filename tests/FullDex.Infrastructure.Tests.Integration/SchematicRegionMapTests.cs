@@ -61,10 +61,14 @@ public sealed class SchematicRegionMapTests
         { GameFamily.UltraSunUltraMoon, [190, 206, 208, 210, 212, 214, 216, 218, 220, 222] }
     };
 
-    /// <summary>Gets each game that has a map.</summary>
+    /// <summary>
+    /// Gets each game that has a map.
+    /// </summary>
     public static TheoryData<GameFamily> GamesWithMap => new(MappedGames.Select(row => row.Data.Item1));
 
-    /// <summary>Verifies that every game that has a map is listed in <see cref="MappedGames"/>, so its map is checked.</summary>
+    /// <summary>
+    /// Verifies that every game that has a map is listed in <see cref="MappedGames"/>, so its map is checked.
+    /// </summary>
     [Fact]
     public void Every_game_with_a_map_is_checked()
     {
@@ -79,7 +83,9 @@ public sealed class SchematicRegionMapTests
         Assert.Equal(listed.Order(), withMap.Order());
     }
 
-    /// <summary>Verifies that every line has a start and an end, and every point is inside the map.</summary>
+    /// <summary>
+    /// Verifies that every line has a start and an end, and every point is inside the map.
+    /// </summary>
     /// <param name="game">The game whose map is checked.</param>
     [Theory]
     [MemberData(nameof(GamesWithMap))]
@@ -130,7 +136,9 @@ public sealed class SchematicRegionMapTests
         Assert.Empty(mappedPlaces.Except(encounterPlaces));
     }
 
-    /// <summary>Verifies that Black 2 and White 2 show every town of Unova.</summary>
+    /// <summary>
+    /// Verifies that Black 2 and White 2 show every town of Unova.
+    /// </summary>
     [Fact]
     public void Updated_unova_has_every_town()
     {
@@ -144,7 +152,9 @@ public sealed class SchematicRegionMapTests
         Assert.Equal(19, map.Stops.Count(stop => stop.IsTown));
     }
 
-    /// <summary>Verifies that FireRed and LeafGreen show every town of Kanto and the Sevii Islands.</summary>
+    /// <summary>
+    /// Verifies that FireRed and LeafGreen show every town of Kanto and the Sevii Islands.
+    /// </summary>
     [Fact]
     public void Kanto_and_the_sevii_islands_have_every_town()
     {
@@ -158,7 +168,9 @@ public sealed class SchematicRegionMapTests
         Assert.Equal(18, map.Stops.Count(stop => stop.IsTown));
     }
 
-    /// <summary>Verifies that Black and White show every town of Unova.</summary>
+    /// <summary>
+    /// Verifies that Black and White show every town of Unova.
+    /// </summary>
     [Fact]
     public void Original_unova_has_every_town()
     {
@@ -192,7 +204,9 @@ public sealed class SchematicRegionMapTests
         Assert.Equal(18, map.Stops.Count(stop => stop.IsTown));
     }
 
-    /// <summary>Verifies that HeartGold and SoulSilver show every town of Johto and Kanto, and Indigo Plateau.</summary>
+    /// <summary>
+    /// Verifies that HeartGold and SoulSilver show every town of Johto and Kanto, and Indigo Plateau.
+    /// </summary>
     [Fact]
     public void Johto_and_kanto_have_every_town()
     {

@@ -26,7 +26,9 @@ public sealed class PokeApiSpeciesDetailsProviderTests
         }
         """;
 
-    /// <summary>Verifies that invalid Pokémon responses are rejected.</summary>
+    /// <summary>
+    /// Verifies that invalid Pokémon responses are rejected.
+    /// </summary>
     [Theory]
     [InlineData("{ not json")]
     [InlineData("""{ "height": 6, "weight": 75 }""")]
@@ -46,7 +48,9 @@ public sealed class PokeApiSpeciesDetailsProviderTests
         Assert.IsType<SpeciesDetailsUnavailableException>(exception);
     }
 
-    /// <summary>Verifies that soft hyphens at line breaks join words and other breaks become spaces.</summary>
+    /// <summary>
+    /// Verifies that soft hyphens at line breaks join words and other breaks become spaces.
+    /// </summary>
     [Fact]
     public void Description_with_line_breaks_is_joined_into_one_line()
     {

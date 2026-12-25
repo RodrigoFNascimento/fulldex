@@ -15,7 +15,9 @@ public sealed class MyGamesViewTests
     private static readonly SaveIdentity Red = new(SaveFileKind.GameBoyAdvance, GameFamily.FireRedLeafGreen, "Red", 11111);
     private static readonly SaveIdentity Rosa = new(SaveFileKind.NintendoDs, GameFamily.BlackWhite, "Rosa", 22222);
 
-    /// <summary>Verifies that the open save can be added to the player's games, and that the added saves are saved.</summary>
+    /// <summary>
+    /// Verifies that the open save can be added to the player's games, and that the added saves are saved.
+    /// </summary>
     [Fact]
     public void Adding_the_open_save_remembers_it()
     {
@@ -38,7 +40,9 @@ public sealed class MyGamesViewTests
         store.Received(1).Save(Arg.Is<UserPreferences>(preferences => preferences.CollectionSaves.SequenceEqual(new[] { Rooted("red.sav") })));
     }
 
-    /// <summary>Verifies that the open save can be removed from the player's games.</summary>
+    /// <summary>
+    /// Verifies that the open save can be removed from the player's games.
+    /// </summary>
     [Fact]
     public void Removing_the_open_save_forgets_it()
     {
@@ -56,7 +60,9 @@ public sealed class MyGamesViewTests
         Assert.False(viewModel.HasAllMyGames);
     }
 
-    /// <summary>Verifies that a save without a local path can't be added.</summary>
+    /// <summary>
+    /// Verifies that a save without a local path can't be added.
+    /// </summary>
     [Fact]
     public void Save_without_a_path_cannot_be_added()
     {
@@ -71,7 +77,9 @@ public sealed class MyGamesViewTests
         Assert.False(viewModel.CanRemoveFromMyGames);
     }
 
-    /// <summary>Verifies that the menu offers All my games with two added saves, and lists each file once.</summary>
+    /// <summary>
+    /// Verifies that the menu offers All my games with two added saves, and lists each file once.
+    /// </summary>
     [Fact]
     public void Menu_offers_all_my_games_with_two_added_saves()
     {
@@ -94,7 +102,9 @@ public sealed class MyGamesViewTests
         Assert.Equal([Rooted("gold.sav")], viewModel.OtherRecentSaves.Select(save => save.Path));
     }
 
-    /// <summary>Verifies that All my games shows one National Pokédex with the species of every save.</summary>
+    /// <summary>
+    /// Verifies that All my games shows one National Pokédex with the species of every save.
+    /// </summary>
     [Fact]
     public void All_my_games_combines_the_saves()
     {
@@ -125,7 +135,9 @@ public sealed class MyGamesViewTests
         Assert.Equal([Rooted("red.sav"), Rooted("white.sav")], viewModel.OtherMyGames.Select(save => save.Path));
     }
 
-    /// <summary>Verifies that All my games shows no gains since the last session, because each save keeps its own history.</summary>
+    /// <summary>
+    /// Verifies that All my games shows no gains since the last session, because each save keeps its own history.
+    /// </summary>
     [Fact]
     public void All_my_games_shows_no_gains_and_records_no_history()
     {
@@ -149,7 +161,9 @@ public sealed class MyGamesViewTests
         history.DidNotReceiveWithAnyArgs().Save(default!, default!);
     }
 
-    /// <summary>Verifies that the species take their data from the game of the most recent generation.</summary>
+    /// <summary>
+    /// Verifies that the species take their data from the game of the most recent generation.
+    /// </summary>
     [Fact]
     public void All_my_games_uses_the_data_of_the_latest_generation()
     {
@@ -170,7 +184,9 @@ public sealed class MyGamesViewTests
         Assert.Equal([SpeciesGoal.InMyGames], viewModel.Planner.Goals.Select(goal => goal.Goal));
     }
 
-    /// <summary>Verifies that no save means All my games isn't shown.</summary>
+    /// <summary>
+    /// Verifies that no save means All my games isn't shown.
+    /// </summary>
     [Fact]
     public void All_my_games_is_not_shown_without_a_save()
     {
@@ -185,7 +201,9 @@ public sealed class MyGamesViewTests
         Assert.False(viewModel.ShowsAllMyGames);
     }
 
-    /// <summary>Verifies that a save read again updates the combined species without tagging them "NEW".</summary>
+    /// <summary>
+    /// Verifies that a save read again updates the combined species without tagging them "NEW".
+    /// </summary>
     [Fact]
     public void Reloading_a_save_updates_all_my_games_without_new_tags()
     {
@@ -210,7 +228,9 @@ public sealed class MyGamesViewTests
         Assert.False(row.IsNewlyCaught);
     }
 
-    /// <summary>Verifies that opening a save leaves All my games.</summary>
+    /// <summary>
+    /// Verifies that opening a save leaves All my games.
+    /// </summary>
     [Fact]
     public void Opening_a_save_leaves_all_my_games()
     {
@@ -235,7 +255,9 @@ public sealed class MyGamesViewTests
         Assert.Equal([Rooted("red.sav")], viewModel.OtherMyGames.Select(save => save.Path));
     }
 
-    /// <summary>Verifies that the combined Collection screen lists the Pokémon of every save, each place after its save's name.</summary>
+    /// <summary>
+    /// Verifies that the combined Collection screen lists the Pokémon of every save, each place after its save's name.
+    /// </summary>
     [Fact]
     public void All_my_games_collection_names_the_save_before_each_place()
     {
@@ -273,7 +295,9 @@ public sealed class MyGamesViewTests
             row.Places.Select(place => place.Title));
     }
 
-    /// <summary>Verifies that the combined Collection screen says none of the player's games holds a caught species.</summary>
+    /// <summary>
+    /// Verifies that the combined Collection screen says none of the player's games holds a caught species.
+    /// </summary>
     [Fact]
     public void All_my_games_collection_says_no_game_holds_a_caught_species()
     {
@@ -294,7 +318,9 @@ public sealed class MyGamesViewTests
             row.NotOwnedNote);
     }
 
-    /// <summary>Verifies that the Collection screen stays shown when All my games opens.</summary>
+    /// <summary>
+    /// Verifies that the Collection screen stays shown when All my games opens.
+    /// </summary>
     [Fact]
     public void Collection_screen_stays_shown_when_all_my_games_opens()
     {

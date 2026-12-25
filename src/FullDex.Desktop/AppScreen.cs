@@ -5,12 +5,18 @@ namespace FullDex.Desktop;
 /// </summary>
 internal enum AppScreen
 {
-    /// <summary>The Pokédex screen: what the game has recorded, and each species' data.</summary>
+    /// <summary>
+    /// The Pokédex screen: what the game has recorded, and each species' data.
+    /// </summary>
     Pokedex,
 
-    /// <summary>The Planner screen: the completion goals and the species they need.</summary>
+    /// <summary>
+    /// The Planner screen: the completion goals and the species they need.
+    /// </summary>
     Planner,
 
-    /// <summary>The Collection screen: what the player owns, how many, and where.</summary>
+    /// <summary>
+    /// The Collection screen: what the player owns, how many, and where.
+    /// </summary>
     Collection
 }

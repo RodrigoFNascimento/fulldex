@@ -43,7 +43,9 @@ public sealed class SpeciesAcquisitionTests
         new EvolutionStage(Magneton, 1, [new EvolutionCondition(EvolutionTrigger.Level, 30)])
     ]);
 
-    /// <summary>Verifies that a species found in an area of the save's game is obtainable in the wild.</summary>
+    /// <summary>
+    /// Verifies that a species found in an area of the save's game is obtainable in the wild.
+    /// </summary>
     [Fact]
     public void A_species_found_in_the_wild_is_obtainable()
     {
@@ -62,7 +64,9 @@ public sealed class SpeciesAcquisitionTests
         Assert.Empty(acquisition.OnlyIn);
     }
 
-    /// <summary>Verifies that gifts and in-game trades are their own sources.</summary>
+    /// <summary>
+    /// Verifies that gifts and in-game trades are their own sources.
+    /// </summary>
     [Fact]
     public void Gifts_and_in_game_trades_are_their_own_sources()
     {
@@ -81,7 +85,9 @@ public sealed class SpeciesAcquisitionTests
         Assert.Equal([SpeciesSource.Gift, SpeciesSource.InGameTrade], index.GetAcquisition(Abra)?.Sources);
     }
 
-    /// <summary>Verifies that later stages of an obtainable species evolve from it, by trade when the method is a trade.</summary>
+    /// <summary>
+    /// Verifies that later stages of an obtainable species evolve from it, by trade when the method is a trade.
+    /// </summary>
     [Fact]
     public void Later_stages_evolve_from_an_obtainable_species()
     {
@@ -104,7 +110,9 @@ public sealed class SpeciesAcquisitionTests
         Assert.Equal(Kadabra, alakazam?.FromSpeciesId);
     }
 
-    /// <summary>Verifies that the first stage of a family can be bred from an obtainable later stage.</summary>
+    /// <summary>
+    /// Verifies that the first stage of a family can be bred from an obtainable later stage.
+    /// </summary>
     [Fact]
     public void The_first_stage_is_bred_from_an_obtainable_later_stage()
     {
@@ -126,7 +134,9 @@ public sealed class SpeciesAcquisitionTests
         Assert.Equal([SpeciesSource.Evolution], index.GetAcquisition(Raichu)?.Sources);
     }
 
-    /// <summary>Verifies that Generation I games have no breeding.</summary>
+    /// <summary>
+    /// Verifies that Generation I games have no breeding.
+    /// </summary>
     [Fact]
     public void Generation_one_games_have_no_breeding()
     {
@@ -145,7 +155,9 @@ public sealed class SpeciesAcquisitionTests
         Assert.False(index.GetAcquisition(Pichu)?.IsObtainable);
     }
 
-    /// <summary>Verifies that a genderless parent needs an obtainable Ditto to breed.</summary>
+    /// <summary>
+    /// Verifies that a genderless parent needs an obtainable Ditto to breed.
+    /// </summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -167,7 +179,9 @@ public sealed class SpeciesAcquisitionTests
         Assert.Equal(hasDitto, index.GetAcquisition(Magnemite)?.IsObtainable);
     }
 
-    /// <summary>Verifies that a species only the other game of the pair has is a version exclusive of that game.</summary>
+    /// <summary>
+    /// Verifies that a species only the other game of the pair has is a version exclusive of that game.
+    /// </summary>
     [Fact]
     public void A_species_of_the_other_game_is_a_version_exclusive()
     {
@@ -187,7 +201,10 @@ public sealed class SpeciesAcquisitionTests
         Assert.Empty(index.GetLocations(Ekans));
     }
 
-    /// <summary>Verifies that a save that doesn't record its game counts a version exclusive as obtainable in the game that has it.</summary>
+    /// <summary>
+    /// Verifies that a save that doesn't record its game counts a version exclusive as obtainable in the game that has
+    /// it.
+    /// </summary>
     [Fact]
     public void An_unknown_game_names_the_game_of_a_version_exclusive()
     {
@@ -206,7 +223,9 @@ public sealed class SpeciesAcquisitionTests
         Assert.Equal([SaveGame.FireRed], acquisition?.OnlyIn);
     }
 
-    /// <summary>Verifies that a Mythical Pokémon the game doesn't have comes from an event.</summary>
+    /// <summary>
+    /// Verifies that a Mythical Pokémon the game doesn't have comes from an event.
+    /// </summary>
     [Fact]
     public void A_mythical_species_comes_from_an_event()
     {
@@ -222,7 +241,9 @@ public sealed class SpeciesAcquisitionTests
         Assert.False(acquisition?.NeedsEndedOnlineService);
     }
 
-    /// <summary>Verifies that a species found only at a place an event item opens comes from an event.</summary>
+    /// <summary>
+    /// Verifies that a species found only at a place an event item opens comes from an event.
+    /// </summary>
     [Fact]
     public void A_place_an_event_item_opens_is_an_event()
     {
@@ -238,7 +259,9 @@ public sealed class SpeciesAcquisitionTests
         Assert.Single(index.GetLocations(Ekans));
     }
 
-    /// <summary>Verifies that Generation IV and later events needed an online service that has ended.</summary>
+    /// <summary>
+    /// Verifies that Generation IV and later events needed an online service that has ended.
+    /// </summary>
     [Fact]
     public void Later_events_need_an_ended_online_service()
     {
@@ -255,7 +278,9 @@ public sealed class SpeciesAcquisitionTests
         Assert.True(acquisition?.NeedsEndedOnlineService);
     }
 
-    /// <summary>Verifies that a species the family doesn't have and no event gives comes from another game.</summary>
+    /// <summary>
+    /// Verifies that a species the family doesn't have and no event gives comes from another game.
+    /// </summary>
     [Fact]
     public void A_species_without_an_event_comes_from_another_game_when_the_family_lacks_it()
     {

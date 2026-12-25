@@ -362,13 +362,19 @@ internal sealed class SaveSession : IDisposable
     // A watched save, with whether a reload is running and whether another change arrived meanwhile.
     private sealed class WatchedSave(SaveFileWatcher watcher)
     {
-        /// <summary>Gets the watcher of the save's file.</summary>
+        /// <summary>
+        /// Gets the watcher of the save's file.
+        /// </summary>
         public SaveFileWatcher Watcher { get; } = watcher;
 
-        /// <summary>Gets or sets a value indicating whether the save is being read again.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the save is being read again.
+        /// </summary>
         public bool IsReloading { get; set; }
 
-        /// <summary>Gets or sets a value indicating whether the file changed again while it was being read.</summary>
+        /// <summary>
+        /// Gets or sets a value indicating whether the file changed again while it was being read.
+        /// </summary>
         public bool IsReloadPending { get; set; }
     }
 }

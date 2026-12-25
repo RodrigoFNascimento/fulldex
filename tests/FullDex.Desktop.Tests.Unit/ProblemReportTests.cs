@@ -7,7 +7,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class ProblemReportTests
 {
-    /// <summary>Verifies that the address fills in fields that the form has, with their values escaped.</summary>
+    /// <summary>
+    /// Verifies that the address fills in fields that the form has, with their values escaped.
+    /// </summary>
     [Fact]
     public void Address_fills_in_the_fields_of_the_form()
     {
@@ -25,7 +27,9 @@ public sealed class ProblemReportTests
         Assert.Contains("id: os\n", form);
     }
 
-    /// <summary>Verifies that errors that keep coming close the app.</summary>
+    /// <summary>
+    /// Verifies that errors that keep coming close the app.
+    /// </summary>
     [Fact]
     public void Repeated_errors_close_the_app()
     {
@@ -41,7 +45,9 @@ public sealed class ProblemReportTests
         Assert.False(results[^1]);
     }
 
-    /// <summary>Verifies that errors far apart never close the app.</summary>
+    /// <summary>
+    /// Verifies that errors far apart never close the app.
+    /// </summary>
     [Fact]
     public void Occasional_errors_keep_the_app_open()
     {

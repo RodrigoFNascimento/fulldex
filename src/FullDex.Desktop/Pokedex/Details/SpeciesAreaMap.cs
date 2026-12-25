@@ -7,16 +7,24 @@ namespace FullDex.Desktop;
 /// </summary>
 internal enum RegionMapMark
 {
-    /// <summary>The place isn't marked and is drawn gray.</summary>
+    /// <summary>
+    /// The place isn't marked and is drawn gray.
+    /// </summary>
     None,
 
-    /// <summary>The place is marked faintly, for example for one missing species.</summary>
+    /// <summary>
+    /// The place is marked faintly, for example for one missing species.
+    /// </summary>
     Few,
 
-    /// <summary>The place is marked in the accent color.</summary>
+    /// <summary>
+    /// The place is marked in the accent color.
+    /// </summary>
     Some,
 
-    /// <summary>The place is marked brightly, for example for five or more missing species.</summary>
+    /// <summary>
+    /// The place is marked brightly, for example for five or more missing species.
+    /// </summary>
     Many
 }
 

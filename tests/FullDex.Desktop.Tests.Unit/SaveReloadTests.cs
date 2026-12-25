@@ -11,7 +11,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class SaveReloadTests
 {
-    /// <summary>Verifies that a reload updates the states, keeps the selection, and highlights new catches.</summary>
+    /// <summary>
+    /// Verifies that a reload updates the states, keeps the selection, and highlights new catches.
+    /// </summary>
     [Fact]
     public void Reload_updates_states_and_highlights_new_catches()
     {
@@ -34,7 +36,9 @@ public sealed class SaveReloadTests
         Assert.Contains(UiText.NewlyCaught, ivysaur.AccessibleName, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that the highlight stays through later reloads that catch nothing new.</summary>
+    /// <summary>
+    /// Verifies that the highlight stays through later reloads that catch nothing new.
+    /// </summary>
     [Fact]
     public void Highlight_stays_through_later_reloads()
     {
@@ -51,7 +55,9 @@ public sealed class SaveReloadTests
         Assert.True(viewModel.Species[0].IsNewlyCaught);
     }
 
-    /// <summary>Verifies that a reload keeps the search text and the state filter.</summary>
+    /// <summary>
+    /// Verifies that a reload keeps the search text and the state filter.
+    /// </summary>
     [Fact]
     public void Reload_keeps_search_and_filter()
     {
@@ -69,7 +75,9 @@ public sealed class SaveReloadTests
         Assert.Equal([1, 3], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
     }
 
-    /// <summary>Verifies that a save of another game replaces the list without highlights.</summary>
+    /// <summary>
+    /// Verifies that a save of another game replaces the list without highlights.
+    /// </summary>
     [Fact]
     public void Save_of_another_game_loads_as_a_new_save()
     {
@@ -87,7 +95,9 @@ public sealed class SaveReloadTests
         Assert.DoesNotContain(viewModel.Species, row => row.IsNewlyCaught);
     }
 
-    /// <summary>Verifies that opening a save clears the highlights.</summary>
+    /// <summary>
+    /// Verifies that opening a save clears the highlights.
+    /// </summary>
     [Fact]
     public void Opening_a_save_clears_highlights()
     {
@@ -103,7 +113,9 @@ public sealed class SaveReloadTests
         Assert.DoesNotContain(viewModel.Species, row => row.IsNewlyCaught);
     }
 
-    /// <summary>Verifies that the reloader retries a read that fails, as when an emulator is still writing the save.</summary>
+    /// <summary>
+    /// Verifies that the reloader retries a read that fails, as when an emulator is still writing the save.
+    /// </summary>
     [Fact]
     public async Task Reloader_retries_until_a_read_succeeds()
     {
@@ -128,7 +140,9 @@ public sealed class SaveReloadTests
         Assert.Equal(3, reads);
     }
 
-    /// <summary>Verifies that the reloader gives up after its attempts.</summary>
+    /// <summary>
+    /// Verifies that the reloader gives up after its attempts.
+    /// </summary>
     [Fact]
     public async Task Reloader_gives_up_after_its_attempts()
     {

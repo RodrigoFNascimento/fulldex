@@ -14,7 +14,9 @@ public sealed class SessionChangesViewTests
 {
     private static readonly SaveIdentity Rosa = new(SaveFileKind.NintendoDs, GameFamily.BlackWhite, "Rosa", 12345);
 
-    /// <summary>Verifies that a save read in an earlier session shows how many more species are seen and caught.</summary>
+    /// <summary>
+    /// Verifies that a save read in an earlier session shows how many more species are seen and caught.
+    /// </summary>
     [Fact]
     public void Save_from_an_earlier_session_shows_the_gains()
     {
@@ -41,7 +43,9 @@ public sealed class SessionChangesViewTests
         store.Received(1).Save(Rosa, Arg.Is<PokedexProgress>(progress => progress.CaughtCount == 2));
     }
 
-    /// <summary>Verifies that a save read for the first time shows no changes, and is recorded for the next session.</summary>
+    /// <summary>
+    /// Verifies that a save read for the first time shows no changes, and is recorded for the next session.
+    /// </summary>
     [Fact]
     public void First_read_shows_no_changes()
     {
@@ -59,7 +63,9 @@ public sealed class SessionChangesViewTests
         store.Received(1).Save(Rosa, Arg.Any<PokedexProgress>());
     }
 
-    /// <summary>Verifies that reloads keep comparing with the earlier session, not with the previous read.</summary>
+    /// <summary>
+    /// Verifies that reloads keep comparing with the earlier session, not with the previous read.
+    /// </summary>
     [Fact]
     public void Reloads_compare_with_the_earlier_session()
     {
@@ -78,7 +84,9 @@ public sealed class SessionChangesViewTests
         store.Received(2).Save(Rosa, Arg.Any<PokedexProgress>());
     }
 
-    /// <summary>Verifies that a save without a trainer shows no changes and isn't recorded.</summary>
+    /// <summary>
+    /// Verifies that a save without a trainer shows no changes and isn't recorded.
+    /// </summary>
     [Fact]
     public void Save_without_identity_shows_no_changes()
     {

@@ -12,7 +12,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class DesktopQualityChecks
 {
-    /// <summary>Verifies interactive controls expose accessible names.</summary>
+    /// <summary>
+    /// Verifies interactive controls expose accessible names.
+    /// </summary>
     [Fact]
     public void Interactive_controls_have_accessible_names()
     {
@@ -38,7 +40,9 @@ public sealed class DesktopQualityChecks
             $"Accessible name '{name}' is neither a localized resource nor a binding."));
     }
 
-    /// <summary>Verifies visible XAML text is supplied by bindings or resources.</summary>
+    /// <summary>
+    /// Verifies visible XAML text is supplied by bindings or resources.
+    /// </summary>
     [Fact]
     public void Visible_xaml_text_is_localizable()
     {
@@ -61,7 +65,9 @@ public sealed class DesktopQualityChecks
         Assert.Empty(literalValues);
     }
 
-    /// <summary>Verifies Tab moves from the search bar to the species list, then to the detail tabs and their content.</summary>
+    /// <summary>
+    /// Verifies Tab moves from the search bar to the species list, then to the detail tabs and their content.
+    /// </summary>
     [Fact]
     public void Tab_order_follows_search_list_and_detail_panel()
     {
@@ -104,7 +110,9 @@ public sealed class DesktopQualityChecks
         Assert.All(scrollViewers, classes => Assert.Equal("tabContent", classes));
     }
 
-    /// <summary>Verifies no information is shown only in a tooltip, which keyboard and touch users can't open.</summary>
+    /// <summary>
+    /// Verifies no information is shown only in a tooltip, which keyboard and touch users can't open.
+    /// </summary>
     [Fact]
     public void Information_does_not_depend_on_tooltips()
     {
@@ -121,7 +129,9 @@ public sealed class DesktopQualityChecks
         Assert.Empty(tooltips);
     }
 
-    /// <summary>Verifies no menu is filled while it opens, because Avalonia sizes it before the new items are measured.</summary>
+    /// <summary>
+    /// Verifies no menu is filled while it opens, because Avalonia sizes it before the new items are measured.
+    /// </summary>
     [Fact]
     public void Menus_are_not_filled_while_they_open()
     {
@@ -137,7 +147,9 @@ public sealed class DesktopQualityChecks
         Assert.Empty(filledWhileOpening);
     }
 
-    /// <summary>Verifies the neutral and Spanish resource values are available.</summary>
+    /// <summary>
+    /// Verifies the neutral and Spanish resource values are available.
+    /// </summary>
     [Fact]
     public void Localization_resources_provide_neutral_and_spanish_values()
     {
@@ -157,7 +169,9 @@ public sealed class DesktopQualityChecks
         Assert.Contains("Pokédex", spanishHeading, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies every evolution trigger, encounter method, and encounter condition has neutral and Spanish text.</summary>
+    /// <summary>
+    /// Verifies every evolution trigger, encounter method, and encounter condition has neutral and Spanish text.
+    /// </summary>
     [Fact]
     public void Reference_data_values_have_neutral_and_spanish_text()
     {
@@ -179,7 +193,9 @@ public sealed class DesktopQualityChecks
         Assert.Empty(missing);
     }
 
-    /// <summary>Verifies desktop publishing declares supported runtime identifiers.</summary>
+    /// <summary>
+    /// Verifies desktop publishing declares supported runtime identifiers.
+    /// </summary>
     [Fact]
     public void Desktop_project_declares_platform_packaging_settings()
     {
@@ -202,7 +218,9 @@ public sealed class DesktopQualityChecks
         Assert.Equal("false", properties["SelfContained"], ignoreCase: true);
     }
 
-    /// <summary>Verifies desktop publishing ships the license texts and third-party notices.</summary>
+    /// <summary>
+    /// Verifies desktop publishing ships the license texts and third-party notices.
+    /// </summary>
     [Fact]
     public void Desktop_project_publishes_license_notices()
     {

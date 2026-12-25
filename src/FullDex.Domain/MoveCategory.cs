@@ -5,13 +5,19 @@ namespace FullDex.Domain;
 /// </summary>
 public enum MoveCategory
 {
-    /// <summary>A move that uses Attack and Defense.</summary>
+    /// <summary>
+    /// A move that uses Attack and Defense.
+    /// </summary>
     Physical,
 
-    /// <summary>A move that uses Special Attack and Special Defense.</summary>
+    /// <summary>
+    /// A move that uses Special Attack and Special Defense.
+    /// </summary>
     Special,
 
-    /// <summary>A move that deals no direct damage.</summary>
+    /// <summary>
+    /// A move that deals no direct damage.
+    /// </summary>
     Status
 }
 

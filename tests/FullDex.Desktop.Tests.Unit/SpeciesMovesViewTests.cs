@@ -19,7 +19,9 @@ public sealed class SpeciesMovesViewTests
         [],
         null);
 
-    /// <summary>Verifies that Generation III games set a damaging move's category by its type.</summary>
+    /// <summary>
+    /// Verifies that Generation III games set a damaging move's category by its type.
+    /// </summary>
     [Fact]
     public void Generation_three_category_follows_type()
     {
@@ -39,7 +41,9 @@ public sealed class SpeciesMovesViewTests
         Assert.Equal(UiText.Get("MoveCategorySpecial"), unova.Sections[1].Rows[0].Category);
     }
 
-    /// <summary>Verifies that sections without moves are left out and rows show their level or machine.</summary>
+    /// <summary>
+    /// Verifies that sections without moves are left out and rows show their level or machine.
+    /// </summary>
     [Fact]
     public void Empty_sections_are_left_out()
     {
@@ -56,7 +60,9 @@ public sealed class SpeciesMovesViewTests
         Assert.Equal(UiText.LoadingShort, viewModel.Sections[0].Rows[0].Power);
     }
 
-    /// <summary>Verifies that move data loads only once the Moves tab is selected, and fills in power and category.</summary>
+    /// <summary>
+    /// Verifies that move data loads only once the Moves tab is selected, and fills in power and category.
+    /// </summary>
     [Fact]
     public async Task Move_data_loads_when_moves_tab_is_selected()
     {
@@ -80,7 +86,9 @@ public sealed class SpeciesMovesViewTests
         Assert.Equal("40", viewModel.MovesTab.Moves.Sections[0].Rows[0].Power);
     }
 
-    /// <summary>Verifies that move data that can't be loaded shows placeholders and a status message.</summary>
+    /// <summary>
+    /// Verifies that move data that can't be loaded shows placeholders and a status message.
+    /// </summary>
     [Fact]
     public async Task Unavailable_move_data_shows_placeholders()
     {

@@ -15,13 +15,19 @@ internal sealed record ReadyBreeding(int ParentSpeciesId, BreedingPartner Partne
 /// </summary>
 internal enum BreedingPartner
 {
-    /// <summary>The parent breeds with a Pokémon of its own egg group, so no Ditto is needed.</summary>
+    /// <summary>
+    /// The parent breeds with a Pokémon of its own egg group, so no Ditto is needed.
+    /// </summary>
     Any,
 
-    /// <summary>The parent is genderless or male only and needs a Ditto, which the player owns.</summary>
+    /// <summary>
+    /// The parent is genderless or male only and needs a Ditto, which the player owns.
+    /// </summary>
     Ditto,
 
-    /// <summary>The parent is genderless or male only and needs a Ditto, which the player doesn't own.</summary>
+    /// <summary>
+    /// The parent is genderless or male only and needs a Ditto, which the player doesn't own.
+    /// </summary>
     MissingDitto
 }
 
@@ -30,7 +36,9 @@ internal enum BreedingPartner
 /// </summary>
 internal static class ReadyBreedings
 {
-    /// <summary>The national Pokédex number of Ditto.</summary>
+    /// <summary>
+    /// The national Pokédex number of Ditto.
+    /// </summary>
     public const int Ditto = 132;
 
     /// <summary>

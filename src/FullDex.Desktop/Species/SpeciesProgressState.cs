@@ -5,12 +5,18 @@ namespace FullDex.Desktop;
 /// </summary>
 internal enum SpeciesProgressState
 {
-    /// <summary>The species has not been seen.</summary>
+    /// <summary>
+    /// The species has not been seen.
+    /// </summary>
     NotSeen,
 
-    /// <summary>The species has been seen but not caught.</summary>
+    /// <summary>
+    /// The species has been seen but not caught.
+    /// </summary>
     Seen,
 
-    /// <summary>The species has been caught.</summary>
+    /// <summary>
+    /// The species has been caught.
+    /// </summary>
     Caught
 }

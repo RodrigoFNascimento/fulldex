@@ -9,25 +9,39 @@ namespace FullDex.UiCheck;
 /// </summary>
 internal enum CheckState
 {
-    /// <summary>The welcome screen without any save.</summary>
+    /// <summary>
+    /// The welcome screen without any save.
+    /// </summary>
     Welcome,
 
-    /// <summary>The welcome screen with two saves found on the computer.</summary>
+    /// <summary>
+    /// The welcome screen with two saves found on the computer.
+    /// </summary>
     Saves,
 
-    /// <summary>The Pokédex screen with the species list.</summary>
+    /// <summary>
+    /// The Pokédex screen with the species list.
+    /// </summary>
     Pokedex,
 
-    /// <summary>The Pokédex screen with the species grid.</summary>
+    /// <summary>
+    /// The Pokédex screen with the species grid.
+    /// </summary>
     Grid,
 
-    /// <summary>The Planner screen.</summary>
+    /// <summary>
+    /// The Planner screen.
+    /// </summary>
     Planner,
 
-    /// <summary>The Collection screen.</summary>
+    /// <summary>
+    /// The Collection screen.
+    /// </summary>
     Collection,
 
-    /// <summary>All my games, with two added saves.</summary>
+    /// <summary>
+    /// All my games, with two added saves.
+    /// </summary>
     AllGames
 }
 
@@ -36,43 +50,70 @@ internal enum CheckState
 /// </summary>
 internal sealed class CheckOptions
 {
-    /// <summary>Gets the screen to start on.</summary>
+    /// <summary>
+    /// Gets the screen to start on.
+    /// </summary>
     public CheckState State { get; private set; } = CheckState.Pokedex;
 
-    /// <summary>Gets the game of the made-up save.</summary>
+    /// <summary>
+    /// Gets the game of the made-up save.
+    /// </summary>
     public string Game { get; private set; } = "FireRed";
 
-    /// <summary>Gets the path of a real save to open instead of a made-up one, or <see langword="null"/>.</summary>
+    /// <summary>
+    /// Gets the path of a real save to open instead of a made-up one, or <see langword="null"/>.
+    /// </summary>
     public string? SavePath { get; private set; }
 
-    /// <summary>Gets the size of the window.</summary>
+    /// <summary>
+    /// Gets the size of the window.
+    /// </summary>
     public Size Size { get; private set; } = new(1280, 800);
 
-    /// <summary>Gets the theme.</summary>
+    /// <summary>
+    /// Gets the theme.
+    /// </summary>
     public AppTheme Theme { get; private set; } = AppTheme.Light;
 
-    /// <summary>Gets the chosen interface size.</summary>
+    /// <summary>
+    /// Gets the chosen interface size.
+    /// </summary>
     public InterfaceSize InterfaceSize { get; private set; }
 
-    /// <summary>Gets the language of the interface.</summary>
+    /// <summary>
+    /// Gets the language of the interface.
+    /// </summary>
     public CultureInfo Language { get; private set; } = CultureInfo.GetCultureInfo("en");
 
-    /// <summary>Gets a value indicating whether species the save hasn't seen are shown, with all their data.</summary>
+    /// <summary>
+    /// Gets a value indicating whether species the save hasn't seen are shown, with all their data.
+    /// </summary>
     public bool ShowsAll { get; private set; }
 
-    /// <summary>Gets a value indicating whether sprites and PokéAPI data are downloaded.</summary>
+    /// <summary>
+    /// Gets a value indicating whether sprites and PokéAPI data are downloaded.
+    /// </summary>
     public bool IsOnline { get; private set; }
 
-    /// <summary>Gets a value indicating whether the report has every item of a long list.</summary>
+    /// <summary>
+    /// Gets a value indicating whether the report has every item of a long list.
+    /// </summary>
     public bool IsFull { get; private set; }
 
-    /// <summary>Gets a value indicating whether only the final focus and the problems are written, without the steps and controls.</summary>
+    /// <summary>
+    /// Gets a value indicating whether only the final focus and the problems are written, without the steps and
+    /// controls.
+    /// </summary>
     public bool ShowsOnlyProblems { get; private set; }
 
-    /// <summary>Gets the folder for the images.</summary>
+    /// <summary>
+    /// Gets the folder for the images.
+    /// </summary>
     public string Output { get; private set; } = Path.Combine(Path.GetTempPath(), "FullDex.UiCheck");
 
-    /// <summary>Gets the steps to do, in order, each with the text after its colon.</summary>
+    /// <summary>
+    /// Gets the steps to do, in order, each with the text after its colon.
+    /// </summary>
     public IReadOnlyList<(string Name, string Argument)> Steps { get; private set; } = [];
 
     /// <summary>

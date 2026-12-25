@@ -12,7 +12,9 @@ public sealed class GitHubAppUpdaterTests
 {
     private static readonly Uri Repository = new("https://github.com/owner/fulldex");
 
-    /// <summary>Verifies that a newer release is offered as a download from its own page.</summary>
+    /// <summary>
+    /// Verifies that a newer release is offered as a download from its own page.
+    /// </summary>
     [Fact]
     public async Task Newer_release_is_offered_as_a_download()
     {
@@ -29,7 +31,9 @@ public sealed class GitHubAppUpdaterTests
         Assert.Equal([new Uri("https://api.github.com/repos/owner/fulldex/releases/latest")], handler.RequestedUris);
     }
 
-    /// <summary>Verifies that the running version and older ones aren't offered.</summary>
+    /// <summary>
+    /// Verifies that the running version and older ones aren't offered.
+    /// </summary>
     [Theory]
     [InlineData("0.2.0", "v0.2.0")]
     [InlineData("0.3.0-beta.1", "v0.2.0")]
@@ -46,7 +50,9 @@ public sealed class GitHubAppUpdaterTests
         Assert.Null(update);
     }
 
-    /// <summary>Verifies that a failed request or an unexpected response is reported as a failed check.</summary>
+    /// <summary>
+    /// Verifies that a failed request or an unexpected response is reported as a failed check.
+    /// </summary>
     [Theory]
     [InlineData("", HttpStatusCode.Forbidden)]
     [InlineData("not json", HttpStatusCode.OK)]
@@ -65,7 +71,9 @@ public sealed class GitHubAppUpdaterTests
         Assert.IsType<AppUpdateException>(exception);
     }
 
-    /// <summary>Verifies that a copy that Velopack didn't install refuses to replace itself.</summary>
+    /// <summary>
+    /// Verifies that a copy that Velopack didn't install refuses to replace itself.
+    /// </summary>
     [Fact]
     public async Task Copy_that_is_not_installed_does_not_install_updates()
     {
@@ -81,7 +89,9 @@ public sealed class GitHubAppUpdaterTests
         Assert.IsType<AppUpdateException>(exception);
     }
 
-    /// <summary>Verifies that only the version set in the project file counts as a development build.</summary>
+    /// <summary>
+    /// Verifies that only the version set in the project file counts as a development build.
+    /// </summary>
     [Theory]
     [InlineData("0.0.0-dev+abc123", true)]
     [InlineData("0.1.0", false)]

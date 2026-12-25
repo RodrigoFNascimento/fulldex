@@ -20,7 +20,9 @@ public sealed class MyGamesPlannerViewTests
     private static readonly SaveIdentity Leaf = new(SaveFileKind.GameBoyAdvance, GameFamily.FireRedLeafGreen, "Leaf", 11111);
     private static readonly SaveIdentity Red = new(SaveFileKind.GameBoyAdvance, GameFamily.FireRedLeafGreen, "Red", 22222);
 
-    /// <summary>Verifies that From other games or events becomes In my other games, which lists what another added save can get.</summary>
+    /// <summary>
+    /// Verifies that From other games or events becomes In my other games, which lists what another added save can get.
+    /// </summary>
     [Fact]
     public async Task Other_added_saves_turn_elsewhere_into_in_my_other_games()
     {
@@ -51,7 +53,9 @@ public sealed class MyGamesPlannerViewTests
         Assert.Equal(string.Format(culture, UiText.MyGameCatchFormat, UiText.Get("GameFireRed")), ekans.PlanNote);
     }
 
-    /// <summary>Verifies that without other added saves the goal stays From other games or events.</summary>
+    /// <summary>
+    /// Verifies that without other added saves the goal stays From other games or events.
+    /// </summary>
     [Fact]
     public async Task Without_other_saves_the_goal_stays_elsewhere()
     {
@@ -71,7 +75,9 @@ public sealed class MyGamesPlannerViewTests
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.GoalElsewhereFormat, 150), goal.Label);
     }
 
-    /// <summary>Verifies that All my games keeps the Planner, with In my games naming the games that can get each species.</summary>
+    /// <summary>
+    /// Verifies that All my games keeps the Planner, with In my games naming the games that can get each species.
+    /// </summary>
     [Fact]
     public async Task All_my_games_lists_the_missing_species_my_games_can_get()
     {
@@ -116,7 +122,9 @@ public sealed class MyGamesPlannerViewTests
         Assert.Equal(string.Format(culture, UiText.MyGameCatchFormat, UiText.Get("GameFireRed")), ekans.PlanNote);
     }
 
-    /// <summary>Verifies that each game that can get a species is named once, with its best way.</summary>
+    /// <summary>
+    /// Verifies that each game that can get a species is named once, with its best way.
+    /// </summary>
     [Fact]
     public async Task All_my_games_names_each_game_that_can_get_a_species()
     {

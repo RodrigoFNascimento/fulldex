@@ -11,7 +11,9 @@ public sealed class SpeciesGameIndexCacheTests
 {
     private const int Ekans = 23;
 
-    /// <summary>Verifies that saves of the same game share one index, whatever their progress.</summary>
+    /// <summary>
+    /// Verifies that saves of the same game share one index, whatever their progress.
+    /// </summary>
     [Fact]
     public async Task Saves_of_the_same_game_share_one_index()
     {
@@ -32,7 +34,9 @@ public sealed class SpeciesGameIndexCacheTests
         provider.Received(1).GetLocations(Ekans, GameFamily.FireRedLeafGreen, "en", Arg.Any<SaveGame?>());
     }
 
-    /// <summary>Verifies that each game of a pair has its own index, so a version exclusive counts only in its game.</summary>
+    /// <summary>
+    /// Verifies that each game of a pair has its own index, so a version exclusive counts only in its game.
+    /// </summary>
     [Fact]
     public async Task Each_game_of_a_pair_has_its_own_index()
     {
@@ -50,7 +54,9 @@ public sealed class SpeciesGameIndexCacheTests
         Assert.False(leafGreenIndex.GetAcquisition(Ekans)!.IsObtainable);
     }
 
-    /// <summary>Verifies that a save without a known game has no index, and that an index isn't returned before it's asked for.</summary>
+    /// <summary>
+    /// Verifies that a save without a known game has no index, and that an index isn't returned before it's asked for.
+    /// </summary>
     [Fact]
     public void A_save_without_a_game_has_no_index()
     {

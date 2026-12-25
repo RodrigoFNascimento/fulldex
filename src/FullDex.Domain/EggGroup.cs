@@ -5,48 +5,78 @@ namespace FullDex.Domain;
 /// </summary>
 public enum EggGroup
 {
-    /// <summary>The Monster group.</summary>
+    /// <summary>
+    /// The Monster group.
+    /// </summary>
     Monster = 1,
 
-    /// <summary>The Water 1 group.</summary>
+    /// <summary>
+    /// The Water 1 group.
+    /// </summary>
     Water1,
 
-    /// <summary>The Bug group.</summary>
+    /// <summary>
+    /// The Bug group.
+    /// </summary>
     Bug,
 
-    /// <summary>The Flying group.</summary>
+    /// <summary>
+    /// The Flying group.
+    /// </summary>
     Flying,
 
-    /// <summary>The Field group.</summary>
+    /// <summary>
+    /// The Field group.
+    /// </summary>
     Field,
 
-    /// <summary>The Fairy group.</summary>
+    /// <summary>
+    /// The Fairy group.
+    /// </summary>
     Fairy,
 
-    /// <summary>The Grass group.</summary>
+    /// <summary>
+    /// The Grass group.
+    /// </summary>
     Grass,
 
-    /// <summary>The Human-Like group.</summary>
+    /// <summary>
+    /// The Human-Like group.
+    /// </summary>
     HumanLike,
 
-    /// <summary>The Water 3 group.</summary>
+    /// <summary>
+    /// The Water 3 group.
+    /// </summary>
     Water3,
 
-    /// <summary>The Mineral group.</summary>
+    /// <summary>
+    /// The Mineral group.
+    /// </summary>
     Mineral,
 
-    /// <summary>The Amorphous group.</summary>
+    /// <summary>
+    /// The Amorphous group.
+    /// </summary>
     Amorphous,
 
-    /// <summary>The Water 2 group.</summary>
+    /// <summary>
+    /// The Water 2 group.
+    /// </summary>
     Water2,
 
-    /// <summary>The Ditto group, which breeds with every group except Undiscovered.</summary>
+    /// <summary>
+    /// The Ditto group, which breeds with every group except Undiscovered.
+    /// </summary>
     Ditto,
 
-    /// <summary>The Dragon group.</summary>
+    /// <summary>
+    /// The Dragon group.
+    /// </summary>
     Dragon,
 
-    /// <summary>The Undiscovered group, whose species can't breed.</summary>
+    /// <summary>
+    /// The Undiscovered group, whose species can't breed.
+    /// </summary>
     Undiscovered
 }

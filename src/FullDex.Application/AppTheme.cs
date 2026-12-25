@@ -5,12 +5,18 @@ namespace FullDex.Application;
 /// </summary>
 public enum AppTheme
 {
-    /// <summary>Follows the light or dark setting of the operating system.</summary>
+    /// <summary>
+    /// Follows the light or dark setting of the operating system.
+    /// </summary>
     System,
 
-    /// <summary>Uses the light theme.</summary>
+    /// <summary>
+    /// Uses the light theme.
+    /// </summary>
     Light,
 
-    /// <summary>Uses the dark theme.</summary>
+    /// <summary>
+    /// Uses the dark theme.
+    /// </summary>
     Dark
 }

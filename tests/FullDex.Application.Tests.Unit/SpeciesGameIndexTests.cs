@@ -23,7 +23,9 @@ public sealed class SpeciesGameIndexTests
         new EvolutionStage(Alakazam, 2, [new EvolutionCondition(EvolutionTrigger.Trade)])
     ]);
 
-    /// <summary>Verifies that the index lists each species' locations and the species found in each location.</summary>
+    /// <summary>
+    /// Verifies that the index lists each species' locations and the species found in each location.
+    /// </summary>
     [Fact]
     public void Lists_the_locations_of_each_species_and_the_species_of_each_location()
     {
@@ -48,7 +50,9 @@ public sealed class SpeciesGameIndexTests
         Assert.Empty(index.GetSpeciesAt(1));
     }
 
-    /// <summary>Verifies that the places group the location numbers that share a name, in the game's location order.</summary>
+    /// <summary>
+    /// Verifies that the places group the location numbers that share a name, in the game's location order.
+    /// </summary>
     [Fact]
     public void Places_group_locations_by_name_in_location_order()
     {
@@ -81,7 +85,9 @@ public sealed class SpeciesGameIndexTests
             });
     }
 
-    /// <summary>Verifies that the places leave out the encounters of the other game of the pair.</summary>
+    /// <summary>
+    /// Verifies that the places leave out the encounters of the other game of the pair.
+    /// </summary>
     [Fact]
     public void Places_follow_the_save_game()
     {
@@ -97,7 +103,9 @@ public sealed class SpeciesGameIndexTests
         Assert.Empty(index.Places);
     }
 
-    /// <summary>Verifies that a species found several ways in one location is listed there once.</summary>
+    /// <summary>
+    /// Verifies that a species found several ways in one location is listed there once.
+    /// </summary>
     [Fact]
     public void Lists_a_species_once_per_location()
     {
@@ -117,7 +125,9 @@ public sealed class SpeciesGameIndexTests
         Assert.Equal(2, index.GetLocations(Lapras).Count);
     }
 
-    /// <summary>Verifies that each evolution family is read once and shared by its stages.</summary>
+    /// <summary>
+    /// Verifies that each evolution family is read once and shared by its stages.
+    /// </summary>
     [Fact]
     public void Reads_each_evolution_family_once()
     {
@@ -136,7 +146,9 @@ public sealed class SpeciesGameIndexTests
         provider.Received(1).GetEvolutionChain(Arg.Any<int>(), GameFamily.FireRedLeafGreen, "en", null);
     }
 
-    /// <summary>Verifies that a species the game doesn't have has no locations and no evolution family.</summary>
+    /// <summary>
+    /// Verifies that a species the game doesn't have has no locations and no evolution family.
+    /// </summary>
     [Fact]
     public void Leaves_out_species_the_game_does_not_have()
     {
@@ -156,7 +168,9 @@ public sealed class SpeciesGameIndexTests
         Assert.Empty(index.LocationIds);
     }
 
-    /// <summary>Verifies that the index reads every game's locations and the evolutions of the single game it was built for.</summary>
+    /// <summary>
+    /// Verifies that the index reads every game's locations and the evolutions of the single game it was built for.
+    /// </summary>
     [Fact]
     public void Reads_the_data_of_the_saves_game_and_language()
     {
@@ -174,7 +188,9 @@ public sealed class SpeciesGameIndexTests
         provider.Received(1).GetEvolutionChain(Abra, GameFamily.BlackWhite, "fr", SaveGame.White);
     }
 
-    /// <summary>Verifies that the index lists only the locations of the save's single game.</summary>
+    /// <summary>
+    /// Verifies that the index lists only the locations of the save's single game.
+    /// </summary>
     [Fact]
     public void Lists_only_the_locations_of_the_saves_game()
     {
@@ -192,7 +208,9 @@ public sealed class SpeciesGameIndexTests
         Assert.Equal([CeruleanCave], index.LocationIds);
     }
 
-    /// <summary>Verifies that a canceled build stops before reading the next species.</summary>
+    /// <summary>
+    /// Verifies that a canceled build stops before reading the next species.
+    /// </summary>
     [Fact]
     public void Stops_when_the_build_is_canceled()
     {
@@ -210,7 +228,9 @@ public sealed class SpeciesGameIndexTests
         provider.DidNotReceive().GetLocations(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<string>(), Arg.Any<SaveGame?>());
     }
 
-    /// <summary>Verifies that the index lists each move's learners by every learn method the games agree on.</summary>
+    /// <summary>
+    /// Verifies that the index lists each move's learners by every learn method the games agree on.
+    /// </summary>
     [Fact]
     public void Lists_the_species_that_learn_each_move()
     {
@@ -243,7 +263,9 @@ public sealed class SpeciesGameIndexTests
         Assert.Empty(index.GetSpeciesWithMove(1));
     }
 
-    /// <summary>Verifies that the index lists each ability's species, hidden abilities included, with its name.</summary>
+    /// <summary>
+    /// Verifies that the index lists each ability's species, hidden abilities included, with its name.
+    /// </summary>
     [Fact]
     public void Lists_the_species_that_have_each_ability()
     {
@@ -269,7 +291,9 @@ public sealed class SpeciesGameIndexTests
         Assert.Equal([Abra], index.GetSpeciesWithAbility(MagicGuard));
     }
 
-    /// <summary>Verifies that a game without abilities has no abilities to filter by.</summary>
+    /// <summary>
+    /// Verifies that a game without abilities has no abilities to filter by.
+    /// </summary>
     [Fact]
     public void Game_without_abilities_lists_none()
     {

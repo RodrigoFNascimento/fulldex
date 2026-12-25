@@ -10,7 +10,9 @@ namespace FullDex.Infrastructure.Tests.Integration;
 /// </summary>
 public sealed class PkhexStoredPokemonTests
 {
-    /// <summary>Verifies that a Red or Blue save reports the Pokémon in a box other than the current one.</summary>
+    /// <summary>
+    /// Verifies that a Red or Blue save reports the Pokémon in a box other than the current one.
+    /// </summary>
     [Fact]
     public async Task Reads_the_boxes_of_a_red_or_blue_save()
     {
@@ -53,7 +55,9 @@ public sealed class PkhexStoredPokemonTests
         Assert.Equal([new StoredPokemon((int)Species.Chikorita, 0, StoragePlace.Box, 5, 0)], result.Progress.StoredPokemon);
     }
 
-    /// <summary>Verifies that the party comes first, then the boxes in order, then the Day Care.</summary>
+    /// <summary>
+    /// Verifies that the party comes first, then the boxes in order, then the Day Care.
+    /// </summary>
     [Fact]
     public void Lists_the_places_in_the_game_order()
     {
@@ -78,7 +82,9 @@ public sealed class PkhexStoredPokemonTests
             pokemon);
     }
 
-    /// <summary>Verifies that a Red or Blue save reports the Pokémon in its one-slot Day Care.</summary>
+    /// <summary>
+    /// Verifies that a Red or Blue save reports the Pokémon in its one-slot Day Care.
+    /// </summary>
     [Fact]
     public void Reads_the_day_care_of_a_red_or_blue_save()
     {
@@ -93,7 +99,9 @@ public sealed class PkhexStoredPokemonTests
         Assert.Equal([new StoredPokemon((int)Species.Eevee, 0, StoragePlace.DayCare, 0, 0)], pokemon);
     }
 
-    /// <summary>Verifies that Omega Ruby and Alpha Sapphire report both Day Cares, the Battle Resort one second.</summary>
+    /// <summary>
+    /// Verifies that Omega Ruby and Alpha Sapphire report both Day Cares, the Battle Resort one second.
+    /// </summary>
     [Fact]
     public void Reads_both_day_cares_of_omega_ruby_and_alpha_sapphire()
     {
@@ -115,7 +123,9 @@ public sealed class PkhexStoredPokemonTests
             pokemon);
     }
 
-    /// <summary>Verifies that a Black 2 or White 2 save reports its Battle Box and the Pokémon fused with Kyurem.</summary>
+    /// <summary>
+    /// Verifies that a Black 2 or White 2 save reports its Battle Box and the Pokémon fused with Kyurem.
+    /// </summary>
     [Fact]
     public void Reads_the_battle_box_and_the_fused_pokemon()
     {
@@ -135,7 +145,9 @@ public sealed class PkhexStoredPokemonTests
         Assert.Equal(2, pokemon.Count);
     }
 
-    /// <summary>Verifies that a Sun or Moon save reports the Pokémon at Poké Pelago.</summary>
+    /// <summary>
+    /// Verifies that a Sun or Moon save reports the Pokémon at Poké Pelago.
+    /// </summary>
     [Fact]
     public void Reads_poke_pelago()
     {
@@ -150,7 +162,9 @@ public sealed class PkhexStoredPokemonTests
         Assert.Equal([new StoredPokemon((int)Species.Rowlet, 0, StoragePlace.PokePelago, 0, 4)], pokemon);
     }
 
-    /// <summary>Verifies that a Pokémon uploaded to the GTS doesn't count, because the online service has closed.</summary>
+    /// <summary>
+    /// Verifies that a Pokémon uploaded to the GTS doesn't count, because the online service has closed.
+    /// </summary>
     [Fact]
     public void Leaves_out_the_gts()
     {
@@ -165,7 +179,9 @@ public sealed class PkhexStoredPokemonTests
         Assert.Empty(pokemon);
     }
 
-    /// <summary>Verifies that an egg isn't counted, because it hasn't hatched.</summary>
+    /// <summary>
+    /// Verifies that an egg isn't counted, because it hasn't hatched.
+    /// </summary>
     [Fact]
     public void Leaves_out_eggs()
     {
@@ -184,7 +200,9 @@ public sealed class PkhexStoredPokemonTests
         Assert.Equal([new StoredPokemon((int)Species.Lucario, 0, StoragePlace.Box, 0, 1)], pokemon);
     }
 
-    /// <summary>Verifies that a Pokémon whose data fails its checksum, such as a Bad Egg, isn't counted.</summary>
+    /// <summary>
+    /// Verifies that a Pokémon whose data fails its checksum, such as a Bad Egg, isn't counted.
+    /// </summary>
     [Fact]
     public void Leaves_out_pokemon_that_fail_their_checksum()
     {
@@ -203,7 +221,9 @@ public sealed class PkhexStoredPokemonTests
         Assert.Equal([new StoredPokemon((int)Species.Treecko, 0, StoragePlace.Box, 0, 0)], pokemon);
     }
 
-    /// <summary>Verifies that an Ultra Sun or Ultra Moon save reports a Pokémon's form, such as an Alolan form.</summary>
+    /// <summary>
+    /// Verifies that an Ultra Sun or Ultra Moon save reports a Pokémon's form, such as an Alolan form.
+    /// </summary>
     [Fact]
     public void Reads_the_form_of_an_ultra_sun_or_ultra_moon_pokemon()
     {
@@ -218,7 +238,9 @@ public sealed class PkhexStoredPokemonTests
         Assert.Equal([new StoredPokemon((int)Species.Vulpix, 1, StoragePlace.Box, 31, 29)], pokemon);
     }
 
-    /// <summary>Verifies that a shiny Pokémon is reported as shiny.</summary>
+    /// <summary>
+    /// Verifies that a shiny Pokémon is reported as shiny.
+    /// </summary>
     [Fact]
     public void Reads_whether_a_pokemon_is_shiny()
     {
@@ -242,7 +264,9 @@ public sealed class PkhexStoredPokemonTests
             pokemon);
     }
 
-    /// <summary>Verifies that each Pokémon comes with the item it holds.</summary>
+    /// <summary>
+    /// Verifies that each Pokémon comes with the item it holds.
+    /// </summary>
     [Fact]
     public void Reads_the_held_items()
     {
@@ -287,7 +311,9 @@ public sealed class PkhexStoredPokemonTests
         Assert.Equal(0, Assert.Single(pokemon).HeldItemId);
     }
 
-    /// <summary>Verifies that a Crystal save reports the items in its bag and in the PC, in the Generation II numbering.</summary>
+    /// <summary>
+    /// Verifies that a Crystal save reports the items in its bag and in the PC, in the Generation II numbering.
+    /// </summary>
     [Fact]
     public async Task Reads_the_bag_and_pc_items_of_a_crystal_save()
     {
@@ -310,7 +336,9 @@ public sealed class PkhexStoredPokemonTests
         Assert.Equal(new Dictionary<int, int> { [thunderStone] = 3, [metalCoat] = 1 }, result.Progress.Items);
     }
 
-    /// <summary>Verifies that the box names come as the player set them, with an empty name for a box left blank.</summary>
+    /// <summary>
+    /// Verifies that the box names come as the player set them, with an empty name for a box left blank.
+    /// </summary>
     [Fact]
     public void Reads_the_box_names()
     {
@@ -327,7 +355,9 @@ public sealed class PkhexStoredPokemonTests
         Assert.Equal("Legends", names[1]);
     }
 
-    /// <summary>Verifies that a Red or Blue save has no box names, because those games can't name their boxes.</summary>
+    /// <summary>
+    /// Verifies that a Red or Blue save has no box names, because those games can't name their boxes.
+    /// </summary>
     [Fact]
     public void Red_and_blue_have_no_box_names()
     {

@@ -14,7 +14,9 @@ public sealed class UpdatesViewTests
 {
     private static readonly AppUpdate Installable = new("0.2.0", new Uri("https://example.test/v0.2.0"), CanInstall: true);
 
-    /// <summary>Verifies that the startup check offers a newer version.</summary>
+    /// <summary>
+    /// Verifies that the startup check offers a newer version.
+    /// </summary>
     [Fact]
     public async Task Startup_check_offers_a_newer_version()
     {
@@ -31,7 +33,9 @@ public sealed class UpdatesViewTests
         Assert.False(updates.IsBusy);
     }
 
-    /// <summary>Verifies that nothing is requested at startup when the option is off, or in a development build.</summary>
+    /// <summary>
+    /// Verifies that nothing is requested at startup when the option is off, or in a development build.
+    /// </summary>
     [Theory]
     [InlineData(false, false)]
     [InlineData(true, true)]
@@ -51,7 +55,9 @@ public sealed class UpdatesViewTests
         Assert.False(updates.ShowsNote);
     }
 
-    /// <summary>Verifies that only a check the player asked for reports that it failed.</summary>
+    /// <summary>
+    /// Verifies that only a check the player asked for reports that it failed.
+    /// </summary>
     [Fact]
     public async Task Only_a_requested_check_reports_a_failure()
     {
@@ -71,7 +77,9 @@ public sealed class UpdatesViewTests
         Assert.False(updates.IsBusy);
     }
 
-    /// <summary>Verifies that a skipped version shows no note but stays in the settings menu, and that a later one shows again.</summary>
+    /// <summary>
+    /// Verifies that a skipped version shows no note but stays in the settings menu, and that a later one shows again.
+    /// </summary>
     [Fact]
     public async Task Skipped_version_shows_no_note_until_a_newer_one()
     {
@@ -96,7 +104,9 @@ public sealed class UpdatesViewTests
         Assert.True(updates.ShowsNote);
     }
 
-    /// <summary>Verifies that a copy that can't replace itself offers the download page and never installs.</summary>
+    /// <summary>
+    /// Verifies that a copy that can't replace itself offers the download page and never installs.
+    /// </summary>
     [Fact]
     public async Task Copy_that_cannot_install_offers_the_download_page()
     {
@@ -113,7 +123,9 @@ public sealed class UpdatesViewTests
         await updater.DidNotReceive().InstallAndRestartAsync(Arg.Any<AppUpdate>(), Arg.Any<IProgress<int>>(), Arg.Any<CancellationToken>());
     }
 
-    /// <summary>Verifies that an update that fails says so and stays on offer.</summary>
+    /// <summary>
+    /// Verifies that an update that fails says so and stays on offer.
+    /// </summary>
     [Fact]
     public async Task Failed_update_stays_on_offer()
     {
@@ -133,7 +145,9 @@ public sealed class UpdatesViewTests
         Assert.False(updates.IsBusy);
     }
 
-    /// <summary>Verifies that the update options are saved with the other preferences.</summary>
+    /// <summary>
+    /// Verifies that the update options are saved with the other preferences.
+    /// </summary>
     [Fact]
     public async Task Update_options_are_saved_with_the_preferences()
     {
@@ -171,7 +185,9 @@ public sealed class UpdatesViewTests
         Assert.Equal("FullDexApp", packageId);
     }
 
-    /// <summary>Verifies that the workflow packs with the version of the Velopack tool that matches the library.</summary>
+    /// <summary>
+    /// Verifies that the workflow packs with the version of the Velopack tool that matches the library.
+    /// </summary>
     [Fact]
     public void Velopack_tool_matches_the_library()
     {

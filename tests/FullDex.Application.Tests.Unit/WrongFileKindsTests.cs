@@ -7,7 +7,9 @@ namespace FullDex.Application.Tests.Unit;
 /// </summary>
 public sealed class WrongFileKindsTests
 {
-    /// <summary>Verifies that games, save states, and compressed files are recognized, in any letter case.</summary>
+    /// <summary>
+    /// Verifies that games, save states, and compressed files are recognized, in any letter case.
+    /// </summary>
     /// <param name="fileName">The file's name.</param>
     /// <param name="expected">The kind of file.</param>
     [Theory]
@@ -30,7 +32,9 @@ public sealed class WrongFileKindsTests
         Assert.Equal(expected, kind);
     }
 
-    /// <summary>Verifies that a name that a save can have, or that says nothing, isn't guessed at.</summary>
+    /// <summary>
+    /// Verifies that a name that a save can have, or that says nothing, isn't guessed at.
+    /// </summary>
     /// <param name="fileName">The file's name.</param>
     [Theory]
     [InlineData("Emerald.sav")]

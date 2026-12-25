@@ -75,99 +75,163 @@ public sealed record EvolutionCondition(
 /// </summary>
 public enum EvolutionTrigger
 {
-    /// <summary>Reaching a level.</summary>
+    /// <summary>
+    /// Reaching a level.
+    /// </summary>
     Level,
 
-    /// <summary>Leveling up with high friendship.</summary>
+    /// <summary>
+    /// Leveling up with high friendship.
+    /// </summary>
     Friendship,
 
-    /// <summary>Leveling up with high friendship during the day.</summary>
+    /// <summary>
+    /// Leveling up with high friendship during the day.
+    /// </summary>
     FriendshipDay,
 
-    /// <summary>Leveling up with high friendship at night.</summary>
+    /// <summary>
+    /// Leveling up with high friendship at night.
+    /// </summary>
     FriendshipNight,
 
-    /// <summary>Being traded.</summary>
+    /// <summary>
+    /// Being traded.
+    /// </summary>
     Trade,
 
-    /// <summary>Being traded while holding an item.</summary>
+    /// <summary>
+    /// Being traded while holding an item.
+    /// </summary>
     TradeHoldingItem,
 
-    /// <summary>Being traded for a specific species.</summary>
+    /// <summary>
+    /// Being traded for a specific species.
+    /// </summary>
     TradeForSpecies,
 
-    /// <summary>Using an item on the species.</summary>
+    /// <summary>
+    /// Using an item on the species.
+    /// </summary>
     UseItem,
 
-    /// <summary>Using an item on a male of the species.</summary>
+    /// <summary>
+    /// Using an item on a male of the species.
+    /// </summary>
     UseItemMale,
 
-    /// <summary>Using an item on a female of the species.</summary>
+    /// <summary>
+    /// Using an item on a female of the species.
+    /// </summary>
     UseItemFemale,
 
-    /// <summary>Reaching a level with Attack higher than Defense.</summary>
+    /// <summary>
+    /// Reaching a level with Attack higher than Defense.
+    /// </summary>
     LevelAttackHigher,
 
-    /// <summary>Reaching a level with Attack equal to Defense.</summary>
+    /// <summary>
+    /// Reaching a level with Attack equal to Defense.
+    /// </summary>
     LevelAttackEqual,
 
-    /// <summary>Reaching a level with Defense higher than Attack.</summary>
+    /// <summary>
+    /// Reaching a level with Defense higher than Attack.
+    /// </summary>
     LevelDefenseHigher,
 
-    /// <summary>Reaching a level, with the result set by the species' personality value.</summary>
+    /// <summary>
+    /// Reaching a level, with the result set by the species' personality value.
+    /// </summary>
     LevelByPersonality,
 
-    /// <summary>Reaching a level with an empty party slot and a spare Poké Ball, which adds this species to the party.</summary>
+    /// <summary>
+    /// Reaching a level with an empty party slot and a spare Poké Ball, which adds this species to the party.
+    /// </summary>
     LevelWithEmptySlot,
 
-    /// <summary>Leveling up with high Beauty.</summary>
+    /// <summary>
+    /// Leveling up with high Beauty.
+    /// </summary>
     Beauty,
 
-    /// <summary>Leveling up while holding an item during the day.</summary>
+    /// <summary>
+    /// Leveling up while holding an item during the day.
+    /// </summary>
     LevelHoldingItemDay,
 
-    /// <summary>Leveling up while holding an item at night.</summary>
+    /// <summary>
+    /// Leveling up while holding an item at night.
+    /// </summary>
     LevelHoldingItemNight,
 
-    /// <summary>Leveling up while knowing a move.</summary>
+    /// <summary>
+    /// Leveling up while knowing a move.
+    /// </summary>
     LevelKnowingMove,
 
-    /// <summary>Leveling up with a specific species in the party.</summary>
+    /// <summary>
+    /// Leveling up with a specific species in the party.
+    /// </summary>
     LevelWithPartySpecies,
 
-    /// <summary>Reaching a level as a male.</summary>
+    /// <summary>
+    /// Reaching a level as a male.
+    /// </summary>
     LevelMale,
 
-    /// <summary>Reaching a level as a female.</summary>
+    /// <summary>
+    /// Reaching a level as a female.
+    /// </summary>
     LevelFemale,
 
-    /// <summary>Leveling up in a special magnetic field.</summary>
+    /// <summary>
+    /// Leveling up in a special magnetic field.
+    /// </summary>
     LevelInMagneticField,
 
-    /// <summary>Leveling up near a Moss Rock.</summary>
+    /// <summary>
+    /// Leveling up near a Moss Rock.
+    /// </summary>
     LevelNearMossRock,
 
-    /// <summary>Leveling up near an Ice Rock.</summary>
+    /// <summary>
+    /// Leveling up near an Ice Rock.
+    /// </summary>
     LevelNearIceRock,
 
-    /// <summary>Reaching a level during the day.</summary>
+    /// <summary>
+    /// Reaching a level during the day.
+    /// </summary>
     LevelDay,
 
-    /// <summary>Reaching a level at night.</summary>
+    /// <summary>
+    /// Reaching a level at night.
+    /// </summary>
     LevelNight,
 
-    /// <summary>Leveling up with high affection while knowing a move of a type.</summary>
+    /// <summary>
+    /// Leveling up with high affection while knowing a move of a type.
+    /// </summary>
     AffectionKnowingMoveType,
 
-    /// <summary>Reaching a level with a Dark-type Pokémon in the party.</summary>
+    /// <summary>
+    /// Reaching a level with a Dark-type Pokémon in the party.
+    /// </summary>
     LevelWithDarkTypeInParty,
 
-    /// <summary>Reaching a level while holding the console upside down.</summary>
+    /// <summary>
+    /// Reaching a level while holding the console upside down.
+    /// </summary>
     LevelUpsideDown,
 
-    /// <summary>Reaching a level while it rains in the overworld.</summary>
+    /// <summary>
+    /// Reaching a level while it rains in the overworld.
+    /// </summary>
     LevelInRain,
 
-    /// <summary>Leveling up at Mount Lanakila.</summary>
+    /// <summary>
+    /// Leveling up at Mount Lanakila.
+    /// </summary>
     LevelAtMountLanakila
 }

@@ -14,7 +14,9 @@ public sealed class PokedexRewardsTests
     private const int Manaphy = 490;
     private const int Magearna = 801;
 
-    /// <summary>Verifies that every supported game family has at least one reward.</summary>
+    /// <summary>
+    /// Verifies that every supported game family has at least one reward.
+    /// </summary>
     [Fact]
     public void Every_game_family_has_a_reward()
     {
@@ -28,7 +30,9 @@ public sealed class PokedexRewardsTests
         Assert.All(rewards, Assert.NotEmpty);
     }
 
-    /// <summary>Verifies that each regional reward is for a regional Pokédex of its game family.</summary>
+    /// <summary>
+    /// Verifies that each regional reward is for a regional Pokédex of its game family.
+    /// </summary>
     [Fact]
     public void Regional_rewards_belong_to_their_game_family()
     {
@@ -46,7 +50,9 @@ public sealed class PokedexRewardsTests
         Assert.Empty(mismatches);
     }
 
-    /// <summary>Verifies that the Red, Blue, and Yellow diploma needs 150 species caught, without Mew.</summary>
+    /// <summary>
+    /// Verifies that the Red, Blue, and Yellow diploma needs 150 species caught, without Mew.
+    /// </summary>
     [Fact]
     public void Red_and_blue_diploma_leaves_out_mew()
     {
@@ -64,7 +70,9 @@ public sealed class PokedexRewardsTests
         Assert.True(progress.IsComplete);
     }
 
-    /// <summary>Verifies that the Diamond and Pearl Sinnoh diploma counts seen species and leaves out Manaphy.</summary>
+    /// <summary>
+    /// Verifies that the Diamond and Pearl Sinnoh diploma counts seen species and leaves out Manaphy.
+    /// </summary>
     [Fact]
     public void Diamond_and_pearl_sinnoh_diploma_counts_seen_species()
     {
@@ -83,7 +91,9 @@ public sealed class PokedexRewardsTests
         Assert.True(progress.IsComplete);
     }
 
-    /// <summary>Verifies that the Platinum Sinnoh diploma needs Manaphy seen.</summary>
+    /// <summary>
+    /// Verifies that the Platinum Sinnoh diploma needs Manaphy seen.
+    /// </summary>
     [Fact]
     public void Platinum_sinnoh_diploma_needs_manaphy()
     {
@@ -97,7 +107,10 @@ public sealed class PokedexRewardsTests
         Assert.Equal([Manaphy], progress.StillNeeded);
     }
 
-    /// <summary>Verifies that the Ruby and Sapphire National diploma leaves out Chikorita, and Emerald's leaves out Lugia instead.</summary>
+    /// <summary>
+    /// Verifies that the Ruby and Sapphire National diploma leaves out Chikorita, and Emerald's leaves out Lugia
+    /// instead.
+    /// </summary>
     [Fact]
     public void Emerald_and_ruby_sapphire_national_diplomas_differ()
     {
@@ -114,7 +127,9 @@ public sealed class PokedexRewardsTests
         Assert.Equal((false, true), emeraldExcludes);
     }
 
-    /// <summary>Verifies that Omega Ruby and Alpha Sapphire need Deoxys for the National Pokédex and the Shiny Charm.</summary>
+    /// <summary>
+    /// Verifies that Omega Ruby and Alpha Sapphire need Deoxys for the National Pokédex and the Shiny Charm.
+    /// </summary>
     [Fact]
     public void Omega_ruby_alpha_sapphire_national_rewards_need_deoxys()
     {
@@ -130,7 +145,9 @@ public sealed class PokedexRewardsTests
         Assert.All(national, reward => Assert.Contains(Mew, reward.ExcludedSpecies));
     }
 
-    /// <summary>Verifies that Sun and Moon give only the Shiny Charm, for the Alola Pokédex without Mythical Pokémon.</summary>
+    /// <summary>
+    /// Verifies that Sun and Moon give only the Shiny Charm, for the Alola Pokédex without Mythical Pokémon.
+    /// </summary>
     [Fact]
     public void Sun_and_moon_give_the_shiny_charm_for_the_alola_pokedex()
     {
@@ -146,7 +163,9 @@ public sealed class PokedexRewardsTests
         Assert.True(progress.IsComplete);
     }
 
-    /// <summary>Verifies that the species still needed keep Pokédex order and leave out excluded species.</summary>
+    /// <summary>
+    /// Verifies that the species still needed keep Pokédex order and leave out excluded species.
+    /// </summary>
     [Fact]
     public void Still_needed_species_keep_pokedex_order()
     {

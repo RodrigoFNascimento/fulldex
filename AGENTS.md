@@ -76,7 +76,7 @@ See [the development guide](docs/development.md) and [the desktop quality checks
 - Validate changes with the narrowest relevant tests or build checks before finishing. Report which checks you ran and their results, and never claim one that you didn't run.
 - Fix compiler warnings, which fail the build, instead of suppressing them.
 - After changing C# files, run `dotnet format FullDex.slnx --no-restore --verify-no-changes` and fix what it reports, such as unused `using` directives.
-- Add XML documentation comments to all public and internal members. Do not duplicate comments on interface implementations when documentation is inherited automatically, and do not document members used only by framework conventions.
+- Add XML documentation comments to all public and internal members. Put `<summary>` and `</summary>` on their own lines, even for a short summary. Do not duplicate comments on interface implementations when documentation is inherited automatically, and do not document members used only by framework conventions.
 - Write commit messages in the Conventional Commits format (see the `conventional-commit` skill).
 
 ## Lessons learned

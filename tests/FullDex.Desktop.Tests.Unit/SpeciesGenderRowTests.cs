@@ -12,7 +12,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class SpeciesGenderRowTests
 {
-    /// <summary>Verifies that a mixed ratio gives the male percentage first.</summary>
+    /// <summary>
+    /// Verifies that a mixed ratio gives the male percentage first.
+    /// </summary>
     [Fact]
     public void Mixed_ratio_shows_both_percentages()
     {
@@ -27,7 +29,9 @@ public sealed class SpeciesGenderRowTests
         Assert.Equal(string.Format(CultureInfo.InvariantCulture, UiText.GenderRatioFormat, "87.5%", "12.5%"), row.Value);
     }
 
-    /// <summary>Verifies that single-gender and genderless species are described in words.</summary>
+    /// <summary>
+    /// Verifies that single-gender and genderless species are described in words.
+    /// </summary>
     [Fact]
     public void Single_gender_and_genderless_species_use_words()
     {
@@ -41,7 +45,9 @@ public sealed class SpeciesGenderRowTests
         Assert.Equal([UiText.MaleOnly, UiText.FemaleOnly, UiText.Genderless], rows.Select(row => row.Value));
     }
 
-    /// <summary>Verifies that the gender ratio row comes before the training rows in the Info tab.</summary>
+    /// <summary>
+    /// Verifies that the gender ratio row comes before the training rows in the Info tab.
+    /// </summary>
     [Fact]
     public async Task Gender_ratio_row_precedes_training_rows()
     {

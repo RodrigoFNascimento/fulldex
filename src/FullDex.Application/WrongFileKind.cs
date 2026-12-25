@@ -5,13 +5,19 @@ namespace FullDex.Application;
 /// </summary>
 public enum WrongFileKind
 {
-    /// <summary>The game itself, also called a ROM.</summary>
+    /// <summary>
+    /// The game itself, also called a ROM.
+    /// </summary>
     Game,
 
-    /// <summary>A save state, which an emulator makes from its own menu in a format of its own.</summary>
+    /// <summary>
+    /// A save state, which an emulator makes from its own menu in a format of its own.
+    /// </summary>
     SaveState,
 
-    /// <summary>A compressed file, which may hold a save.</summary>
+    /// <summary>
+    /// A compressed file, which may hold a save.
+    /// </summary>
     Archive
 }
 

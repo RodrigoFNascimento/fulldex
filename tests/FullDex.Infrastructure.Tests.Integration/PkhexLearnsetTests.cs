@@ -9,7 +9,9 @@ namespace FullDex.Infrastructure.Tests.Integration;
 /// </summary>
 public sealed class PkhexLearnsetTests
 {
-    /// <summary>Verifies that level-up moves come from the save's game, in learn order, with levels and types.</summary>
+    /// <summary>
+    /// Verifies that level-up moves come from the save's game, in learn order, with levels and types.
+    /// </summary>
     [Fact]
     public void Level_up_moves_follow_the_game()
     {
@@ -26,7 +28,9 @@ public sealed class PkhexLearnsetTests
         Assert.DoesNotContain(heartGold.LevelUp, move => move.MoveId == 486);
     }
 
-    /// <summary>Verifies that machine moves are labeled with the generation's TM and HM numbers, TMs first.</summary>
+    /// <summary>
+    /// Verifies that machine moves are labeled with the generation's TM and HM numbers, TMs first.
+    /// </summary>
     [Theory]
     [InlineData(GameFamily.RubySapphireEmerald)]
     [InlineData(GameFamily.DiamondPearl)]
@@ -48,7 +52,9 @@ public sealed class PkhexLearnsetTests
             == machines.Count(move => move.Machine!.StartsWith("TM", StringComparison.Ordinal)));
     }
 
-    /// <summary>Verifies that FireRed and LeafGreen list their own tutor moves, including the ultimate move.</summary>
+    /// <summary>
+    /// Verifies that FireRed and LeafGreen list their own tutor moves, including the ultimate move.
+    /// </summary>
     [Fact]
     public void FireRed_and_LeafGreen_tutors_include_their_own_moves()
     {
@@ -64,7 +70,10 @@ public sealed class PkhexLearnsetTests
         Assert.DoesNotContain("Fire Punch", tutors);
     }
 
-    /// <summary>Verifies that tutor moves are left out where the games of the family disagree, as Ruby and Sapphire have no tutors.</summary>
+    /// <summary>
+    /// Verifies that tutor moves are left out where the games of the family disagree, as Ruby and Sapphire have no
+    /// tutors.
+    /// </summary>
     [Fact]
     public void Tutors_are_left_out_when_games_disagree()
     {
@@ -79,7 +88,9 @@ public sealed class PkhexLearnsetTests
         Assert.NotNull(learnset.LevelUp);
     }
 
-    /// <summary>Verifies that egg moves are listed and move names use the requested language.</summary>
+    /// <summary>
+    /// Verifies that egg moves are listed and move names use the requested language.
+    /// </summary>
     [Fact]
     public void Egg_moves_use_the_requested_language()
     {
@@ -93,7 +104,9 @@ public sealed class PkhexLearnsetTests
         Assert.Contains(egg, move => move.MoveId == 200 && move.Name == "Enfado");
     }
 
-    /// <summary>Verifies that every species of every supported game has a learnset, an evolution family, and locations.</summary>
+    /// <summary>
+    /// Verifies that every species of every supported game has a learnset, an evolution family, and locations.
+    /// </summary>
     [Fact]
     public void Every_species_of_every_game_has_reference_data()
     {
@@ -114,7 +127,9 @@ public sealed class PkhexLearnsetTests
         Assert.Empty(missing);
     }
 
-    /// <summary>Verifies that X and Y list their type tutors and give Fairy moves the Fairy type.</summary>
+    /// <summary>
+    /// Verifies that X and Y list their type tutors and give Fairy moves the Fairy type.
+    /// </summary>
     [Fact]
     public void X_and_y_learnsets_have_type_tutors_and_fairy_moves()
     {
@@ -132,7 +147,9 @@ public sealed class PkhexLearnsetTests
         Assert.Contains(clefairy.Machines!, move => move.Name == "Dazzling Gleam" && move.Machine == "TM99");
     }
 
-    /// <summary>Verifies that Omega Ruby and Alpha Sapphire number their seven HMs and list their expanded tutors.</summary>
+    /// <summary>
+    /// Verifies that Omega Ruby and Alpha Sapphire number their seven HMs and list their expanded tutors.
+    /// </summary>
     [Fact]
     public void Omega_ruby_and_alpha_sapphire_have_seven_hms_and_more_tutors()
     {
@@ -149,7 +166,9 @@ public sealed class PkhexLearnsetTests
         Assert.DoesNotContain(xy.Tutor ?? [], move => move.Name == "Iron Tail");
     }
 
-    /// <summary>Verifies that Sun and Moon number their TMs without HMs, and that an Alolan form learns its own moves.</summary>
+    /// <summary>
+    /// Verifies that Sun and Moon number their TMs without HMs, and that an Alolan form learns its own moves.
+    /// </summary>
     [Fact]
     public void Sun_and_moon_have_no_hms_and_alolan_moves()
     {
@@ -167,7 +186,9 @@ public sealed class PkhexLearnsetTests
         Assert.DoesNotContain(vulpix.LevelUp!, move => move.Name == "Ember");
     }
 
-    /// <summary>Verifies that Ultra Sun and Ultra Moon list the Battle Point tutors that Sun and Moon don't have.</summary>
+    /// <summary>
+    /// Verifies that Ultra Sun and Ultra Moon list the Battle Point tutors that Sun and Moon don't have.
+    /// </summary>
     [Fact]
     public void Ultra_sun_and_ultra_moon_have_the_expanded_tutors()
     {
@@ -184,7 +205,9 @@ public sealed class PkhexLearnsetTests
         Assert.DoesNotContain(sunMoon.Tutor!, move => move.Name == "Dragon Pulse");
     }
 
-    /// <summary>Verifies that a species outside the game has no learnset.</summary>
+    /// <summary>
+    /// Verifies that a species outside the game has no learnset.
+    /// </summary>
     [Fact]
     public void Species_outside_the_game_has_no_learnset()
     {

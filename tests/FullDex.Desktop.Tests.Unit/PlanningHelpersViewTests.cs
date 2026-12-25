@@ -40,7 +40,9 @@ public sealed class PlanningHelpersViewTests
         new EvolutionStage(Raichu, 2, [new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Thunder Stone", ItemId: ThunderStone)])
     ]);
 
-    /// <summary>Verifies that the ready-to-evolve goal lists species whose previous stage is owned, with the method.</summary>
+    /// <summary>
+    /// Verifies that the ready-to-evolve goal lists species whose previous stage is owned, with the method.
+    /// </summary>
     [Fact]
     public async Task Ready_to_evolve_goal_lists_evolutions_with_their_method()
     {
@@ -109,7 +111,9 @@ public sealed class PlanningHelpersViewTests
         Assert.Equal(expected, row.PlanNote);
     }
 
-    /// <summary>Verifies that a caught previous stage the save no longer holds doesn't make an evolution ready.</summary>
+    /// <summary>
+    /// Verifies that a caught previous stage the save no longer holds doesn't make an evolution ready.
+    /// </summary>
     [Fact]
     public async Task Ready_to_evolve_goal_needs_an_owned_previous_stage()
     {
@@ -127,7 +131,9 @@ public sealed class PlanningHelpersViewTests
         Assert.Equal("0", viewModel.Planner.SelectedGoal?.Count);
     }
 
-    /// <summary>Verifies that the ready-to-breed goal lists the first stage an owned Pokémon can hatch.</summary>
+    /// <summary>
+    /// Verifies that the ready-to-breed goal lists the first stage an owned Pokémon can hatch.
+    /// </summary>
     [Fact]
     public async Task Ready_to_breed_goal_lists_the_species_an_owned_pokemon_can_hatch()
     {
@@ -147,7 +153,9 @@ public sealed class PlanningHelpersViewTests
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.GoalReadyToBreedFormat, 1), viewModel.Planner.SelectedGoal?.Label);
     }
 
-    /// <summary>Verifies that Red, Blue, and Yellow saves, which have no breeding, have no ready-to-breed goal.</summary>
+    /// <summary>
+    /// Verifies that Red, Blue, and Yellow saves, which have no breeding, have no ready-to-breed goal.
+    /// </summary>
     [Fact]
     public async Task Generation_one_save_has_no_ready_to_breed_goal()
     {
@@ -163,7 +171,9 @@ public sealed class PlanningHelpersViewTests
         Assert.DoesNotContain(viewModel.Planner.Goals, option => option.Goal == SpeciesGoal.ReadyToBreed);
     }
 
-    /// <summary>Verifies that a genderless parent of another stage needs a Ditto, and the note says whether the player owns one.</summary>
+    /// <summary>
+    /// Verifies that a genderless parent of another stage needs a Ditto, and the note says whether the player owns one.
+    /// </summary>
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -188,7 +198,9 @@ public sealed class PlanningHelpersViewTests
         Assert.Equal(new ReadyBreeding(magneton, ownsDitto ? BreedingPartner.Ditto : BreedingPartner.MissingDitto), breeding.Value);
     }
 
-    /// <summary>Verifies that a parent in the Undiscovered egg group can't breed.</summary>
+    /// <summary>
+    /// Verifies that a parent in the Undiscovered egg group can't breed.
+    /// </summary>
     [Fact]
     public void Undiscovered_parent_cannot_breed()
     {
@@ -202,7 +214,9 @@ public sealed class PlanningHelpersViewTests
         Assert.Null(parent);
     }
 
-    /// <summary>Verifies that a parent that needs no Ditto is preferred over an earlier one that does.</summary>
+    /// <summary>
+    /// Verifies that a parent that needs no Ditto is preferred over an earlier one that does.
+    /// </summary>
     [Fact]
     public void Parent_that_needs_no_ditto_is_preferred()
     {
@@ -222,7 +236,9 @@ public sealed class PlanningHelpersViewTests
         Assert.Equal(new ReadyBreeding(Raichu, BreedingPartner.Any), ready[Pichu]);
     }
 
-    /// <summary>Verifies that the evolution note disappears when the goal is cleared.</summary>
+    /// <summary>
+    /// Verifies that the evolution note disappears when the goal is cleared.
+    /// </summary>
     [Fact]
     public async Task Clearing_the_goal_hides_the_evolution_note()
     {
@@ -241,7 +257,9 @@ public sealed class PlanningHelpersViewTests
         Assert.All(viewModel.Species, row => Assert.False(row.HasPlanNote));
     }
 
-    /// <summary>Verifies that a diploma goal shows its progress and lists the species it still needs.</summary>
+    /// <summary>
+    /// Verifies that a diploma goal shows its progress and lists the species it still needs.
+    /// </summary>
     [Fact]
     public async Task Diploma_goal_lists_the_species_still_needed()
     {
@@ -263,7 +281,9 @@ public sealed class PlanningHelpersViewTests
         Assert.Equal([Ivysaur], viewModel.Planner.Species.Select(row => row.SpeciesId));
     }
 
-    /// <summary>Verifies that the goal stays selected and its progress updates when the save is read again.</summary>
+    /// <summary>
+    /// Verifies that the goal stays selected and its progress updates when the save is read again.
+    /// </summary>
     [Fact]
     public async Task Diploma_goal_updates_when_the_save_is_reloaded()
     {
@@ -285,7 +305,9 @@ public sealed class PlanningHelpersViewTests
         Assert.Empty(viewModel.Planner.Species);
     }
 
-    /// <summary>Verifies that the type filter matches only species whose types the detail panel shows.</summary>
+    /// <summary>
+    /// Verifies that the type filter matches only species whose types the detail panel shows.
+    /// </summary>
     [Fact]
     public async Task Type_filter_does_not_reveal_types_of_species_not_caught()
     {
@@ -307,7 +329,9 @@ public sealed class PlanningHelpersViewTests
         Assert.DoesNotContain(viewModel.Filters.TypeFilters, option => option.Value == PokemonType.Fairy);
     }
 
-    /// <summary>Verifies that sorting by type groups species by primary type and puts unknown types last.</summary>
+    /// <summary>
+    /// Verifies that sorting by type groups species by primary type and puts unknown types last.
+    /// </summary>
     [Fact]
     public async Task Sorting_by_type_groups_species_by_primary_type()
     {
@@ -323,7 +347,9 @@ public sealed class PlanningHelpersViewTests
         Assert.Equal([Charmander, Squirtle, Bulbasaur, Ivysaur], viewModel.VisibleSpecies.Take(4).Select(row => row.SpeciesId));
     }
 
-    /// <summary>Verifies that the generation filter lists the species a generation introduced.</summary>
+    /// <summary>
+    /// Verifies that the generation filter lists the species a generation introduced.
+    /// </summary>
     [Fact]
     public async Task Generation_filter_lists_one_generation()
     {
@@ -341,7 +367,9 @@ public sealed class PlanningHelpersViewTests
         Assert.Equal(Enumerable.Range(152, 100), viewModel.VisibleSpecies.Select(row => row.SpeciesId));
     }
 
-    /// <summary>Verifies that a save of one generation has no generation filter.</summary>
+    /// <summary>
+    /// Verifies that a save of one generation has no generation filter.
+    /// </summary>
     [Fact]
     public async Task Single_generation_save_has_no_generation_filter()
     {
@@ -357,7 +385,9 @@ public sealed class PlanningHelpersViewTests
         Assert.DoesNotContain(viewModel.Filters.SortOrders, option => option.Value == SpeciesSortOrder.Generation);
     }
 
-    /// <summary>Verifies that every branch of a family is ready when the shared previous stage is owned.</summary>
+    /// <summary>
+    /// Verifies that every branch of a family is ready when the shared previous stage is owned.
+    /// </summary>
     [Fact]
     public void Every_branch_of_a_caught_stage_is_ready()
     {

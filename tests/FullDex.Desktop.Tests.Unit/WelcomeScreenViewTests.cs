@@ -15,7 +15,10 @@ public sealed class WelcomeScreenViewTests
 {
     private static readonly XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-    /// <summary>Verifies that only candidates that read as supported saves are listed, newest first, with their platform and game.</summary>
+    /// <summary>
+    /// Verifies that only candidates that read as supported saves are listed, newest first, with their platform and
+    /// game.
+    /// </summary>
     [Fact]
     public async Task Found_saves_lists_supported_saves_only()
     {
@@ -48,7 +51,9 @@ public sealed class WelcomeScreenViewTests
             foundSaves.Saves[0].Game);
     }
 
-    /// <summary>Verifies that the top bar shows the save button and navigation only once a save is open.</summary>
+    /// <summary>
+    /// Verifies that the top bar shows the save button and navigation only once a save is open.
+    /// </summary>
     [Fact]
     public void Top_bar_shows_only_the_title_and_settings_until_a_save_is_open()
     {
@@ -65,7 +70,9 @@ public sealed class WelcomeScreenViewTests
         Assert.Equal("{Binding HasNavigation}", (string?)navigation.Attribute("IsVisible"));
     }
 
-    /// <summary>Verifies that the drop overlay covers the whole window without taking the pointer away from the drag.</summary>
+    /// <summary>
+    /// Verifies that the drop overlay covers the whole window without taking the pointer away from the drag.
+    /// </summary>
     [Fact]
     public void Drop_overlay_covers_the_window_without_taking_the_pointer()
     {

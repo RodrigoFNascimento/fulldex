@@ -7,7 +7,9 @@ namespace FullDex.Domain.Tests.Unit;
 /// </summary>
 public sealed class GameFamilyGamesTests
 {
-    /// <summary>Verifies the games a save may come from when it doesn't record its game.</summary>
+    /// <summary>
+    /// Verifies the games a save may come from when it doesn't record its game.
+    /// </summary>
     [Theory]
     [InlineData(GameFamily.RedBlue, new[] { SaveGame.Red, SaveGame.Blue })]
     [InlineData(GameFamily.Yellow, new SaveGame[0])]
@@ -32,7 +34,9 @@ public sealed class GameFamilyGamesTests
         Assert.All(unrecorded, game => Assert.Contains(game, games));
     }
 
-    /// <summary>Verifies that every game belongs to one family, and that the single-game families list none.</summary>
+    /// <summary>
+    /// Verifies that every game belongs to one family, and that the single-game families list none.
+    /// </summary>
     [Fact]
     public void Every_game_belongs_to_one_family()
     {
@@ -49,7 +53,9 @@ public sealed class GameFamilyGamesTests
         Assert.Empty(GameFamily.Platinum.GetGames());
     }
 
-    /// <summary>Verifies the generation of some families.</summary>
+    /// <summary>
+    /// Verifies the generation of some families.
+    /// </summary>
     [Theory]
     [InlineData(GameFamily.Yellow, 1)]
     [InlineData(GameFamily.Crystal, 2)]
@@ -70,7 +76,9 @@ public sealed class GameFamilyGamesTests
         Assert.Equal(expected, generation);
     }
 
-    /// <summary>Verifies the Mythical Pokémon up to a generation.</summary>
+    /// <summary>
+    /// Verifies the Mythical Pokémon up to a generation.
+    /// </summary>
     [Fact]
     public void Mythical_pokemon_follow_their_generation()
     {

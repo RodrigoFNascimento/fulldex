@@ -23,7 +23,9 @@ public sealed class PokeApiRegionalPokedexProviderTests : IDisposable
 
     private readonly string cacheDirectory = Path.Combine(Path.GetTempPath(), "FullDexTests", Guid.NewGuid().ToString("N"));
 
-    /// <summary>Removes the temporary cache directory.</summary>
+    /// <summary>
+    /// Removes the temporary cache directory.
+    /// </summary>
     public void Dispose()
     {
         if (Directory.Exists(cacheDirectory))
@@ -32,7 +34,9 @@ public sealed class PokeApiRegionalPokedexProviderTests : IDisposable
         }
     }
 
-    /// <summary>Verifies that a response is parsed into entries ordered by regional number.</summary>
+    /// <summary>
+    /// Verifies that a response is parsed into entries ordered by regional number.
+    /// </summary>
     [Fact]
     public async Task Returns_entries_ordered_by_regional_number()
     {
@@ -48,7 +52,9 @@ public sealed class PokeApiRegionalPokedexProviderTests : IDisposable
         Assert.Equal("https://pokeapi.co/api/v2/pokedex/updated-unova/", Assert.Single(handler.RequestedUris).ToString());
     }
 
-    /// <summary>Verifies that a downloaded Pokédex is cached on disk and reused by a new provider without a request.</summary>
+    /// <summary>
+    /// Verifies that a downloaded Pokédex is cached on disk and reused by a new provider without a request.
+    /// </summary>
     [Fact]
     public async Task Reuses_disk_cache_without_downloading_again()
     {
@@ -65,7 +71,9 @@ public sealed class PokeApiRegionalPokedexProviderTests : IDisposable
         Assert.Empty(secondHandler.RequestedUris);
     }
 
-    /// <summary>Verifies that repeated requests in one session are served from memory.</summary>
+    /// <summary>
+    /// Verifies that repeated requests in one session are served from memory.
+    /// </summary>
     [Fact]
     public async Task Serves_repeated_requests_from_memory()
     {
@@ -83,7 +91,9 @@ public sealed class PokeApiRegionalPokedexProviderTests : IDisposable
         Assert.Single(handler.RequestedUris);
     }
 
-    /// <summary>Verifies that a corrupt cache file is replaced by a fresh download.</summary>
+    /// <summary>
+    /// Verifies that a corrupt cache file is replaced by a fresh download.
+    /// </summary>
     [Fact]
     public async Task Downloads_again_when_cache_file_is_corrupt()
     {
@@ -103,7 +113,9 @@ public sealed class PokeApiRegionalPokedexProviderTests : IDisposable
         Assert.Single(handler.RequestedUris);
     }
 
-    /// <summary>Verifies that an HTTP failure is reported as unavailable numbering and isn't cached.</summary>
+    /// <summary>
+    /// Verifies that an HTTP failure is reported as unavailable numbering and isn't cached.
+    /// </summary>
     [Fact]
     public async Task Reports_http_failure_as_unavailable()
     {
@@ -120,7 +132,9 @@ public sealed class PokeApiRegionalPokedexProviderTests : IDisposable
         Assert.False(Directory.Exists(cacheDirectory) && Directory.EnumerateFiles(cacheDirectory).Any());
     }
 
-    /// <summary>Verifies that every regional Pokédex has a PokéAPI resource name.</summary>
+    /// <summary>
+    /// Verifies that every regional Pokédex has a PokéAPI resource name.
+    /// </summary>
     [Fact]
     public void Every_regional_pokedex_has_a_resource_name()
     {

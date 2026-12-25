@@ -44,7 +44,9 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
 
     private readonly string cacheDirectory = Path.Combine(Path.GetTempPath(), "FullDexTests", Guid.NewGuid().ToString("N"));
 
-    /// <summary>Removes the temporary cache directory.</summary>
+    /// <summary>
+    /// Removes the temporary cache directory.
+    /// </summary>
     public void Dispose()
     {
         if (Directory.Exists(cacheDirectory))
@@ -53,7 +55,9 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         }
     }
 
-    /// <summary>Verifies that the entry uses the game's description, the game generation's types, and metric units.</summary>
+    /// <summary>
+    /// Verifies that the entry uses the game's description, the game generation's types, and metric units.
+    /// </summary>
     [Fact]
     public async Task Returns_the_entry_the_game_shows()
     {
@@ -75,7 +79,9 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
             handler.RequestedUris.Select(uri => uri.ToString()));
     }
 
-    /// <summary>Verifies that the preferred language is used when it has text.</summary>
+    /// <summary>
+    /// Verifies that the preferred language is used when it has text.
+    /// </summary>
     [Fact]
     public async Task Uses_the_preferred_language_when_it_has_text()
     {
@@ -90,7 +96,9 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         Assert.Equal("Texto de Negro 2.", details.Description);
     }
 
-    /// <summary>Verifies that a regional form reads that form's Pokémon resource and caches it apart from the regular form.</summary>
+    /// <summary>
+    /// Verifies that a regional form reads that form's Pokémon resource and caches it apart from the regular form.
+    /// </summary>
     [Fact]
     public async Task Regional_form_reads_its_own_pokemon_resource()
     {
@@ -107,7 +115,9 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         Assert.False(File.Exists(Path.Combine(cacheDirectory, "species-35.json")));
     }
 
-    /// <summary>Verifies that English is used when the preferred language has no text.</summary>
+    /// <summary>
+    /// Verifies that English is used when the preferred language has no text.
+    /// </summary>
     [Fact]
     public async Task Falls_back_to_english_when_the_preferred_language_has_no_text()
     {
@@ -122,7 +132,9 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         Assert.Equal("Ruby text.", details.Description);
     }
 
-    /// <summary>Verifies that the latest types and description are used when the game is unknown.</summary>
+    /// <summary>
+    /// Verifies that the latest types and description are used when the game is unknown.
+    /// </summary>
     [Fact]
     public async Task Uses_latest_data_when_game_is_unknown()
     {
@@ -137,7 +149,9 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         Assert.Equal("Latest text.", details.Description);
     }
 
-    /// <summary>Verifies that a game without a description for the species has no description.</summary>
+    /// <summary>
+    /// Verifies that a game without a description for the species has no description.
+    /// </summary>
     [Fact]
     public async Task Has_no_description_when_the_game_has_none()
     {
@@ -151,7 +165,9 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         Assert.Null(details.Description);
     }
 
-    /// <summary>Verifies that a downloaded entry is cached on disk, trimmed, and reused by a new provider without a request.</summary>
+    /// <summary>
+    /// Verifies that a downloaded entry is cached on disk, trimmed, and reused by a new provider without a request.
+    /// </summary>
     [Fact]
     public async Task Reuses_trimmed_disk_cache_without_downloading_again()
     {
@@ -170,7 +186,9 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         Assert.DoesNotContain("color", cached, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that an HTTP failure is reported as an unavailable entry and isn't cached.</summary>
+    /// <summary>
+    /// Verifies that an HTTP failure is reported as an unavailable entry and isn't cached.
+    /// </summary>
     [Fact]
     public async Task Reports_http_failure_as_unavailable()
     {
@@ -186,7 +204,9 @@ public sealed class PokeApiSpeciesDetailsProviderTests : IDisposable
         Assert.False(Directory.Exists(cacheDirectory) && Directory.EnumerateFiles(cacheDirectory).Any());
     }
 
-    /// <summary>Verifies that every game family selects at least one game version and a supported generation.</summary>
+    /// <summary>
+    /// Verifies that every game family selects at least one game version and a supported generation.
+    /// </summary>
     [Fact]
     public void Every_game_family_has_versions_and_a_generation()
     {

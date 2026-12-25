@@ -19,10 +19,14 @@ public sealed partial class ThemeTokenTests
         "CaretBrush", "SelectionBrush", "SelectionForegroundBrush"
     ];
 
-    /// <summary>Gets the names of every view's markup file and the theme's.</summary>
+    /// <summary>
+    /// Gets the names of every view's markup file and the theme's.
+    /// </summary>
     public static TheoryData<string> MarkupFileNames => [.. ViewMarkup.GetFileNames(), "PokedexTheme.axaml"];
 
-    /// <summary>Verifies that the light and dark themes define the same tokens.</summary>
+    /// <summary>
+    /// Verifies that the light and dark themes define the same tokens.
+    /// </summary>
     [Fact]
     public void Light_and_dark_themes_define_the_same_tokens()
     {
@@ -38,7 +42,9 @@ public sealed partial class ThemeTokenTests
         Assert.Equal(light, dark);
     }
 
-    /// <summary>Verifies that the views and the theme's styles use colors only through dynamic resources.</summary>
+    /// <summary>
+    /// Verifies that the views and the theme's styles use colors only through dynamic resources.
+    /// </summary>
     /// <param name="fileName">The markup file to check.</param>
     [Theory]
     [MemberData(nameof(MarkupFileNames))]
@@ -65,7 +71,9 @@ public sealed partial class ThemeTokenTests
         Assert.Empty(literalColors);
     }
 
-    /// <summary>Verifies that every dynamic resource the views use is defined in the theme.</summary>
+    /// <summary>
+    /// Verifies that every dynamic resource the views use is defined in the theme.
+    /// </summary>
     [Fact]
     public void Dynamic_resources_name_defined_tokens()
     {
@@ -88,7 +96,9 @@ public sealed partial class ThemeTokenTests
         Assert.Empty(undefined);
     }
 
-    /// <summary>Verifies that the system theme is chosen when no theme is saved.</summary>
+    /// <summary>
+    /// Verifies that the system theme is chosen when no theme is saved.
+    /// </summary>
     [Fact]
     public void System_theme_is_chosen_when_no_theme_is_saved()
     {
@@ -104,7 +114,9 @@ public sealed partial class ThemeTokenTests
         Assert.Same(viewModel.Themes[0], viewModel.SelectedTheme);
     }
 
-    /// <summary>Verifies that the saved theme is restored.</summary>
+    /// <summary>
+    /// Verifies that the saved theme is restored.
+    /// </summary>
     [Fact]
     public void Saved_theme_is_restored()
     {
@@ -121,7 +133,9 @@ public sealed partial class ThemeTokenTests
         Assert.Equal(AppTheme.Dark, viewModel.SelectedTheme?.Value);
     }
 
-    /// <summary>Verifies that choosing a theme saves it with the other options and announces the change.</summary>
+    /// <summary>
+    /// Verifies that choosing a theme saves it with the other options and announces the change.
+    /// </summary>
     [Fact]
     public void Choosing_a_theme_saves_it()
     {
@@ -142,7 +156,9 @@ public sealed partial class ThemeTokenTests
         preferencesStore.Received(1).Save(new UserPreferences(ShowUnseenSpecies: true, Theme: AppTheme.Light));
     }
 
-    /// <summary>Verifies that clearing the theme choice keeps the current theme without saving.</summary>
+    /// <summary>
+    /// Verifies that clearing the theme choice keeps the current theme without saving.
+    /// </summary>
     [Fact]
     public void Clearing_the_theme_choice_keeps_the_theme()
     {

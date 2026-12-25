@@ -11,7 +11,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class PlatformDisplayNamesTests
 {
-    /// <summary>Verifies that each platform has a readable English name.</summary>
+    /// <summary>
+    /// Verifies that each platform has a readable English name.
+    /// </summary>
     [Theory]
     [InlineData(nameof(SaveFileKind.GameBoyAdvance), "Game Boy Advance")]
     [InlineData(nameof(SaveFileKind.NintendoDs), "Nintendo DS")]
@@ -34,7 +36,9 @@ public sealed class PlatformDisplayNamesTests
         Assert.Equal(expectedName, displayName);
     }
 
-    /// <summary>Verifies that the save button shows the readable platform name when the save's game isn't known.</summary>
+    /// <summary>
+    /// Verifies that the save button shows the readable platform name when the save's game isn't known.
+    /// </summary>
     [Fact]
     public void Save_button_shows_readable_platform_name_when_the_game_is_unknown()
     {
@@ -53,7 +57,9 @@ public sealed class PlatformDisplayNamesTests
         Assert.Equal("Nintendo DS", viewModel.SaveDetail);
     }
 
-    /// <summary>Verifies that the Spanish save button names an unnamed save in Spanish.</summary>
+    /// <summary>
+    /// Verifies that the Spanish save button names an unnamed save in Spanish.
+    /// </summary>
     [Fact]
     public void Spanish_save_button_names_an_unnamed_save()
     {

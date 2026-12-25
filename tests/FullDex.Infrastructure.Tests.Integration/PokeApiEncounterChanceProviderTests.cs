@@ -62,7 +62,9 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
 
     private readonly string cacheDirectory = Path.Combine(Path.GetTempPath(), "FullDexTests", Guid.NewGuid().ToString("N"));
 
-    /// <summary>Removes the temporary cache directory.</summary>
+    /// <summary>
+    /// Removes the temporary cache directory.
+    /// </summary>
     public void Dispose()
     {
         if (Directory.Exists(cacheDirectory))
@@ -71,7 +73,9 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         }
     }
 
-    /// <summary>Verifies that chances are keyed by the location's game index in the save's generation.</summary>
+    /// <summary>
+    /// Verifies that chances are keyed by the location's game index in the save's generation.
+    /// </summary>
     [Fact]
     public async Task Returns_chances_by_game_index()
     {
@@ -94,7 +98,9 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
             handler.RequestedUris.Select(uri => uri.ToString()));
     }
 
-    /// <summary>Verifies that a location without a game index in the save's generation has no chances.</summary>
+    /// <summary>
+    /// Verifies that a location without a game index in the save's generation has no chances.
+    /// </summary>
     [Fact]
     public async Task Location_without_game_index_has_no_chances()
     {
@@ -111,7 +117,9 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         Assert.Empty(chances);
     }
 
-    /// <summary>Verifies that a save that records its game only gets that game's chances.</summary>
+    /// <summary>
+    /// Verifies that a save that records its game only gets that game's chances.
+    /// </summary>
     [Fact]
     public async Task Single_game_save_uses_only_its_game()
     {
@@ -130,7 +138,9 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         Assert.Equal([new EncounterChance(20, 20, [])], chances[(177, EncounterMethod.Walking)]);
     }
 
-    /// <summary>Verifies that an X save gets the X chances, matched by the Generation VI game index.</summary>
+    /// <summary>
+    /// Verifies that an X save gets the X chances, matched by the Generation VI game index.
+    /// </summary>
     [Fact]
     public async Task X_save_uses_generation_six_game_indices()
     {
@@ -149,7 +159,9 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         Assert.Equal([new EncounterChance(30, 30, [EncounterCondition.Day])], chances[(177, EncounterMethod.Walking)]);
     }
 
-    /// <summary>Verifies that an Alpha Sapphire save gets only the Alpha Sapphire chances.</summary>
+    /// <summary>
+    /// Verifies that an Alpha Sapphire save gets only the Alpha Sapphire chances.
+    /// </summary>
     [Fact]
     public async Task Alpha_sapphire_save_uses_only_its_game()
     {
@@ -168,7 +180,9 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         Assert.Equal([new EncounterChance(20, 20, [])], chances[(177, EncounterMethod.Walking)]);
     }
 
-    /// <summary>Verifies that a regional form reads that form's encounters and caches them apart from the regular form.</summary>
+    /// <summary>
+    /// Verifies that a regional form reads that form's encounters and caches them apart from the regular form.
+    /// </summary>
     [Fact]
     public async Task Regional_form_reads_its_own_encounters()
     {
@@ -184,7 +198,9 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         Assert.True(File.Exists(Path.Combine(cacheDirectory, "encounters-v3-19-alola.json")));
     }
 
-    /// <summary>Verifies that an Ultra Moon save gets only the Ultra Moon chances, matched by the Generation VII game index.</summary>
+    /// <summary>
+    /// Verifies that an Ultra Moon save gets only the Ultra Moon chances, matched by the Generation VII game index.
+    /// </summary>
     [Fact]
     public async Task Ultra_moon_save_uses_only_its_game()
     {
@@ -203,7 +219,10 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         Assert.Equal([new EncounterChance(20, 20, [EncounterCondition.Day, EncounterCondition.Walking])], chances[(177, EncounterMethod.Wild)]);
     }
 
-    /// <summary>Verifies that cached resources are reused by a new provider without a request, keeping only the fields FullDex uses.</summary>
+    /// <summary>
+    /// Verifies that cached resources are reused by a new provider without a request, keeping only the fields FullDex
+    /// uses.
+    /// </summary>
     [Fact]
     public async Task Reuses_disk_cache_without_request()
     {
@@ -229,7 +248,9 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
             StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that a failed request is reported as unavailable chances.</summary>
+    /// <summary>
+    /// Verifies that a failed request is reported as unavailable chances.
+    /// </summary>
     [Fact]
     public async Task Failed_request_throws_unavailable()
     {
@@ -243,7 +264,9 @@ public sealed class PokeApiEncounterChanceProviderTests : IDisposable
         Assert.IsType<EncounterChanceUnavailableException>(exception);
     }
 
-    /// <summary>Verifies that slots with conditions or methods FullDex doesn't know are left out.</summary>
+    /// <summary>
+    /// Verifies that slots with conditions or methods FullDex doesn't know are left out.
+    /// </summary>
     [Fact]
     public void Unknown_conditions_and_methods_are_left_out()
     {

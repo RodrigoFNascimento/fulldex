@@ -83,7 +83,15 @@ The `tools/FullDex.RegionMapTools` console project lists a game's places with en
 
 ## XML documentation
 
-Document every public and internal type and member with concise XML comments that describe its purpose and observable behavior. Add parameter and return descriptions where they clarify the API. Do not duplicate documentation on interface implementations when the contract documentation is inherited automatically, and do not document members used only by framework conventions or generated code.
+Document every public and internal type and member with concise XML comments that describe its purpose and observable behavior. Put the `<summary>` tags on their own lines, even for a short summary:
+
+```csharp
+/// <summary>
+/// Description here.
+/// </summary>
+```
+
+Add parameter and return descriptions where they clarify the API. Do not duplicate documentation on interface implementations when the contract documentation is inherited automatically, and do not document members used only by framework conventions or generated code.
 
 ## Commit messages
 

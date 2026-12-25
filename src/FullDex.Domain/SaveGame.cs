@@ -11,79 +11,129 @@ namespace FullDex.Domain;
 /// </remarks>
 public enum SaveGame
 {
-    /// <summary>Pokémon Emerald.</summary>
+    /// <summary>
+    /// Pokémon Emerald.
+    /// </summary>
     Emerald,
 
-    /// <summary>Pokémon Black.</summary>
+    /// <summary>
+    /// Pokémon Black.
+    /// </summary>
     Black,
 
-    /// <summary>Pokémon White.</summary>
+    /// <summary>
+    /// Pokémon White.
+    /// </summary>
     White,
 
-    /// <summary>Pokémon Black 2.</summary>
+    /// <summary>
+    /// Pokémon Black 2.
+    /// </summary>
     Black2,
 
-    /// <summary>Pokémon White 2.</summary>
+    /// <summary>
+    /// Pokémon White 2.
+    /// </summary>
     White2,
 
-    /// <summary>Pokémon X.</summary>
+    /// <summary>
+    /// Pokémon X.
+    /// </summary>
     X,
 
-    /// <summary>Pokémon Y.</summary>
+    /// <summary>
+    /// Pokémon Y.
+    /// </summary>
     Y,
 
-    /// <summary>Pokémon Omega Ruby.</summary>
+    /// <summary>
+    /// Pokémon Omega Ruby.
+    /// </summary>
     OmegaRuby,
 
-    /// <summary>Pokémon Alpha Sapphire.</summary>
+    /// <summary>
+    /// Pokémon Alpha Sapphire.
+    /// </summary>
     AlphaSapphire,
 
-    /// <summary>Pokémon Sun.</summary>
+    /// <summary>
+    /// Pokémon Sun.
+    /// </summary>
     Sun,
 
-    /// <summary>Pokémon Moon.</summary>
+    /// <summary>
+    /// Pokémon Moon.
+    /// </summary>
     Moon,
 
-    /// <summary>Pokémon Ultra Sun.</summary>
+    /// <summary>
+    /// Pokémon Ultra Sun.
+    /// </summary>
     UltraSun,
 
-    /// <summary>Pokémon Ultra Moon.</summary>
+    /// <summary>
+    /// Pokémon Ultra Moon.
+    /// </summary>
     UltraMoon,
 
-    /// <summary>Pokémon Red.</summary>
+    /// <summary>
+    /// Pokémon Red.
+    /// </summary>
     Red,
 
-    /// <summary>Pokémon Blue.</summary>
+    /// <summary>
+    /// Pokémon Blue.
+    /// </summary>
     Blue,
 
-    /// <summary>Pokémon Gold.</summary>
+    /// <summary>
+    /// Pokémon Gold.
+    /// </summary>
     Gold,
 
-    /// <summary>Pokémon Silver.</summary>
+    /// <summary>
+    /// Pokémon Silver.
+    /// </summary>
     Silver,
 
-    /// <summary>Pokémon Ruby.</summary>
+    /// <summary>
+    /// Pokémon Ruby.
+    /// </summary>
     Ruby,
 
-    /// <summary>Pokémon Sapphire.</summary>
+    /// <summary>
+    /// Pokémon Sapphire.
+    /// </summary>
     Sapphire,
 
-    /// <summary>Pokémon FireRed.</summary>
+    /// <summary>
+    /// Pokémon FireRed.
+    /// </summary>
     FireRed,
 
-    /// <summary>Pokémon LeafGreen.</summary>
+    /// <summary>
+    /// Pokémon LeafGreen.
+    /// </summary>
     LeafGreen,
 
-    /// <summary>Pokémon Diamond.</summary>
+    /// <summary>
+    /// Pokémon Diamond.
+    /// </summary>
     Diamond,
 
-    /// <summary>Pokémon Pearl.</summary>
+    /// <summary>
+    /// Pokémon Pearl.
+    /// </summary>
     Pearl,
 
-    /// <summary>Pokémon HeartGold.</summary>
+    /// <summary>
+    /// Pokémon HeartGold.
+    /// </summary>
     HeartGold,
 
-    /// <summary>Pokémon SoulSilver.</summary>
+    /// <summary>
+    /// Pokémon SoulSilver.
+    /// </summary>
     SoulSilver
 }
 

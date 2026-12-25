@@ -8,21 +8,33 @@ namespace FullDex.Desktop;
 /// </remarks>
 internal enum SpeciesDetailTab
 {
-    /// <summary>The Pokédex entry and the species' general reference data.</summary>
+    /// <summary>
+    /// The Pokédex entry and the species' general reference data.
+    /// </summary>
     Info,
 
-    /// <summary>Base stats and type effectiveness.</summary>
+    /// <summary>
+    /// Base stats and type effectiveness.
+    /// </summary>
     Stats,
 
-    /// <summary>The moves the species learns in the save's game.</summary>
+    /// <summary>
+    /// The moves the species learns in the save's game.
+    /// </summary>
     Moves,
 
-    /// <summary>The species' evolution chain.</summary>
+    /// <summary>
+    /// The species' evolution chain.
+    /// </summary>
     Evolution,
 
-    /// <summary>The save's game locations where the species is found.</summary>
+    /// <summary>
+    /// The save's game locations where the species is found.
+    /// </summary>
     Area,
 
-    /// <summary>The forms the save records for the species, each seen or not seen.</summary>
+    /// <summary>
+    /// The forms the save records for the species, each seen or not seen.
+    /// </summary>
     Forms
 }

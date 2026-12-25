@@ -7,19 +7,29 @@ namespace FullDex.Desktop;
 /// </summary>
 internal enum HelpTopicId
 {
-    /// <summary>What a save file is, and where to find it.</summary>
+    /// <summary>
+    /// What a save file is, and where to find it.
+    /// </summary>
     SaveFile,
 
-    /// <summary>What to do when a file won't open.</summary>
+    /// <summary>
+    /// What to do when a file won't open.
+    /// </summary>
     Files,
 
-    /// <summary>What the Pokédex markers and the "NEW" tag mean.</summary>
+    /// <summary>
+    /// What the Pokédex markers and the "NEW" tag mean.
+    /// </summary>
     Symbols,
 
-    /// <summary>What each of the Planner's goals lists.</summary>
+    /// <summary>
+    /// What each of the Planner's goals lists.
+    /// </summary>
     Planner,
 
-    /// <summary>Why species are hidden, and the options that show them.</summary>
+    /// <summary>
+    /// Why species are hidden, and the options that show them.
+    /// </summary>
     Spoilers
 }
 

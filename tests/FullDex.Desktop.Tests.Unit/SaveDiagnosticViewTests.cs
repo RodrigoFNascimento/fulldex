@@ -12,7 +12,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class SaveDiagnosticViewTests
 {
-    /// <summary>Verifies that each failure names the file and says what to do, in the app's language.</summary>
+    /// <summary>
+    /// Verifies that each failure names the file and says what to do, in the app's language.
+    /// </summary>
     /// <param name="culture">The language.</param>
     /// <param name="kind">The failure.</param>
     /// <param name="title">The expected title.</param>
@@ -48,7 +50,9 @@ public sealed class SaveDiagnosticViewTests
         }
     }
 
-    /// <summary>Verifies that a file known by its name gets advice of its own, without an offer to report a problem.</summary>
+    /// <summary>
+    /// Verifies that a file known by its name gets advice of its own, without an offer to report a problem.
+    /// </summary>
     /// <param name="fileName">The file's name.</param>
     /// <param name="titleKey">The key of the expected title.</param>
     [Theory]
@@ -68,7 +72,9 @@ public sealed class SaveDiagnosticViewTests
         Assert.False(viewModel.CanReportDiagnostic);
     }
 
-    /// <summary>Verifies that a file that couldn't be opened isn't blamed on its name, because it was never read.</summary>
+    /// <summary>
+    /// Verifies that a file that couldn't be opened isn't blamed on its name, because it was never read.
+    /// </summary>
     [Fact]
     public void Locked_file_is_not_named_for_what_it_may_be()
     {
@@ -83,7 +89,9 @@ public sealed class SaveDiagnosticViewTests
         Assert.True(viewModel.CanReportDiagnostic);
     }
 
-    /// <summary>Verifies that the message says the open save stays, and that dismissing it or opening a save hides it.</summary>
+    /// <summary>
+    /// Verifies that the message says the open save stays, and that dismissing it or opening a save hides it.
+    /// </summary>
     [Fact]
     public void Message_says_the_open_save_stays_until_it_is_dismissed()
     {

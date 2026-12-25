@@ -10,7 +10,9 @@ namespace FullDex.Infrastructure.Tests.Integration;
 /// </summary>
 public sealed class PkhexSaveFileParserTests
 {
-    /// <summary>Verifies that a Red, Blue, or Yellow save is read as a Game Boy save of its family, with its Pokédex progress.</summary>
+    /// <summary>
+    /// Verifies that a Red, Blue, or Yellow save is read as a Game Boy save of its family, with its Pokédex progress.
+    /// </summary>
     /// <param name="isYellow">Whether the synthetic save is a Yellow save.</param>
     /// <param name="expected">The game family the parser should report.</param>
     [Theory]
@@ -38,7 +40,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal([(int)Species.Pikachu], result.Progress.CaughtSpecies);
     }
 
-    /// <summary>Verifies that a Game Boy save with an emulator's footer after the save data is read.</summary>
+    /// <summary>
+    /// Verifies that a Game Boy save with an emulator's footer after the save data is read.
+    /// </summary>
     /// <param name="footerLength">The length of the footer.</param>
     [Theory]
     [InlineData(0x10)]
@@ -58,7 +62,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal(GameFamily.RedBlue, result.Family);
     }
 
-    /// <summary>Verifies that a Red, Blue, or Yellow save whose checksum doesn't match is rejected as malformed.</summary>
+    /// <summary>
+    /// Verifies that a Red, Blue, or Yellow save whose checksum doesn't match is rejected as malformed.
+    /// </summary>
     [Fact]
     public async Task Rejects_a_red_or_blue_save_with_an_invalid_checksum()
     {
@@ -75,7 +81,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<InvalidDataException>(exception);
     }
 
-    /// <summary>Verifies that a Game Boy sized payload that isn't a save is rejected as unsupported.</summary>
+    /// <summary>
+    /// Verifies that a Game Boy sized payload that isn't a save is rejected as unsupported.
+    /// </summary>
     [Fact]
     public async Task Rejects_an_unidentified_game_boy_payload()
     {
@@ -90,7 +98,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<NotSupportedException>(exception);
     }
 
-    /// <summary>Verifies that a file larger than any save, such as a game, is rejected without reading it into memory.</summary>
+    /// <summary>
+    /// Verifies that a file larger than any save, such as a game, is rejected without reading it into memory.
+    /// </summary>
     [Fact]
     public async Task Rejects_a_file_larger_than_any_save_without_reading_it()
     {
@@ -106,7 +116,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal(0, game.Position);
     }
 
-    /// <summary>Verifies that a Game Boy save one byte too long or too short is rejected before detection.</summary>
+    /// <summary>
+    /// Verifies that a Game Boy save one byte too long or too short is rejected before detection.
+    /// </summary>
     /// <param name="lengthChange">The number of bytes added to or removed from the save.</param>
     [Theory]
     [InlineData(-1)]
@@ -127,7 +139,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<NotSupportedException>(exception);
     }
 
-    /// <summary>Verifies that a Gold, Silver, or Crystal save is read as a Game Boy Color save of its family.</summary>
+    /// <summary>
+    /// Verifies that a Gold, Silver, or Crystal save is read as a Game Boy Color save of its family.
+    /// </summary>
     /// <param name="isCrystal">Whether the synthetic save is a Crystal save.</param>
     /// <param name="expected">The game family the parser should report.</param>
     [Theory]
@@ -155,7 +169,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal([(int)Species.Chikorita], result.Progress.CaughtSpecies);
     }
 
-    /// <summary>Verifies that a Gold, Silver, or Crystal save with an emulator's real-time clock footer is read.</summary>
+    /// <summary>
+    /// Verifies that a Gold, Silver, or Crystal save with an emulator's real-time clock footer is read.
+    /// </summary>
     /// <param name="footerLength">The length of the footer.</param>
     [Theory]
     [InlineData(0x10)]
@@ -175,7 +191,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal(GameFamily.Crystal, result.Family);
     }
 
-    /// <summary>Verifies that a Gold, Silver, or Crystal save whose checksum doesn't match is rejected as malformed.</summary>
+    /// <summary>
+    /// Verifies that a Gold, Silver, or Crystal save whose checksum doesn't match is rejected as malformed.
+    /// </summary>
     [Fact]
     public async Task Rejects_a_gold_or_silver_save_with_an_invalid_checksum()
     {
@@ -192,7 +210,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<InvalidDataException>(exception);
     }
 
-    /// <summary>Verifies that a Japanese-sized Game Boy Color payload that isn't a save is rejected as unsupported.</summary>
+    /// <summary>
+    /// Verifies that a Japanese-sized Game Boy Color payload that isn't a save is rejected as unsupported.
+    /// </summary>
     [Fact]
     public async Task Rejects_an_unidentified_japanese_game_boy_color_payload()
     {
@@ -232,7 +252,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal(expected, result.Game);
     }
 
-    /// <summary>Verifies that a Black 2 or White 2 save reports the game recorded in its data.</summary>
+    /// <summary>
+    /// Verifies that a Black 2 or White 2 save reports the game recorded in its data.
+    /// </summary>
     /// <param name="version">The game written into the synthetic save.</param>
     /// <param name="expected">The game the parser should report.</param>
     [Theory]
@@ -253,7 +275,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal(expected, result.Game);
     }
 
-    /// <summary>Verifies that a save reports its trainer, so the same save is recognized between launches.</summary>
+    /// <summary>
+    /// Verifies that a save reports its trainer, so the same save is recognized between launches.
+    /// </summary>
     [Fact]
     public async Task Reports_the_trainer_that_identifies_the_save()
     {
@@ -271,7 +295,9 @@ public sealed class PkhexSaveFileParserTests
             result.Identity);
     }
 
-    /// <summary>Verifies that a blank save with no trainer name or ID has no identity, so blank saves aren't confused.</summary>
+    /// <summary>
+    /// Verifies that a blank save with no trainer name or ID has no identity, so blank saves aren't confused.
+    /// </summary>
     [Fact]
     public void Blank_trainer_has_no_identity()
     {
@@ -285,7 +311,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Null(identity);
     }
 
-    /// <summary>Verifies that an X or Y save is read as a Nintendo 3DS save of its game, with its Pokédex progress.</summary>
+    /// <summary>
+    /// Verifies that an X or Y save is read as a Nintendo 3DS save of its game, with its Pokédex progress.
+    /// </summary>
     /// <param name="version">The game written into the synthetic save.</param>
     /// <param name="expected">The game the parser should report.</param>
     [Theory]
@@ -313,7 +341,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal([(int)Species.Pikachu], result.Progress.CaughtSpecies);
     }
 
-    /// <summary>Verifies that an Omega Ruby or Alpha Sapphire save is read as a Nintendo 3DS save of its game.</summary>
+    /// <summary>
+    /// Verifies that an Omega Ruby or Alpha Sapphire save is read as a Nintendo 3DS save of its game.
+    /// </summary>
     /// <param name="version">The game written into the synthetic save.</param>
     /// <param name="expected">The game the parser should report.</param>
     [Theory]
@@ -341,7 +371,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal([(int)Species.Groudon], result.Progress.CaughtSpecies);
     }
 
-    /// <summary>Verifies that an Omega Ruby or Alpha Sapphire save whose block checksum doesn't match is rejected as malformed.</summary>
+    /// <summary>
+    /// Verifies that an Omega Ruby or Alpha Sapphire save whose block checksum doesn't match is rejected as malformed.
+    /// </summary>
     [Fact]
     public async Task Rejects_an_omega_ruby_or_alpha_sapphire_save_with_an_invalid_checksum()
     {
@@ -358,7 +390,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<InvalidDataException>(exception);
     }
 
-    /// <summary>Verifies that the Omega Ruby and Alpha Sapphire Special Demo is rejected as unsupported.</summary>
+    /// <summary>
+    /// Verifies that the Omega Ruby and Alpha Sapphire Special Demo is rejected as unsupported.
+    /// </summary>
     [Fact]
     public async Task Rejects_the_omega_ruby_and_alpha_sapphire_special_demo()
     {
@@ -373,7 +407,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<NotSupportedException>(exception);
     }
 
-    /// <summary>Verifies that a Sun or Moon save is read as a Nintendo 3DS save of its game, with its Pokédex progress.</summary>
+    /// <summary>
+    /// Verifies that a Sun or Moon save is read as a Nintendo 3DS save of its game, with its Pokédex progress.
+    /// </summary>
     /// <param name="version">The game written into the synthetic save.</param>
     /// <param name="expected">The game the parser should report.</param>
     [Theory]
@@ -401,7 +437,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal([(int)Species.Rowlet], result.Progress.CaughtSpecies);
     }
 
-    /// <summary>Verifies that an Ultra Sun or Ultra Moon save is read as a Nintendo 3DS save of its game.</summary>
+    /// <summary>
+    /// Verifies that an Ultra Sun or Ultra Moon save is read as a Nintendo 3DS save of its game.
+    /// </summary>
     /// <param name="version">The game written into the synthetic save.</param>
     /// <param name="expected">The game the parser should report.</param>
     [Theory]
@@ -429,7 +467,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal([(int)Species.Poipole], result.Progress.CaughtSpecies);
     }
 
-    /// <summary>Verifies that an Ultra Sun or Ultra Moon save whose block checksum doesn't match is rejected as malformed.</summary>
+    /// <summary>
+    /// Verifies that an Ultra Sun or Ultra Moon save whose block checksum doesn't match is rejected as malformed.
+    /// </summary>
     [Fact]
     public async Task Rejects_an_ultra_sun_or_ultra_moon_save_with_an_invalid_checksum()
     {
@@ -446,7 +486,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<InvalidDataException>(exception);
     }
 
-    /// <summary>Verifies that a Sun or Moon save whose block checksum doesn't match is rejected as malformed.</summary>
+    /// <summary>
+    /// Verifies that a Sun or Moon save whose block checksum doesn't match is rejected as malformed.
+    /// </summary>
     [Fact]
     public async Task Rejects_a_sun_or_moon_save_with_an_invalid_checksum()
     {
@@ -463,7 +505,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<InvalidDataException>(exception);
     }
 
-    /// <summary>Verifies that an X or Y save whose block checksum doesn't match is rejected as malformed.</summary>
+    /// <summary>
+    /// Verifies that an X or Y save whose block checksum doesn't match is rejected as malformed.
+    /// </summary>
     [Fact]
     public async Task Rejects_an_x_or_y_save_with_an_invalid_checksum()
     {
@@ -480,7 +524,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<InvalidDataException>(exception);
     }
 
-    /// <summary>Verifies that a payload of the X and Y size without a block table is rejected as unsupported.</summary>
+    /// <summary>
+    /// Verifies that a payload of the X and Y size without a block table is rejected as unsupported.
+    /// </summary>
     [Fact]
     public async Task Rejects_an_unidentified_x_or_y_sized_payload()
     {
@@ -495,7 +541,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<NotSupportedException>(exception);
     }
 
-    /// <summary>Verifies that an X or Y save with a byte added or removed is rejected before detection.</summary>
+    /// <summary>
+    /// Verifies that an X or Y save with a byte added or removed is rejected before detection.
+    /// </summary>
     /// <param name="lengthChange">The number of bytes added to the save, or removed when negative.</param>
     [Theory]
     [InlineData(-1)]
@@ -583,7 +631,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<NotSupportedException>(exception);
     }
 
-    /// <summary>Verifies that a Game Boy Advance save with mGBA's real-time clock footer is read, with its Pokédex progress.</summary>
+    /// <summary>
+    /// Verifies that a Game Boy Advance save with mGBA's real-time clock footer is read, with its Pokédex progress.
+    /// </summary>
     [Fact]
     public async Task Reads_an_emerald_save_with_an_mgba_clock_footer()
     {
@@ -600,7 +650,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal([(int)Species.Treecko], result.Progress.CaughtSpecies);
     }
 
-    /// <summary>Verifies that the checksums are still checked when a Game Boy Advance save has a footer.</summary>
+    /// <summary>
+    /// Verifies that the checksums are still checked when a Game Boy Advance save has a footer.
+    /// </summary>
     [Fact]
     public async Task Rejects_an_emerald_save_with_an_mgba_clock_footer_and_an_invalid_checksum()
     {
@@ -617,7 +669,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<InvalidDataException>(exception);
     }
 
-    /// <summary>Verifies that a valid Game Boy Advance save followed by data of any other length is rejected.</summary>
+    /// <summary>
+    /// Verifies that a valid Game Boy Advance save followed by data of any other length is rejected.
+    /// </summary>
     /// <param name="extraLength">The number of bytes after the save data.</param>
     [Theory]
     [InlineData(0x0F)]
@@ -637,7 +691,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<NotSupportedException>(exception);
     }
 
-    /// <summary>Verifies that a Generation IV save in a DeSmuME .dsv file is read.</summary>
+    /// <summary>
+    /// Verifies that a Generation IV save in a DeSmuME .dsv file is read.
+    /// </summary>
     [Fact]
     public async Task Reads_a_heartgold_save_with_a_desmume_footer()
     {
@@ -654,7 +710,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal(SaveGame.HeartGold, result.Game);
     }
 
-    /// <summary>Verifies that a Generation V save in a DeSmuME .dsv file is read.</summary>
+    /// <summary>
+    /// Verifies that a Generation V save in a DeSmuME .dsv file is read.
+    /// </summary>
     [Fact]
     public async Task Reads_a_black_2_save_with_a_desmume_footer()
     {
@@ -671,7 +729,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.Equal(SaveGame.Black2, result.Game);
     }
 
-    /// <summary>Verifies that data as long as DeSmuME's footer, but without its signature, isn't taken for the footer.</summary>
+    /// <summary>
+    /// Verifies that data as long as DeSmuME's footer, but without its signature, isn't taken for the footer.
+    /// </summary>
     [Fact]
     public async Task Rejects_a_black_2_save_when_the_desmume_footer_has_no_signature()
     {
@@ -687,7 +747,9 @@ public sealed class PkhexSaveFileParserTests
         Assert.IsType<NotSupportedException>(exception);
     }
 
-    /// <summary>Verifies that the checksums are still checked when a Nintendo DS save has a footer.</summary>
+    /// <summary>
+    /// Verifies that the checksums are still checked when a Nintendo DS save has a footer.
+    /// </summary>
     [Fact]
     public async Task Rejects_a_black_2_save_with_a_desmume_footer_and_an_invalid_checksum()
     {

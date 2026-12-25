@@ -5,12 +5,18 @@ namespace FullDex.Application;
 /// </summary>
 public enum InterfaceSize
 {
-    /// <summary>Shows the interface at its own size, 100%.</summary>
+    /// <summary>
+    /// Shows the interface at its own size, 100%.
+    /// </summary>
     Normal,
 
-    /// <summary>Shows the interface at 125%.</summary>
+    /// <summary>
+    /// Shows the interface at 125%.
+    /// </summary>
     Large,
 
-    /// <summary>Shows the interface at 150%.</summary>
+    /// <summary>
+    /// Shows the interface at 150%.
+    /// </summary>
     ExtraLarge
 }

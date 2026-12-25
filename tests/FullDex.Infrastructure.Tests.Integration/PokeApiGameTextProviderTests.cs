@@ -24,7 +24,9 @@ public sealed class PokeApiGameTextProviderTests : IDisposable
 
     private readonly string cacheDirectory = Path.Combine(Path.GetTempPath(), "FullDexTests", Guid.NewGuid().ToString("N"));
 
-    /// <summary>Removes the temporary cache directory.</summary>
+    /// <summary>
+    /// Removes the temporary cache directory.
+    /// </summary>
     public void Dispose()
     {
         if (Directory.Exists(cacheDirectory))
@@ -33,7 +35,9 @@ public sealed class PokeApiGameTextProviderTests : IDisposable
         }
     }
 
-    /// <summary>Verifies that the ability name uses the preferred language.</summary>
+    /// <summary>
+    /// Verifies that the ability name uses the preferred language.
+    /// </summary>
     [Fact]
     public async Task Returns_ability_name_in_preferred_language()
     {
@@ -49,7 +53,9 @@ public sealed class PokeApiGameTextProviderTests : IDisposable
         Assert.Equal(["https://pokeapi.co/api/v2/ability/65/"], handler.RequestedUris.Select(uri => uri.ToString()));
     }
 
-    /// <summary>Verifies that English is used when the preferred language has no name.</summary>
+    /// <summary>
+    /// Verifies that English is used when the preferred language has no name.
+    /// </summary>
     [Fact]
     public async Task Falls_back_to_english_when_the_preferred_language_has_no_name()
     {
@@ -63,7 +69,9 @@ public sealed class PokeApiGameTextProviderTests : IDisposable
         Assert.Equal("Overgrow", name);
     }
 
-    /// <summary>Verifies that a cached name is reused by a new provider without a request.</summary>
+    /// <summary>
+    /// Verifies that a cached name is reused by a new provider without a request.
+    /// </summary>
     [Fact]
     public async Task Reuses_disk_cache_without_request()
     {
@@ -82,7 +90,9 @@ public sealed class PokeApiGameTextProviderTests : IDisposable
         Assert.DoesNotContain("bulbasaur", await File.ReadAllTextAsync(Path.Combine(cacheDirectory, "ability-65.json"), TestContext.Current.CancellationToken), StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that a failed request is reported as unavailable text.</summary>
+    /// <summary>
+    /// Verifies that a failed request is reported as unavailable text.
+    /// </summary>
     [Fact]
     public async Task Failed_request_throws_unavailable()
     {
@@ -96,7 +106,9 @@ public sealed class PokeApiGameTextProviderTests : IDisposable
         Assert.IsType<GameTextUnavailableException>(exception);
     }
 
-    /// <summary>Verifies that a response for another resource is rejected.</summary>
+    /// <summary>
+    /// Verifies that a response for another resource is rejected.
+    /// </summary>
     [Fact]
     public async Task Response_for_another_ability_throws_unavailable()
     {

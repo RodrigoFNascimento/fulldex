@@ -19,7 +19,9 @@ public sealed class SpeciesEvolutionViewTests
         new EvolutionStage(3, 2, [new EvolutionCondition(EvolutionTrigger.Level, 32)])
     ]);
 
-    /// <summary>Verifies that a caught species shows the Evolution tab with its family, highlighting the selected stage.</summary>
+    /// <summary>
+    /// Verifies that a caught species shows the Evolution tab with its family, highlighting the selected stage.
+    /// </summary>
     [Fact]
     public async Task Caught_species_shows_evolution_tab()
     {
@@ -40,7 +42,9 @@ public sealed class SpeciesEvolutionViewTests
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.Get("EvolutionLevel"), 16), stages[1].Condition);
     }
 
-    /// <summary>Verifies that each stage shows the seen or caught marker of its species, and announces it.</summary>
+    /// <summary>
+    /// Verifies that each stage shows the seen or caught marker of its species, and announces it.
+    /// </summary>
     [Fact]
     public async Task Stages_show_their_progress_state()
     {
@@ -69,7 +73,9 @@ public sealed class SpeciesEvolutionViewTests
             StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that a stage the save hasn't seen keeps its name hidden.</summary>
+    /// <summary>
+    /// Verifies that a stage the save hasn't seen keeps its name hidden.
+    /// </summary>
     [Fact]
     public async Task Unseen_stage_keeps_its_name_hidden()
     {
@@ -85,7 +91,9 @@ public sealed class SpeciesEvolutionViewTests
         Assert.Equal(["Bulbasaur", UiText.UnknownSpeciesName, UiText.UnknownSpeciesName], viewModel.SelectedSpeciesEvolution!.Stages.Select(stage => stage.Name));
     }
 
-    /// <summary>Verifies that selecting a stage hidden by the search clears the search and selects the species.</summary>
+    /// <summary>
+    /// Verifies that selecting a stage hidden by the search clears the search and selects the species.
+    /// </summary>
     [Fact]
     public async Task Selecting_hidden_stage_clears_search()
     {
@@ -106,7 +114,9 @@ public sealed class SpeciesEvolutionViewTests
         Assert.True(viewModel.SelectedSpeciesEvolution!.Stages[2].IsSelected);
     }
 
-    /// <summary>Verifies that a seen species hides the Evolution tab until "Show all species data" is on.</summary>
+    /// <summary>
+    /// Verifies that a seen species hides the Evolution tab until "Show all species data" is on.
+    /// </summary>
     [Fact]
     public async Task Seen_species_hides_evolution_tab_without_all_species_data()
     {
@@ -123,7 +133,9 @@ public sealed class SpeciesEvolutionViewTests
         Assert.Null(viewModel.SelectedSpeciesEvolution);
     }
 
-    /// <summary>Verifies that conditions with an item, a move, a move type, or another species name it.</summary>
+    /// <summary>
+    /// Verifies that conditions with an item, a move, a move type, or another species name it.
+    /// </summary>
     [Fact]
     public void Conditions_name_items_moves_and_species()
     {

@@ -34,7 +34,9 @@ public sealed class CatchPlannerViewTests
         new EvolutionStage(Kadabra, 1, [new EvolutionCondition(EvolutionTrigger.Level, 16)])
     ]);
 
-    /// <summary>Verifies that the planner goals appear once the index is built and tag each missing species.</summary>
+    /// <summary>
+    /// Verifies that the planner goals appear once the index is built and tag each missing species.
+    /// </summary>
     [Fact]
     public async Task Obtainable_goal_lists_missing_species_with_how_to_get_them()
     {
@@ -61,7 +63,9 @@ public sealed class CatchPlannerViewTests
         Assert.False(viewModel.Planner.HasHiddenNote);
     }
 
-    /// <summary>Verifies that species come from elsewhere when the save's game doesn't have them.</summary>
+    /// <summary>
+    /// Verifies that species come from elsewhere when the save's game doesn't have them.
+    /// </summary>
     [Fact]
     public async Task Elsewhere_goal_lists_species_the_saves_game_does_not_have()
     {
@@ -80,7 +84,9 @@ public sealed class CatchPlannerViewTests
         Assert.Equal(UiText.SourceEvent, row.PlanNote);
     }
 
-    /// <summary>Verifies that the planner places no missing species whose data is hidden, and counts them once.</summary>
+    /// <summary>
+    /// Verifies that the planner places no missing species whose data is hidden, and counts them once.
+    /// </summary>
     [Fact]
     public async Task Hidden_species_are_counted_not_placed()
     {
@@ -100,7 +106,9 @@ public sealed class CatchPlannerViewTests
         Assert.Equal(UiText.PlannerAllHidden, viewModel.Planner.NoSpeciesText);
     }
 
-    /// <summary>Verifies that the place goal lists each place's missing species with how they're found there.</summary>
+    /// <summary>
+    /// Verifies that the place goal lists each place's missing species with how they're found there.
+    /// </summary>
     [Fact]
     public async Task Place_goal_lists_the_missing_species_of_the_selected_place()
     {
@@ -130,7 +138,10 @@ public sealed class CatchPlannerViewTests
         Assert.False(map.IsSelected([Route24]));
     }
 
-    /// <summary>Verifies that clicking a place on the planner map selects it, and that a place without missing species is ignored.</summary>
+    /// <summary>
+    /// Verifies that clicking a place on the planner map selects it, and that a place without missing species is
+    /// ignored.
+    /// </summary>
     [Fact]
     public async Task Clicking_the_planner_map_selects_the_place()
     {
@@ -155,7 +166,9 @@ public sealed class CatchPlannerViewTests
         Assert.True(viewModel.Planner.Map?.IsSelected([Route24]));
     }
 
-    /// <summary>Verifies that the place goal neither lists nor maps places whose missing species are hidden.</summary>
+    /// <summary>
+    /// Verifies that the place goal neither lists nor maps places whose missing species are hidden.
+    /// </summary>
     [Fact]
     public async Task Place_goal_does_not_place_hidden_species()
     {
@@ -176,7 +189,9 @@ public sealed class CatchPlannerViewTests
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenFormat, 2), viewModel.Planner.HiddenNote);
     }
 
-    /// <summary>Verifies that a save that doesn't record its game offers its games, and that choosing one is remembered.</summary>
+    /// <summary>
+    /// Verifies that a save that doesn't record its game offers its games, and that choosing one is remembered.
+    /// </summary>
     [Fact]
     public async Task Choosing_the_game_limits_the_planner_and_is_remembered()
     {
@@ -201,7 +216,9 @@ public sealed class CatchPlannerViewTests
         store.Received().Save(Arg.Is<UserPreferences>(preferences => preferences.SaveGames[Identity.Key] == SaveGame.LeafGreen));
     }
 
-    /// <summary>Verifies that a remembered game is chosen again when the save opens.</summary>
+    /// <summary>
+    /// Verifies that a remembered game is chosen again when the save opens.
+    /// </summary>
     [Fact]
     public async Task A_remembered_game_is_chosen_again_when_the_save_opens()
     {
@@ -220,7 +237,9 @@ public sealed class CatchPlannerViewTests
         Assert.Equal(SaveGame.FireRed, (await viewModel.GameIndex)?.SaveGame);
     }
 
-    /// <summary>Verifies that a save that records its game offers no choice.</summary>
+    /// <summary>
+    /// Verifies that a save that records its game offers no choice.
+    /// </summary>
     [Fact]
     public void A_save_that_records_its_game_offers_no_choice()
     {
@@ -234,7 +253,9 @@ public sealed class CatchPlannerViewTests
         Assert.False(viewModel.HasGameChoices);
     }
 
-    /// <summary>Verifies that the Planner lists its goals in three groups and starts on Ready to evolve.</summary>
+    /// <summary>
+    /// Verifies that the Planner lists its goals in three groups and starts on Ready to evolve.
+    /// </summary>
     [Fact]
     public async Task Planner_groups_the_goals_and_starts_on_ready_to_evolve()
     {
@@ -259,7 +280,9 @@ public sealed class CatchPlannerViewTests
         Assert.Equal([Kadabra], viewModel.Planner.Species.Select(row => row.SpeciesId));
     }
 
-    /// <summary>Verifies that the Pokédex screen lists every species and no plan notes, whatever the Planner's goal.</summary>
+    /// <summary>
+    /// Verifies that the Pokédex screen lists every species and no plan notes, whatever the Planner's goal.
+    /// </summary>
     [Fact]
     public async Task Pokedex_screen_ignores_the_planner_goal()
     {
@@ -282,7 +305,9 @@ public sealed class CatchPlannerViewTests
         Assert.Equal(SpeciesGoal.Place, viewModel.Planner.SelectedGoal?.Goal);
     }
 
-    /// <summary>Verifies that searching and filtering the Pokédex screen's list leaves the Planner's list as it is.</summary>
+    /// <summary>
+    /// Verifies that searching and filtering the Pokédex screen's list leaves the Planner's list as it is.
+    /// </summary>
     [Fact]
     public async Task Pokedex_search_does_not_refresh_the_planner()
     {
@@ -307,7 +332,9 @@ public sealed class CatchPlannerViewTests
         Assert.Empty(changes);
     }
 
-    /// <summary>Verifies that opening a Planner species shows it in the Pokédex screen, clearing a search that hides it.</summary>
+    /// <summary>
+    /// Verifies that opening a Planner species shows it in the Pokédex screen, clearing a search that hides it.
+    /// </summary>
     [Fact]
     public async Task Opening_a_planner_species_shows_it_in_the_pokedex()
     {
@@ -328,7 +355,9 @@ public sealed class CatchPlannerViewTests
         Assert.Equal(Kadabra, viewModel.SelectedSpecies?.SpeciesId);
     }
 
-    /// <summary>Verifies that the hidden-species note's button shows the seen species first, without revealing unseen names.</summary>
+    /// <summary>
+    /// Verifies that the hidden-species note's button shows the seen species first, without revealing unseen names.
+    /// </summary>
     [Fact]
     public async Task Showing_hidden_species_shows_the_seen_ones_first()
     {
@@ -353,7 +382,9 @@ public sealed class CatchPlannerViewTests
         Assert.Equal(UiText.ShowHiddenUnseenSpecies, viewModel.Planner.ShowHiddenText);
     }
 
-    /// <summary>Verifies that the note's button turns on both options when only unseen species are hidden.</summary>
+    /// <summary>
+    /// Verifies that the note's button turns on both options when only unseen species are hidden.
+    /// </summary>
     [Fact]
     public async Task Showing_hidden_species_shows_unseen_ones_when_only_those_are_hidden()
     {

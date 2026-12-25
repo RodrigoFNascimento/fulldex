@@ -9,7 +9,9 @@ namespace FullDex.Infrastructure.Tests.Integration;
 /// </summary>
 public sealed class PkhexSpeciesGameDataProviderTests
 {
-    /// <summary>Verifies that a Generation V game returns that generation's stats, before later games changed them.</summary>
+    /// <summary>
+    /// Verifies that a Generation V game returns that generation's stats, before later games changed them.
+    /// </summary>
     [Fact]
     public void Returns_generation_five_stats_for_unova_save()
     {
@@ -24,7 +26,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(300, stats?.Total);
     }
 
-    /// <summary>Verifies that a species the game doesn't have returns no stats.</summary>
+    /// <summary>
+    /// Verifies that a species the game doesn't have returns no stats.
+    /// </summary>
     [Fact]
     public void Returns_null_for_species_outside_the_game()
     {
@@ -38,7 +42,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Null(stats);
     }
 
-    /// <summary>Verifies that stats are left out when the games of a family disagree, as for Deoxys in FireRed and LeafGreen.</summary>
+    /// <summary>
+    /// Verifies that stats are left out when the games of a family disagree, as for Deoxys in FireRed and LeafGreen.
+    /// </summary>
     [Fact]
     public void Returns_null_when_games_sharing_the_pokedex_disagree()
     {
@@ -52,7 +58,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Null(stats);
     }
 
-    /// <summary>Verifies that stats are returned when the games of a family agree.</summary>
+    /// <summary>
+    /// Verifies that stats are returned when the games of a family agree.
+    /// </summary>
     [Fact]
     public void Returns_stats_when_games_sharing_the_pokedex_agree()
     {
@@ -66,7 +74,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesBaseStats(45, 49, 49, 65, 65, 45), stats);
     }
 
-    /// <summary>Verifies that a dual-type species returns both types, primary type first.</summary>
+    /// <summary>
+    /// Verifies that a dual-type species returns both types, primary type first.
+    /// </summary>
     [Fact]
     public void Returns_both_types_of_dual_type_species()
     {
@@ -80,7 +90,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesTypes(PokemonType.Grass, PokemonType.Poison), types);
     }
 
-    /// <summary>Verifies that a single-type species returns no secondary type.</summary>
+    /// <summary>
+    /// Verifies that a single-type species returns no secondary type.
+    /// </summary>
     [Fact]
     public void Returns_single_type_without_secondary_type()
     {
@@ -94,7 +106,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesTypes(PokemonType.Electric), types);
     }
 
-    /// <summary>Verifies that types come from the save's generation, before the Fairy type was added.</summary>
+    /// <summary>
+    /// Verifies that types come from the save's generation, before the Fairy type was added.
+    /// </summary>
     [Fact]
     public void Returns_types_of_the_save_generation()
     {
@@ -108,7 +122,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesTypes(PokemonType.Normal), types);
     }
 
-    /// <summary>Verifies that X and Y types include the Fairy type the generation added.</summary>
+    /// <summary>
+    /// Verifies that X and Y types include the Fairy type the generation added.
+    /// </summary>
     [Fact]
     public void Returns_fairy_type_in_x_and_y()
     {
@@ -124,7 +140,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesTypes(PokemonType.Fairy), sylveon);
     }
 
-    /// <summary>Verifies that X and Y return the hidden ability.</summary>
+    /// <summary>
+    /// Verifies that X and Y return the hidden ability.
+    /// </summary>
     [Fact]
     public void Returns_hidden_ability_in_x_and_y()
     {
@@ -138,7 +156,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesAbilities([65], 171), abilities);
     }
 
-    /// <summary>Verifies that ability names come from the bundled text of the requested language.</summary>
+    /// <summary>
+    /// Verifies that ability names come from the bundled text of the requested language.
+    /// </summary>
     [Theory]
     [InlineData("en", "Static")]
     [InlineData("es", "Elec. Estática")]
@@ -154,7 +174,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(expected, name);
     }
 
-    /// <summary>Verifies that an identifier without an ability has no name.</summary>
+    /// <summary>
+    /// Verifies that an identifier without an ability has no name.
+    /// </summary>
     [Theory]
     [InlineData(0)]
     [InlineData(10_000)]
@@ -170,7 +192,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Null(name);
     }
 
-    /// <summary>Verifies that the Alola games use the Alolan form of the species native to Alola, and only those games do.</summary>
+    /// <summary>
+    /// Verifies that the Alola games use the Alolan form of the species native to Alola, and only those games do.
+    /// </summary>
     [Fact]
     public void Sun_and_moon_use_alolan_forms()
     {
@@ -189,7 +213,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Null(xyRattata);
     }
 
-    /// <summary>Verifies that the Sun and Moon data of an Alolan species is the Alolan form's.</summary>
+    /// <summary>
+    /// Verifies that the Sun and Moon data of an Alolan species is the Alolan form's.
+    /// </summary>
     [Fact]
     public void Sun_and_moon_data_is_the_alolan_forms()
     {
@@ -207,7 +233,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesTypes(PokemonType.Fire), xyVulpix);
     }
 
-    /// <summary>Verifies that types are returned for Deoxys when the games of a family agree on them.</summary>
+    /// <summary>
+    /// Verifies that types are returned for Deoxys when the games of a family agree on them.
+    /// </summary>
     [Fact]
     public void Returns_types_when_only_stats_disagree()
     {
@@ -221,7 +249,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesTypes(PokemonType.Psychic), types);
     }
 
-    /// <summary>Verifies that a Generation V game returns the hidden ability.</summary>
+    /// <summary>
+    /// Verifies that a Generation V game returns the hidden ability.
+    /// </summary>
     [Fact]
     public void Returns_hidden_ability_in_generation_five()
     {
@@ -235,7 +265,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesAbilities([65], 34), abilities);
     }
 
-    /// <summary>Verifies that a Generation IV game has no hidden ability and lists two regular abilities once each.</summary>
+    /// <summary>
+    /// Verifies that a Generation IV game has no hidden ability and lists two regular abilities once each.
+    /// </summary>
     [Fact]
     public void Returns_regular_abilities_without_hidden_ability_before_generation_five()
     {
@@ -251,7 +283,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesAbilities([65], null), singleAbility);
     }
 
-    /// <summary>Verifies that the catching and training values come from the save's game.</summary>
+    /// <summary>
+    /// Verifies that the catching and training values come from the save's game.
+    /// </summary>
     [Fact]
     public void Returns_training_data_of_the_game()
     {
@@ -267,7 +301,10 @@ public sealed class PkhexSpeciesGameDataProviderTests
             data);
     }
 
-    /// <summary>Verifies that training values are returned for Deoxys in FireRed and LeafGreen, where only its base stats disagree.</summary>
+    /// <summary>
+    /// Verifies that training values are returned for Deoxys in FireRed and LeafGreen, where only its base stats
+    /// disagree.
+    /// </summary>
     [Fact]
     public void Returns_training_data_when_only_stats_disagree()
     {
@@ -283,7 +320,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
             data);
     }
 
-    /// <summary>Verifies that a species the game doesn't have has no training data.</summary>
+    /// <summary>
+    /// Verifies that a species the game doesn't have has no training data.
+    /// </summary>
     [Fact]
     public void Returns_no_training_data_for_species_outside_the_game()
     {
@@ -297,7 +336,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Null(data);
     }
 
-    /// <summary>Verifies that the gender ratio comes from the game's value.</summary>
+    /// <summary>
+    /// Verifies that the gender ratio comes from the game's value.
+    /// </summary>
     [Fact]
     public void Returns_gender_ratio_of_the_game()
     {
@@ -313,7 +354,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(GenderRatio.Genderless, genderless);
     }
 
-    /// <summary>Verifies that the hatch time uses the step count of the save's generation.</summary>
+    /// <summary>
+    /// Verifies that the hatch time uses the step count of the save's generation.
+    /// </summary>
     [Theory]
     [InlineData(GameFamily.RubySapphireEmerald, 5120)]
     [InlineData(GameFamily.Platinum, 5100)]
@@ -334,7 +377,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesBreedingData(new SpeciesEggGroups(EggGroup.Monster, EggGroup.Grass), expectedSteps), data);
     }
 
-    /// <summary>Verifies that a species in one egg group has no second group.</summary>
+    /// <summary>
+    /// Verifies that a species in one egg group has no second group.
+    /// </summary>
     [Fact]
     public void Returns_single_egg_group_without_second_group()
     {
@@ -348,7 +393,9 @@ public sealed class PkhexSpeciesGameDataProviderTests
         Assert.Equal(new SpeciesEggGroups(EggGroup.Undiscovered), data?.EggGroups);
     }
 
-    /// <summary>Verifies that an invalid species identifier has no stats.</summary>
+    /// <summary>
+    /// Verifies that an invalid species identifier has no stats.
+    /// </summary>
     [Fact]
     public void Returns_null_for_invalid_species_identifier()
     {

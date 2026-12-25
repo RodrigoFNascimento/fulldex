@@ -13,7 +13,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
 
     private string FilePath => Path.Combine(directory, "preferences.json");
 
-    /// <summary>Removes the temporary directory.</summary>
+    /// <summary>
+    /// Removes the temporary directory.
+    /// </summary>
     public void Dispose()
     {
         if (Directory.Exists(directory))
@@ -22,7 +24,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         }
     }
 
-    /// <summary>Verifies that the default preferences load when no file has been saved.</summary>
+    /// <summary>
+    /// Verifies that the default preferences load when no file has been saved.
+    /// </summary>
     [Fact]
     public void Missing_file_loads_default_preferences()
     {
@@ -37,7 +41,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.False(preferences.ShowUnseenSpecies);
     }
 
-    /// <summary>Verifies that saved preferences are loaded by a new store, as on the next launch.</summary>
+    /// <summary>
+    /// Verifies that saved preferences are loaded by a new store, as on the next launch.
+    /// </summary>
     [Fact]
     public void Saved_preferences_load_in_a_new_store()
     {
@@ -52,7 +58,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.True(preferences.ShowUnseenSpecies);
     }
 
-    /// <summary>Verifies that every option is saved and loaded.</summary>
+    /// <summary>
+    /// Verifies that every option is saved and loaded.
+    /// </summary>
     [Fact]
     public void All_species_data_option_loads_in_a_new_store()
     {
@@ -68,7 +76,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(saved, preferences);
     }
 
-    /// <summary>Verifies that a file saved before an option existed loads that option's default.</summary>
+    /// <summary>
+    /// Verifies that a file saved before an option existed loads that option's default.
+    /// </summary>
     [Fact]
     public void Missing_option_loads_its_default()
     {
@@ -88,7 +98,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Null(preferences.SkippedVersion);
     }
 
-    /// <summary>Verifies that the update options are saved and loaded.</summary>
+    /// <summary>
+    /// Verifies that the update options are saved and loaded.
+    /// </summary>
     [Fact]
     public void Update_options_load_in_a_new_store()
     {
@@ -106,7 +118,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal("0.2.0", preferences.SkippedVersion);
     }
 
-    /// <summary>Verifies that the grid view choice is saved and loaded.</summary>
+    /// <summary>
+    /// Verifies that the grid view choice is saved and loaded.
+    /// </summary>
     [Fact]
     public void Species_grid_option_loads_in_a_new_store()
     {
@@ -123,7 +137,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.True(preferences.ShowSpeciesGrid);
     }
 
-    /// <summary>Verifies that the recent saves are saved and loaded in order.</summary>
+    /// <summary>
+    /// Verifies that the recent saves are saved and loaded in order.
+    /// </summary>
     [Fact]
     public void Recent_saves_load_in_a_new_store()
     {
@@ -139,7 +155,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(saved, preferences);
     }
 
-    /// <summary>Verifies that the saves added to the player's games are saved and loaded in order.</summary>
+    /// <summary>
+    /// Verifies that the saves added to the player's games are saved and loaded in order.
+    /// </summary>
     [Fact]
     public void Added_saves_load_in_a_new_store()
     {
@@ -159,7 +177,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(["/home/player/saves/gold.sav", @"C:\Saves\emerald.sav"], preferences.CollectionSaves);
     }
 
-    /// <summary>Verifies that a file saved before added saves existed, or with empty entries, loads only real paths.</summary>
+    /// <summary>
+    /// Verifies that a file saved before added saves existed, or with empty entries, loads only real paths.
+    /// </summary>
     [Theory]
     [InlineData("""{ "showUnseenSpecies": true }""", new string[0])]
     [InlineData("""{ "collectionSaves": ["", null, "/saves/gold.sav"] }""", new[] { "/saves/gold.sav" })]
@@ -177,7 +197,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(expected, preferences.CollectionSaves);
     }
 
-    /// <summary>Verifies that the games chosen for saves load in a new store.</summary>
+    /// <summary>
+    /// Verifies that the games chosen for saves load in a new store.
+    /// </summary>
     [Fact]
     public void Chosen_games_load_in_a_new_store()
     {
@@ -196,7 +218,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(SaveGame.LeafGreen, preferences.SaveGames["GameBoyAdvance/FireRedLeafGreen/1/RED"]);
     }
 
-    /// <summary>Verifies that a chosen game that isn't a known game is left out.</summary>
+    /// <summary>
+    /// Verifies that a chosen game that isn't a known game is left out.
+    /// </summary>
     [Fact]
     public void Unknown_chosen_games_are_left_out()
     {
@@ -214,7 +238,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(SaveGame.Pearl, entry.Value);
     }
 
-    /// <summary>Verifies that the chosen theme loads in a new store.</summary>
+    /// <summary>
+    /// Verifies that the chosen theme loads in a new store.
+    /// </summary>
     [Theory]
     [InlineData(AppTheme.Light)]
     [InlineData(AppTheme.Dark)]
@@ -233,7 +259,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(theme, preferences.Theme);
     }
 
-    /// <summary>Verifies that a missing or unknown theme loads the system theme.</summary>
+    /// <summary>
+    /// Verifies that a missing or unknown theme loads the system theme.
+    /// </summary>
     [Theory]
     [InlineData("""{ "showUnseenSpecies": true }""")]
     [InlineData("""{ "theme": "Sepia" }""")]
@@ -253,7 +281,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(AppTheme.System, preferences.Theme);
     }
 
-    /// <summary>Verifies that the chosen interface size loads in a new store.</summary>
+    /// <summary>
+    /// Verifies that the chosen interface size loads in a new store.
+    /// </summary>
     [Fact]
     public void Interface_size_loads_in_a_new_store()
     {
@@ -270,7 +300,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(InterfaceSize.ExtraLarge, preferences.InterfaceSize);
     }
 
-    /// <summary>Verifies that a missing or unknown interface size loads the normal size.</summary>
+    /// <summary>
+    /// Verifies that a missing or unknown interface size loads the normal size.
+    /// </summary>
     [Theory]
     [InlineData("""{ "showUnseenSpecies": true }""")]
     [InlineData("""{ "interfaceSize": "Huge" }""")]
@@ -289,7 +321,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(InterfaceSize.Normal, preferences.InterfaceSize);
     }
 
-    /// <summary>Verifies that a file saved before recent saves existed, or with empty entries, loads only real paths.</summary>
+    /// <summary>
+    /// Verifies that a file saved before recent saves existed, or with empty entries, loads only real paths.
+    /// </summary>
     [Theory]
     [InlineData("""{ "showUnseenSpecies": true }""", new string[0])]
     [InlineData("""{ "recentSaves": ["", null, "/saves/red.sav"] }""", new[] { "/saves/red.sav" })]
@@ -307,7 +341,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(expected, preferences.RecentSaves);
     }
 
-    /// <summary>Verifies that saving again replaces the previous preferences and leaves no temporary files.</summary>
+    /// <summary>
+    /// Verifies that saving again replaces the previous preferences and leaves no temporary files.
+    /// </summary>
     [Fact]
     public void Saving_again_replaces_previous_preferences()
     {
@@ -323,7 +359,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal([FilePath], Directory.GetFiles(directory));
     }
 
-    /// <summary>Verifies that an invalid file loads the default preferences instead of failing.</summary>
+    /// <summary>
+    /// Verifies that an invalid file loads the default preferences instead of failing.
+    /// </summary>
     [Theory]
     [InlineData("not json")]
     [InlineData("null")]
@@ -343,7 +381,9 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         Assert.Equal(UserPreferences.Default, preferences);
     }
 
-    /// <summary>Verifies that a save that can't be written doesn't throw.</summary>
+    /// <summary>
+    /// Verifies that a save that can't be written doesn't throw.
+    /// </summary>
     [Fact]
     public void Failed_save_does_not_throw()
     {

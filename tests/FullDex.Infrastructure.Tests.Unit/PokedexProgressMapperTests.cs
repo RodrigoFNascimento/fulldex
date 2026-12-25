@@ -7,7 +7,9 @@ namespace FullDex.Infrastructure.Tests.Unit;
 /// </summary>
 public sealed class PokedexProgressMapperTests
 {
-    /// <summary>Verifies that flag positions become one-based species identifiers.</summary>
+    /// <summary>
+    /// Verifies that flag positions become one-based species identifiers.
+    /// </summary>
     [Fact]
     public void Maps_seen_and_caught_flags_to_species_identifiers()
     {
@@ -26,7 +28,9 @@ public sealed class PokedexProgressMapperTests
         Assert.Equal([4], progress.CaughtSpecies.OrderBy(species => species));
     }
 
-    /// <summary>Verifies that invalid flag shapes are rejected.</summary>
+    /// <summary>
+    /// Verifies that invalid flag shapes are rejected.
+    /// </summary>
     [Fact]
     public void Rejects_invalid_flag_sequences()
     {

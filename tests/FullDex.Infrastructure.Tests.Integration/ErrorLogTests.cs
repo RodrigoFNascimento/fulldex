@@ -11,7 +11,9 @@ public sealed class ErrorLogTests : IDisposable
 
     private string LogPath => Path.Combine(directory, "data", "error-log.txt");
 
-    /// <summary>Removes the test's folder.</summary>
+    /// <summary>
+    /// Removes the test's folder.
+    /// </summary>
     public void Dispose()
     {
         if (Directory.Exists(directory))
@@ -20,7 +22,9 @@ public sealed class ErrorLogTests : IDisposable
         }
     }
 
-    /// <summary>Verifies that each error is added with the version, and without the home folder's path.</summary>
+    /// <summary>
+    /// Verifies that each error is added with the version, and without the home folder's path.
+    /// </summary>
     [Fact]
     public void Adds_errors_without_the_home_folder()
     {
@@ -39,7 +43,9 @@ public sealed class ErrorLogTests : IDisposable
         Assert.DoesNotContain(directory, text);
     }
 
-    /// <summary>Verifies that only an error that closes the app is reported as a crash, and only once.</summary>
+    /// <summary>
+    /// Verifies that only an error that closes the app is reported as a crash, and only once.
+    /// </summary>
     [Fact]
     public void Reports_a_crash_once()
     {
@@ -59,7 +65,9 @@ public sealed class ErrorLogTests : IDisposable
         Assert.False(afterwards);
     }
 
-    /// <summary>Verifies that a full log starts over.</summary>
+    /// <summary>
+    /// Verifies that a full log starts over.
+    /// </summary>
     [Fact]
     public void Starts_over_when_full()
     {
@@ -77,7 +85,9 @@ public sealed class ErrorLogTests : IDisposable
         Assert.DoesNotContain("xxx", text);
     }
 
-    /// <summary>Verifies that a log that can't be written doesn't raise another error.</summary>
+    /// <summary>
+    /// Verifies that a log that can't be written doesn't raise another error.
+    /// </summary>
     [Fact]
     public void Ignores_a_log_that_cannot_be_written()
     {

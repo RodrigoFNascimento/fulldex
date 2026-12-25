@@ -10,7 +10,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class SpeciesSearchTests
 {
-    /// <summary>Verifies that a name query matches part of a name, ignoring case and accents.</summary>
+    /// <summary>
+    /// Verifies that a name query matches part of a name, ignoring case and accents.
+    /// </summary>
     [Fact]
     public void Name_query_matches_partial_name_ignoring_case_and_accents()
     {
@@ -28,7 +30,9 @@ public sealed class SpeciesSearchTests
         Assert.Equal([669], matches.Select(row => row.SpeciesId));
     }
 
-    /// <summary>Verifies that a numeric query, with or without a leading number sign, matches that exact number.</summary>
+    /// <summary>
+    /// Verifies that a numeric query, with or without a leading number sign, matches that exact number.
+    /// </summary>
     [Theory]
     [InlineData("25")]
     [InlineData("025")]
@@ -50,7 +54,9 @@ public sealed class SpeciesSearchTests
         Assert.Equal([25], matches.Select(row => row.SpeciesId));
     }
 
-    /// <summary>Verifies that a name search can't find a species whose name is hidden.</summary>
+    /// <summary>
+    /// Verifies that a name search can't find a species whose name is hidden.
+    /// </summary>
     [Fact]
     public void Name_query_does_not_match_hidden_unseen_names()
     {
@@ -68,7 +74,9 @@ public sealed class SpeciesSearchTests
         Assert.Empty(hiddenMatches);
     }
 
-    /// <summary>Verifies that each state filter keeps only species in that state.</summary>
+    /// <summary>
+    /// Verifies that each state filter keeps only species in that state.
+    /// </summary>
     [Theory]
     [InlineData(nameof(SpeciesStateFilter.All), new[] { 1, 2, 3 })]
     [InlineData(nameof(SpeciesStateFilter.Caught), new[] { 1 })]
@@ -92,7 +100,9 @@ public sealed class SpeciesSearchTests
         Assert.Equal(expectedIds, matches.Select(row => row.SpeciesId));
     }
 
-    /// <summary>Verifies that searching keeps the selected species when it still matches.</summary>
+    /// <summary>
+    /// Verifies that searching keeps the selected species when it still matches.
+    /// </summary>
     [Fact]
     public void Search_keeps_selection_when_it_still_matches()
     {
@@ -108,7 +118,9 @@ public sealed class SpeciesSearchTests
         Assert.Same(viewModel.Species[2], viewModel.SelectedSpecies);
     }
 
-    /// <summary>Verifies that searching selects the first match when the selected species no longer matches.</summary>
+    /// <summary>
+    /// Verifies that searching selects the first match when the selected species no longer matches.
+    /// </summary>
     [Fact]
     public void Search_selects_first_match_when_selection_is_filtered_out()
     {
@@ -124,7 +136,9 @@ public sealed class SpeciesSearchTests
         Assert.False(viewModel.HasNoMatches);
     }
 
-    /// <summary>Verifies that a search with no results clears the selection and reports no matches.</summary>
+    /// <summary>
+    /// Verifies that a search with no results clears the selection and reports no matches.
+    /// </summary>
     [Fact]
     public void Search_without_results_reports_no_matches()
     {
@@ -140,7 +154,9 @@ public sealed class SpeciesSearchTests
         Assert.True(viewModel.HasNoMatches);
     }
 
-    /// <summary>Verifies that showing unseen species makes their names searchable.</summary>
+    /// <summary>
+    /// Verifies that showing unseen species makes their names searchable.
+    /// </summary>
     [Fact]
     public void Showing_unseen_species_makes_their_names_searchable()
     {

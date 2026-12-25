@@ -16,7 +16,9 @@ public sealed class PokedexScreenViewTests
     private const int Charmander = 4;
     private const int Squirtle = 7;
 
-    /// <summary>Verifies that a row shows the types of a caught species only.</summary>
+    /// <summary>
+    /// Verifies that a row shows the types of a caught species only.
+    /// </summary>
     [Fact]
     public void Rows_show_types_only_when_the_species_is_caught()
     {
@@ -32,7 +34,9 @@ public sealed class PokedexScreenViewTests
         Assert.Empty(Row(viewModel, Squirtle).TypeBadges);
     }
 
-    /// <summary>Verifies that "Show all species data" adds the types of shown species, but never of a hidden one.</summary>
+    /// <summary>
+    /// Verifies that "Show all species data" adds the types of shown species, but never of a hidden one.
+    /// </summary>
     [Fact]
     public void Show_all_species_data_shows_types_of_named_species()
     {
@@ -48,7 +52,9 @@ public sealed class PokedexScreenViewTests
         Assert.Empty(Row(viewModel, Squirtle).TypeBadges);
     }
 
-    /// <summary>Verifies that revealing unseen species shows their types while "Show all species data" is on.</summary>
+    /// <summary>
+    /// Verifies that revealing unseen species shows their types while "Show all species data" is on.
+    /// </summary>
     [Fact]
     public void Revealed_unseen_species_show_types_with_all_species_data()
     {
@@ -64,7 +70,9 @@ public sealed class PokedexScreenViewTests
         Assert.Equal(["WATER"], Row(viewModel, Squirtle).TypeBadges.Select(badge => badge.BadgeText));
     }
 
-    /// <summary>Verifies that the detail card's number follows the format of the app's language.</summary>
+    /// <summary>
+    /// Verifies that the detail card's number follows the format of the app's language.
+    /// </summary>
     [Fact]
     public void Detail_number_follows_the_language_of_the_app()
     {
@@ -78,7 +86,9 @@ public sealed class PokedexScreenViewTests
         Assert.Equal("No. 022", row.DetailNumberText);
     }
 
-    /// <summary>Verifies that each base stat bar takes the color of its value range.</summary>
+    /// <summary>
+    /// Verifies that each base stat bar takes the color of its value range.
+    /// </summary>
     /// <param name="value">The base stat.</param>
     /// <param name="brushKey">The expected brush key.</param>
     [Theory]
@@ -102,7 +112,9 @@ public sealed class PokedexScreenViewTests
         Assert.Equal(brushKey, key);
     }
 
-    /// <summary>Verifies how many of 32 segments a base stat fills, with at least one for any value.</summary>
+    /// <summary>
+    /// Verifies how many of 32 segments a base stat fills, with at least one for any value.
+    /// </summary>
     /// <param name="value">The base stat.</param>
     /// <param name="segments">The expected number of filled segments.</param>
     [Theory]
@@ -124,7 +136,9 @@ public sealed class PokedexScreenViewTests
         Assert.Equal(segments, filled);
     }
 
-    /// <summary>Verifies that sprites are scaled by the largest whole number that fits, up to the limit.</summary>
+    /// <summary>
+    /// Verifies that sprites are scaled by the largest whole number that fits, up to the limit.
+    /// </summary>
     /// <param name="width">The available width.</param>
     /// <param name="height">The available height.</param>
     /// <param name="scale">The expected scale.</param>

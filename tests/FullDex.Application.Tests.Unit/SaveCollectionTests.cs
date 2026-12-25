@@ -8,7 +8,9 @@ namespace FullDex.Application.Tests.Unit;
 /// </summary>
 public sealed class SaveCollectionTests
 {
-    /// <summary>Verifies that saves keep the order they were added in.</summary>
+    /// <summary>
+    /// Verifies that saves keep the order they were added in.
+    /// </summary>
     [Fact]
     public void Add_keeps_the_order_of_the_saves()
     {
@@ -24,7 +26,9 @@ public sealed class SaveCollectionTests
         Assert.True(collection.Contains("/SAVES/GOLD.SAV"));
     }
 
-    /// <summary>Verifies that adding a path again replaces its save in place, using the path comparer.</summary>
+    /// <summary>
+    /// Verifies that adding a path again replaces its save in place, using the path comparer.
+    /// </summary>
     [Fact]
     public void Add_replaces_the_save_with_the_same_path()
     {
@@ -42,7 +46,9 @@ public sealed class SaveCollectionTests
         Assert.Same(reread, collection.Saves[0].Save);
     }
 
-    /// <summary>Verifies that removing a save leaves the others, and that removing a path not in the collection does nothing.</summary>
+    /// <summary>
+    /// Verifies that removing a save leaves the others, and that removing a path not in the collection does nothing.
+    /// </summary>
     [Fact]
     public void Remove_takes_out_only_the_save_with_the_path()
     {
@@ -61,7 +67,10 @@ public sealed class SaveCollectionTests
         Assert.Equal(["/saves/gold.sav"], collection.Saves.Select(collected => collected.Path));
     }
 
-    /// <summary>Verifies that the combined progress counts each species once, across every save, up to the highest species number.</summary>
+    /// <summary>
+    /// Verifies that the combined progress counts each species once, across every save, up to the highest species
+    /// number.
+    /// </summary>
     [Fact]
     public void CombineProgress_joins_the_species_of_every_save()
     {
@@ -81,7 +90,9 @@ public sealed class SaveCollectionTests
         Assert.Equal(5, progress.SeenCount);
     }
 
-    /// <summary>Verifies that the combined progress counts a caught species as seen, even when a save records it only as caught.</summary>
+    /// <summary>
+    /// Verifies that the combined progress counts a caught species as seen, even when a save records it only as caught.
+    /// </summary>
     [Fact]
     public void CombineProgress_counts_caught_species_as_seen()
     {
@@ -100,7 +111,9 @@ public sealed class SaveCollectionTests
         Assert.Contains(25, combined.SeenSpecies);
     }
 
-    /// <summary>Verifies that the combined progress holds the Pokémon of every save, so its owned counts add up.</summary>
+    /// <summary>
+    /// Verifies that the combined progress holds the Pokémon of every save, so its owned counts add up.
+    /// </summary>
     [Fact]
     public void CombineProgress_adds_up_the_owned_pokemon()
     {
@@ -117,7 +130,9 @@ public sealed class SaveCollectionTests
         Assert.Equal(1, owned[152]);
     }
 
-    /// <summary>Verifies that an empty collection combines into an empty Pokédex.</summary>
+    /// <summary>
+    /// Verifies that an empty collection combines into an empty Pokédex.
+    /// </summary>
     [Fact]
     public void CombineProgress_of_no_saves_is_empty()
     {
@@ -133,7 +148,10 @@ public sealed class SaveCollectionTests
         Assert.Empty(progress.StoredPokemon);
     }
 
-    /// <summary>Verifies that the saves that caught and that own a species are found apart, because a caught species may have been traded away.</summary>
+    /// <summary>
+    /// Verifies that the saves that caught and that own a species are found apart, because a caught species may have
+    /// been traded away.
+    /// </summary>
     [Fact]
     public void FindSavesThatCaught_and_FindSavesThatOwn_tell_caught_from_owned()
     {
@@ -151,7 +169,9 @@ public sealed class SaveCollectionTests
         Assert.Equal(["/saves/gold.sav"], ownedIn.Select(collected => collected.Path));
     }
 
-    /// <summary>Verifies that only saves whose game can get the species are found, and that unknown acquisitions are skipped.</summary>
+    /// <summary>
+    /// Verifies that only saves whose game can get the species are found, and that unknown acquisitions are skipped.
+    /// </summary>
     [Fact]
     public void FindSavesThatCanGet_keeps_the_saves_whose_game_can_get_the_species()
     {

@@ -22,6 +22,8 @@ internal sealed record PlannerSource(
     SpeciesGameIndex? GameIndex,
     bool ShowAllSpeciesData)
 {
-    /// <summary>Gets the source before a save is open.</summary>
+    /// <summary>
+    /// Gets the source before a save is open.
+    /// </summary>
     public static PlannerSource Empty { get; } = new([], [], null, null, null, null, false);
 }

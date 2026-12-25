@@ -7,7 +7,9 @@ namespace FullDex.Domain.Tests.Unit;
 /// </summary>
 public sealed class SpeciesGenerationsTests
 {
-    /// <summary>Verifies the first and last species of each generation.</summary>
+    /// <summary>
+    /// Verifies the first and last species of each generation.
+    /// </summary>
     [Theory]
     [InlineData(1, 1)]
     [InlineData(151, 1)]
@@ -31,7 +33,9 @@ public sealed class SpeciesGenerationsTests
         Assert.Equal(expected, generation);
     }
 
-    /// <summary>Verifies that a species outside Generations I to VII is rejected.</summary>
+    /// <summary>
+    /// Verifies that a species outside Generations I to VII is rejected.
+    /// </summary>
     [Theory]
     [InlineData(0)]
     [InlineData(810)]

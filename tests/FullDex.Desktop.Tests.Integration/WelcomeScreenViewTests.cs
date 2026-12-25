@@ -11,7 +11,9 @@ namespace FullDex.Desktop.Tests.Integration;
 /// </summary>
 public sealed class WelcomeScreenViewTests
 {
-    /// <summary>Verifies that recent saves that still exist come first, and that a save both recent and found is listed once.</summary>
+    /// <summary>
+    /// Verifies that recent saves that still exist come first, and that a save both recent and found is listed once.
+    /// </summary>
     [Fact]
     public async Task Recent_saves_come_first_and_are_listed_once()
     {

@@ -9,7 +9,9 @@ namespace FullDex.Infrastructure.Tests.Integration;
 /// </summary>
 public sealed class PkhexEvolutionChainTests
 {
-    /// <summary>Verifies that a later stage returns the whole family from the first stage, with level methods.</summary>
+    /// <summary>
+    /// Verifies that a later stage returns the whole family from the first stage, with level methods.
+    /// </summary>
     [Fact]
     public void Later_stage_returns_family_from_first_stage()
     {
@@ -26,7 +28,9 @@ public sealed class PkhexEvolutionChainTests
         Assert.Equal([new EvolutionCondition(EvolutionTrigger.Level, 16)], chain.Stages[1].Conditions);
     }
 
-    /// <summary>Verifies that item names use the requested language and the generation's item numbering.</summary>
+    /// <summary>
+    /// Verifies that item names use the requested language and the generation's item numbering.
+    /// </summary>
     [Theory]
     [InlineData(GameFamily.RubySapphireEmerald, "en", "Thunder Stone", 96)]
     [InlineData(GameFamily.Black2White2, "es", "Piedra Trueno", 83)]
@@ -66,7 +70,9 @@ public sealed class PkhexEvolutionChainTests
         Assert.Equal(expectedId, condition.ItemId);
     }
 
-    /// <summary>Verifies that Eevee's branches are limited to the save's generation and listed in species order.</summary>
+    /// <summary>
+    /// Verifies that Eevee's branches are limited to the save's generation and listed in species order.
+    /// </summary>
     [Fact]
     public void Branches_are_limited_to_the_generation()
     {
@@ -82,7 +88,9 @@ public sealed class PkhexEvolutionChainTests
         Assert.Equal([133, 134, 135, 136, 196, 197, 470, 471], platinum!.Stages.Select(stage => stage.SpeciesId));
     }
 
-    /// <summary>Verifies that methods the save's game can't perform are left out with the species they reach.</summary>
+    /// <summary>
+    /// Verifies that methods the save's game can't perform are left out with the species they reach.
+    /// </summary>
     [Fact]
     public void Methods_the_game_lacks_are_left_out()
     {
@@ -100,7 +108,9 @@ public sealed class PkhexEvolutionChainTests
         Assert.Equal([349], fireRedFeebas!.Stages.Select(stage => stage.SpeciesId));
     }
 
-    /// <summary>Verifies that a stage reached in two ways lists both conditions.</summary>
+    /// <summary>
+    /// Verifies that a stage reached in two ways lists both conditions.
+    /// </summary>
     [Fact]
     public void Stage_reached_in_two_ways_lists_both_conditions()
     {
@@ -117,7 +127,9 @@ public sealed class PkhexEvolutionChainTests
             milotic.Conditions.Select(condition => condition.Trigger));
     }
 
-    /// <summary>Verifies that species-specific conditions name the other species.</summary>
+    /// <summary>
+    /// Verifies that species-specific conditions name the other species.
+    /// </summary>
     [Fact]
     public void Species_conditions_name_the_other_species()
     {
@@ -133,7 +145,9 @@ public sealed class PkhexEvolutionChainTests
         Assert.Equal(new EvolutionCondition(EvolutionTrigger.LevelWithPartySpecies, OtherSpeciesId: 223), mantyke!.Stages[1].Conditions.Single());
     }
 
-    /// <summary>Verifies the evolution methods Generation VI added, as X and Y define them.</summary>
+    /// <summary>
+    /// Verifies the evolution methods Generation VI added, as X and Y define them.
+    /// </summary>
     /// <param name="speciesId">The species that evolves.</param>
     /// <param name="evolutionId">The species it evolves into.</param>
     /// <param name="trigger">The expected trigger.</param>
@@ -157,7 +171,9 @@ public sealed class PkhexEvolutionChainTests
         Assert.Equal([new EvolutionCondition(trigger, level)], evolution.Conditions);
     }
 
-    /// <summary>Verifies that Sylveon needs affection and a Fairy-type move, and that Eevee has every X and Y branch.</summary>
+    /// <summary>
+    /// Verifies that Sylveon needs affection and a Fairy-type move, and that Eevee has every X and Y branch.
+    /// </summary>
     [Fact]
     public void Sylveon_needs_affection_and_a_fairy_move()
     {
@@ -173,7 +189,9 @@ public sealed class PkhexEvolutionChainTests
         Assert.Equal([new EvolutionCondition(EvolutionTrigger.AffectionKnowingMoveType, MoveType: PokemonType.Fairy)], sylveon.Conditions);
     }
 
-    /// <summary>Verifies that both of Espurr's evolution methods are listed, by gender.</summary>
+    /// <summary>
+    /// Verifies that both of Espurr's evolution methods are listed, by gender.
+    /// </summary>
     [Fact]
     public void Espurr_evolves_by_gender()
     {
@@ -190,7 +208,9 @@ public sealed class PkhexEvolutionChainTests
             meowstic.Conditions);
     }
 
-    /// <summary>Verifies that Cosmoem and Rockruff evolve as the save's game of the pair defines.</summary>
+    /// <summary>
+    /// Verifies that Cosmoem and Rockruff evolve as the save's game of the pair defines.
+    /// </summary>
     /// <param name="saveGame">The Sun, Moon, Ultra Sun, or Ultra Moon game that created the save.</param>
     /// <param name="legendaryId">The species Cosmoem evolves into in that game.</param>
     /// <param name="rockruffTrigger">The time Rockruff evolves at in that game.</param>
@@ -215,7 +235,9 @@ public sealed class PkhexEvolutionChainTests
         Assert.Equal([new EvolutionCondition(rockruffTrigger, 25)], rockruff!.Stages[1].Conditions);
     }
 
-    /// <summary>Verifies that Alolan forms evolve as Sun and Moon define them, without Ultra Space's regular forms.</summary>
+    /// <summary>
+    /// Verifies that Alolan forms evolve as Sun and Moon define them, without Ultra Space's regular forms.
+    /// </summary>
     [Fact]
     public void Alolan_forms_evolve_as_sun_and_moon_define()
     {
@@ -236,7 +258,9 @@ public sealed class PkhexEvolutionChainTests
         Assert.Equal([new EvolutionCondition(EvolutionTrigger.UseItem, ItemName: "Ice Stone", ItemId: 849)], vulpix!.Stages[1].Conditions);
     }
 
-    /// <summary>Verifies that Ultra Space's evolutions into regular forms are left out of Ultra Sun and Ultra Moon.</summary>
+    /// <summary>
+    /// Verifies that Ultra Space's evolutions into regular forms are left out of Ultra Sun and Ultra Moon.
+    /// </summary>
     [Fact]
     public void Ultra_space_evolutions_into_regular_forms_are_left_out()
     {
@@ -250,7 +274,9 @@ public sealed class PkhexEvolutionChainTests
         Assert.Equal([new EvolutionCondition(EvolutionTrigger.LevelNight, 28)], cubone!.Stages[1].Conditions);
     }
 
-    /// <summary>Verifies the methods Sun and Moon add or change: Mount Lanakila, and rain without the Generation VI fix.</summary>
+    /// <summary>
+    /// Verifies the methods Sun and Moon add or change: Mount Lanakila, and rain without the Generation VI fix.
+    /// </summary>
     [Fact]
     public void Sun_and_moon_methods_have_their_conditions()
     {
@@ -266,7 +292,9 @@ public sealed class PkhexEvolutionChainTests
         Assert.Equal([new EvolutionCondition(EvolutionTrigger.LevelInRain, 50)], goomy!.Stages[2].Conditions);
     }
 
-    /// <summary>Verifies that a species that doesn't evolve has one stage, and a species outside the game has none.</summary>
+    /// <summary>
+    /// Verifies that a species that doesn't evolve has one stage, and a species outside the game has none.
+    /// </summary>
     [Fact]
     public void Single_stage_and_missing_species()
     {

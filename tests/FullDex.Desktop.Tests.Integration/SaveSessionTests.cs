@@ -19,13 +19,19 @@ public sealed class SaveSessionTests : IDisposable
 
     private readonly string directory = Path.Combine(Path.GetTempPath(), "FullDexTests", Guid.NewGuid().ToString("N"));
 
-    /// <summary>Creates the temporary directory.</summary>
+    /// <summary>
+    /// Creates the temporary directory.
+    /// </summary>
     public SaveSessionTests() => Directory.CreateDirectory(directory);
 
-    /// <summary>Removes the temporary directory.</summary>
+    /// <summary>
+    /// Removes the temporary directory.
+    /// </summary>
     public void Dispose() => Directory.Delete(directory, recursive: true);
 
-    /// <summary>Verifies that opening a save shows it, remembers it, and watches it.</summary>
+    /// <summary>
+    /// Verifies that opening a save shows it, remembers it, and watches it.
+    /// </summary>
     [Fact]
     public async Task Opening_a_save_shows_remembers_and_watches_it()
     {
@@ -45,7 +51,9 @@ public sealed class SaveSessionTests : IDisposable
         Assert.Equal(Format(UiText.LoadedSaveFormat, PlatformDisplayNames.Get(SaveFileKind.GameBoyAdvance)), viewModel.StatusMessage);
     }
 
-    /// <summary>Verifies that a file without a local path is shown but neither remembered nor watched.</summary>
+    /// <summary>
+    /// Verifies that a file without a local path is shown but neither remembered nor watched.
+    /// </summary>
     [Fact]
     public async Task Save_without_a_local_path_is_shown_only()
     {
@@ -64,7 +72,9 @@ public sealed class SaveSessionTests : IDisposable
         Assert.False(viewModel.IsWatchingSave);
     }
 
-    /// <summary>Verifies that a missing save leaves the recent saves only when it was chosen from them.</summary>
+    /// <summary>
+    /// Verifies that a missing save leaves the recent saves only when it was chosen from them.
+    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -86,7 +96,9 @@ public sealed class SaveSessionTests : IDisposable
             viewModel.StatusMessage);
     }
 
-    /// <summary>Verifies that a file that isn't a save shows the diagnostic and keeps the open save.</summary>
+    /// <summary>
+    /// Verifies that a file that isn't a save shows the diagnostic and keeps the open save.
+    /// </summary>
     [Fact]
     public async Task Malformed_file_keeps_the_open_save()
     {
@@ -108,7 +120,9 @@ public sealed class SaveSessionTests : IDisposable
         Assert.True(viewModel.IsWatchingSave);
     }
 
-    /// <summary>Verifies that a file another program keeps locked says what to do, and keeps the open save.</summary>
+    /// <summary>
+    /// Verifies that a file another program keeps locked says what to do, and keeps the open save.
+    /// </summary>
     [Fact]
     public async Task File_that_cannot_be_opened_says_what_to_do()
     {
@@ -127,7 +141,9 @@ public sealed class SaveSessionTests : IDisposable
         Assert.Equal(path, viewModel.SavePath);
     }
 
-    /// <summary>Verifies that a save written while it's open is read again, with its new catches.</summary>
+    /// <summary>
+    /// Verifies that a save written while it's open is read again, with its new catches.
+    /// </summary>
     [Fact]
     public async Task Changed_save_is_reloaded()
     {
@@ -147,7 +163,9 @@ public sealed class SaveSessionTests : IDisposable
         Assert.True(viewModel.Species.Single(row => row.SpeciesId == 7).IsNewlyCaught);
     }
 
-    /// <summary>Verifies that a change that never reads as a save keeps the last version that could be read.</summary>
+    /// <summary>
+    /// Verifies that a change that never reads as a save keeps the last version that could be read.
+    /// </summary>
     [Fact]
     public async Task Change_that_cannot_be_read_keeps_the_last_version()
     {
@@ -167,7 +185,9 @@ public sealed class SaveSessionTests : IDisposable
         Assert.False(viewModel.HasDiagnostic);
     }
 
-    /// <summary>Verifies that All my games combines the saves that can be read and names the others.</summary>
+    /// <summary>
+    /// Verifies that All my games combines the saves that can be read and names the others.
+    /// </summary>
     [Fact]
     public async Task All_my_games_names_the_saves_left_out()
     {
@@ -190,7 +210,9 @@ public sealed class SaveSessionTests : IDisposable
             viewModel.StatusMessage);
     }
 
-    /// <summary>Verifies that the welcome screen lists the found saves when the last save is gone.</summary>
+    /// <summary>
+    /// Verifies that the welcome screen lists the found saves when the last save is gone.
+    /// </summary>
     [Fact]
     public async Task Resuming_lists_found_saves_when_the_last_save_is_missing()
     {
@@ -209,7 +231,9 @@ public sealed class SaveSessionTests : IDisposable
         Assert.Equal([found], viewModel.FoundSaves.Saves.Select(save => save.Path));
     }
 
-    /// <summary>Verifies that the last save is reopened without searching for others.</summary>
+    /// <summary>
+    /// Verifies that the last save is reopened without searching for others.
+    /// </summary>
     [Fact]
     public async Task Resuming_reopens_the_last_save()
     {
@@ -227,7 +251,9 @@ public sealed class SaveSessionTests : IDisposable
         locator.DidNotReceive().FindCandidates(Arg.Any<CancellationToken>());
     }
 
-    /// <summary>Verifies that disposing the session, as closing the window does, stops watching.</summary>
+    /// <summary>
+    /// Verifies that disposing the session, as closing the window does, stops watching.
+    /// </summary>
     [Fact]
     public async Task Disposing_stops_watching()
     {

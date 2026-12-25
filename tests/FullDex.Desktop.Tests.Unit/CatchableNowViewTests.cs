@@ -29,7 +29,9 @@ public sealed class CatchableNowViewTests
     // Runs one piece of work at a time, as the app's UI thread does.
     private readonly TaskScheduler uiThread = new ConcurrentExclusiveSchedulerPair().ExclusiveScheduler;
 
-    /// <summary>Verifies that the goal lists the species that can be caught at night, with where and how.</summary>
+    /// <summary>
+    /// Verifies that the goal lists the species that can be caught at night, with where and how.
+    /// </summary>
     [Fact]
     public async Task Catchable_now_goal_lists_the_species_with_an_encounter_now()
     {
@@ -64,7 +66,9 @@ public sealed class CatchableNowViewTests
             viewModel.Planner.ClockNote);
     }
 
-    /// <summary>Verifies that the list follows the clock when the time of day changes.</summary>
+    /// <summary>
+    /// Verifies that the list follows the clock when the time of day changes.
+    /// </summary>
     [Fact]
     public async Task Catchable_now_goal_updates_when_the_time_of_day_changes()
     {
@@ -85,7 +89,9 @@ public sealed class CatchableNowViewTests
         Assert.Equal([Sentret, Ledyba], viewModel.Planner.Species.Select(row => row.SpeciesId));
     }
 
-    /// <summary>Verifies that species whose rates couldn't be loaded are counted in the note.</summary>
+    /// <summary>
+    /// Verifies that species whose rates couldn't be loaded are counted in the note.
+    /// </summary>
     [Fact]
     public async Task Catchable_now_goal_counts_the_species_whose_rates_failed()
     {
@@ -110,7 +116,9 @@ public sealed class CatchableNowViewTests
         Assert.EndsWith(string.Format(CultureInfo.CurrentCulture, UiText.CatchableNowFailedFormat, 1), viewModel.Planner.ClockNote, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that the goal neither loads nor lists missing species whose data is hidden.</summary>
+    /// <summary>
+    /// Verifies that the goal neither loads nor lists missing species whose data is hidden.
+    /// </summary>
     [Fact]
     public async Task Catchable_now_goal_does_not_place_hidden_species()
     {
@@ -134,7 +142,9 @@ public sealed class CatchableNowViewTests
         await chances.DidNotReceiveWithAnyArgs().GetChancesAsync(default, default, default, default, TestContext.Current.CancellationToken);
     }
 
-    /// <summary>Verifies that the count is shown as a minimum while species that may be catchable now are hidden.</summary>
+    /// <summary>
+    /// Verifies that the count is shown as a minimum while species that may be catchable now are hidden.
+    /// </summary>
     [Fact]
     public async Task Catchable_now_count_is_a_minimum_while_some_species_are_hidden()
     {
@@ -155,7 +165,9 @@ public sealed class CatchableNowViewTests
         Assert.Equal(string.Format(culture, UiText.PlannerHiddenCatchableFormat, 2), viewModel.Planner.HiddenNote);
     }
 
-    /// <summary>Verifies that the goal offers its places with counts, maps them, and lists the species of the chosen one.</summary>
+    /// <summary>
+    /// Verifies that the goal offers its places with counts, maps them, and lists the species of the chosen one.
+    /// </summary>
     [Fact]
     public async Task Catchable_now_goal_lists_and_maps_its_places()
     {
@@ -190,7 +202,9 @@ public sealed class CatchableNowViewTests
         Assert.Equal(UiText.CatchableNowMapLegend, viewModel.Planner.MapLegend);
     }
 
-    /// <summary>Verifies that the Missing by place lines gain the rate now, and say when a species isn't found now.</summary>
+    /// <summary>
+    /// Verifies that the Missing by place lines gain the rate now, and say when a species isn't found now.
+    /// </summary>
     [Fact]
     public async Task Place_goal_lines_show_the_rate_now()
     {
@@ -216,7 +230,9 @@ public sealed class CatchableNowViewTests
         Assert.StartsWith(string.Format(culture, UiText.CatchableNowClockFormat, UiText.Get("EncounterConditionNight")), viewModel.Planner.ClockNote, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that a place chosen while the rates of another place load gets its rates from the same load.</summary>
+    /// <summary>
+    /// Verifies that a place chosen while the rates of another place load gets its rates from the same load.
+    /// </summary>
     [Fact]
     public async Task Place_chosen_during_a_load_gets_its_rates()
     {

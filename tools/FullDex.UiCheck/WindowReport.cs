@@ -13,13 +13,19 @@ namespace FullDex.UiCheck;
 /// </summary>
 internal enum WindowProblemKind
 {
-    /// <summary>A control or text is partly hidden, and the user can't scroll to the rest.</summary>
+    /// <summary>
+    /// A control or text is partly hidden, and the user can't scroll to the rest.
+    /// </summary>
     CutOff,
 
-    /// <summary>A text ends with an ellipsis, because it has too little room.</summary>
+    /// <summary>
+    /// A text ends with an ellipsis, because it has too little room.
+    /// </summary>
     TextShortened,
 
-    /// <summary>A control has no name for a screen reader.</summary>
+    /// <summary>
+    /// A control has no name for a screen reader.
+    /// </summary>
     NoAccessibleName
 }
 

@@ -15,7 +15,9 @@ public sealed class MissingSpeciesMapTests
 
     private static readonly RegionMap Kanto = new(100, 100, [], []);
 
-    /// <summary>Verifies that one missing species marks a place faintly, two to four in the accent, and five or more brightly.</summary>
+    /// <summary>
+    /// Verifies that one missing species marks a place faintly, two to four in the accent, and five or more brightly.
+    /// </summary>
     [Fact]
     public void Marks_places_by_their_number_of_missing_species()
     {
@@ -32,7 +34,10 @@ public sealed class MissingSpeciesMapTests
         Assert.Equal([RegionMapMark.Few, RegionMapMark.Some, RegionMapMark.Many, RegionMapMark.None], marks);
     }
 
-    /// <summary>Verifies that a stop shared by several places counts each missing species once and selects the place with the most.</summary>
+    /// <summary>
+    /// Verifies that a stop shared by several places counts each missing species once and selects the place with the
+    /// most.
+    /// </summary>
     [Fact]
     public void A_shared_stop_counts_each_species_once_and_finds_the_fullest_place()
     {

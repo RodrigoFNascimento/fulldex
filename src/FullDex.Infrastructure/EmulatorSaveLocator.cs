@@ -7,13 +7,19 @@ namespace FullDex.Infrastructure;
 /// </summary>
 public enum DesktopSystem
 {
-    /// <summary>Microsoft Windows.</summary>
+    /// <summary>
+    /// Microsoft Windows.
+    /// </summary>
     Windows,
 
-    /// <summary>Apple macOS.</summary>
+    /// <summary>
+    /// Apple macOS.
+    /// </summary>
     MacOS,
 
-    /// <summary>Linux, including SteamOS on the Steam Deck.</summary>
+    /// <summary>
+    /// Linux, including SteamOS on the Steam Deck.
+    /// </summary>
     Linux
 }
 

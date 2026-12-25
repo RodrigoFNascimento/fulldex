@@ -60,31 +60,49 @@ public sealed record SpeciesAcquisition(
 /// </remarks>
 public enum SpeciesSource
 {
-    /// <summary>Caught in the wild, by any encounter method.</summary>
+    /// <summary>
+    /// Caught in the wild, by any encounter method.
+    /// </summary>
     Wild,
 
-    /// <summary>Received as a gift or met once, such as a legendary Pokémon.</summary>
+    /// <summary>
+    /// Received as a gift or met once, such as a legendary Pokémon.
+    /// </summary>
     Gift,
 
-    /// <summary>Received in an in-game trade.</summary>
+    /// <summary>
+    /// Received in an in-game trade.
+    /// </summary>
     InGameTrade,
 
-    /// <summary>Evolved from a species the game has, without trading.</summary>
+    /// <summary>
+    /// Evolved from a species the game has, without trading.
+    /// </summary>
     Evolution,
 
-    /// <summary>Evolved from a species the game has by trading it.</summary>
+    /// <summary>
+    /// Evolved from a species the game has by trading it.
+    /// </summary>
     TradeEvolution,
 
-    /// <summary>Hatched from an egg of a later stage of its family.</summary>
+    /// <summary>
+    /// Hatched from an egg of a later stage of its family.
+    /// </summary>
     Breeding,
 
-    /// <summary>Found only in another game of the family, such as the other version of a pair.</summary>
+    /// <summary>
+    /// Found only in another game of the family, such as the other version of a pair.
+    /// </summary>
     VersionExclusive,
 
-    /// <summary>Distributed only through events, such as Mystery Gifts or the tickets that open an island.</summary>
+    /// <summary>
+    /// Distributed only through events, such as Mystery Gifts or the tickets that open an island.
+    /// </summary>
     Event,
 
-    /// <summary>Traded from another game of the generation or transferred from an earlier one.</summary>
+    /// <summary>
+    /// Traded from another game of the generation or transferred from an earlier one.
+    /// </summary>
     AnotherGame
 }
 

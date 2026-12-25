@@ -13,7 +13,9 @@ public sealed class SpeciesGameIndexViewTests
     private const int CeruleanCave = 141;
     private const int Mewtwo = 150;
 
-    /// <summary>Verifies that showing a save builds the index of its game's species.</summary>
+    /// <summary>
+    /// Verifies that showing a save builds the index of its game's species.
+    /// </summary>
     [Fact]
     public async Task Showing_a_save_builds_the_index_of_its_game()
     {
@@ -34,7 +36,9 @@ public sealed class SpeciesGameIndexViewTests
         provider.Received(151).GetLocations(Arg.Any<int>(), GameFamily.FireRedLeafGreen, Arg.Any<string>(), Arg.Any<SaveGame?>());
     }
 
-    /// <summary>Verifies that reading the same save again keeps its index instead of building it again.</summary>
+    /// <summary>
+    /// Verifies that reading the same save again keeps its index instead of building it again.
+    /// </summary>
     [Fact]
     public async Task Reloading_the_same_save_keeps_its_index()
     {
@@ -52,7 +56,9 @@ public sealed class SpeciesGameIndexViewTests
         Assert.Same(build, viewModel.GameIndex);
     }
 
-    /// <summary>Verifies that opening another save cancels the build of the previous save's index.</summary>
+    /// <summary>
+    /// Verifies that opening another save cancels the build of the previous save's index.
+    /// </summary>
     [Fact]
     public async Task Opening_another_save_cancels_the_previous_build()
     {
@@ -82,7 +88,9 @@ public sealed class SpeciesGameIndexViewTests
         Assert.Equal(GameFamily.RubySapphireEmerald, index?.Game);
     }
 
-    /// <summary>Verifies that a save without a game family has no index.</summary>
+    /// <summary>
+    /// Verifies that a save without a game family has no index.
+    /// </summary>
     [Fact]
     public async Task A_save_without_a_game_family_has_no_index()
     {

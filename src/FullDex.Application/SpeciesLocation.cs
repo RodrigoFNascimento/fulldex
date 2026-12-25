@@ -59,46 +59,74 @@ public sealed record SpeciesLocation(
 /// </summary>
 public enum EncounterMethod
 {
-    /// <summary>Walking in grass, caves, or other wild areas.</summary>
+    /// <summary>
+    /// Walking in grass, caves, or other wild areas.
+    /// </summary>
     Walking,
 
-    /// <summary>Surfing on water.</summary>
+    /// <summary>
+    /// Surfing on water.
+    /// </summary>
     Surfing,
 
-    /// <summary>Fishing with the Old Rod.</summary>
+    /// <summary>
+    /// Fishing with the Old Rod.
+    /// </summary>
     OldRod,
 
-    /// <summary>Fishing with the Good Rod.</summary>
+    /// <summary>
+    /// Fishing with the Good Rod.
+    /// </summary>
     GoodRod,
 
-    /// <summary>Fishing with the Super Rod.</summary>
+    /// <summary>
+    /// Fishing with the Super Rod.
+    /// </summary>
     SuperRod,
 
-    /// <summary>Smashing rocks with Rock Smash.</summary>
+    /// <summary>
+    /// Smashing rocks with Rock Smash.
+    /// </summary>
     RockSmash,
 
-    /// <summary>Using Headbutt on trees.</summary>
+    /// <summary>
+    /// Using Headbutt on trees.
+    /// </summary>
     Headbutt,
 
-    /// <summary>A swarm or mass outbreak.</summary>
+    /// <summary>
+    /// A swarm or mass outbreak.
+    /// </summary>
     Swarm,
 
-    /// <summary>Slathering Honey on a tree.</summary>
+    /// <summary>
+    /// Slathering Honey on a tree.
+    /// </summary>
     HoneyTree,
 
-    /// <summary>The Bug-Catching Contest.</summary>
+    /// <summary>
+    /// The Bug-Catching Contest.
+    /// </summary>
     BugContest,
 
-    /// <summary>A Hidden Grotto.</summary>
+    /// <summary>
+    /// A Hidden Grotto.
+    /// </summary>
     HiddenGrotto,
 
-    /// <summary>A horde of five wild Pokémon at once.</summary>
+    /// <summary>
+    /// A horde of five wild Pokémon at once.
+    /// </summary>
     Horde,
 
-    /// <summary>A hidden Pokémon that only the DexNav finds.</summary>
+    /// <summary>
+    /// A hidden Pokémon that only the DexNav finds.
+    /// </summary>
     DexNav,
 
-    /// <summary>An ambush by a Pokémon that drops from a tree or cave ceiling, or leaps out of a bush, a rock, or the sky.</summary>
+    /// <summary>
+    /// An ambush by a Pokémon that drops from a tree or cave ceiling, or leaps out of a bush, a rock, or the sky.
+    /// </summary>
     Ambush,
 
     /// <summary>
@@ -107,16 +135,24 @@ public enum EncounterMethod
     /// </summary>
     Wild,
 
-    /// <summary>An ally that a wild Pokémon calls for help in an SOS battle.</summary>
+    /// <summary>
+    /// An ally that a wild Pokémon calls for help in an SOS battle.
+    /// </summary>
     Sos,
 
-    /// <summary>A Pokémon the Island Scan reveals on one day of the week.</summary>
+    /// <summary>
+    /// A Pokémon the Island Scan reveals on one day of the week.
+    /// </summary>
     IslandScan,
 
-    /// <summary>A Pokémon met in Ultra Space, through an Ultra Wormhole.</summary>
+    /// <summary>
+    /// A Pokémon met in Ultra Space, through an Ultra Wormhole.
+    /// </summary>
     UltraWormhole,
 
-    /// <summary>A gift or a one-time encounter, such as a legendary Pokémon.</summary>
+    /// <summary>
+    /// A gift or a one-time encounter, such as a legendary Pokémon.
+    /// </summary>
     Special,
 
     /// <summary>
@@ -125,6 +161,8 @@ public enum EncounterMethod
     /// </summary>
     EventItem,
 
-    /// <summary>An in-game trade.</summary>
+    /// <summary>
+    /// An in-game trade.
+    /// </summary>
     Trade
 }

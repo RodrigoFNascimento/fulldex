@@ -1138,7 +1138,9 @@ internal static class SchematicRegionMaps
         return map.Build(2420, 1230);
     }
 
-    /// <summary>Collects the lines and stops of a map.</summary>
+    /// <summary>
+    /// Collects the lines and stops of a map.
+    /// </summary>
     /// <param name="scale">
     /// The factor that every coordinate, and the map's size, is multiplied by, so that a small town map screenshot
     /// gives the map enough room for its dots and lines.

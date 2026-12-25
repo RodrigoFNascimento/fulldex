@@ -7,7 +7,9 @@ namespace FullDex.Domain.Tests.Unit;
 /// </summary>
 public sealed class PokedexProgressTests
 {
-    /// <summary>Verifies that seen and caught species are retained.</summary>
+    /// <summary>
+    /// Verifies that seen and caught species are retained.
+    /// </summary>
     [Fact]
     public void Progress_keeps_seen_and_caught_species()
     {
@@ -28,7 +30,9 @@ public sealed class PokedexProgressTests
         Assert.Contains(1, caughtSpecies);
     }
 
-    /// <summary>Verifies that the owned count of each species counts every stored Pokémon of it, whatever its form or place.</summary>
+    /// <summary>
+    /// Verifies that the owned count of each species counts every stored Pokémon of it, whatever its form or place.
+    /// </summary>
     [Fact]
     public void Owned_count_includes_every_form_and_place_of_a_species()
     {
@@ -47,7 +51,9 @@ public sealed class PokedexProgressTests
         Assert.False(owned.ContainsKey(3));
     }
 
-    /// <summary>Verifies that an item counts in the bag and the PC and when an owned Pokémon holds it.</summary>
+    /// <summary>
+    /// Verifies that an item counts in the bag and the PC and when an owned Pokémon holds it.
+    /// </summary>
     [Fact]
     public void Item_count_includes_items_held_by_owned_pokemon()
     {

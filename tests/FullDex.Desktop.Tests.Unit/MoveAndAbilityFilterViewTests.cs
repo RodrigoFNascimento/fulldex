@@ -21,7 +21,9 @@ public sealed class MoveAndAbilityFilterViewTests
 
     private static readonly SaveIdentity Identity = new(SaveFileKind.NintendoDs, GameFamily.BlackWhite, "RED", 1);
 
-    /// <summary>Verifies that the filters list the moves and abilities of the species index by name.</summary>
+    /// <summary>
+    /// Verifies that the filters list the moves and abilities of the species index by name.
+    /// </summary>
     [Fact]
     public async Task Filters_appear_once_the_index_is_built()
     {
@@ -37,7 +39,9 @@ public sealed class MoveAndAbilityFilterViewTests
         Assert.Equal([UiText.AllAbilities, "Soundproof", "Static"], viewModel.Filters.AbilityFilters.Select(option => option.Label));
     }
 
-    /// <summary>Verifies that the move filter matches only species whose moves the detail panel shows.</summary>
+    /// <summary>
+    /// Verifies that the move filter matches only species whose moves the detail panel shows.
+    /// </summary>
     [Fact]
     public async Task Move_filter_does_not_reveal_moves_of_species_not_caught()
     {
@@ -53,7 +57,9 @@ public sealed class MoveAndAbilityFilterViewTests
         Assert.Equal([Pikachu], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
     }
 
-    /// <summary>Verifies that the filters match every named species while "Show all species data" is on, and combine.</summary>
+    /// <summary>
+    /// Verifies that the filters match every named species while "Show all species data" is on, and combine.
+    /// </summary>
     [Fact]
     public async Task Move_and_ability_filters_combine_with_all_species_data()
     {
@@ -72,7 +78,9 @@ public sealed class MoveAndAbilityFilterViewTests
         Assert.Equal([Voltorb], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
     }
 
-    /// <summary>Verifies that a reload keeps the chosen move and a new save resets it.</summary>
+    /// <summary>
+    /// Verifies that a reload keeps the chosen move and a new save resets it.
+    /// </summary>
     [Fact]
     public async Task Reload_keeps_the_move_filter_and_a_new_save_resets_it()
     {
@@ -94,7 +102,9 @@ public sealed class MoveAndAbilityFilterViewTests
         Assert.Same(viewModel.Filters.MoveFilters[0], viewModel.Filters.SelectedMoveFilter);
     }
 
-    /// <summary>Verifies that a game without abilities offers no ability filter.</summary>
+    /// <summary>
+    /// Verifies that a game without abilities offers no ability filter.
+    /// </summary>
     [Fact]
     public async Task Game_without_abilities_has_no_ability_filter()
     {

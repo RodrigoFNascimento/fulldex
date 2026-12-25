@@ -9,7 +9,9 @@ namespace FullDex.Infrastructure.Tests.Integration;
 /// </summary>
 public sealed class PkhexLocationTests
 {
-    /// <summary>Verifies that wild areas are grouped by area and method with their level range.</summary>
+    /// <summary>
+    /// Verifies that wild areas are grouped by area and method with their level range.
+    /// </summary>
     [Fact]
     public void Wild_areas_are_grouped_with_level_range()
     {
@@ -25,7 +27,9 @@ public sealed class PkhexLocationTests
         Assert.Single(locations, location => location.AreaName == "Viridian Forest");
     }
 
-    /// <summary>Verifies that eggs, pre-evolutions, events, and other games are left out.</summary>
+    /// <summary>
+    /// Verifies that eggs, pre-evolutions, events, and other games are left out.
+    /// </summary>
     [Fact]
     public void Eggs_events_and_other_games_are_left_out()
     {
@@ -42,7 +46,9 @@ public sealed class PkhexLocationTests
         Assert.Contains(magikarp, location => location.AreaName == "Marvelous Bridge" && location.Method == EncounterMethod.Special);
     }
 
-    /// <summary>Verifies that an encounter found in only some games of the save's pair names those games.</summary>
+    /// <summary>
+    /// Verifies that an encounter found in only some games of the save's pair names those games.
+    /// </summary>
     [Fact]
     public void Version_exclusive_encounters_name_their_games()
     {
@@ -58,7 +64,9 @@ public sealed class PkhexLocationTests
         Assert.All(ekans, location => Assert.Equal([SaveGame.FireRed], location.Games));
     }
 
-    /// <summary>Verifies that a game the player chose for a save that doesn't record it limits the locations to that game.</summary>
+    /// <summary>
+    /// Verifies that a game the player chose for a save that doesn't record it limits the locations to that game.
+    /// </summary>
     [Fact]
     public void A_chosen_game_keeps_only_its_own_encounters()
     {
@@ -77,7 +85,9 @@ public sealed class PkhexLocationTests
         Assert.Contains(lugiaInSoulSilver, location => location.Method == EncounterMethod.Special);
     }
 
-    /// <summary>Verifies that a place only an event item opens is told apart from a gift, unlike a story encounter.</summary>
+    /// <summary>
+    /// Verifies that a place only an event item opens is told apart from a gift, unlike a story encounter.
+    /// </summary>
     [Fact]
     public void Places_that_only_an_event_item_opens_are_told_apart()
     {
@@ -97,7 +107,9 @@ public sealed class PkhexLocationTests
         Assert.All(victini, location => Assert.Equal(EncounterMethod.EventItem, location.Method));
     }
 
-    /// <summary>Verifies which species the bundled event distributions give to each generation's games.</summary>
+    /// <summary>
+    /// Verifies which species the bundled event distributions give to each generation's games.
+    /// </summary>
     [Theory]
     [InlineData(151, GameFamily.RedBlue, true)]
     [InlineData(251, GameFamily.Crystal, false)]
@@ -116,7 +128,9 @@ public sealed class PkhexLocationTests
         Assert.Equal(expected, hasEvent);
     }
 
-    /// <summary>Verifies that the save's single game limits the locations to that game's encounters.</summary>
+    /// <summary>
+    /// Verifies that the save's single game limits the locations to that game's encounters.
+    /// </summary>
     [Fact]
     public void Save_game_keeps_only_its_own_encounters()
     {
@@ -133,7 +147,9 @@ public sealed class PkhexLocationTests
         Assert.All(solosisInWhite2, location => Assert.Empty(location.VersionNames));
     }
 
-    /// <summary>Verifies that fishing methods and the requested language are used.</summary>
+    /// <summary>
+    /// Verifies that fishing methods and the requested language are used.
+    /// </summary>
     [Fact]
     public void Fishing_methods_and_language()
     {
@@ -147,7 +163,9 @@ public sealed class PkhexLocationTests
         Assert.Contains(magikarp, location => location.Method == EncounterMethod.OldRod && location.AreaName == "Pueblo Primavera");
     }
 
-    /// <summary>Verifies that X and Y slots are told apart by method: walking, surfing, Rock Smash, and each rod.</summary>
+    /// <summary>
+    /// Verifies that X and Y slots are told apart by method: walking, surfing, Rock Smash, and each rod.
+    /// </summary>
     [Fact]
     public void X_and_y_slots_follow_their_method()
     {
@@ -171,7 +189,9 @@ public sealed class PkhexLocationTests
         Assert.Contains(new SpeciesLocation("Santalune Forest", EncounterMethod.Walking, 2, 3, [], 14), caterpie);
     }
 
-    /// <summary>Verifies that X and Y hordes and ambushes are listed, and the Friend Safari is left out.</summary>
+    /// <summary>
+    /// Verifies that X and Y hordes and ambushes are listed, and the Friend Safari is left out.
+    /// </summary>
     [Fact]
     public void X_and_y_list_hordes_and_ambushes_without_the_friend_safari()
     {
@@ -188,7 +208,9 @@ public sealed class PkhexLocationTests
         Assert.DoesNotContain(ferroseed, location => location.AreaName == "Friend Safari");
     }
 
-    /// <summary>Verifies that X and Y gifts and legendary encounters are listed, limited to the save's game.</summary>
+    /// <summary>
+    /// Verifies that X and Y gifts and legendary encounters are listed, limited to the save's game.
+    /// </summary>
     [Fact]
     public void X_and_y_list_special_encounters_of_the_save_game()
     {
@@ -206,7 +228,9 @@ public sealed class PkhexLocationTests
         Assert.Contains(lapras, location => location.AreaName == "Route 12 (Fourrage Road)" && location.Method == EncounterMethod.Special);
     }
 
-    /// <summary>Verifies that Omega Ruby and Alpha Sapphire slots follow their method, with the DexNav's hidden Pokémon apart.</summary>
+    /// <summary>
+    /// Verifies that Omega Ruby and Alpha Sapphire slots follow their method, with the DexNav's hidden Pokémon apart.
+    /// </summary>
     [Fact]
     public void Omega_ruby_and_alpha_sapphire_slots_follow_their_method()
     {
@@ -228,7 +252,9 @@ public sealed class PkhexLocationTests
         Assert.Contains(corphish, location => location.AreaName == "Route 102" && location.Method == EncounterMethod.SuperRod);
     }
 
-    /// <summary>Verifies that Omega Ruby and Alpha Sapphire list Rock Smash and keep each game's legendary encounter apart.</summary>
+    /// <summary>
+    /// Verifies that Omega Ruby and Alpha Sapphire list Rock Smash and keep each game's legendary encounter apart.
+    /// </summary>
     [Fact]
     public void Omega_ruby_and_alpha_sapphire_list_rock_smash_and_their_own_legendaries()
     {
@@ -246,7 +272,9 @@ public sealed class PkhexLocationTests
         Assert.DoesNotContain(groudonInAlphaSapphire, location => location.AreaName == "Cave of Origin");
     }
 
-    /// <summary>Verifies that Sun and Moon list wild and SOS encounters of the Alolan form.</summary>
+    /// <summary>
+    /// Verifies that Sun and Moon list wild and SOS encounters of the Alolan form.
+    /// </summary>
     [Fact]
     public void Sun_and_moon_list_wild_and_sos_encounters()
     {
@@ -261,7 +289,9 @@ public sealed class PkhexLocationTests
         Assert.Contains(rattata, location => location.AreaName == "Route 1 (Hau’oli Outskirts)" && location.Method == EncounterMethod.Sos);
     }
 
-    /// <summary>Verifies that Island Scan Pokémon are told apart from gifts and legendary encounters.</summary>
+    /// <summary>
+    /// Verifies that Island Scan Pokémon are told apart from gifts and legendary encounters.
+    /// </summary>
     [Fact]
     public void Sun_and_moon_list_island_scan_encounters()
     {
@@ -281,7 +311,9 @@ public sealed class PkhexLocationTests
         Assert.Equal(28, islandScan.Length);
     }
 
-    /// <summary>Verifies that Ultra Wormhole encounters and Ultra Sun and Ultra Moon's own Island Scan are told apart.</summary>
+    /// <summary>
+    /// Verifies that Ultra Wormhole encounters and Ultra Sun and Ultra Moon's own Island Scan are told apart.
+    /// </summary>
     [Fact]
     public void Ultra_sun_and_ultra_moon_list_ultra_wormholes_and_their_island_scan()
     {
@@ -306,7 +338,9 @@ public sealed class PkhexLocationTests
         Assert.Contains(4, islandScan);
     }
 
-    /// <summary>Verifies that a species that can't be found has no locations, and one outside the game has none at all.</summary>
+    /// <summary>
+    /// Verifies that a species that can't be found has no locations, and one outside the game has none at all.
+    /// </summary>
     [Fact]
     public void Missing_species_have_no_locations()
     {

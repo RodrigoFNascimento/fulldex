@@ -11,7 +11,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class TopBarViewTests
 {
-    /// <summary>Verifies that the progress readout counts the current view and gives its completion.</summary>
+    /// <summary>
+    /// Verifies that the progress readout counts the current view and gives its completion.
+    /// </summary>
     [Fact]
     public void Progress_readout_counts_the_view()
     {
@@ -37,7 +39,9 @@ public sealed class TopBarViewTests
         Assert.Equal("2 caught, 3 seen, 50% of 4", accessibleName);
     }
 
-    /// <summary>Verifies that the save button names the trainer, both games of a save that doesn't record its game, and the ID.</summary>
+    /// <summary>
+    /// Verifies that the save button names the trainer, both games of a save that doesn't record its game, and the ID.
+    /// </summary>
     [Fact]
     public void Save_button_shows_trainer_game_and_id()
     {
@@ -61,7 +65,9 @@ public sealed class TopBarViewTests
         Assert.Equal("FireRed · ID 31415", chosen);
     }
 
-    /// <summary>Verifies that a Generation VII save shows the six-digit ID those games show.</summary>
+    /// <summary>
+    /// Verifies that a Generation VII save shows the six-digit ID those games show.
+    /// </summary>
     [Fact]
     public void Generation_seven_save_shows_six_digit_id()
     {
@@ -76,7 +82,9 @@ public sealed class TopBarViewTests
         Assert.EndsWith("ID 456789", viewModel.SaveDetail, StringComparison.Ordinal);
     }
 
-    /// <summary>Verifies that the save menu lists every recent save except the open one.</summary>
+    /// <summary>
+    /// Verifies that the save menu lists every recent save except the open one.
+    /// </summary>
     [Fact]
     public void Save_menu_leaves_out_the_open_save()
     {

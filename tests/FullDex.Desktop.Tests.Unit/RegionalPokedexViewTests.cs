@@ -12,7 +12,9 @@ namespace FullDex.Desktop.Tests.Unit;
 /// </summary>
 public sealed class RegionalPokedexViewTests
 {
-    /// <summary>Verifies that a save with a regional Pokédex offers National and the region, with National selected.</summary>
+    /// <summary>
+    /// Verifies that a save with a regional Pokédex offers National and the region, with National selected.
+    /// </summary>
     [Fact]
     public void Save_with_regional_pokedex_offers_national_and_region()
     {
@@ -28,7 +30,9 @@ public sealed class RegionalPokedexViewTests
         Assert.Null(viewModel.SelectedPokedexView?.Pokedex);
     }
 
-    /// <summary>Verifies that every regional Pokédex of a family gets its own option, in order, after National.</summary>
+    /// <summary>
+    /// Verifies that every regional Pokédex of a family gets its own option, in order, after National.
+    /// </summary>
     [Fact]
     public void Several_regional_pokedexes_each_get_an_option_after_national()
     {
@@ -45,7 +49,9 @@ public sealed class RegionalPokedexViewTests
             options.Select(option => option.Label));
     }
 
-    /// <summary>Verifies that an X or Y save offers National and the three Kalos Pokédexes, in game order.</summary>
+    /// <summary>
+    /// Verifies that an X or Y save offers National and the three Kalos Pokédexes, in game order.
+    /// </summary>
     [Fact]
     public void X_and_y_offer_the_three_kalos_pokedexes()
     {
@@ -61,7 +67,9 @@ public sealed class RegionalPokedexViewTests
             options.Select(option => option.Label));
     }
 
-    /// <summary>Verifies that a Sun or Moon save offers National, the Alola Pokédex, and the four island Pokédexes.</summary>
+    /// <summary>
+    /// Verifies that a Sun or Moon save offers National, the Alola Pokédex, and the four island Pokédexes.
+    /// </summary>
     [Fact]
     public void Sun_and_moon_offer_the_alola_and_island_pokedexes()
     {
@@ -77,7 +85,9 @@ public sealed class RegionalPokedexViewTests
             options.Select(option => option.Label));
     }
 
-    /// <summary>Verifies that an Ultra Sun or Ultra Moon save offers its updated Alola and island Pokédexes.</summary>
+    /// <summary>
+    /// Verifies that an Ultra Sun or Ultra Moon save offers its updated Alola and island Pokédexes.
+    /// </summary>
     [Fact]
     public void Ultra_sun_and_ultra_moon_offer_the_updated_alola_and_island_pokedexes()
     {
@@ -94,7 +104,9 @@ public sealed class RegionalPokedexViewTests
         Assert.Equal(RegionalPokedex.UpdatedAlola, options[1].Pokedex);
     }
 
-    /// <summary>Verifies that only the national Pokédex is offered when the regional Pokédex is unknown.</summary>
+    /// <summary>
+    /// Verifies that only the national Pokédex is offered when the regional Pokédex is unknown.
+    /// </summary>
     [Fact]
     public void Save_without_regional_pokedex_offers_only_national()
     {
@@ -109,7 +121,9 @@ public sealed class RegionalPokedexViewTests
         Assert.Single(viewModel.PokedexViews);
     }
 
-    /// <summary>Verifies that the regional view lists its species in regional order, numbers, and counts.</summary>
+    /// <summary>
+    /// Verifies that the regional view lists its species in regional order, numbers, and counts.
+    /// </summary>
     [Fact]
     public async Task Regional_view_shows_regional_order_numbers_and_counts()
     {
@@ -137,7 +151,9 @@ public sealed class RegionalPokedexViewTests
         Assert.Equal(2, viewModel.ViewTotal);
     }
 
-    /// <summary>Verifies that a number search matches the regional number in the regional view.</summary>
+    /// <summary>
+    /// Verifies that a number search matches the regional number in the regional view.
+    /// </summary>
     [Fact]
     public async Task Number_search_uses_regional_numbers_in_regional_view()
     {
@@ -161,7 +177,9 @@ public sealed class RegionalPokedexViewTests
         Assert.Equal([3], viewModel.VisibleSpecies.Select(row => row.SpeciesId));
     }
 
-    /// <summary>Verifies that switching back to National restores national numbers and every species.</summary>
+    /// <summary>
+    /// Verifies that switching back to National restores national numbers and every species.
+    /// </summary>
     [Fact]
     public async Task Switching_back_to_national_restores_national_numbers()
     {
@@ -183,7 +201,9 @@ public sealed class RegionalPokedexViewTests
         Assert.Equal("003", viewModel.Species[2].NumberText);
     }
 
-    /// <summary>Verifies that unavailable numbering falls back to National and explains why in the status bar.</summary>
+    /// <summary>
+    /// Verifies that unavailable numbering falls back to National and explains why in the status bar.
+    /// </summary>
     [Fact]
     public async Task Unavailable_numbering_falls_back_to_national()
     {
