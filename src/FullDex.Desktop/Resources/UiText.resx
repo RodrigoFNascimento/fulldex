@@ -32,12 +32,12 @@
   <data name="CaughtSinceLastSessionFormat" xml:space="preserve"><value>{0} more caught</value></data>
   <data name="SeenSinceLastSessionFormat" xml:space="preserve"><value>{0} more seen</value></data>
   <data name="ListSeparator" xml:space="preserve"><value>, </value></data>
-  <data name="DragAndDropInstruction" xml:space="preserve"><value>or drop a save anywhere in this window</value></data>
+  <data name="DragAndDropInstruction" xml:space="preserve"><value>or drop one or more saves anywhere in this window</value></data>
   <data name="Seen" xml:space="preserve"><value>Seen</value></data>
   <data name="Caught" xml:space="preserve"><value>Caught</value></data>
 	<data name="NotSeen" xml:space="preserve"><value>Not seen</value></data>
   <data name="SpeciesStates" xml:space="preserve"><value>Species states</value></data>
-  <data name="SaveFilePickerTitle" xml:space="preserve"><value>Select a save file</value></data>
+  <data name="SaveFilePickerTitle" xml:space="preserve"><value>Select one or more save files</value></data>
   <data name="LoadedSaveFormat" xml:space="preserve"><value>Loaded {0} save file.</value></data>
   <data name="ReadingFileFormat" xml:space="preserve"><value>Reading {0}...</value></data>
   <data name="SpeciesNameFormat" xml:space="preserve"><value>Species #{0}</value></data>
@@ -329,6 +329,7 @@
   <data name="FoundSaveWrittenFormat" xml:space="preserve"><value>Saved {0:g}</value></data>
   <data name="RecentSaveSource" xml:space="preserve"><value>Opened recently</value></data>
   <data name="DropOverlayText" xml:space="preserve"><value>Drop the save file to open it</value></data>
+  <data name="DropOverlaySeveralText" xml:space="preserve"><value>Drop the save files to add them to my games</value></data>
   <data name="GameChoice" xml:space="preserve"><value>Game</value></data>
   <data name="GameEitherFormat" xml:space="preserve"><value>{0} or {1}</value></data>
   <data name="GoalObtainableFormat" xml:space="preserve"><value>Obtainable in this save ({0})</value></data>
@@ -589,7 +590,7 @@
   <data name="HelpGoalReadyToBreed" xml:space="preserve"><value>Pokémon you can hatch from an egg of one you have now, and whether you need a Ditto. Red, Blue, and Yellow have no eggs.</value></data>
   <data name="HelpGoalObtainable" xml:space="preserve"><value>Every Pokémon you're missing that this game has: wild, evolved, bred, a gift, or an in-game trade.</value></data>
   <data name="HelpGoalElsewhere" xml:space="preserve"><value>Pokémon this game doesn't have, and where they come from: the other version, another game, or an event.</value></data>
-  <data name="HelpGoalInMyGames" xml:space="preserve"><value>Which of your games can get each Pokémon you're missing. It appears after you add saves: open the save button's menu and choose Add to my games.</value></data>
+  <data name="HelpGoalInMyGames" xml:space="preserve"><value>Which of your games can get each Pokémon you're missing. It appears after you add saves: open or drop several save files at once, or open the save button's menu and choose Add to my games.</value></data>
   <data name="HelpGoalRewards" xml:space="preserve"><value>Your progress toward the game's diplomas and the Shiny Charm, with the Pokémon each one still needs. Those that a reward doesn't ask for are left out.</value></data>
   <data name="HelpTopicSpoilers" xml:space="preserve"><value>Hidden Pokémon and spoilers</value></data>
   <data name="HelpHiddenNamesTitle" xml:space="preserve"><value>Why some names are ?????</value></data>

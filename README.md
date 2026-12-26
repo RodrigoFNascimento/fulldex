@@ -103,7 +103,7 @@ The Planner lists the species each completion goal still needs:
 
 ### All my games
 
-- Add your saves to **my games** and see one combined National Pokédex, Collection, and Planner across them.
+- Drop or pick several saves at once to add them to **my games**, or add the open one from its menu, and see one combined National Pokédex, Collection, and Planner across them.
 - See which of your games can catch, evolve, breed, or get each species you're missing, for example "Catch in Platinum · Evolve in HeartGold".
 
 ### Everywhere

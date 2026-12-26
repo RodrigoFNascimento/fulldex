@@ -472,14 +472,11 @@ public partial class MainWindow : Window
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            AllowMultiple = false,
+            AllowMultiple = true,
             Title = UiText.SaveFilePickerTitle
         });
 
-        if (files.Count > 0)
-        {
-            await OpenStorageFileAsync(files[0]);
-        }
+        await OpenStorageFilesAsync(files);
     }
 
     private static void ApplyTheme(AppTheme theme)
@@ -614,9 +611,10 @@ public partial class MainWindow : Window
 
     private void Window_OnDragOver(object? sender, DragEventArgs e)
     {
-        var hasFile = e.DataTransfer.TryGetFiles() is { Length: > 0 } files && files[0] is IStorageFile;
-        e.DragEffects = hasFile ? DragDropEffects.Copy : DragDropEffects.None;
-        DropOverlay.IsVisible = hasFile;
+        var fileCount = e.DataTransfer.TryGetFiles()?.OfType<IStorageFile>().Count() ?? 0;
+        e.DragEffects = fileCount > 0 ? DragDropEffects.Copy : DragDropEffects.None;
+        DropText.Text = fileCount > 1 ? UiText.DropOverlaySeveralText : UiText.DropOverlayText;
+        DropOverlay.IsVisible = fileCount > 0;
         e.Handled = true;
     }
 
@@ -630,15 +628,10 @@ public partial class MainWindow : Window
     private async void Window_OnDrop(object? sender, DragEventArgs e)
     {
         DropOverlay.IsVisible = false;
-        var files = e.DataTransfer.TryGetFiles();
-        if (files is { Length: > 0 } && files[0] is IStorageFile file)
-        {
-            await OpenStorageFileAsync(file);
-        }
-
         e.Handled = true;
+        await OpenStorageFilesAsync(e.DataTransfer.TryGetFiles()?.OfType<IStorageFile>() ?? []);
     }
 
-    private async Task OpenStorageFileAsync(IStorageFile file) =>
-        await saveSession.OpenAsync(file.Name, file.TryGetLocalPath(), file.OpenReadAsync);
+    private Task OpenStorageFilesAsync(IEnumerable<IStorageFile> files) =>
+        saveSession.OpenFilesAsync([.. files.Select(file => new ChosenFile(file.Name, file.TryGetLocalPath(), file.OpenReadAsync))]);
 }

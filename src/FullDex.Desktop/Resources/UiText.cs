@@ -1104,6 +1104,11 @@ public static class UiText
     public static string DropOverlayText => Get(nameof(DropOverlayText));
 
     /// <summary>
+    /// Gets the text of the overlay shown while several files are dragged over the window.
+    /// </summary>
+    public static string DropOverlaySeveralText => Get(nameof(DropOverlaySeveralText));
+
+    /// <summary>
     /// Gets the accessible name of the choice of the game that created a save.
     /// </summary>
     public static string GameChoice => Get(nameof(GameChoice));

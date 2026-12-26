@@ -595,7 +595,8 @@
 					IsHitTestVisible="False">
 				<Panel>
 					<Rectangle Classes="dropFrame" />
-					<TextBlock Classes="dropText"
+					<TextBlock x:Name="DropText"
+							   Classes="dropText"
 							   Text="{x:Static resources:UiText.DropOverlayText}" />
 				</Panel>
 			</Border>

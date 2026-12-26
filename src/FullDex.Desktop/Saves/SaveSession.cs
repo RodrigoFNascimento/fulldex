@@ -157,14 +157,79 @@ internal sealed class SaveSession : IDisposable
     }
 
     /// <summary>
+    /// Opens the files the player picked or dropped together. One file opens as a single save. Several are added to the
+    /// player's games and shown combined, without the files that can't be read, which the status line names.
+    /// </summary>
+    /// <remarks>
+    /// When fewer than two of the files can be read, there's nothing to combine, so none is added: the one save opens, or
+    /// the window says why the first file doesn't. A file without a local path can't be added, so it counts as unreadable.
+    /// </remarks>
+    /// <param name="files">The chosen files.</param>
+    /// <returns>A task that completes when the saves are shown, or the window says why they aren't.</returns>
+    public async Task OpenFilesAsync(IReadOnlyList<ChosenFile> files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        if (files.Count == 0)
+        {
+            return;
+        }
+
+        if (files.Count == 1)
+        {
+            await OpenAsync(files[0].Name, files[0].Path, files[0].OpenRead);
+            return;
+        }
+
+        var readable = new List<ChosenFile>();
+        var unreadable = new List<ChosenFile>();
+        foreach (var file in files)
+        {
+            var canRead = file.Path is { } path && await ReadSaveAsync(path, CancellationToken.None) is { Succeeded: true };
+            (canRead ? readable : unreadable).Add(file);
+        }
+
+        if (readable.Count < 2)
+        {
+            var single = readable.Count == 1 ? readable[0] : files[0];
+            await OpenAsync(single.Name, single.Path, single.OpenRead);
+            if (readable.Count == 1)
+            {
+                viewModel.StatusMessage = $"{viewModel.StatusMessage} {DescribeLeftOut(unreadable.Select(file => file.Name))}";
+            }
+
+            return;
+        }
+
+        foreach (var file in readable)
+        {
+            viewModel.MyGames.Add(file.Path!);
+        }
+
+        // The next launch reopens a recent save, whose menu leads back to All my games. Only one is remembered, so the
+        // others don't push out the recent saves.
+        viewModel.RecentSaves.Remember(readable[0].Path!);
+
+        // A file that was added before is named with the added saves that can't be read.
+        await ShowAllMyGamesAsync(unreadable
+            .Where(file => file.Path is null || !viewModel.MyGames.Contains(file.Path))
+            .Select(file => file.Name));
+    }
+
+    /// <summary>
     /// Opens All my games: reads every added save and shows them combined. A save that's missing or can't be read is
     /// left out and named in the status line, and stays added.
     /// </summary>
     /// <returns>A task that completes when the saves are shown.</returns>
-    public async Task OpenAllMyGamesAsync()
+    public Task OpenAllMyGamesAsync() => ShowAllMyGamesAsync([]);
+
+    private static string DescribeLeftOut(IEnumerable<string> names) =>
+        string.Format(UiText.MyGamesLeftOutFormat, string.Join(UiText.ListSeparator, names));
+
+    // Shows the added saves combined. The status line names the given files too, which were chosen but not added.
+    private async Task ShowAllMyGamesAsync(IEnumerable<string> notAdded)
     {
         var saves = new List<(string Path, SaveFileReadResult Result)>();
-        var leftOut = new List<string>();
+        var leftOut = notAdded.ToList();
         foreach (var path in viewModel.MyGames.Paths)
         {
             if (await ReadSaveAsync(path, CancellationToken.None) is { Succeeded: true, Result: { } result })
@@ -186,7 +251,7 @@ internal sealed class SaveSession : IDisposable
         StartWatching(saves.Select(save => save.Path));
         var shown = string.Format(UiText.ShowingAllMyGamesFormat, saves.Count);
         viewModel.StatusMessage = leftOut.Count > 0
-            ? $"{shown} {string.Format(UiText.MyGamesLeftOutFormat, string.Join(UiText.ListSeparator, leftOut))}"
+            ? $"{shown} {DescribeLeftOut(leftOut)}"
             : shown;
     }
 

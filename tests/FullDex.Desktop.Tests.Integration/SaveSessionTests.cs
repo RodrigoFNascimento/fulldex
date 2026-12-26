@@ -211,6 +211,126 @@ public sealed class SaveSessionTests : IDisposable
     }
 
     /// <summary>
+    /// Verifies that several files chosen together join the saves added before, and that only the first is remembered as
+    /// recent.
+    /// </summary>
+    [Fact]
+    public async Task Several_files_are_added_to_my_games_and_shown_combined()
+    {
+        // Arrange
+        var green = WriteSave("green.sav", "9");
+        var red = WriteSave("red.sav", "1,4");
+        var blue = WriteSave("blue.sav", "4,7");
+        var viewModel = CreateViewModel(recent: [green], added: [green]);
+        using var session = CreateSession(viewModel);
+
+        // Act
+        await session.OpenFilesAsync([Choose(red), Choose(blue)]);
+
+        // Assert
+        Assert.True(viewModel.ShowsAllMyGames);
+        Assert.Equal(4, viewModel.CaughtCount);
+        Assert.Equal([green, red, blue], viewModel.MyGames.Paths);
+        Assert.Equal([red, green], viewModel.RecentSaves.Paths);
+        Assert.True(viewModel.IsWatchingSave);
+        Assert.Equal(Format(UiText.ShowingAllMyGamesFormat, 3), viewModel.StatusMessage);
+    }
+
+    /// <summary>
+    /// Verifies that files that can't be added are named once and the others are shown, whether the file is malformed, has
+    /// no local path, or was added before.
+    /// </summary>
+    [Fact]
+    public async Task Several_files_name_the_ones_left_out()
+    {
+        // Arrange
+        var red = WriteSave("red.sav", "1,4");
+        var blue = WriteSave("blue.sav", "4,7");
+        var broken = WriteSave("broken.sav", "broken");
+        var addedBefore = WriteSave("before.sav", "broken");
+        var viewModel = CreateViewModel(added: [addedBefore]);
+        using var session = CreateSession(viewModel);
+
+        // Act
+        await session.OpenFilesAsync(
+            [Choose(broken), Choose(red), Choose(addedBefore), Choose(blue), Choose(red) with { Name = "remote.sav", Path = null }]);
+
+        // Assert
+        Assert.Equal([addedBefore, red, blue], viewModel.MyGames.Paths);
+        Assert.Equal(3, viewModel.CaughtCount);
+        var leftOut = string.Join(UiText.ListSeparator, "broken.sav", "remote.sav", "before.sav");
+        Assert.Equal(
+            $"{Format(UiText.ShowingAllMyGamesFormat, 2)} {Format(UiText.MyGamesLeftOutFormat, leftOut)}",
+            viewModel.StatusMessage);
+    }
+
+    /// <summary>
+    /// Verifies that the only readable save among several files opens on its own.
+    /// </summary>
+    [Fact]
+    public async Task Several_files_open_a_single_save_when_only_one_can_be_read()
+    {
+        // Arrange
+        var broken = WriteSave("broken.sav", "broken");
+        var red = WriteSave("red.sav", "1,4");
+        var viewModel = CreateViewModel();
+        using var session = CreateSession(viewModel);
+
+        // Act
+        await session.OpenFilesAsync([Choose(broken), Choose(red)]);
+
+        // Assert
+        Assert.False(viewModel.ShowsAllMyGames);
+        Assert.Equal(red, viewModel.SavePath);
+        Assert.Empty(viewModel.MyGames.Paths);
+        Assert.False(viewModel.HasDiagnostic);
+        Assert.EndsWith(Format(UiText.MyGamesLeftOutFormat, "broken.sav"), viewModel.StatusMessage, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Verifies that the window explains the first file, and keeps the open save, when none of several files can be read.
+    /// </summary>
+    [Fact]
+    public async Task Several_files_explain_the_first_when_none_can_be_read()
+    {
+        // Arrange
+        var red = WriteSave("red.sav", "1,4");
+        var first = WriteSave("first.sav", "broken");
+        var second = WriteSave("second.sav", "broken");
+        var viewModel = CreateViewModel();
+        using var session = CreateSession(viewModel);
+        await session.OpenPathAsync(red, forgetWhenMissing: false);
+
+        // Act
+        await session.OpenFilesAsync([Choose(first), Choose(second)]);
+
+        // Assert
+        Assert.True(viewModel.HasDiagnostic);
+        Assert.Contains("first.sav", viewModel.DiagnosticTitle, StringComparison.Ordinal);
+        Assert.Equal(red, viewModel.SavePath);
+        Assert.Empty(viewModel.MyGames.Paths);
+    }
+
+    /// <summary>
+    /// Verifies that one chosen file opens as a single save and isn't added.
+    /// </summary>
+    [Fact]
+    public async Task One_file_opens_as_a_single_save()
+    {
+        // Arrange
+        var red = WriteSave("red.sav", "1,4");
+        var viewModel = CreateViewModel();
+        using var session = CreateSession(viewModel);
+
+        // Act
+        await session.OpenFilesAsync([Choose(red)]);
+
+        // Assert
+        Assert.Equal(red, viewModel.SavePath);
+        Assert.Empty(viewModel.MyGames.Paths);
+    }
+
+    /// <summary>
     /// Verifies that the welcome screen lists the found saves when the last save is gone.
     /// </summary>
     [Fact]
@@ -268,6 +388,9 @@ public sealed class SaveSessionTests : IDisposable
         // Assert
         Assert.False(viewModel.IsWatchingSave);
     }
+
+    private static ChosenFile Choose(string path) =>
+        new(Path.GetFileName(path), path, () => Task.FromResult<Stream>(File.OpenRead(path)));
 
     private static string Format(string format, params object[] values) => string.Format(CultureInfo.CurrentCulture, format, values);
 

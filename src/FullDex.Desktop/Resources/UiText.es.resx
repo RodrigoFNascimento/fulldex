@@ -32,12 +32,12 @@
   <data name="CaughtSinceLastSessionFormat" xml:space="preserve"><value>{0} capturados más</value></data>
   <data name="SeenSinceLastSessionFormat" xml:space="preserve"><value>{0} vistos más</value></data>
   <data name="ListSeparator" xml:space="preserve"><value>, </value></data>
-  <data name="DragAndDropInstruction" xml:space="preserve"><value>o suelta una partida en cualquier lugar de esta ventana</value></data>
+  <data name="DragAndDropInstruction" xml:space="preserve"><value>o suelta una o más partidas en cualquier lugar de esta ventana</value></data>
   <data name="Seen" xml:space="preserve"><value>Visto</value></data>
   <data name="Caught" xml:space="preserve"><value>Capturado</value></data>
 	<data name="NotSeen" xml:space="preserve"><value>No visto</value></data>
   <data name="SpeciesStates" xml:space="preserve"><value>Estados de especies</value></data>
-  <data name="SaveFilePickerTitle" xml:space="preserve"><value>Seleccionar un archivo de guardado</value></data>
+  <data name="SaveFilePickerTitle" xml:space="preserve"><value>Seleccionar uno o más archivos de guardado</value></data>
   <data name="LoadedSaveFormat" xml:space="preserve"><value>Archivo de guardado de {0} cargado.</value></data>
   <data name="ReadingFileFormat" xml:space="preserve"><value>Leyendo {0}...</value></data>
   <data name="SpeciesNameFormat" xml:space="preserve"><value>Especie n.º {0}</value></data>
@@ -329,6 +329,7 @@
   <data name="FoundSaveWrittenFormat" xml:space="preserve"><value>Guardada el {0:g}</value></data>
   <data name="RecentSaveSource" xml:space="preserve"><value>Abierta recientemente</value></data>
   <data name="DropOverlayText" xml:space="preserve"><value>Suelta el archivo de guardado para abrirlo</value></data>
+  <data name="DropOverlaySeveralText" xml:space="preserve"><value>Suelta los archivos de guardado para añadirlos a mis juegos</value></data>
   <data name="GameChoice" xml:space="preserve"><value>Juego</value></data>
   <data name="GameEitherFormat" xml:space="preserve"><value>{0} o {1}</value></data>
   <data name="GoalObtainableFormat" xml:space="preserve"><value>Obtenibles en esta partida ({0})</value></data>
@@ -589,7 +590,7 @@
   <data name="HelpGoalReadyToBreed" xml:space="preserve"><value>Pokémon que puedes conseguir de un huevo de uno que tienes ahora, y si necesitas un Ditto. En Rojo, Azul y Amarillo no hay huevos.</value></data>
   <data name="HelpGoalObtainable" xml:space="preserve"><value>Todos los Pokémon que te faltan y que están en este juego: salvajes, por evolución, por crianza, de regalo o por intercambio dentro del juego.</value></data>
   <data name="HelpGoalElsewhere" xml:space="preserve"><value>Pokémon que no están en este juego, y de dónde vienen: la otra versión, otro juego o un evento.</value></data>
-  <data name="HelpGoalInMyGames" xml:space="preserve"><value>En cuáles de tus juegos puedes conseguir cada Pokémon que te falta. Aparece cuando añades partidas: abre el menú del botón de la partida y elige Añadir a mis juegos.</value></data>
+  <data name="HelpGoalInMyGames" xml:space="preserve"><value>En cuáles de tus juegos puedes conseguir cada Pokémon que te falta. Aparece cuando añades partidas: abre o suelta varios archivos de guardado a la vez, o abre el menú del botón de la partida y elige Añadir a mis juegos.</value></data>
   <data name="HelpGoalRewards" xml:space="preserve"><value>Tu progreso hacia los diplomas del juego y el Amuleto Iris, con los Pokémon que aún pide cada uno. No aparecen los que la recompensa no necesita.</value></data>
   <data name="HelpTopicSpoilers" xml:space="preserve"><value>Pokémon ocultos y spoilers</value></data>
   <data name="HelpHiddenNamesTitle" xml:space="preserve"><value>Por qué algunos nombres son ?????</value></data>

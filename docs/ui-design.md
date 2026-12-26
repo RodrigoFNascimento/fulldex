@@ -454,6 +454,7 @@ Players who keep several games want one National Pokédex across them, and to kn
 ### Adding a save
 
 - The save button's menu has **Add to my games** for the open save, or **Remove from my games** when it's added. Only a save with a local path can be added, as only those are [recent saves](#recent-saves).
+- Picking or dropping several files at once adds each one that reads as a save and opens All my games, with the saves added before. The status line names the files that can't be read. When only one can be read, it opens as a single save and isn't added, and when none can, the banner explains the first one. The first save added becomes the latest [recent save](#recent-saves), so the next launch opens it and its menu leads to All my games. The other saves aren't remembered as recent, so they don't push out the five.
 - The added saves are stored in `preferences.json` as `collectionSaves`, in the order they were added, apart from the five recent saves and without a limit, so opening other saves never pushes one out. Paths are compared as the recent saves' are, so one file is added once.
 - Two copies of one save, such as an emulator's save and a backup, can both be added. They do no harm, because the combined Pokédex counts each species once.
 
@@ -696,7 +697,7 @@ See [Planner](#planner) for what's built.
 
 ### Welcome screen
 
-When no save is open, the top bar shows only the title and the settings button, and the screen shows the app icon, "Open a save to see your Pokédex", an **Open save file…** button, and the hint to drop a save anywhere in the window. Below it, the saves on the computer show as cards with a cartridge-shaped label for the platform (GB, GBC, GBA, NDS, or 3DS), the game, the file name, the emulator, and when the save was last written. While a file is dragged over the window, a dark overlay with a dashed frame says "Drop the save file to open it".
+When no save is open, the top bar shows only the title and the settings button, and the screen shows the app icon, "Open a save to see your Pokédex", an **Open save file…** button, and the hint to drop one or more saves anywhere in the window. Below it, the saves on the computer show as cards with a cartridge-shaped label for the platform (GB, GBC, GBA, NDS, or 3DS), the game, the file name, the emulator, and when the save was last written. While a file is dragged over the window, a dark overlay with a dashed frame says "Drop the save file to open it", or "Drop the save files to add them to my games" for several files.
 
 Below the hint, **Where is my save file?** opens a card in place that says what a save file is, where emulators keep it, how to find a Nintendo 3DS save, and that FullDex never changes it. It's closed at first, so the screen stays short for players who know. The texts name an emulator only where its steps differ, and they don't assume that the player knows words such as ROM or save state.
 
