@@ -165,6 +165,7 @@ internal sealed class PlannerViewModel : ObservableObject
             if (SetProperty(ref species, value))
             {
                 OnPropertyChanged(nameof(HasNoSpecies));
+                OnPropertyChanged(nameof(ShowsNoSpeciesMessage));
             }
         }
     }
@@ -173,6 +174,12 @@ internal sealed class PlannerViewModel : ObservableObject
     /// Gets a value indicating whether the selected goal lists no species.
     /// </summary>
     public bool HasNoSpecies => (source.Save is not null || source.ShownGames is not null) && Species.Count == 0;
+
+    /// <summary>
+    /// Gets a value indicating whether to say that the selected goal lists no species, which isn't known until the
+    /// encounter rates are loaded.
+    /// </summary>
+    public bool ShowsNoSpeciesMessage => HasNoSpecies && !IsLoadingRates;
 
     /// <summary>
     /// Gets the message shown when the selected goal lists no species, which tells whether the display options hide them.
@@ -191,8 +198,9 @@ internal sealed class PlannerViewModel : ObservableObject
 
     /// <summary>
     /// Gets a value indicating whether the selected goal shows the region map and the list of places beside its species.
+    /// Without a place to choose, as while the encounter rates load, the species take the full width.
     /// </summary>
-    public bool ShowsPlaces => ActiveGoal?.Goal is SpeciesGoal.Place or SpeciesGoal.CatchableNow;
+    public bool ShowsPlaces => HasPlaces && ActiveGoal?.Goal is SpeciesGoal.Place or SpeciesGoal.CatchableNow;
 
     /// <summary>
     /// Gets the places of the save's game with missing species that the catch planner can show, each with its count,
@@ -333,7 +341,13 @@ internal sealed class PlannerViewModel : ObservableObject
     public bool IsLoadingRates
     {
         get => isLoadingRates;
-        private set => SetProperty(ref isLoadingRates, value);
+        private set
+        {
+            if (SetProperty(ref isLoadingRates, value))
+            {
+                OnPropertyChanged(nameof(ShowsNoSpeciesMessage));
+            }
+        }
     }
 
     /// <summary>
@@ -437,6 +451,7 @@ internal sealed class PlannerViewModel : ObservableObject
     {
         source = shown;
         OnPropertyChanged(nameof(HasNoSpecies));
+        OnPropertyChanged(nameof(ShowsNoSpeciesMessage));
     }
 
     private void Refresh()
@@ -1066,6 +1081,7 @@ internal sealed class PlannerViewModel : ObservableObject
             clockTimer?.Dispose();
             clockTimer = null;
             clockMoment = null;
+            IsLoadingRates = false;
             ClockNote = string.Empty;
             return;
         }

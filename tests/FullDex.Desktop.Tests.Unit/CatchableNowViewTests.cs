@@ -143,6 +143,55 @@ public sealed class CatchableNowViewTests
     }
 
     /// <summary>
+    /// Verifies that the goal doesn't say it has no species before the rates tell whether it has.
+    /// </summary>
+    [Fact]
+    public async Task Empty_message_waits_until_the_rates_are_loaded()
+    {
+        // Arrange
+        var gate = new TaskCompletionSource();
+        var viewModel = CreateViewModel(CreateGatedChances(gate.Task), MorningClock(), showAllSpeciesData: true);
+        viewModel.ShowProgress(CreateResult(seen: [Hoothoot]));
+        await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
+
+        // Act
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow));
+        var shownWhileLoading = viewModel.Planner.ShowsNoSpeciesMessage;
+        gate.SetResult();
+        await viewModel.Planner.RatesLoaded;
+
+        // Assert
+        Assert.False(shownWhileLoading);
+        Assert.True(viewModel.Planner.ShowsNoSpeciesMessage);
+        Assert.False(viewModel.Planner.ShowsPlaces);
+    }
+
+    /// <summary>
+    /// Verifies that leaving the goal during a load ends the loading state, so other goals can say they have no species.
+    /// </summary>
+    [Fact]
+    public async Task Loading_state_ends_when_another_goal_is_chosen_during_a_load()
+    {
+        // Arrange
+        var gate = new TaskCompletionSource();
+        var viewModel = CreateViewModel(CreateGatedChances(gate.Task), MorningClock(), showAllSpeciesData: true);
+        viewModel.ShowProgress(CreateResult(seen: [Hoothoot]));
+        await viewModel.GameIndexApplied;
+        viewModel.ShowsPlanner = true;
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow));
+        var wasLoading = viewModel.Planner.IsLoadingRates;
+
+        // Act
+        await RunOnUiThreadAsync(() => viewModel.Planner.SelectedGoal = viewModel.Planner.Goals.First(option => option.Goal is not (SpeciesGoal.CatchableNow or SpeciesGoal.Place)));
+        gate.SetResult();
+
+        // Assert
+        Assert.True(wasLoading);
+        Assert.False(viewModel.Planner.IsLoadingRates);
+    }
+
+    /// <summary>
     /// Verifies that the count is shown as a minimum while species that may be catchable now are hidden.
     /// </summary>
     [Fact]
@@ -282,6 +331,25 @@ public sealed class CatchableNowViewTests
     // run on another thread at the same time, and either one could write the note last.
     private Task RunOnUiThreadAsync(Action action) =>
         Task.Factory.StartNew(action, TestContext.Current.CancellationToken, TaskCreationOptions.None, uiThread);
+
+    private static FixedClock MorningClock() => new(new DateTimeOffset(2026, 11, 30, 8, 0, 0, TimeSpan.Zero));
+
+    // Every species is found only at night, and its rates load once the gate opens.
+    private static IEncounterChanceProvider CreateGatedChances(Task gate)
+    {
+        var chances = Substitute.For<IEncounterChanceProvider>();
+        chances.GetChancesAsync(Arg.Any<int>(), Arg.Any<GameFamily>(), Arg.Any<SaveGame?>(), Arg.Any<RegionalForm?>(), Arg.Any<CancellationToken>())
+            .Returns(_ => WaitForChancesAsync());
+        return chances;
+
+        async ValueTask<IReadOnlyDictionary<(int LocationId, EncounterMethod Method), IReadOnlyList<EncounterChance>>> WaitForChancesAsync()
+        {
+            await gate;
+            return await Chances(
+                (Route29, EncounterMethod.Walking, [new EncounterChance(50, 50, [EncounterCondition.Night])]),
+                (Route30, EncounterMethod.Walking, [new EncounterChance(50, 50, [EncounterCondition.Night])]));
+        }
+    }
 
     private static IEncounterChanceProvider CreateChances()
     {

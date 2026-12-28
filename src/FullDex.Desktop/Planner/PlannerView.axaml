@@ -136,7 +136,7 @@
 					<Panel Classes="plannerSpecies"
 						   Classes.fullWidth="{Binding !Planner.ShowsPlaces}">
 						<Border Classes="card"
-								IsVisible="{Binding Planner.HasNoSpecies}"
+								IsVisible="{Binding Planner.ShowsNoSpeciesMessage}"
 								HorizontalAlignment="Center"
 								VerticalAlignment="Center">
 							<TextBlock Classes="liveNote"
