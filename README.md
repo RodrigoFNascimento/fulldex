@@ -1,6 +1,15 @@
 # FullDex
 
-FullDex is a .NET desktop application for Windows, Linux, and macOS that tracks Pokédex progress in user-supplied Pokémon save files, from the Game Boy games to the Nintendo 3DS games. It shows what each save has seen, caught, and still holds, and helps you plan what to catch next and where. It doesn't distribute ROMs, sprites, audio, or proprietary binaries. The repository holds no game text or data, but FullDex builds include PKHeX.Core, which bundles game data such as base stats, learnsets, and the names of species, moves, and items in several languages. Sprites and Pokédex entries are loaded at runtime from PokéSprite and PokéAPI and aren't distributed.
+FullDex is a Pokédex and living dex tracker that reads your Pokémon save files, from the Game Boy games to the Nintendo 3DS games. It's a desktop app for Windows, Linux, and macOS, and it never changes your saves.
+
+Open a save, and FullDex fills in your progress for you:
+
+- **Track your Pokédex**: see which species you've seen, caught, and still need, in the national and regional Pokédexes.
+- **Plan your next catch**: find what you can catch, evolve, or breed next, and where.
+- **Build a living dex**: see which species and forms you still hold, and which box each one is in.
+- **Combine your games**: see your progress across several saves at once.
+
+To get started, [download FullDex](#download), or see the [supported games](#supported-games) and [all features](#features).
 
 ## What FullDex doesn't do
 
@@ -172,6 +181,8 @@ AI coding assistants wrote most of FullDex's code, tests, and documentation, dir
 ## Legal and data boundaries
 
 FullDex is an unofficial fan project. It isn't affiliated with, endorsed by, or sponsored by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company. Pokémon, Pokédex, and the names of the Pokémon games and Nintendo consoles are trademarks of their respective owners, and FullDex uses them only to describe the games and saves it works with.
+
+FullDex doesn't distribute ROMs, sprites, audio, or proprietary binaries. The repository holds no game text or data, but FullDex builds include PKHeX.Core, which bundles game data such as base stats, learnsets, and the names of species, moves, and items in several languages. Sprites and Pokédex entries are loaded at runtime from PokéSprite and PokéAPI and aren't distributed.
 
 FullDex processes files selected by the user. The repository must not contain ROMs, save files, extracted game text, sprites, audio, proprietary binaries, or other copyrighted game assets. Reference data must have a documented, lawful source and provenance. Data loaded at runtime from PokéAPI and PokéSprite is not committed or redistributed.
 
