@@ -2057,17 +2057,77 @@ public static class UiText
     public static string AddToMyGames => Get(nameof(AddToMyGames));
 
     /// <summary>
-    /// Gets the save menu item that removes the open save from the player's games.
+    /// Gets the hint in the My games section while fewer than two games are added.
     /// </summary>
-    public static string RemoveFromMyGames => Get(nameof(RemoveFromMyGames));
+    public static string MyGamesHint => Get(nameof(MyGamesHint));
 
     /// <summary>
-    /// Gets the status shown after the open save is added to the player's games, with a file name placeholder.
+    /// Gets the save menu item that adds save files to the player's games.
+    /// </summary>
+    public static string AddOtherGames => Get(nameof(AddOtherGames));
+
+    /// <summary>
+    /// Gets the status shown after several saves are added to the player's games, with a count placeholder.
+    /// </summary>
+    public static string AddedSeveralToMyGamesFormat => Get(nameof(AddedSeveralToMyGamesFormat));
+
+    /// <summary>
+    /// Gets the status shown when every chosen save was added before.
+    /// </summary>
+    public static string AlreadyInMyGames => Get(nameof(AlreadyInMyGames));
+
+    /// <summary>
+    /// Gets the button that removes a save from the player's games.
+    /// </summary>
+    public static string RemoveGame => Get(nameof(RemoveGame));
+
+    /// <summary>
+    /// Gets the accessible name of the button that removes a save, with a placeholder for the save's name.
+    /// </summary>
+    public static string RemoveGameAccessibleFormat => Get(nameof(RemoveGameAccessibleFormat));
+
+    /// <summary>
+    /// Gets the button that undoes a removal from the player's games.
+    /// </summary>
+    public static string Undo => Get(nameof(Undo));
+
+    /// <summary>
+    /// Gets the accessible name of the button that undoes a removal.
+    /// </summary>
+    public static string UndoRemoveAccessible => Get(nameof(UndoRemoveAccessible));
+
+    /// <summary>
+    /// Gets the status shown after a removal is undone, with a placeholder for the save's name.
+    /// </summary>
+    public static string RestoredToMyGamesFormat => Get(nameof(RestoredToMyGamesFormat));
+
+    /// <summary>
+    /// Gets the name of a save in the save menu, with placeholders for the game and the trainer.
+    /// </summary>
+    public static string SaveDescriptionFormat => Get(nameof(SaveDescriptionFormat));
+
+    /// <summary>
+    /// Gets the note below the open save in the save menu.
+    /// </summary>
+    public static string SaveOpenNow => Get(nameof(SaveOpenNow));
+
+    /// <summary>
+    /// Gets the note below a save whose file is missing in the save menu.
+    /// </summary>
+    public static string SaveNotFoundNote => Get(nameof(SaveNotFoundNote));
+
+    /// <summary>
+    /// Gets the note below a save that can't be read in the save menu.
+    /// </summary>
+    public static string SaveUnreadableNote => Get(nameof(SaveUnreadableNote));
+
+    /// <summary>
+    /// Gets the status shown after a save is added to the player's games, with a placeholder for its name.
     /// </summary>
     public static string AddedToMyGamesFormat => Get(nameof(AddedToMyGamesFormat));
 
     /// <summary>
-    /// Gets the status shown after the open save is removed from the player's games, with a file name placeholder.
+    /// Gets the status shown after a save is removed from the player's games, with a placeholder for its name.
     /// </summary>
     public static string RemovedFromMyGamesFormat => Get(nameof(RemovedFromMyGamesFormat));
 

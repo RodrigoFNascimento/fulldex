@@ -543,12 +543,24 @@
   <data name="AllMyGames" xml:space="preserve"><value>All my games</value></data>
   <data name="SaveCountFormat" xml:space="preserve"><value>{0} saves</value></data>
   <data name="AddToMyGames" xml:space="preserve"><value>Add to my games</value></data>
-  <data name="RemoveFromMyGames" xml:space="preserve"><value>Remove from my games</value></data>
   <data name="AddedToMyGamesFormat" xml:space="preserve"><value>{0} was added to your games.</value></data>
   <data name="RemovedFromMyGamesFormat" xml:space="preserve"><value>{0} was removed from your games.</value></data>
   <data name="ShowingAllMyGamesFormat" xml:space="preserve"><value>Showing {0} saves together.</value></data>
   <data name="MyGamesLeftOutFormat" xml:space="preserve"><value>Left out because it wasn't found or couldn't be read: {0}.</value></data>
   <data name="MyGamesUnreadable" xml:space="preserve"><value>None of your games could be read, so the open save stays shown.</value></data>
+  <data name="MyGamesHint" xml:space="preserve"><value>Add two or more games to see them as one Pokédex.</value></data>
+  <data name="AddOtherGames" xml:space="preserve"><value>Add other games…</value></data>
+  <data name="AddedSeveralToMyGamesFormat" xml:space="preserve"><value>{0} games were added to your games.</value></data>
+  <data name="AlreadyInMyGames" xml:space="preserve"><value>Already in your games.</value></data>
+  <data name="RemoveGame" xml:space="preserve"><value>Remove</value></data>
+  <data name="RemoveGameAccessibleFormat" xml:space="preserve"><value>Remove {0} from my games</value></data>
+  <data name="Undo" xml:space="preserve"><value>Undo</value></data>
+  <data name="UndoRemoveAccessible" xml:space="preserve"><value>Undo. Puts the game back in my games.</value></data>
+  <data name="RestoredToMyGamesFormat" xml:space="preserve"><value>{0} is back in your games.</value></data>
+  <data name="SaveDescriptionFormat" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="SaveOpenNow" xml:space="preserve"><value>Open now</value></data>
+  <data name="SaveNotFoundNote" xml:space="preserve"><value>File not found</value></data>
+  <data name="SaveUnreadableNote" xml:space="preserve"><value>Can't be read</value></data>
   <data name="SaveHelpHeading" xml:space="preserve"><value>Where is my save file?</value></data>
   <data name="SaveHelpWhatTitle" xml:space="preserve"><value>What to look for</value></data>
   <data name="SaveHelpWhat" xml:space="preserve"><value>A small file where the game keeps your progress. It usually has the game's name and ends in .sav or .srm. It isn't the game itself (the ROM) or a save state made from the emulator's menu.</value></data>

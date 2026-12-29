@@ -543,12 +543,24 @@
   <data name="AllMyGames" xml:space="preserve"><value>Todos mis juegos</value></data>
   <data name="SaveCountFormat" xml:space="preserve"><value>{0} partidas</value></data>
   <data name="AddToMyGames" xml:space="preserve"><value>Añadir a mis juegos</value></data>
-  <data name="RemoveFromMyGames" xml:space="preserve"><value>Quitar de mis juegos</value></data>
   <data name="AddedToMyGamesFormat" xml:space="preserve"><value>{0} se añadió a tus juegos.</value></data>
   <data name="RemovedFromMyGamesFormat" xml:space="preserve"><value>{0} se quitó de tus juegos.</value></data>
   <data name="ShowingAllMyGamesFormat" xml:space="preserve"><value>Mostrando {0} partidas juntas.</value></data>
   <data name="MyGamesLeftOutFormat" xml:space="preserve"><value>Se omitió porque no se encontró o no se pudo leer: {0}.</value></data>
   <data name="MyGamesUnreadable" xml:space="preserve"><value>No se pudo leer ninguno de tus juegos, así que se sigue mostrando la partida abierta.</value></data>
+  <data name="MyGamesHint" xml:space="preserve"><value>Añade dos o más juegos para verlos como una sola Pokédex.</value></data>
+  <data name="AddOtherGames" xml:space="preserve"><value>Añadir otros juegos…</value></data>
+  <data name="AddedSeveralToMyGamesFormat" xml:space="preserve"><value>Se añadieron {0} partidas a tus juegos.</value></data>
+  <data name="AlreadyInMyGames" xml:space="preserve"><value>Ya estaba en tus juegos.</value></data>
+  <data name="RemoveGame" xml:space="preserve"><value>Quitar</value></data>
+  <data name="RemoveGameAccessibleFormat" xml:space="preserve"><value>Quitar {0} de mis juegos</value></data>
+  <data name="Undo" xml:space="preserve"><value>Deshacer</value></data>
+  <data name="UndoRemoveAccessible" xml:space="preserve"><value>Deshacer. Devuelve el juego a mis juegos.</value></data>
+  <data name="RestoredToMyGamesFormat" xml:space="preserve"><value>{0} vuelve a estar en tus juegos.</value></data>
+  <data name="SaveDescriptionFormat" xml:space="preserve"><value>{0} · {1}</value></data>
+  <data name="SaveOpenNow" xml:space="preserve"><value>Abierta ahora</value></data>
+  <data name="SaveNotFoundNote" xml:space="preserve"><value>Archivo no encontrado</value></data>
+  <data name="SaveUnreadableNote" xml:space="preserve"><value>No se puede leer</value></data>
   <data name="SaveHelpHeading" xml:space="preserve"><value>¿Dónde está mi archivo de guardado?</value></data>
   <data name="SaveHelpWhatTitle" xml:space="preserve"><value>Qué buscar</value></data>
   <data name="SaveHelpWhat" xml:space="preserve"><value>Un archivo pequeño donde el juego guarda tu progreso. Suele tener el nombre del juego y terminar en .sav o .srm. No es el juego en sí (la ROM) ni un estado guardado desde el menú del emulador.</value></data>

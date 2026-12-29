@@ -35,29 +35,122 @@ public sealed class MyGamesViewTests
         // Assert
         Assert.True(couldAdd);
         Assert.False(viewModel.CanAddToMyGames);
-        Assert.True(viewModel.CanRemoveFromMyGames);
         Assert.Equal([Rooted("red.sav")], viewModel.MyGames.Paths);
         store.Received(1).Save(Arg.Is<UserPreferences>(preferences => preferences.CollectionSaves.SequenceEqual(new[] { Rooted("red.sav") })));
     }
 
     /// <summary>
-    /// Verifies that the open save can be removed from the player's games.
+    /// Verifies that the menu shows an added save, and what adding is for, before there are two to combine.
     /// </summary>
     [Fact]
-    public void Removing_the_open_save_forgets_it()
+    public void Menu_lists_the_first_added_game()
     {
         // Arrange
-        var viewModel = CreateViewModel(PreferencesWith(Rooted("red.sav"), Rooted("white.sav")));
+        var viewModel = CreateViewModel(PreferencesWith(Rooted("red.sav")));
+
+        // Act
         viewModel.ShowProgress(CreateResult(GameFamily.FireRedLeafGreen, caught: [1], total: 386, Red));
         viewModel.SetSavePath(Rooted("red.sav"));
 
+        // Assert
+        var listed = Assert.Single(viewModel.ListedMyGames);
+        Assert.True(listed.IsOpen);
+        Assert.Equal(UiText.SaveOpenNow, listed.Note);
+        Assert.True(viewModel.ShowsMyGamesHint);
+        Assert.False(viewModel.OffersAllMyGames);
+    }
+
+    /// <summary>
+    /// Verifies that two saves with the same file name are told apart by their game and trainer.
+    /// </summary>
+    [Fact]
+    public void Menu_names_saves_by_their_game_and_trainer()
+    {
+        // Arrange
+        var first = Rooted(Path.Combine("a", "main"));
+        var second = Rooted(Path.Combine("b", "main"));
+        var viewModel = CreateViewModel(PreferencesWith(first, second));
+
         // Act
-        viewModel.RemoveFromMyGames();
+        viewModel.DescribeSave(first, CreateResult(GameFamily.FireRedLeafGreen, caught: [1], total: 386, Red) with { Game = SaveGame.FireRed });
+        viewModel.DescribeSave(second, CreateResult(GameFamily.BlackWhite, caught: [1], total: 649, Rosa) with { Game = SaveGame.White });
 
         // Assert
-        Assert.Equal([Rooted("white.sav")], viewModel.MyGames.Paths);
-        Assert.True(viewModel.CanAddToMyGames);
-        Assert.False(viewModel.HasAllMyGames);
+        var culture = CultureInfo.CurrentCulture;
+        Assert.Equal(
+            [
+                string.Format(culture, UiText.SaveDescriptionFormat, UiText.Get("GameFireRed"), "Red"),
+                string.Format(culture, UiText.SaveDescriptionFormat, UiText.Get("GameWhite"), "Rosa")
+            ],
+            viewModel.ListedMyGames.Select(save => save.Title));
+        Assert.All(viewModel.ListedMyGames, save => Assert.Equal("main", save.Detail));
+    }
+
+    /// <summary>
+    /// Verifies that the menu adds the folder to saves of the same game and trainer with the same file name, and only to them.
+    /// </summary>
+    [Fact]
+    public void Menu_shows_the_folder_of_saves_that_look_the_same()
+    {
+        // Arrange
+        var first = Rooted(Path.Combine("a", "main"));
+        var second = Rooted(Path.Combine("b", "main"));
+        var other = Rooted("red.sav");
+        var viewModel = CreateViewModel(PreferencesWith(first, second, other));
+        var result = CreateResult(GameFamily.FireRedLeafGreen, caught: [1], total: 386, Red);
+
+        // Act
+        foreach (var path in new[] { first, second, other })
+        {
+            viewModel.DescribeSave(path, result);
+        }
+
+        // Assert
+        Assert.Collection(
+            viewModel.ListedMyGames,
+            save => Assert.EndsWith(Path.GetDirectoryName(first)!, save.Detail, StringComparison.Ordinal),
+            save => Assert.EndsWith(Path.GetDirectoryName(second)!, save.Detail, StringComparison.Ordinal),
+            save => Assert.Equal("red.sav", save.Detail));
+    }
+
+    /// <summary>
+    /// Verifies that a save keeps its game and trainer in the menu after its file goes missing.
+    /// </summary>
+    [Fact]
+    public void Missing_save_keeps_its_name_in_the_menu()
+    {
+        // Arrange
+        var viewModel = CreateViewModel(PreferencesWith(Rooted("red.sav")));
+        viewModel.DescribeSave(Rooted("red.sav"), CreateResult(GameFamily.FireRedLeafGreen, caught: [1], total: 386, Red));
+        var title = viewModel.ListedMyGames[0].Title;
+
+        // Act
+        viewModel.DescribeSaveProblem(Rooted("red.sav"), UiText.SaveNotFoundNote);
+
+        // Assert
+        var listed = Assert.Single(viewModel.ListedMyGames);
+        Assert.Equal(title, listed.Title);
+        Assert.Equal(UiText.SaveNotFoundNote, listed.Note);
+        Assert.EndsWith(Path.GetDirectoryName(Rooted("red.sav"))!, listed.Detail, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Verifies that the offer to undo a removal ends with the next status message.
+    /// </summary>
+    [Fact]
+    public void Next_status_message_ends_the_offer_to_undo()
+    {
+        // Arrange
+        var viewModel = CreateViewModel(PreferencesWith());
+        viewModel.ShowRemovedGame(new RemovedGame(Rooted("red.sav"), 0, WasCombined: false));
+        var offeredUndo = viewModel.CanUndoRemove;
+
+        // Act
+        viewModel.StatusMessage = "Exported 3 species.";
+
+        // Assert
+        Assert.True(offeredUndo);
+        Assert.False(viewModel.CanUndoRemove);
     }
 
     /// <summary>
@@ -74,7 +167,6 @@ public sealed class MyGamesViewTests
 
         // Assert
         Assert.False(viewModel.CanAddToMyGames);
-        Assert.False(viewModel.CanRemoveFromMyGames);
     }
 
     /// <summary>
@@ -98,7 +190,7 @@ public sealed class MyGamesViewTests
         // Assert
         Assert.True(viewModel.HasAllMyGames);
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.SaveCountFormat, 2), viewModel.MyGamesCountText);
-        Assert.Equal([Rooted("white.sav")], viewModel.OtherMyGames.Select(save => save.Path));
+        Assert.Equal([Rooted("red.sav"), Rooted("white.sav")], viewModel.ListedMyGames.Select(save => save.Path));
         Assert.Equal([Rooted("gold.sav")], viewModel.OtherRecentSaves.Select(save => save.Path));
     }
 
@@ -131,8 +223,7 @@ public sealed class MyGamesViewTests
         Assert.True(viewModel.HasNavigation);
         Assert.False(viewModel.HasRegionalPokedex);
         Assert.False(viewModel.CanAddToMyGames);
-        Assert.False(viewModel.CanRemoveFromMyGames);
-        Assert.Equal([Rooted("red.sav"), Rooted("white.sav")], viewModel.OtherMyGames.Select(save => save.Path));
+        Assert.Equal([Rooted("red.sav"), Rooted("white.sav")], viewModel.ListedMyGames.Select(save => save.Path));
     }
 
     /// <summary>
@@ -251,8 +342,7 @@ public sealed class MyGamesViewTests
         Assert.True(viewModel.HasNavigation);
         Assert.Equal("Rosa", viewModel.SaveTitle);
         Assert.Equal(1, viewModel.CaughtCount);
-        Assert.True(viewModel.CanRemoveFromMyGames);
-        Assert.Equal([Rooted("red.sav")], viewModel.OtherMyGames.Select(save => save.Path));
+        Assert.Equal([false, true], viewModel.ListedMyGames.Select(save => save.IsOpen));
     }
 
     /// <summary>

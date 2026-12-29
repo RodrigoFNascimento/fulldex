@@ -79,17 +79,41 @@ internal sealed class MyGamesViewModel : ObservableObject
     }
 
     /// <summary>
+    /// Puts a removed save back in its place, unless it was added again.
+    /// </summary>
+    /// <param name="index">The place that <see cref="Remove"/> returned.</param>
+    /// <param name="path">The save's local path.</param>
+    public void Restore(int index, string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        if (Contains(path))
+        {
+            return;
+        }
+
+        var restored = Saves.ToList();
+        restored.Insert(Math.Clamp(index, 0, restored.Count), new RecentSaveViewModel(RecentSavesViewModel.Normalize(path) ?? path));
+        Saves = restored;
+        changed();
+    }
+
+    /// <summary>
     /// Removes a save.
     /// </summary>
     /// <param name="path">The save's local path.</param>
-    public void Remove(string path)
+    /// <returns>The place the save had in the list, or -1 when it wasn't added.</returns>
+    public int Remove(string path)
     {
         var normalized = RecentSavesViewModel.Normalize(path) ?? path;
-        var remaining = Saves.Where(save => !RecentSavesViewModel.PathComparer.Equals(save.Path, normalized)).ToArray();
-        if (remaining.Length != Saves.Count)
+        var remaining = Saves.ToList();
+        var index = remaining.FindIndex(save => RecentSavesViewModel.PathComparer.Equals(save.Path, normalized));
+        if (index >= 0)
         {
+            remaining.RemoveAt(index);
             Saves = remaining;
             changed();
         }
+
+        return index;
     }
 }

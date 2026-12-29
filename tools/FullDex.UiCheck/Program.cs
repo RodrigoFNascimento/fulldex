@@ -43,6 +43,7 @@ internal static class Program
           type:<text>        Type into the focused control.
           click:<name>       Click the control with this x:Name, accessible name, or text, or the only one that
                              contains it. Add #2 for the second of several.
+          hover:<name>       Move the pointer to the control, found as click finds it, to see its hover color.
           size:<w>x<h>       Resize the window.
           theme:<theme>      Change the theme.
           interface:<size>   Change the interface size.

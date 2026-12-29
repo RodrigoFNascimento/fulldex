@@ -19,6 +19,7 @@ The checks cover the markup contract, and the [window checks](#window) cover the
 - Ctrl+F, the screen shortcuts, Tab and Shift+Tab, Enter, and Escape move the focus as the [keyboard navigation](ui-design.md#keyboard-navigation) contract says.
 - Enter on a species in the Planner or the Collection opens it in the Pokédex screen.
 - No control or text is cut off on any screen at 1280 × 800, 1000 × 700, and 760 × 520, in Spanish, whose texts are usually longer than the English ones, nor at the 125% and 150% [interface sizes](ui-design.md#interface-size) in the smallest windows that show them. A text shortened with an ellipsis is allowed.
+- Everyday tasks, such as removing a game while All my games is shown, take no more clicks than their limit. A change that adds a step to a task fails `Everyday_task_stays_within_its_clicks`. Raise a limit only when the extra click is worth it, and add a row when a feature adds an everyday task.
 - An open menu grows with the interface size and keeps its focus.
 - Screen readers get a name for every row, choice, and menu item, the Planner's notes, and the whole text of the help, the detail tabs, and the Collection panel. A list row's name comes from its object's `ToString()`, not from the `AutomationProperties.Name` inside its template, so a new row type must override it.
 

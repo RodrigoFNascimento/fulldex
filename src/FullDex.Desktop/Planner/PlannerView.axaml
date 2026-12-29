@@ -85,76 +85,79 @@
 		</Border>
 		<Border Grid.Column="1"
 				Classes="screen">
-			<DockPanel Classes="plannerScreen">
-				<!-- The note counts the goal's species that the options hide, and its button turns the options on. -->
-				<Border DockPanel.Dock="Top"
-						Classes="message plannerNote"
-						IsVisible="{Binding Planner.HasHiddenNote}">
-					<DockPanel>
-						<Button DockPanel.Dock="Right"
-								Classes="noteAction"
-								Content="{Binding Planner.ShowHiddenText}"
-								automation:AutomationProperties.Name="{Binding Planner.ShowHiddenAccessibleName}"
-								Click="ShowHiddenSpeciesButton_OnClick" />
-						<TextBlock automation:AutomationProperties.LiveSetting="Polite"
-								   Text="{Binding Planner.HiddenNote}"
-								   TextWrapping="Wrap" />
-					</DockPanel>
-				</Border>
-				<Border DockPanel.Dock="Top"
-						Classes="message plannerNote"
-						IsVisible="{Binding Planner.HasClockNote}">
-					<!-- Tab reaches the note, because no control repeats it. -->
-					<TextBlock Classes="liveNote"
-							   Classes.loading="{Binding Planner.IsLoadingRates}"
-							   Focusable="True"
-							   Text="{Binding Planner.ClockNote}" />
-				</Border>
-				<!-- The map, the places, and the species side by side, or the map above the others in a small window. Goals
-				     without places give the species the full width. -->
-				<Grid Classes="plannerContent"
-					  ColumnDefinitions="4*,3*,5*"
-					  RowDefinitions="Auto,*">
-					<!-- The map repeats the list of places for the mouse; keyboard users choose the place in the list. -->
-					<Border Classes="mapBox plannerMap"
-							IsVisible="{Binding Planner.HasMap}">
-						<StackPanel Spacing="6">
-							<local:RegionMapView Map="{Binding Planner.Map}"
-												 Cursor="Hand"
-												 PlaceClicked="PlannerMap_OnPlaceClicked"
-												 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerMap}" />
-							<TextBlock Text="{Binding Planner.MapLegend}" />
-						</StackPanel>
-					</Border>
-					<ListBox Classes="places"
-							 Classes.withoutMap="{Binding !Planner.HasMap}"
-							 IsVisible="{Binding Planner.ShowsPlaces}"
-							 ItemsSource="{Binding Planner.Places}"
-							 SelectedItem="{Binding Planner.SelectedPlace}"
-							 ItemTemplate="{StaticResource PlaceItem}"
-							 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerPlaces}" />
-					<Panel Classes="plannerSpecies"
-						   Classes.fullWidth="{Binding !Planner.ShowsPlaces}">
-						<Border Classes="card"
-								IsVisible="{Binding Planner.ShowsNoSpeciesMessage}"
-								HorizontalAlignment="Center"
-								VerticalAlignment="Center">
-							<TextBlock Classes="liveNote"
-									   Focusable="True"
-									   Text="{Binding Planner.NoSpeciesText}"
+			<DockPanel>
+				<local:StatusLineView DockPanel.Dock="Bottom" />
+				<DockPanel Classes="plannerScreen">
+					<!-- The note counts the goal's species that the options hide, and its button turns the options on. -->
+					<Border DockPanel.Dock="Top"
+							Classes="message plannerNote"
+							IsVisible="{Binding Planner.HasHiddenNote}">
+						<DockPanel>
+							<Button DockPanel.Dock="Right"
+									Classes="noteAction"
+									Content="{Binding Planner.ShowHiddenText}"
+									automation:AutomationProperties.Name="{Binding Planner.ShowHiddenAccessibleName}"
+									Click="ShowHiddenSpeciesButton_OnClick" />
+							<TextBlock automation:AutomationProperties.LiveSetting="Polite"
+									   Text="{Binding Planner.HiddenNote}"
 									   TextWrapping="Wrap" />
+						</DockPanel>
+					</Border>
+					<Border DockPanel.Dock="Top"
+							Classes="message plannerNote"
+							IsVisible="{Binding Planner.HasClockNote}">
+						<!-- Tab reaches the note, because no control repeats it. -->
+						<TextBlock Classes="liveNote"
+								   Classes.loading="{Binding Planner.IsLoadingRates}"
+								   Focusable="True"
+								   Text="{Binding Planner.ClockNote}" />
+					</Border>
+					<!-- The map, the places, and the species side by side, or the map above the others in a small window. Goals
+					     without places give the species the full width. -->
+					<Grid Classes="plannerContent"
+						  ColumnDefinitions="4*,3*,5*"
+						  RowDefinitions="Auto,*">
+						<!-- The map repeats the list of places for the mouse; keyboard users choose the place in the list. -->
+						<Border Classes="mapBox plannerMap"
+								IsVisible="{Binding Planner.HasMap}">
+							<StackPanel Spacing="6">
+								<local:RegionMapView Map="{Binding Planner.Map}"
+													 Cursor="Hand"
+													 PlaceClicked="PlannerMap_OnPlaceClicked"
+													 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerMap}" />
+								<TextBlock Text="{Binding Planner.MapLegend}" />
+							</StackPanel>
 						</Border>
-						<!-- Choosing a species opens it in the Pokédex screen. -->
-						<ListBox x:Name="PlannerList"
-								 Classes="species planner"
-								 IsVisible="{Binding !Planner.HasNoSpecies}"
-								 ItemsSource="{Binding Planner.Species}"
-								 SelectedItem="{Binding Planner.SelectedSpecies}"
-								 ItemTemplate="{StaticResource SpeciesRow}"
-								 Tapped="PlannerList_OnTapped"
-								 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerSpeciesList}" />
-					</Panel>
-				</Grid>
+						<ListBox Classes="places"
+								 Classes.withoutMap="{Binding !Planner.HasMap}"
+								 IsVisible="{Binding Planner.ShowsPlaces}"
+								 ItemsSource="{Binding Planner.Places}"
+								 SelectedItem="{Binding Planner.SelectedPlace}"
+								 ItemTemplate="{StaticResource PlaceItem}"
+								 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerPlaces}" />
+						<Panel Classes="plannerSpecies"
+							   Classes.fullWidth="{Binding !Planner.ShowsPlaces}">
+							<Border Classes="card"
+									IsVisible="{Binding Planner.ShowsNoSpeciesMessage}"
+									HorizontalAlignment="Center"
+									VerticalAlignment="Center">
+								<TextBlock Classes="liveNote"
+										   Focusable="True"
+										   Text="{Binding Planner.NoSpeciesText}"
+										   TextWrapping="Wrap" />
+							</Border>
+							<!-- Choosing a species opens it in the Pokédex screen. -->
+							<ListBox x:Name="PlannerList"
+									 Classes="species planner"
+									 IsVisible="{Binding !Planner.HasNoSpecies}"
+									 ItemsSource="{Binding Planner.Species}"
+									 SelectedItem="{Binding Planner.SelectedSpecies}"
+									 ItemTemplate="{StaticResource SpeciesRow}"
+									 Tapped="PlannerList_OnTapped"
+									 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerSpeciesList}" />
+						</Panel>
+					</Grid>
+				</DockPanel>
 			</DockPanel>
 		</Border>
 	</Grid>

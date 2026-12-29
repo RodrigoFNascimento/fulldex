@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:local="using:FullDex.Desktop"
+			 xmlns:resources="using:FullDex.Desktop.Resources"
+			 xmlns:automation="using:Avalonia.Automation"
+			 x:Class="FullDex.Desktop.StatusLineView"
+			 x:DataType="local:MainWindowViewModel">
+	<!-- The latest status message, at the bottom of each screen's list, with a button while a removal can be undone. -->
+	<Border Classes="statusLine">
+		<DockPanel>
+			<Border DockPanel.Dock="Left"
+					Classes="statusMark" />
+			<TextBlock DockPanel.Dock="Right"
+					   Classes="statusNote"
+					   IsVisible="{Binding ShowsWatchingNote}"
+					   Text="{x:Static resources:UiText.WatchingSave}" />
+			<Button DockPanel.Dock="Right"
+					Classes="noteAction"
+					IsVisible="{Binding CanUndoRemove}"
+					Content="{x:Static resources:UiText.Undo}"
+					automation:AutomationProperties.Name="{x:Static resources:UiText.UndoRemoveAccessible}"
+					Click="UndoButton_OnClick" />
+			<TextBlock x:Name="StatusText"
+					   automation:AutomationProperties.LiveSetting="Polite"
+					   Text="{Binding StatusMessage}"
+					   TextTrimming="CharacterEllipsis" />
+		</DockPanel>
+	</Border>
+</UserControl>

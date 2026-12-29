@@ -74,6 +74,7 @@ public partial class MainWindow : Window
             appUpdater: appUpdater);
         saveSession = new SaveSession(ViewModel, saveFileReader, action => Dispatcher.UIThread.Post(action));
         InitializeComponent();
+        AddHandler(StatusLineView.UndoRequestedEvent, (_, _) => UndoRemoveGame());
         // The window may already be marked short, since its size can change while the markup loads.
         PokedexScreen.ShowSpriteRow(!Classes.Contains("short"));
         WelcomeScreen.SelectFileRequested += async () => await OpenFilePickerAsync();
@@ -207,6 +208,14 @@ public partial class MainWindow : Window
         {
             e.Handled = true;
             BackgroundTask.Observe(OpenFilePickerAsync());
+            return;
+        }
+
+        // A text box undoes its own typing.
+        if (isCommand && e.Key == Key.Z && ViewModel.CanUndoRemove && FocusManager?.GetFocusedElement() is not TextBox)
+        {
+            e.Handled = true;
+            UndoRemoveGame();
             return;
         }
 
@@ -404,6 +413,12 @@ public partial class MainWindow : Window
         {
             e.Handled = true;
             SaveButton.Flyout?.Hide();
+            if (save.IsOpen)
+            {
+                CloseSaveMenu();
+                return;
+            }
+
             // An added save stays added when it's missing, because it may be on a drive that isn't connected.
             await saveSession.OpenPathAsync(save.Path, forgetWhenMissing: false);
         }
@@ -416,16 +431,35 @@ public partial class MainWindow : Window
         CloseSaveMenu();
     }
 
-    private void RemoveFromMyGamesButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private async void AddOtherGamesButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         e.Handled = true;
-        ViewModel.RemoveFromMyGames();
         CloseSaveMenu();
+        await saveSession.AddToMyGamesAsync(ChooseFiles(await PickFilesAsync()));
     }
 
-    // The item that was chosen hides itself, so return focus to the save button rather than lose it.
+    private async void RemoveGameButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: RecentSaveViewModel save })
+        {
+            e.Handled = true;
+            CloseSaveMenu();
+            await saveSession.RemoveFromMyGamesAsync(save.Path);
+        }
+    }
+
+    // The Undo button hides once it's used, so focus moves to the menu that lists the game again.
+    private void UndoRemoveGame()
+    {
+        SaveButton.Focus(GetNavigationMethod());
+        BackgroundTask.Observe(saveSession.UndoRemoveFromMyGamesAsync());
+    }
+
+    // The item that was chosen may hide itself, so return focus to the save button rather than lose it. The help has no
+    // status line, so it closes to show what happened.
     private void CloseSaveMenu()
     {
+        ViewModel.Help.IsShown = false;
         SaveButton.Flyout?.Hide();
         SaveButton.Focus(NavigationMethod.Tab);
     }
@@ -468,16 +502,13 @@ public partial class MainWindow : Window
         }
     }
 
-    private async Task OpenFilePickerAsync()
-    {
-        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            AllowMultiple = true,
-            Title = UiText.SaveFilePickerTitle
-        });
+    private async Task OpenFilePickerAsync() => await OpenStorageFilesAsync(await PickFilesAsync());
 
-        await OpenStorageFilesAsync(files);
-    }
+    private Task<IReadOnlyList<IStorageFile>> PickFilesAsync() => StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+    {
+        AllowMultiple = true,
+        Title = UiText.SaveFilePickerTitle
+    });
 
     private static void ApplyTheme(AppTheme theme)
     {
@@ -642,5 +673,8 @@ public partial class MainWindow : Window
     }
 
     private Task OpenStorageFilesAsync(IEnumerable<IStorageFile> files) =>
-        saveSession.OpenFilesAsync([.. files.Select(file => new ChosenFile(file.Name, file.TryGetLocalPath(), file.OpenReadAsync))]);
+        saveSession.OpenFilesAsync(ChooseFiles(files));
+
+    private static IReadOnlyList<ChosenFile> ChooseFiles(IEnumerable<IStorageFile> files) =>
+        [.. files.Select(file => new ChosenFile(file.Name, file.TryGetLocalPath(), file.OpenReadAsync))];
 }

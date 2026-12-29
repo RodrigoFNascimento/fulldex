@@ -25,22 +25,8 @@
 		<!-- The species list comes before the detail panel so that Tab reaches it right after the search bar. -->
 		<Border Classes="screen speciesPanel">
 			<DockPanel>
-				<!-- The status line replaces the bottom bar. It's docked first so the list fills the space above it. -->
-				<Border DockPanel.Dock="Bottom"
-						Classes="statusLine">
-					<DockPanel>
-						<Border DockPanel.Dock="Left"
-								Classes="statusMark" />
-						<TextBlock DockPanel.Dock="Right"
-								   Classes="statusNote"
-								   IsVisible="{Binding IsWatchingSave}"
-								   Text="{x:Static resources:UiText.WatchingSave}" />
-						<TextBlock x:Name="StatusText"
-								   automation:AutomationProperties.LiveSetting="Polite"
-								   Text="{Binding StatusMessage}"
-								   TextTrimming="CharacterEllipsis" />
-					</DockPanel>
-				</Border>
+				<!-- The status line is docked first so the list fills the space above it. -->
+				<local:StatusLineView DockPanel.Dock="Bottom" />
 				<!-- The toolbar wraps onto more rows when the list column is narrow. -->
 				<WrapPanel DockPanel.Dock="Top"
 						   Classes="toolbar">

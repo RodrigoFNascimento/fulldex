@@ -475,6 +475,7 @@ public sealed class MainWindowTests
     [InlineData("Pokedex", "")]
     [InlineData("Pokedex", "SaveButton")]
     [InlineData("Pokedex", "SettingsButton")]
+    [InlineData("AllGames", "SaveButton")]
     [InlineData("Grid", "")]
     [InlineData("Planner", "")]
     [InlineData("Collection", "")]
@@ -729,17 +730,22 @@ public sealed class MainWindowTests
     /// <summary>
     /// Verifies that a new status message, such as the result of an export, is announced without moving the focus.
     /// </summary>
-    [Fact]
-    public async Task Screen_readers_announce_a_new_status_message()
+    /// <param name="state">The screen that is open.</param>
+    [Theory]
+    [InlineData("Pokedex")]
+    [InlineData("Planner")]
+    [InlineData("Collection")]
+    public async Task Screen_readers_announce_a_new_status_message(string state)
     {
         // Arrange
         const string message = "Exported 3 species.";
 
         // Act
-        var (spoken, setting) = await WindowThread.ShowAsync("--state Pokedex", session =>
+        var (spoken, setting) = await WindowThread.ShowAsync($"--state {state}", session =>
         {
-            session.Do("key", "Ctrl+F");
-            var status = TopLevel.GetTopLevel(session.FocusedControl)!.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Name == "StatusText");
+            session.Do("key", "Tab");
+            var status = TopLevel.GetTopLevel(session.FocusedControl)!.GetVisualDescendants().OfType<TextBlock>()
+                .Single(text => text.Name == "StatusText" && text.IsEffectivelyVisible);
             session.ViewModel.StatusMessage = message;
             return (GetSpokenName(status), ControlAutomationPeer.CreatePeerForElement(status).GetLiveSetting());
         });
@@ -772,6 +778,98 @@ public sealed class MainWindowTests
         // Assert
         Assert.Contains(expected, names);
         Assert.DoesNotContain(names, name => name.Contains("Avalonia.", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Verifies that everyday tasks take no more clicks than they should, from the screen where the player needs them.
+    /// </summary>
+    /// <remarks>
+    /// When a change adds a step to a task, this test fails. Raise a limit only when the extra click is worth it.
+    /// </remarks>
+    /// <param name="state">The screen where the task starts.</param>
+    /// <param name="clicks">What to click, in order, separated by semicolons.</param>
+    /// <param name="limit">The most clicks the task may take.</param>
+    /// <param name="expected">What the window shows once the task is done.</param>
+    [Theory]
+    [InlineData("AllGames", "SaveButton; Remove#1", 2, "games:1 undo:True")]
+    [InlineData("AllGames", "SaveButton; Remove#1; Undo", 3, "games:2 undo:False combined:True")]
+    [InlineData("Pokedex", "SaveButton; Add to my games", 2, "games:1")]
+    [InlineData("Planner", "SaveButton; Add to my games", 2, "games:1")]
+    [InlineData("AllGames", "SaveButton; firered.sav", 2, "combined:False")]
+    [InlineData("Saves", "firered.sav", 1, "open:True")]
+    [InlineData("Pokedex", "Planner", 1, "planner:True")]
+    [InlineData("Collection", "Open in Pokédex", 1, "pokedex:True")]
+    [InlineData("Pokedex", "SettingsButton; Dark", 2, "theme:Dark")]
+    [InlineData("Pokedex", "SettingsButton; 125%", 2, "size:Large")]
+    public async Task Everyday_task_stays_within_its_clicks(string state, string clicks, int limit, string expected)
+    {
+        // Arrange
+        var steps = clicks.Split("; ");
+
+        // Act
+        var shown = await WindowThread.ShowAsync($"--state {state}", session =>
+        {
+            foreach (var step in steps)
+            {
+                session.Do("click", step);
+            }
+
+            var viewModel = session.ViewModel;
+            return $"games:{viewModel.MyGames.Paths.Count} undo:{viewModel.CanUndoRemove} combined:{viewModel.ShowsAllMyGames} "
+                + $"open:{viewModel.HasProgress} planner:{viewModel.ShowsPlanner} pokedex:{viewModel.ShowsPokedex} "
+                + $"theme:{viewModel.Theme} size:{viewModel.InterfaceSize}";
+        });
+
+        // Assert
+        Assert.InRange(steps.Length, 1, limit);
+        Assert.Contains(expected, shown, StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// Verifies that the save menu never opens with focus on a button that removes a game.
+    /// </summary>
+    [Fact]
+    public async Task Save_menu_does_not_open_on_a_remove_button()
+    {
+        // Arrange
+        const string options = "--state AllGames";
+
+        // Act
+        var (added, focusedSave) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("click", "SaveButton");
+            var focused = session.FocusedControl;
+            session.Do("key", "Enter");
+            return (session.ViewModel.MyGames.Paths.Count, focused!.Classes.Contains("menuItem"));
+        });
+
+        // Assert
+        Assert.True(focusedSave);
+        Assert.Equal(2, added);
+    }
+
+    /// <summary>
+    /// Verifies that Ctrl+Z puts a removed game back.
+    /// </summary>
+    [Fact]
+    public async Task Ctrl_z_puts_a_removed_game_back()
+    {
+        // Arrange
+        const string options = "--state AllGames";
+
+        // Act
+        var (removed, restored) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("click", "SaveButton");
+            session.Do("click", "Remove#1");
+            var left = session.ViewModel.MyGames.Paths.Count;
+            session.Do("key", "Ctrl+Z");
+            return (left, session.ViewModel.MyGames.Paths.Count);
+        });
+
+        // Assert
+        Assert.Equal(1, removed);
+        Assert.Equal(2, restored);
     }
 
     // The name that the operating system gives a screen reader for a control.

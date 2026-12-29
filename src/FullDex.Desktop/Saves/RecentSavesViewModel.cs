@@ -5,30 +5,77 @@ using FullDex.Desktop.Resources;
 namespace FullDex.Desktop;
 
 /// <summary>
-/// Describes one recently opened save in the recent saves menu of the select button.
+/// Describes one save in the save button's menu, under My games or the recent saves.
 /// </summary>
 /// <param name="Path">The save's local path.</param>
-internal sealed record RecentSaveViewModel(string Path)
+/// <param name="Description">The save's game and trainer, for example "FireRed · Leaf", or <see langword="null"/> until the save is read.</param>
+/// <param name="Problem">Why the save can't be opened, such as a missing file, or <see langword="null"/>.</param>
+/// <param name="IsOpen">Whether the save is the open one.</param>
+/// <param name="HasTwin">Whether another save has the same first line and file name, so only the folder tells them apart.</param>
+internal sealed record RecentSaveViewModel(
+    string Path,
+    string? Description = null,
+    string? Problem = null,
+    bool IsOpen = false,
+    bool HasTwin = false)
 {
     /// <summary>
-    /// Gets the save's file name, the first line of its menu item.
+    /// Gets the save's file name.
     /// </summary>
     public string FileName => System.IO.Path.GetFileName(Path);
 
     /// <summary>
-    /// Gets the folder that holds the save, the second line of its menu item.
+    /// Gets the folder that holds the save.
     /// </summary>
     public string Folder => System.IO.Path.GetDirectoryName(Path) ?? string.Empty;
 
     /// <summary>
-    /// Gets the name a screen reader announces for the menu item: the file name, followed by the folder that holds it.
+    /// Gets the first line of the menu item: the game and trainer, or the file name until the save is read.
     /// </summary>
-    public string Label => string.Format(
-        CultureInfo.CurrentCulture,
-        UiText.RecentSaveFormat,
-        System.IO.Path.GetFileName(Path),
-        System.IO.Path.GetDirectoryName(Path));
+    public string Title => Description ?? FileName;
+
+    /// <summary>
+    /// Gets the second line of the menu item: the file name when the first line doesn't have it, then the folder when it
+    /// tells the save from another one or helps find a file that can't be opened. It's empty when there's neither.
+    /// </summary>
+    public string Detail => (Description is null, HasTwin || Problem is not null) switch
+    {
+        (true, true) => Folder,
+        (true, false) => string.Empty,
+        (false, true) => string.Format(CultureInfo.CurrentCulture, UiText.RecentSaveFormat, FileName, Folder),
+        (false, false) => FileName
+    };
+
+    /// <summary>
+    /// Gets the last line of the menu item: why the save can't be opened, or that it's the open one, or an empty string.
+    /// </summary>
+    public string Note => Problem ?? (IsOpen ? UiText.SaveOpenNow : string.Empty);
+
+    /// <summary>
+    /// Gets the name a screen reader announces for the menu item: all of its lines.
+    /// </summary>
+    public string AccessibleName
+    {
+        get
+        {
+            var name = Detail.Length > 0 ? string.Format(CultureInfo.CurrentCulture, UiText.RecentSaveFormat, Title, Detail) : Title;
+            return Note.Length > 0 ? string.Join(UiText.ListSeparator, name, Note) : name;
+        }
+    }
+
+    /// <summary>
+    /// Gets the name a screen reader announces for the button that removes the save from the player's games.
+    /// </summary>
+    public string RemoveAccessibleName => string.Format(CultureInfo.CurrentCulture, UiText.RemoveGameAccessibleFormat, Title);
 }
+
+/// <summary>
+/// Remembers a save just removed from the player's games, so that the removal can be undone.
+/// </summary>
+/// <param name="Path">The save's local path.</param>
+/// <param name="Index">Its place among the added saves.</param>
+/// <param name="WasCombined">Whether All my games was shown when it was removed.</param>
+internal sealed record RemovedGame(string Path, int Index, bool WasCombined);
 
 /// <summary>
 /// Keeps the list of recently opened saves, the latest first.

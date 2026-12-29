@@ -38,6 +38,7 @@ internal sealed class CheckSession : IDisposable
         var saves = Directory.CreateDirectory(Path.Combine(options.Output, "saves")).FullName;
         var found = new List<string>();
         var recent = new List<string>();
+        var added = new List<string>();
         switch (options.State)
         {
             case CheckState.Welcome:
@@ -45,6 +46,11 @@ internal sealed class CheckSession : IDisposable
             case CheckState.Saves:
                 found.Add(SyntheticSaveParser.Write(saves, options.Game));
                 found.Add(SyntheticSaveParser.Write(saves, "Crystal"));
+                break;
+            case CheckState.AllGames:
+                added.Add(SyntheticSaveParser.Write(saves, options.Game));
+                added.Add(SyntheticSaveParser.Write(saves, "Crystal"));
+                recent.Add(added[0]);
                 break;
             default:
                 recent.Add(options.SavePath ?? SyntheticSaveParser.Write(saves, options.Game));
@@ -64,6 +70,7 @@ internal sealed class CheckSession : IDisposable
                 options.ShowsAll,
                 options.ShowsAll,
                 RecentSaves: recent,
+                CollectionSaves: added,
                 Theme: options.Theme,
                 ShowSpeciesGrid: options.State == CheckState.Grid,
                 InterfaceSize: options.InterfaceSize)),
@@ -80,7 +87,7 @@ internal sealed class CheckSession : IDisposable
         };
         ViewModel.SpeciesInfoDownloadDelay = TimeSpan.Zero;
         window.Show();
-        ShowState(recent, saves);
+        ShowState();
     }
 
     /// <summary>
@@ -117,6 +124,9 @@ internal sealed class CheckSession : IDisposable
                 break;
             case "click":
                 Click(Find(argument.Trim()));
+                break;
+            case "hover":
+                MoveTo(Find(argument.Trim()));
                 break;
             case "size":
                 var size = CheckOptions.ParseSize(argument.Trim());
@@ -192,7 +202,7 @@ internal sealed class CheckSession : IDisposable
 
     public void Dispose() => window.Close();
 
-    private void ShowState(IReadOnlyList<string> recent, string saves)
+    private void ShowState()
     {
         // A save opens in the background, and the welcome screen looks for saves the same way.
         var isReady = options.State switch
@@ -211,11 +221,8 @@ internal sealed class CheckSession : IDisposable
                 Press("Ctrl+3");
                 break;
             case CheckState.AllGames:
-                ViewModel.ShowAllMyGames(
-                [
-                    (recent[0], SyntheticSaveParser.Create(options.Game)),
-                    (SyntheticSaveParser.Write(saves, "Crystal"), SyntheticSaveParser.Create("Crystal"))
-                ]);
+                Do("click", "SaveButton");
+                Do("click", "AllMyGamesButton");
                 break;
         }
 
@@ -254,6 +261,16 @@ internal sealed class CheckSession : IDisposable
             throw new ArgumentException($"{WindowReport.Describe(control)} is disabled.");
         }
 
+        var point = MoveTo(control);
+        window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+        window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+        // Move the pointer away, so its hover color isn't in the next image.
+        window.MouseMove(new Point(0, 0), RawInputModifiers.None);
+    }
+
+    // Moves the pointer to the center of a control, and returns that point.
+    private Point MoveTo(Control control)
+    {
         control.BringIntoView();
         Settle();
         var point = WindowReport.GetArea(control, window).Center;
@@ -263,10 +280,7 @@ internal sealed class CheckSession : IDisposable
         }
 
         window.MouseMove(point, RawInputModifiers.None);
-        window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
-        window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
-        // Move the pointer away, so its hover color isn't in the next image.
-        window.MouseMove(new Point(0, 0), RawInputModifiers.None);
+        return point;
     }
 
     private Control Find(string target)

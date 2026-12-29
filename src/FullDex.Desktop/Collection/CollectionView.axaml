@@ -110,6 +110,7 @@
 		<Border Grid.Column="1"
 				Classes="screen">
 			<DockPanel>
+				<local:StatusLineView DockPanel.Dock="Bottom" />
 				<WrapPanel DockPanel.Dock="Top"
 						   Classes="toolbar">
 					<TextBox x:Name="CollectionSearchBox"

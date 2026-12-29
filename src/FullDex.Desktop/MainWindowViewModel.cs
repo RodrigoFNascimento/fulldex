@@ -27,7 +27,9 @@ internal sealed class MainWindowViewModel : ObservableObject
     // While All my games is shown, the combined saves, and the save whose game the detail panel takes its data from.
     private SaveCollection? shownGames;
     private CollectedSave? dataSave;
-    private IReadOnlyList<RecentSaveViewModel> otherMyGames = [];
+    private readonly Dictionary<string, (string? Description, string? Problem)> saveDescriptions = new(RecentSavesViewModel.PathComparer);
+    private IReadOnlyList<RecentSaveViewModel> listedMyGames = [];
+    private RemovedGame? removedGame;
     private readonly ISaveHistoryStore? saveHistoryStore;
     private string seenChangeText = string.Empty;
     private string caughtChangeText = string.Empty;
@@ -155,19 +157,19 @@ internal sealed class MainWindowViewModel : ObservableObject
         Updates = new UpdatesViewModel(appUpdater, preferences, SavePreferences);
         MyGames = new MyGamesViewModel(preferences.CollectionSaves, SavePreferences);
         RecentSaves = new RecentSavesViewModel(preferences.RecentSaves, SavePreferences);
-        UpdateOtherRecentSaves();
+        UpdateListedSaves();
         RecentSaves.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(RecentSavesViewModel.Saves))
             {
-                UpdateOtherRecentSaves();
+                UpdateListedSaves();
             }
         };
         MyGames.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(MyGamesViewModel.Saves))
             {
-                UpdateOtherRecentSaves();
+                UpdateListedSaves();
             }
         };
         chosenGames = new Dictionary<string, SaveGame>(preferences.SaveGames, StringComparer.Ordinal);
@@ -477,7 +479,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref savePath, value))
             {
                 OnPropertyChanged(nameof(HasSavePath));
-                UpdateOtherRecentSaves();
+                UpdateListedSaves();
             }
         }
     }
@@ -534,23 +536,28 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool ShowsAllMyGames => shownGames is not null;
 
     /// <summary>
-    /// Gets the added saves that the save menu offers below All my games: every added save except the open one.
+    /// Gets a value indicating whether the save menu has the All my games item, which it leaves out while it's shown.
     /// </summary>
-    public IReadOnlyList<RecentSaveViewModel> OtherMyGames
+    public bool OffersAllMyGames => HasAllMyGames && !ShowsAllMyGames;
+
+    /// <summary>
+    /// Gets a value indicating whether the save menu says what adding games is for: fewer than two are added.
+    /// </summary>
+    public bool ShowsMyGamesHint => !HasAllMyGames;
+
+    /// <summary>
+    /// Gets every added save as the save menu lists it, the open one included, so each can be removed.
+    /// </summary>
+    public IReadOnlyList<RecentSaveViewModel> ListedMyGames
     {
-        get => otherMyGames;
-        private set => SetProperty(ref otherMyGames, value);
+        get => listedMyGames;
+        private set => SetProperty(ref listedMyGames, value);
     }
 
     /// <summary>
     /// Gets a value indicating whether the save menu offers Add to my games: the open save has a local path and isn't added.
     /// </summary>
     public bool CanAddToMyGames => !ShowsAllMyGames && SavePath is { } path && !MyGames.Contains(path);
-
-    /// <summary>
-    /// Gets a value indicating whether the save menu offers Remove from my games: the open save is added.
-    /// </summary>
-    public bool CanRemoveFromMyGames => !ShowsAllMyGames && SavePath is { } path && MyGames.Contains(path);
 
     /// <summary>
     /// Adds the open save to the player's games, and says so in the status line.
@@ -560,20 +567,104 @@ internal sealed class MainWindowViewModel : ObservableObject
         if (CanAddToMyGames && SavePath is { } path)
         {
             MyGames.Add(path);
-            StatusMessage = string.Format(CultureInfo.CurrentCulture, UiText.AddedToMyGamesFormat, Path.GetFileName(path));
+            StatusMessage = string.Format(CultureInfo.CurrentCulture, UiText.AddedToMyGamesFormat, GetSaveTitle(path));
         }
     }
 
     /// <summary>
-    /// Removes the open save from the player's games, and says so in the status line.
+    /// Gets the save just removed from the player's games, which the status line offers to put back, or
+    /// <see langword="null"/>. The offer ends with the next status message.
     /// </summary>
-    public void RemoveFromMyGames()
+    public RemovedGame? RemovedGame
     {
-        if (CanRemoveFromMyGames && SavePath is { } path)
+        get => removedGame;
+        private set
         {
-            MyGames.Remove(path);
-            StatusMessage = string.Format(CultureInfo.CurrentCulture, UiText.RemovedFromMyGamesFormat, Path.GetFileName(path));
+            if (SetProperty(ref removedGame, value))
+            {
+                OnPropertyChanged(nameof(CanUndoRemove));
+                OnPropertyChanged(nameof(ShowsWatchingNote));
+            }
         }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the status line offers to undo a removal.
+    /// </summary>
+    public bool CanUndoRemove => RemovedGame is not null;
+
+    /// <summary>
+    /// Says in the status line that a save was removed from the player's games, and offers to undo it.
+    /// </summary>
+    /// <param name="removed">The removed save.</param>
+    public void ShowRemovedGame(RemovedGame removed)
+    {
+        ArgumentNullException.ThrowIfNull(removed);
+        StatusMessage = string.Format(CultureInfo.CurrentCulture, UiText.RemovedFromMyGamesFormat, GetSaveTitle(removed.Path));
+        RemovedGame = removed;
+    }
+
+    /// <summary>
+    /// Determines whether the save menu knows a save's game and trainer.
+    /// </summary>
+    /// <param name="path">The save's local path.</param>
+    /// <returns><see langword="true"/> when the save was described.</returns>
+    public bool IsSaveDescribed(string path) => saveDescriptions.ContainsKey(NormalizePath(path));
+
+    /// <summary>
+    /// Describes a save in the save menu by its game and trainer, because many saves share a file name, such as "main" on
+    /// the Nintendo 3DS.
+    /// </summary>
+    /// <param name="path">The save's local path.</param>
+    /// <param name="result">The save as it was read.</param>
+    public void DescribeSave(string path, SaveFileReadResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        var culture = CultureInfo.CurrentCulture;
+        var game = GameDisplayNames.Describe(result.Kind, result.Family, LoadedSave.Open(result, chosenGames, historyStore: null).Game, culture);
+        var description = result.Identity is { TrainerName.Length: > 0 } named
+            ? string.Format(culture, UiText.SaveDescriptionFormat, game, named.TrainerName)
+            : game;
+        SetSaveDescription(path, (description, null));
+    }
+
+    /// <summary>
+    /// Says in the save menu why a save can't be opened, keeping its game and trainer when they're known.
+    /// </summary>
+    /// <param name="path">The save's local path.</param>
+    /// <param name="problem">The reason, such as a missing file.</param>
+    public void DescribeSaveProblem(string path, string problem) =>
+        SetSaveDescription(path, (saveDescriptions.GetValueOrDefault(NormalizePath(path)).Description, problem));
+
+    /// <summary>
+    /// Gets the name of a save for a message: its game and trainer, or its file name when they aren't known.
+    /// </summary>
+    /// <param name="path">The save's local path.</param>
+    /// <returns>The name.</returns>
+    public string GetSaveTitle(string path) => ListSave(new RecentSaveViewModel(path)).Title;
+
+    private static string NormalizePath(string path) => RecentSavesViewModel.Normalize(path) ?? path;
+
+    private void SetSaveDescription(string path, (string? Description, string? Problem) description)
+    {
+        var key = NormalizePath(path);
+        if (!saveDescriptions.TryGetValue(key, out var known) || known != description)
+        {
+            saveDescriptions[key] = description;
+            UpdateListedSaves();
+        }
+    }
+
+    // A save as the menu lists it, with what is known about it.
+    private RecentSaveViewModel ListSave(RecentSaveViewModel save)
+    {
+        var (description, problem) = saveDescriptions.GetValueOrDefault(NormalizePath(save.Path));
+        return save with
+        {
+            Description = description,
+            Problem = problem,
+            IsOpen = SavePath is { } open && RecentSavesViewModel.PathComparer.Equals(save.Path, NormalizePath(open))
+        };
     }
 
     /// <summary>
@@ -582,8 +673,19 @@ internal sealed class MainWindowViewModel : ObservableObject
     public bool IsWatchingSave
     {
         get => isWatchingSave;
-        set => SetProperty(ref isWatchingSave, value);
+        set
+        {
+            if (SetProperty(ref isWatchingSave, value))
+            {
+                OnPropertyChanged(nameof(ShowsWatchingNote));
+            }
+        }
     }
+
+    /// <summary>
+    /// Gets a value indicating whether the status line says that the save is watched. The offer to undo takes its place.
+    /// </summary>
+    public bool ShowsWatchingNote => IsWatchingSave && !CanUndoRemove;
 
     /// <summary>
     /// Gets the shortcut that focuses the search box, shown inside it: Cmd+F on macOS and Ctrl+F elsewhere.
@@ -674,7 +776,19 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// Records the local path of the save that was just opened, or <see langword="null"/> when the platform gave none.
     /// </summary>
     /// <param name="path">The save's local path.</param>
-    public void SetSavePath(string? path) => SavePath = path;
+    public void SetSavePath(string? path)
+    {
+        SavePath = path;
+        DescribeOpenSave();
+    }
+
+    private void DescribeOpenSave()
+    {
+        if (SavePath is { } path && loadedSave is { } save)
+        {
+            DescribeSave(path, save.Result);
+        }
+    }
 
     /// <summary>
     /// Gets the per-species progress rows.
@@ -691,7 +805,11 @@ internal sealed class MainWindowViewModel : ObservableObject
     public string StatusMessage
     {
         get => statusMessage;
-        set => SetProperty(ref statusMessage, value ?? string.Empty);
+        set
+        {
+            SetProperty(ref statusMessage, value ?? string.Empty);
+            RemovedGame = null;
+        }
     }
 
     /// <summary>
@@ -1166,19 +1284,43 @@ internal sealed class MainWindowViewModel : ObservableObject
             return false;
         }
 
-        var games = new SaveCollection(RecentSavesViewModel.PathComparer);
-        foreach (var (path, result) in saves)
-        {
-            games.Add(path, LoadedSave.Open(result, chosenGames, historyStore: null));
-        }
-
-        SetShownGames(games);
+        SetShownGames(CombineSaves(saves));
         SavePath = null;
         GameChoices = [];
         selectedGameChoice = null;
         OnPropertyChanged(nameof(SelectedGameChoice));
         ShowCombinedProgress();
         return true;
+    }
+
+    /// <summary>
+    /// Updates All my games after a save is added or removed. It keeps the search, filter, selection, and tab, unless the
+    /// change decides which game the species take their data from, or how many species the collection tracks.
+    /// </summary>
+    /// <param name="saves">The added saves that could be read, each with its local path, in the order they were added.</param>
+    /// <returns><see langword="true"/> when the collection is updated; <see langword="false"/> when it isn't shown or no save was given.</returns>
+    public bool UpdateAllMyGames(IReadOnlyList<(string Path, SaveFileReadResult Result)> saves)
+    {
+        ArgumentNullException.ThrowIfNull(saves);
+        if (!ShowsAllMyGames || saves.Count == 0)
+        {
+            return false;
+        }
+
+        shownGames = CombineSaves(saves);
+        RefreshCombinedProgress();
+        return true;
+    }
+
+    private SaveCollection CombineSaves(IEnumerable<(string Path, SaveFileReadResult Result)> saves)
+    {
+        var games = new SaveCollection(RecentSavesViewModel.PathComparer);
+        foreach (var (path, result) in saves)
+        {
+            games.Add(path, LoadedSave.Open(result, chosenGames, historyStore: null));
+        }
+
+        return games;
     }
 
     /// <summary>
@@ -1198,12 +1340,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             return;
         }
 
-        var games = new SaveCollection(RecentSavesViewModel.PathComparer);
-        foreach (var (path, result) in saves.Where(save => SavePath is null || !RecentSavesViewModel.PathComparer.Equals(save.Path, SavePath)))
-        {
-            games.Add(path, LoadedSave.Open(result, chosenGames, historyStore: null));
-        }
-
+        var games = CombineSaves(saves.Where(save => SavePath is null || !RecentSavesViewModel.PathComparer.Equals(save.Path, SavePath)));
         Planner.CompareWith(games.Saves.Count > 0 ? games : null);
     }
 
@@ -1226,9 +1363,16 @@ internal sealed class MainWindowViewModel : ObservableObject
             return;
         }
 
-        var previousData = dataSave?.Save.Family;
         games.Add(path, LoadedSave.Open(result, chosenGames, historyStore: null));
+        RefreshCombinedProgress();
+    }
+
+    private void RefreshCombinedProgress()
+    {
+        var games = shownGames!;
+        var previousData = dataSave?.Save.Family;
         dataSave = FindDataSave(games);
+        SaveDetail = string.Format(CultureInfo.CurrentCulture, UiText.SaveCountFormat, games.Saves.Count);
         var progress = games.CombineProgress();
         if (dataSave?.Save.Family != previousData || progress.TotalSpecies != Species.Count)
         {
@@ -1263,7 +1407,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         shownGames = games;
         dataSave = games is null ? null : FindDataSave(games);
         OnPropertyChanged(nameof(ShowsAllMyGames));
-        UpdateOtherRecentSaves();
+        UpdateListedSaves();
     }
 
     // The family whose reference data the detail panel shows: the open save's, or in All my games the data save's.
@@ -1964,6 +2108,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         }
 
         UpdateSaveButton(save.Result);
+        DescribeOpenSave();
         Planner.UpdateSave(CreatePlannerSource());
         BuildGameIndex();
         UpdateSummaries();
@@ -1987,23 +2132,42 @@ internal sealed class MainWindowViewModel : ObservableObject
             ? (identity.TrainerId % 1_000_000).ToString("D6", culture)
             : (identity.TrainerId & 0xFFFF).ToString("D5", culture);
 
-    // The menu lists a file once: an added save shows under My games while that section is shown, not under the recent saves.
-    private void UpdateOtherRecentSaves()
+    // The menu lists a file once: an added save shows under My games, not under the recent saves.
+    private void UpdateListedSaves()
     {
-        var comparer = RecentSavesViewModel.PathComparer;
-        var openPath = SavePath is { } path ? RecentSavesViewModel.Normalize(path) ?? path : null;
-        OtherMyGames = HasAllMyGames
-            ? MyGames.Saves.Where(save => openPath is null || !comparer.Equals(save.Path, openPath)).ToArray()
-            : [];
-        OtherRecentSaves = RecentSaves.Saves
-            .Where(save => (openPath is null || !comparer.Equals(save.Path, openPath))
-                && !(HasAllMyGames && MyGames.Contains(save.Path)))
+        // The open save counts too, because the top of the menu shows it.
+        var twins = MyGames.Saves.Concat(RecentSaves.Saves)
+            .DistinctBy(save => save.Path, RecentSavesViewModel.PathComparer)
+            .Select(ListSave)
+            .GroupBy(save => (save.Title, save.FileName))
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
+            .ToHashSet();
+        var myGames = MyGames.Saves.Select(ListSave).Select(MarkTwin).ToArray();
+        // A list that didn't change keeps its controls, and with them the focus.
+        if (!myGames.SequenceEqual(ListedMyGames))
+        {
+            ListedMyGames = myGames;
+        }
+
+        var recentSaves = RecentSaves.Saves
+            .Select(ListSave)
+            .Where(save => !save.IsOpen && !MyGames.Contains(save.Path))
+            .Select(MarkTwin)
             .ToArray();
+        if (!recentSaves.SequenceEqual(OtherRecentSaves))
+        {
+            OtherRecentSaves = recentSaves;
+        }
+
         OnPropertyChanged(nameof(HasAllMyGames));
+        OnPropertyChanged(nameof(OffersAllMyGames));
+        OnPropertyChanged(nameof(ShowsMyGamesHint));
         OnPropertyChanged(nameof(MyGamesCountText));
         OnPropertyChanged(nameof(AllMyGamesAccessibleName));
         OnPropertyChanged(nameof(CanAddToMyGames));
-        OnPropertyChanged(nameof(CanRemoveFromMyGames));
+
+        RecentSaveViewModel MarkTwin(RecentSaveViewModel save) => save with { HasTwin = twins.Contains((save.Title, save.FileName)) };
     }
 
     // The species of the Planner and the Pokédex screen, for a change that both screens follow.

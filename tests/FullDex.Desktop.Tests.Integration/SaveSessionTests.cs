@@ -331,6 +331,159 @@ public sealed class SaveSessionTests : IDisposable
     }
 
     /// <summary>
+    /// Verifies that removing a game updates All my games in place, and that undoing it puts the game back where it was.
+    /// </summary>
+    [Fact]
+    public async Task Removing_a_game_keeps_all_my_games_open_and_can_be_undone()
+    {
+        // Arrange
+        var red = WriteSave("red.sav", "1,4");
+        var blue = WriteSave("blue.sav", "4,7");
+        var green = WriteSave("green.sav", "9");
+        var viewModel = CreateViewModel(added: [red, blue, green]);
+        using var session = CreateSession(viewModel);
+        await session.OpenAllMyGamesAsync();
+        viewModel.Filters.SearchText = "Species";
+
+        // Act
+        await session.RemoveFromMyGamesAsync(blue);
+        var afterRemoval = (viewModel.ShowsAllMyGames, viewModel.CaughtCount, viewModel.SaveDetail, viewModel.Filters.SearchText, viewModel.CanUndoRemove);
+        await session.UndoRemoveFromMyGamesAsync();
+
+        // Assert
+        Assert.Equal((true, 3, Format(UiText.SaveCountFormat, 2), "Species", true), afterRemoval);
+        Assert.Equal([red, blue, green], viewModel.MyGames.Paths);
+        Assert.Equal(4, viewModel.CaughtCount);
+        Assert.Equal("Species", viewModel.Filters.SearchText);
+        Assert.False(viewModel.CanUndoRemove);
+    }
+
+    /// <summary>
+    /// Verifies that a game whose file is gone or can't be read is marked in the menu and can be removed.
+    /// </summary>
+    /// <param name="exists">Whether the file exists, but isn't a save.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Game_that_cannot_be_opened_can_be_removed(bool exists)
+    {
+        // Arrange
+        var red = WriteSave("red.sav", "1,4");
+        var blue = WriteSave("blue.sav", "4,7");
+        var lost = exists ? WriteSave("lost.sav", "broken") : Path.Combine(directory, "lost.sav");
+        var viewModel = CreateViewModel(added: [red, blue, lost]);
+        using var session = CreateSession(viewModel);
+        await session.OpenAllMyGamesAsync();
+        var note = viewModel.ListedMyGames[2].Note;
+
+        // Act
+        await session.RemoveFromMyGamesAsync(lost);
+
+        // Assert
+        Assert.Equal(exists ? UiText.SaveUnreadableNote : UiText.SaveNotFoundNote, note);
+        Assert.Equal([red, blue], viewModel.MyGames.Paths);
+        Assert.True(viewModel.ShowsAllMyGames);
+        Assert.Equal(3, viewModel.CaughtCount);
+        Assert.False(viewModel.HasDiagnostic);
+    }
+
+    /// <summary>
+    /// Verifies that the last game opens on its own when nothing is left to combine, and that undoing shows both again.
+    /// </summary>
+    [Fact]
+    public async Task Removing_one_of_two_games_opens_the_other_until_undone()
+    {
+        // Arrange
+        var red = WriteSave("red.sav", "1,4");
+        var blue = WriteSave("blue.sav", "4,7");
+        var viewModel = CreateViewModel(added: [red, blue]);
+        using var session = CreateSession(viewModel);
+        await session.OpenAllMyGamesAsync();
+
+        // Act
+        await session.RemoveFromMyGamesAsync(red);
+        var openPath = viewModel.SavePath;
+        await session.UndoRemoveFromMyGamesAsync();
+
+        // Assert
+        Assert.Equal(blue, openPath);
+        Assert.True(viewModel.ShowsAllMyGames);
+        Assert.Equal([red, blue], viewModel.MyGames.Paths);
+        Assert.Equal(3, viewModel.CaughtCount);
+    }
+
+    /// <summary>
+    /// Verifies that the removed game stays open on its own when no other game can be read.
+    /// </summary>
+    [Fact]
+    public async Task Removing_the_only_readable_game_keeps_it_open()
+    {
+        // Arrange
+        var red = WriteSave("red.sav", "1,4");
+        var viewModel = CreateViewModel(added: [red, Path.Combine(directory, "gone.sav"), Path.Combine(directory, "lost.sav")]);
+        using var session = CreateSession(viewModel);
+        await session.OpenAllMyGamesAsync();
+
+        // Act
+        await session.RemoveFromMyGamesAsync(red);
+
+        // Assert
+        Assert.False(viewModel.ShowsAllMyGames);
+        Assert.Equal(red, viewModel.SavePath);
+        Assert.Equal(2, viewModel.MyGames.Paths.Count);
+    }
+
+    /// <summary>
+    /// Verifies that one added file joins All my games in place, and that a file that isn't a save is named.
+    /// </summary>
+    [Fact]
+    public async Task Adding_a_game_keeps_all_my_games_open()
+    {
+        // Arrange
+        var red = WriteSave("red.sav", "1,4");
+        var blue = WriteSave("blue.sav", "4,7");
+        var green = WriteSave("green.sav", "9");
+        var broken = WriteSave("broken.sav", "broken");
+        var viewModel = CreateViewModel(added: [red, blue]);
+        using var session = CreateSession(viewModel);
+        await session.OpenAllMyGamesAsync();
+
+        // Act
+        await session.AddToMyGamesAsync([Choose(green), Choose(broken)]);
+
+        // Assert
+        Assert.True(viewModel.ShowsAllMyGames);
+        Assert.Equal([red, blue, green], viewModel.MyGames.Paths);
+        Assert.Equal(4, viewModel.CaughtCount);
+        Assert.Equal(
+            $"{Format(UiText.AddedToMyGamesFormat, viewModel.GetSaveTitle(green))} {Format(UiText.MyGamesLeftOutFormat, "broken.sav")}",
+            viewModel.StatusMessage);
+    }
+
+    /// <summary>
+    /// Verifies that adding other games keeps the open save, and says when a game was added before.
+    /// </summary>
+    [Fact]
+    public async Task Adding_a_game_keeps_the_open_save()
+    {
+        // Arrange
+        var red = WriteSave("red.sav", "1,4");
+        var blue = WriteSave("blue.sav", "4,7");
+        var viewModel = CreateViewModel();
+        using var session = CreateSession(viewModel);
+        await session.OpenPathAsync(red, forgetWhenMissing: false);
+
+        // Act
+        await session.AddToMyGamesAsync([Choose(blue)]);
+        await session.AddToMyGamesAsync([Choose(blue)]);
+
+        // Assert
+        Assert.Equal(red, viewModel.SavePath);
+        Assert.Equal([blue], viewModel.MyGames.Paths);
+        Assert.Equal(UiText.AlreadyInMyGames, viewModel.StatusMessage);
+    }
+
+    /// <summary>
     /// Verifies that the welcome screen lists the found saves when the last save is gone.
     /// </summary>
     [Fact]

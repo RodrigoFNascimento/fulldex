@@ -102,6 +102,7 @@ internal sealed class SaveSession : IDisposable
         }
         else
         {
+            viewModel.DescribeSaveProblem(path, UiText.SaveNotFoundNote);
             viewModel.StatusMessage = string.Format(UiText.SaveFileNotFoundFormat, name);
         }
     }
@@ -154,6 +155,7 @@ internal sealed class SaveSession : IDisposable
         }
 
         await ShowMyOtherGamesAsync(path);
+        await DescribeRecentSavesAsync();
     }
 
     /// <summary>
@@ -222,17 +224,143 @@ internal sealed class SaveSession : IDisposable
     /// <returns>A task that completes when the saves are shown.</returns>
     public Task OpenAllMyGamesAsync() => ShowAllMyGamesAsync([]);
 
-    private static string DescribeLeftOut(IEnumerable<string> names) =>
-        string.Format(UiText.MyGamesLeftOutFormat, string.Join(UiText.ListSeparator, names));
+    /// <summary>
+    /// Adds the files the player picked to their games, and keeps showing the open save or All my games, which then
+    /// includes them. The status line names the files that can't be read.
+    /// </summary>
+    /// <param name="files">The chosen files.</param>
+    /// <returns>A task that completes when the games are added.</returns>
+    public async Task AddToMyGamesAsync(IReadOnlyList<ChosenFile> files)
+    {
+        ArgumentNullException.ThrowIfNull(files);
+        if (files.Count == 0)
+        {
+            return;
+        }
 
-    // Shows the added saves combined. The status line names the given files too, which were chosen but not added.
-    private async Task ShowAllMyGamesAsync(IEnumerable<string> notAdded)
+        var added = new List<string>();
+        var leftOut = new List<string>();
+        foreach (var file in files)
+        {
+            if (file.Path is not { } path || await ReadSaveAsync(path, CancellationToken.None) is not { Succeeded: true, Result: { } result })
+            {
+                leftOut.Add(file.Name);
+                continue;
+            }
+
+            if (!viewModel.MyGames.Contains(path))
+            {
+                viewModel.DescribeSave(path, result);
+                viewModel.MyGames.Add(path);
+                added.Add(path);
+            }
+        }
+
+        if (added.Count > 0)
+        {
+            await RefreshMyGamesAsync(removedPath: null);
+        }
+
+        var messages = new List<string>();
+        if (added.Count > 0)
+        {
+            messages.Add(added.Count == 1
+                ? string.Format(UiText.AddedToMyGamesFormat, viewModel.GetSaveTitle(added[0]))
+                : string.Format(UiText.AddedSeveralToMyGamesFormat, added.Count));
+        }
+        else if (leftOut.Count < files.Count)
+        {
+            messages.Add(UiText.AlreadyInMyGames);
+        }
+
+        if (leftOut.Count > 0)
+        {
+            messages.Add(DescribeLeftOut(leftOut));
+        }
+
+        viewModel.StatusMessage = string.Join(' ', messages);
+    }
+
+    /// <summary>
+    /// Removes a save from the player's games, whether or not its file can still be read, and offers to undo it. All my
+    /// games stays shown while two or more games are left. Otherwise the last one opens on its own.
+    /// </summary>
+    /// <param name="path">The save's local path.</param>
+    /// <returns>A task that completes when the save is removed.</returns>
+    public async Task RemoveFromMyGamesAsync(string path)
+    {
+        var index = viewModel.MyGames.Remove(path);
+        if (index < 0)
+        {
+            return;
+        }
+
+        var wasCombined = viewModel.ShowsAllMyGames;
+        await RefreshMyGamesAsync(path);
+        viewModel.ShowRemovedGame(new RemovedGame(path, index, wasCombined));
+    }
+
+    /// <summary>
+    /// Puts the save removed last back in the player's games, and shows All my games again when it was shown.
+    /// </summary>
+    /// <returns>A task that completes when the save is back.</returns>
+    public async Task UndoRemoveFromMyGamesAsync()
+    {
+        if (viewModel.RemovedGame is not { } removed)
+        {
+            return;
+        }
+
+        // An empty status ends the offer, so a second press does nothing.
+        viewModel.StatusMessage = string.Empty;
+        viewModel.MyGames.Restore(removed.Index, removed.Path);
+        if (removed.WasCombined && !viewModel.ShowsAllMyGames)
+        {
+            await ShowAllMyGamesAsync([]);
+        }
+        else
+        {
+            await RefreshMyGamesAsync(removedPath: null);
+        }
+
+        viewModel.StatusMessage = string.Format(UiText.RestoredToMyGamesFormat, viewModel.GetSaveTitle(removed.Path));
+    }
+
+    // Updates what is shown after the added saves change. With fewer than two, there's nothing to combine, so All my games
+    // gives way to the last game, or to the removed one when no other can be read.
+    private async Task RefreshMyGamesAsync(string? removedPath)
+    {
+        if (!viewModel.ShowsAllMyGames)
+        {
+            await ShowMyOtherGamesAsync(viewModel.SavePath);
+            return;
+        }
+
+        var (saves, _) = await ReadMyGamesAsync();
+        // A save may have opened while the added ones were read.
+        if (!viewModel.ShowsAllMyGames)
+        {
+            return;
+        }
+
+        if (viewModel.HasAllMyGames && viewModel.UpdateAllMyGames(saves))
+        {
+            StartWatching(saves.Select(save => save.Path));
+        }
+        else if ((saves.Count > 0 ? saves[0].Path : removedPath) is { } single)
+        {
+            await OpenPathAsync(single, forgetWhenMissing: false);
+        }
+    }
+
+    // Reads every added save, and names the ones that are missing or can't be read.
+    private async Task<(List<(string Path, SaveFileReadResult Result)> Saves, List<string> LeftOut)> ReadMyGamesAsync()
     {
         var saves = new List<(string Path, SaveFileReadResult Result)>();
-        var leftOut = notAdded.ToList();
+        var leftOut = new List<string>();
         foreach (var path in viewModel.MyGames.Paths)
         {
-            if (await ReadSaveAsync(path, CancellationToken.None) is { Succeeded: true, Result: { } result })
+            if (await ReadAndDescribeAsync(path) is { } result)
             {
                 saves.Add((path, result));
             }
@@ -242,6 +370,38 @@ internal sealed class SaveSession : IDisposable
             }
         }
 
+        return (saves, leftOut);
+    }
+
+    // The menu names the recent saves by their game and trainer, so the ones not read yet are read once.
+    private async Task DescribeRecentSavesAsync()
+    {
+        foreach (var path in viewModel.OtherRecentSaves.Select(save => save.Path).Where(path => !viewModel.IsSaveDescribed(path)).ToArray())
+        {
+            await ReadAndDescribeAsync(path);
+        }
+    }
+
+    private async Task<SaveFileReadResult?> ReadAndDescribeAsync(string path)
+    {
+        if (await ReadSaveAsync(path, CancellationToken.None) is { Succeeded: true, Result: { } result })
+        {
+            viewModel.DescribeSave(path, result);
+            return result;
+        }
+
+        viewModel.DescribeSaveProblem(path, File.Exists(path) ? UiText.SaveUnreadableNote : UiText.SaveNotFoundNote);
+        return null;
+    }
+
+    private static string DescribeLeftOut(IEnumerable<string> names) =>
+        string.Format(UiText.MyGamesLeftOutFormat, string.Join(UiText.ListSeparator, names));
+
+    // Shows the added saves combined. The status line names the given files too, which were chosen but not added.
+    private async Task ShowAllMyGamesAsync(IEnumerable<string> notAdded)
+    {
+        var (saves, unreadable) = await ReadMyGamesAsync();
+        List<string> leftOut = [.. notAdded, .. unreadable];
         if (!viewModel.ShowAllMyGames(saves))
         {
             viewModel.StatusMessage = UiText.MyGamesUnreadable;
@@ -253,6 +413,7 @@ internal sealed class SaveSession : IDisposable
         viewModel.StatusMessage = leftOut.Count > 0
             ? $"{shown} {DescribeLeftOut(leftOut)}"
             : shown;
+        await DescribeRecentSavesAsync();
     }
 
     private bool Show(SaveFileReadOutcome outcome, string name)
@@ -277,15 +438,10 @@ internal sealed class SaveSession : IDisposable
     {
         var comparer = RecentSavesViewModel.PathComparer;
         var paths = viewModel.MyGames.Paths.Where(added => openPath is null || !comparer.Equals(added, openPath)).ToArray();
-        if (paths.Length == 0)
-        {
-            return;
-        }
-
         var saves = new List<(string Path, SaveFileReadResult Result)>();
         foreach (var added in paths)
         {
-            if (await ReadSaveAsync(added, CancellationToken.None) is { Succeeded: true, Result: { } result })
+            if (await ReadAndDescribeAsync(added) is { } result)
             {
                 saves.Add((added, result));
             }

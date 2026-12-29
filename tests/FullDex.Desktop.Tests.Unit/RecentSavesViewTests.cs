@@ -144,20 +144,21 @@ public sealed class RecentSavesViewTests
     }
 
     /// <summary>
-    /// Verifies that a menu item names the file and then its folder.
+    /// Verifies that a menu item shows the file name once, without its folder, until the save is read.
     /// </summary>
     [Fact]
-    public void Menu_item_names_the_file_and_its_folder()
+    public void Menu_item_shows_only_the_file_name_until_the_save_is_read()
     {
         // Arrange
         var path = Rooted("emerald.sav");
 
         // Act
-        var label = new RecentSaveViewModel(path).Label;
+        var save = new RecentSaveViewModel(path);
 
         // Assert
-        Assert.StartsWith("emerald.sav", label, StringComparison.Ordinal);
-        Assert.EndsWith(Path.GetDirectoryName(path)!, label, StringComparison.Ordinal);
+        Assert.Equal("emerald.sav", save.Title);
+        Assert.Empty(save.Detail);
+        Assert.Equal("emerald.sav", save.AccessibleName);
     }
 
     private static string Rooted(string fileName) => Path.Combine(Path.GetTempPath(), "saves", fileName);
