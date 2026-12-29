@@ -103,7 +103,9 @@ internal static class ScreenReader
         IRawElementProviderSimple? HostRawElementProvider { get; }
     }
 
-    // Names the window as the source of an announcement. Windows doesn't deliver one from its own provider for the window.
+    // Names the window as the source of an announcement. With Windows' own provider for the window as the source,
+    // UiaRaiseNotificationEvent returns success but delivers nothing, and so it does when ProviderOptions says that this
+    // provider is a client-side one.
     [ComVisible(true)]
     [ClassInterface(ClassInterfaceType.None)]
     private sealed class WindowProvider(nint window) : IRawElementProviderSimple

@@ -34,6 +34,7 @@ What to know about the tool:
 - `--save` with a file that isn't a save shows the message about a file that can't be opened. A text file renamed to `game.gba` or `notes.sav` is enough.
 - `click` presses the center of a control. When it says that a control in plain sight is covered or outside the window, the control probably has no background there, so a user's click does nothing either. Give it a transparent background, as the switches in the settings menu have.
 - `click` then moves the pointer away, so hover colors aren't in the images. Use `hover:<name>` before a `shot` to see them.
+- Timers don't run while a step waits for the window to settle, so anything delayed, such as an announcement to a screen reader, needs a `wait:<ms>` step.
 - The window starts without focus. Press a key such as Tab before a test reads `FocusedControl`.
 - `click` matches every control with the name, so it fails when a list item and the panel it opens share one, as the help topics do. Move through the list with the arrow keys, or add `#1`.
 - It never reads or writes the user's FullDex data. The saves are made up, and preferences and history stay in memory. `--save <path>` opens a real save, which it only reads.

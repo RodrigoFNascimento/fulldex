@@ -12,6 +12,11 @@ Two more checks keep the [keyboard navigation](ui-design.md#keyboard-navigation)
 
 The checks cover the markup contract, and the [window checks](#window) cover the main keyboard paths. Verify keyboard navigation and a screen reader manually on each supported desktop platform before a release. The tests don't show whether a screen reader reads a status message, so listen for one too, for example after opening a species that the search hides from the Collection, and for the error banner after opening a file that isn't a save.
 
+When Narrator stays silent, find out what Windows receives: run FullDex in a real window, next to a separate program that handles the UI Automation notification, live region, and focus events. Two things can mislead you:
+
+- Don't let that program walk the window's elements first. Avalonia raises live region events only for elements that a client has visited, so the walk hides the problem.
+- Try the program on a source that is known to work, such as `RaiseAutomationNotification` in Windows Forms, before you trust that it received nothing.
+
 ## Window
 
 `MainWindowTests` shows the real `MainWindow` without a screen, through the session of `tools/FullDex.UiCheck`, and uses it with key presses and clicks. The tests verify:
