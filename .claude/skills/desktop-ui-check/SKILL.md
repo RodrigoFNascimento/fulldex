@@ -38,6 +38,7 @@ What to know about the tool:
 - Without `--online` every download fails at once, so two runs give identical images. The Info tab then says that its data couldn't be loaded.
 - The window doesn't get smaller than its minimum size. The report's first line gives the size it has.
 - File pickers and links that open in a browser do nothing.
+- It never opens a window, so don't give its command to the user as a way to see or try a change. Show them the image, or give them the command that runs the app, as in [the development guide](../../../docs/development.md#checking-a-change-in-the-app).
 - Exit code 1 means a step couldn't be done, such as a click on a name that several controls share. Problems in the report don't change the exit code.
 
 `MainWindowTests` in `FullDex.Desktop.Tests.Integration` runs the same session in CI. When a change adds a keyboard path or a screen, add a test there.

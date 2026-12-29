@@ -25,6 +25,8 @@ dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj
 
 Run the narrowest test project first while developing a component, then run the full solution test suite before opening a pull request.
 
+Most of the full suite's time goes to `FullDex.Desktop.Tests.Integration`, which takes over a minute because its window tests share one thread. To finish sooner, build the solution once, then run the test projects at the same time, each with `dotnet test <project> --no-build`. Without `--no-build`, the runs build the same files and can lock each other out.
+
 [Directory.Build.props](../Directory.Build.props) sets the target framework and the compiler options of every project. It treats warnings as errors, except NuGet vulnerability alerts, which appear without a code change. Evaluate those when they appear. The desktop project suppresses AVLN3001, which Avalonia reports because `MainWindow` has no parameterless constructor.
 
 ### Checking the format
@@ -57,6 +59,7 @@ Look at a desktop change in the running app as well:
 - Bulbapedia refuses automated page fetches with HTTP 403, but its pages load in a real browser, such as an agent's built-in browser pane. Use it to check game facts, such as reward requirements, and write them in FullDex's own words.
 - Stop the app before the next build, or the build fails with MSB3027 because the files in `bin/Debug` are locked.
 - To test a real update without publishing a release, pack two versions of a small throwaway app that compiles `GitHubAppUpdater.cs` and `IAppUpdater.cs`, and serve the newer one from a local server that answers `/api/v3/repos/<owner>/<name>/releases` like GitHub. Pass `http://localhost/<owner>/<name>` as the repository and listen on port 80, because Velopack's `GithubSource` drops the port from the address.
+- To see what a development build hides, such as **What's new** in the settings menu, run the app as a published version: `dotnet run --project src/FullDex.Desktop/FullDex.Desktop.csproj --property:Version=<version>`. Use the latest release for the menu without an update, or an older one for the update note. A copy started this way can't update itself, so it offers **Open the download page**. To see the note with **Update and restart**, use `--update <version>` in `tools/FullDex.UiCheck`.
 
 ## Updating packages
 
