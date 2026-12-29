@@ -4,12 +4,12 @@ using Avalonia.Interactivity;
 namespace FullDex.Desktop;
 
 /// <summary>
-/// Shows the latest status message at the bottom of a screen, and offers to undo a removal from the player's games.
+/// Shows the latest status message at the bottom of a screen, and offers to undo a removal from the player's games or a cleared search.
 /// </summary>
 public partial class StatusLineView : UserControl
 {
     /// <summary>
-    /// Identifies the event raised when the player asks to undo a removal. It bubbles, so the window handles it for every
+    /// Identifies the event raised when the player asks to undo what the message describes. It bubbles, so the window handles it for every
     /// screen.
     /// </summary>
     internal static readonly RoutedEvent<RoutedEventArgs> UndoRequestedEvent =

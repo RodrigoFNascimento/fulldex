@@ -874,6 +874,38 @@ public sealed class MainWindowTests
     }
 
     /// <summary>
+    /// Verifies that the status line's Undo button and Ctrl+Z bring back a search that opening a Pokémon from the
+    /// Collection cleared.
+    /// </summary>
+    /// <param name="step">The step that undoes it.</param>
+    /// <param name="argument">What to click or press.</param>
+    [Theory]
+    [InlineData("click", "Undo")]
+    [InlineData("key", "Ctrl+Z")]
+    public async Task Undo_brings_back_a_search_cleared_from_another_screen(string step, string argument)
+    {
+        // Arrange
+        const string options = "--state Pokedex";
+
+        // Act
+        var (cleared, restored, focused) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("key", "Ctrl+F");
+            session.Do("type", "char");
+            session.Do("click", "Collection");
+            session.Do("click", "Open in Pokédex");
+            var text = session.ViewModel.Filters.SearchText;
+            session.Do(step, argument);
+            return (text, session.ViewModel.Filters.SearchText, session.FocusedControl is ListBoxItem);
+        });
+
+        // Assert
+        Assert.Empty(cleared);
+        Assert.Equal("char", restored);
+        Assert.True(focused);
+    }
+
+    /// <summary>
     /// Verifies that a click in the middle of a switch, between its label and its knob, changes it.
     /// </summary>
     /// <param name="name">The name of the switch.</param>

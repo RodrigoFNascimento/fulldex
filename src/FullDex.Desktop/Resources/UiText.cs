@@ -2097,6 +2097,21 @@ public static class UiText
     public static string UndoRemoveAccessible => Get(nameof(UndoRemoveAccessible));
 
     /// <summary>
+    /// Gets the status shown when opening a species clears the search and filters that hide it.
+    /// </summary>
+    public static string ClearedFilters => Get(nameof(ClearedFilters));
+
+    /// <summary>
+    /// Gets the status shown after the cleared search and filters are restored.
+    /// </summary>
+    public static string RestoredFilters => Get(nameof(RestoredFilters));
+
+    /// <summary>
+    /// Gets the accessible name of the button that restores the cleared search and filters.
+    /// </summary>
+    public static string UndoClearFiltersAccessible => Get(nameof(UndoClearFiltersAccessible));
+
+    /// <summary>
     /// Gets the status shown after a removal is undone, with a placeholder for the save's name.
     /// </summary>
     public static string RestoredToMyGamesFormat => Get(nameof(RestoredToMyGamesFormat));

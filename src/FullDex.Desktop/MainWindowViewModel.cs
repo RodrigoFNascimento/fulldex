@@ -30,6 +30,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     private readonly Dictionary<string, (string? Description, string? Problem)> saveDescriptions = new(RecentSavesViewModel.PathComparer);
     private IReadOnlyList<RecentSaveViewModel> listedMyGames = [];
     private RemovedGame? removedGame;
+    private (PokedexFilterValues Filters, int? SpeciesId)? clearedFilters;
     private readonly ISaveHistoryStore? saveHistoryStore;
     private string seenChangeText = string.Empty;
     private string caughtChangeText = string.Empty;
@@ -115,7 +116,12 @@ internal sealed class MainWindowViewModel : ObservableObject
         this.regionalPokedexProvider = regionalPokedexProvider;
         this.speciesDetailsProvider = speciesDetailsProvider;
         this.gameDataProvider = gameDataProvider;
-        Filters = new PokedexFiltersViewModel(ApplySearch);
+        Filters = new PokedexFiltersViewModel(() =>
+        {
+            // An undo would replace the player's new search or filter.
+            ClearedFilters = null;
+            ApplySearch();
+        });
         Planner = new PlannerViewModel(GetListedSpeciesName, gameDataProvider, encounterChanceProvider, timeProvider);
         InfoTab = new InfoTabViewModel(gameTextProvider);
         MovesTab = new MovesTabViewModel(moveDataProvider);
@@ -590,7 +596,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref removedGame, value))
             {
                 OnPropertyChanged(nameof(CanUndoRemove));
-                OnPropertyChanged(nameof(ShowsWatchingNote));
+                NotifyUndo();
             }
         }
     }
@@ -599,6 +605,63 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// Gets a value indicating whether the status line offers to undo a removal.
     /// </summary>
     public bool CanUndoRemove => RemovedGame is not null;
+
+    // The search, filters, and selected species that opening a species cleared, while the status line offers to restore them.
+    private (PokedexFilterValues Filters, int? SpeciesId)? ClearedFilters
+    {
+        get => clearedFilters;
+        set
+        {
+            if (clearedFilters != value)
+            {
+                clearedFilters = value;
+                OnPropertyChanged(nameof(CanRestoreFilters));
+                NotifyUndo();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether the status line offers to restore the search and filters that opening a species
+    /// cleared. The offer ends with the next status message, or when the player searches or filters again.
+    /// </summary>
+    public bool CanRestoreFilters => ClearedFilters is not null;
+
+    /// <summary>
+    /// Gets a value indicating whether the status line offers to undo what it describes.
+    /// </summary>
+    public bool CanUndo => CanUndoRemove || CanRestoreFilters;
+
+    /// <summary>
+    /// Gets the name a screen reader announces for the status line's Undo button, which says what it undoes.
+    /// </summary>
+    public string UndoAccessibleName => CanRestoreFilters ? UiText.UndoClearFiltersAccessible : UiText.UndoRemoveAccessible;
+
+    /// <summary>
+    /// Restores the search and filters that opening a species cleared, and the species selected before.
+    /// </summary>
+    public void RestoreFilters()
+    {
+        if (ClearedFilters is not { } cleared)
+        {
+            return;
+        }
+
+        Filters.Restore(cleared.Filters);
+        if (VisibleSpecies.FirstOrDefault(row => row.SpeciesId == cleared.SpeciesId) is { } selected)
+        {
+            SelectedSpecies = selected;
+        }
+
+        StatusMessage = UiText.RestoredFilters;
+    }
+
+    private void NotifyUndo()
+    {
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(UndoAccessibleName));
+        OnPropertyChanged(nameof(ShowsWatchingNote));
+    }
 
     /// <summary>
     /// Says in the status line that a save was removed from the player's games, and offers to undo it.
@@ -692,7 +755,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// <summary>
     /// Gets a value indicating whether the status line says that the save is watched. The offer to undo takes its place.
     /// </summary>
-    public bool ShowsWatchingNote => IsWatchingSave && !CanUndoRemove;
+    public bool ShowsWatchingNote => IsWatchingSave && !CanUndo;
 
     /// <summary>
     /// Gets the shortcut that focuses the search box, shown inside it: Cmd+F on macOS and Ctrl+F elsewhere.
@@ -816,6 +879,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         {
             SetProperty(ref statusMessage, value ?? string.Empty);
             RemovedGame = null;
+            ClearedFilters = null;
         }
     }
 
@@ -1252,7 +1316,10 @@ internal sealed class MainWindowViewModel : ObservableObject
 
         if (!VisibleSpecies.Contains(row))
         {
+            var cleared = (Filters.Capture(), SelectedSpecies?.SpeciesId);
             Filters.Clear();
+            StatusMessage = UiText.ClearedFilters;
+            ClearedFilters = cleared;
         }
 
         SelectedSpecies = row;
@@ -1433,6 +1500,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     {
         DismissDiagnostic();
         Help.IsShown = false;
+        ClearedFilters = null;
         HasProgress = true;
         var family = DataFamily;
         var rows = CreateSpeciesRows(progress, speciesNameProvider, speciesId => GetRegionalForm(speciesId, family));

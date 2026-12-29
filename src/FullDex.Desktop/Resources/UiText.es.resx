@@ -557,6 +557,9 @@
   <data name="RemoveGameAccessibleFormat" xml:space="preserve"><value>Quitar {0} de mis juegos</value></data>
   <data name="Undo" xml:space="preserve"><value>Deshacer</value></data>
   <data name="UndoRemoveAccessible" xml:space="preserve"><value>Deshacer. Devuelve el juego a mis juegos.</value></data>
+  <data name="ClearedFilters" xml:space="preserve"><value>Se borraron la búsqueda y los filtros.</value></data>
+  <data name="RestoredFilters" xml:space="preserve"><value>Se restauraron la búsqueda y los filtros.</value></data>
+  <data name="UndoClearFiltersAccessible" xml:space="preserve"><value>Deshacer. Restaura la búsqueda y los filtros.</value></data>
   <data name="RestoredToMyGamesFormat" xml:space="preserve"><value>{0} vuelve a estar en tus juegos.</value></data>
   <data name="SaveDescriptionFormat" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="SaveOpenNow" xml:space="preserve"><value>Abierta ahora</value></data>

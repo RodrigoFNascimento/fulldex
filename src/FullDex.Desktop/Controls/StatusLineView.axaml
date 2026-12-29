@@ -5,7 +5,7 @@
 			 xmlns:automation="using:Avalonia.Automation"
 			 x:Class="FullDex.Desktop.StatusLineView"
 			 x:DataType="local:MainWindowViewModel">
-	<!-- The latest status message, at the bottom of each screen's list, with a button while a removal can be undone. -->
+	<!-- The latest status message, at the bottom of each screen's list, with a button while what it describes can be undone. -->
 	<Border Classes="statusLine">
 		<DockPanel>
 			<Border DockPanel.Dock="Left"
@@ -16,9 +16,9 @@
 					   Text="{x:Static resources:UiText.WatchingSave}" />
 			<Button DockPanel.Dock="Right"
 					Classes="noteAction"
-					IsVisible="{Binding CanUndoRemove}"
+					IsVisible="{Binding CanUndo}"
 					Content="{x:Static resources:UiText.Undo}"
-					automation:AutomationProperties.Name="{x:Static resources:UiText.UndoRemoveAccessible}"
+					automation:AutomationProperties.Name="{Binding UndoAccessibleName}"
 					Click="UndoButton_OnClick" />
 			<TextBlock x:Name="StatusText"
 					   automation:AutomationProperties.LiveSetting="Polite"

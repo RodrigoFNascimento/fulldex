@@ -7,6 +7,23 @@ using FullDex.Domain;
 namespace FullDex.Desktop;
 
 /// <summary>
+/// Remembers a search and the chosen filters of the Pokédex screen's list.
+/// </summary>
+/// <param name="SearchText">The species name or number to search for.</param>
+/// <param name="State">The state filter.</param>
+/// <param name="Type">The type, or <see langword="null"/> for every type.</param>
+/// <param name="Generation">The generation, or <see langword="null"/> for every generation.</param>
+/// <param name="MoveId">The move, or <see langword="null"/> for every move.</param>
+/// <param name="AbilityId">The ability, or <see langword="null"/> for every ability.</param>
+internal sealed record PokedexFilterValues(
+    string SearchText,
+    SpeciesStateFilterOption State,
+    PokemonType? Type,
+    int? Generation,
+    int? MoveId,
+    int? AbilityId);
+
+/// <summary>
 /// Exposes the search, filters, and sort order of the Pokédex screen's list, and the chips of the filters that the
 /// player added.
 /// </summary>
@@ -363,6 +380,36 @@ internal sealed class PokedexFiltersViewModel : ObservableObject
         SelectedGenerationFilter = GenerationFilters[0];
         SelectedMoveFilter = MoveFilters[0];
         SelectedAbilityFilter = AbilityFilters[0];
+    }
+
+    /// <summary>
+    /// Gets the search and the chosen filters, to restore them with <see cref="Restore"/> after <see cref="Clear"/>.
+    /// </summary>
+    /// <returns>The search and the chosen filters.</returns>
+    public PokedexFilterValues Capture() => new(
+        SearchText,
+        selectedStateFilter,
+        selectedTypeFilter?.Value,
+        selectedGenerationFilter?.Value,
+        selectedMoveFilter?.Value,
+        selectedAbilityFilter?.Value);
+
+    /// <summary>
+    /// Returns to an earlier search and filters. A filter value that the save no longer offers is left out.
+    /// </summary>
+    /// <param name="values">The search and filters to return to.</param>
+    public void Restore(PokedexFilterValues values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+        SearchText = values.SearchText;
+        SelectedStateFilter = values.State;
+        SelectedTypeFilter = Find(TypeFilters, values.Type);
+        SelectedGenerationFilter = Find(GenerationFilters, values.Generation);
+        SelectedMoveFilter = Find(MoveFilters, values.MoveId);
+        SelectedAbilityFilter = Find(AbilityFilters, values.AbilityId);
+
+        static SpeciesListOption<T> Find<T>(IReadOnlyList<SpeciesListOption<T>> options, T value) =>
+            options.FirstOrDefault(option => Equals(option.Value, value)) ?? options[0];
     }
 
     /// <summary>

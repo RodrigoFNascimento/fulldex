@@ -557,6 +557,9 @@
   <data name="RemoveGameAccessibleFormat" xml:space="preserve"><value>Remove {0} from my games</value></data>
   <data name="Undo" xml:space="preserve"><value>Undo</value></data>
   <data name="UndoRemoveAccessible" xml:space="preserve"><value>Undo. Puts the game back in my games.</value></data>
+  <data name="ClearedFilters" xml:space="preserve"><value>Cleared your search and filters.</value></data>
+  <data name="RestoredFilters" xml:space="preserve"><value>Restored your search and filters.</value></data>
+  <data name="UndoClearFiltersAccessible" xml:space="preserve"><value>Undo. Restores your search and filters.</value></data>
   <data name="RestoredToMyGamesFormat" xml:space="preserve"><value>{0} is back in your games.</value></data>
   <data name="SaveDescriptionFormat" xml:space="preserve"><value>{0} · {1}</value></data>
   <data name="SaveOpenNow" xml:space="preserve"><value>Open now</value></data>

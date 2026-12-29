@@ -115,6 +115,76 @@ public sealed class SpeciesEvolutionViewTests
     }
 
     /// <summary>
+    /// Verifies that the status line says that opening a species cleared the search and filters, and that undoing it
+    /// restores them and the species selected before.
+    /// </summary>
+    [Fact]
+    public async Task Cleared_search_and_filters_can_be_restored()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        viewModel.ShowProgress(CreateResult(caught: [1, 2], seen: [1, 2, 3]));
+        await viewModel.GameIndexApplied;
+        var caught = viewModel.Filters.StateFilters.Single(option => option.Filter == SpeciesStateFilter.Caught);
+        viewModel.Filters.SearchText = "saur";
+        viewModel.Filters.SelectedStateFilter = caught;
+        viewModel.SelectedSpecies = viewModel.VisibleSpecies.Single(row => row.SpeciesId == 2);
+        viewModel.SelectEvolutionStage(3);
+        var cleared = (viewModel.StatusMessage, viewModel.CanUndo, viewModel.Filters.SearchText, viewModel.SelectedSpecies?.SpeciesId);
+
+        // Act
+        viewModel.RestoreFilters();
+
+        // Assert
+        Assert.Equal((UiText.ClearedFilters, true, string.Empty, 3), cleared);
+        Assert.Equal("saur", viewModel.Filters.SearchText);
+        Assert.Same(caught, viewModel.Filters.SelectedStateFilter);
+        Assert.Equal(2, viewModel.SelectedSpecies?.SpeciesId);
+        Assert.Equal(UiText.RestoredFilters, viewModel.StatusMessage);
+        Assert.False(viewModel.CanUndo);
+    }
+
+    /// <summary>
+    /// Verifies that a new search ends the offer to restore the cleared one, which would replace it.
+    /// </summary>
+    [Fact]
+    public async Task New_search_ends_the_offer_to_restore_filters()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        viewModel.ShowProgress(CreateResult(caught: [1, 2, 3], seen: [1, 2, 3]));
+        await viewModel.GameIndexApplied;
+        viewModel.Filters.SearchText = "Ivysaur";
+        viewModel.SelectEvolutionStage(3);
+
+        // Act
+        viewModel.Filters.SearchText = "Venu";
+
+        // Assert
+        Assert.False(viewModel.CanUndo);
+    }
+
+    /// <summary>
+    /// Verifies that opening a species the search already lists keeps the search, and offers no undo.
+    /// </summary>
+    [Fact]
+    public async Task Selecting_a_listed_stage_keeps_the_search()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        viewModel.ShowProgress(CreateResult(caught: [1, 2, 3], seen: [1, 2, 3]));
+        await viewModel.GameIndexApplied;
+        viewModel.Filters.SearchText = "saur";
+
+        // Act
+        viewModel.SelectEvolutionStage(3);
+
+        // Assert
+        Assert.Equal("saur", viewModel.Filters.SearchText);
+        Assert.False(viewModel.CanUndo);
+    }
+
+    /// <summary>
     /// Verifies that a seen species hides the Evolution tab until "Show all species data" is on.
     /// </summary>
     [Fact]

@@ -74,7 +74,7 @@ public partial class MainWindow : Window
             appUpdater: appUpdater);
         saveSession = new SaveSession(ViewModel, saveFileReader, action => Dispatcher.UIThread.Post(action));
         InitializeComponent();
-        AddHandler(StatusLineView.UndoRequestedEvent, (_, _) => UndoRemoveGame());
+        AddHandler(StatusLineView.UndoRequestedEvent, (_, _) => Undo());
         // The window may already be marked short, since its size can change while the markup loads.
         PokedexScreen.ShowSpriteRow(!Classes.Contains("short"));
         WelcomeScreen.SelectFileRequested += async () => await OpenFilePickerAsync();
@@ -212,10 +212,10 @@ public partial class MainWindow : Window
         }
 
         // A text box undoes its own typing.
-        if (isCommand && e.Key == Key.Z && ViewModel.CanUndoRemove && FocusManager?.GetFocusedElement() is not TextBox)
+        if (isCommand && e.Key == Key.Z && ViewModel.CanUndo && FocusManager?.GetFocusedElement() is not TextBox)
         {
             e.Handled = true;
-            UndoRemoveGame();
+            Undo();
             return;
         }
 
@@ -448,10 +448,20 @@ public partial class MainWindow : Window
         }
     }
 
-    // The Undo button hides once it's used, so focus moves to the menu that lists the game again.
-    private void UndoRemoveGame()
+    // The Undo button hides once it's used, so focus moves to the species list that the filters apply to, or to the menu
+    // that lists the game again.
+    private void Undo()
     {
-        SaveButton.Focus(GetNavigationMethod());
+        var method = GetNavigationMethod();
+        if (ViewModel.CanRestoreFilters)
+        {
+            ViewModel.ShowsPokedex = true;
+            ViewModel.RestoreFilters();
+            Dispatcher.UIThread.Post(() => PokedexScreen.FocusSelectedSpecies(method), DispatcherPriority.Loaded);
+            return;
+        }
+
+        SaveButton.Focus(method);
         BackgroundTask.Observe(saveSession.UndoRemoveFromMyGamesAsync());
     }
 
