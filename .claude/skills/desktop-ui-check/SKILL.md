@@ -32,7 +32,7 @@ What to know about the tool:
 
 - Both spoiler options are off, as on a first launch. Check a new count, filter, or list that way as well as with `--all`: the Planner's goals showed 0 for species they only hid, which no check with `--all` could show.
 - `--save` with a file that isn't a save shows the message about a file that can't be opened. A text file renamed to `game.gba` or `notes.sav` is enough.
-- `click` presses the center of a control. On a switch in the settings menu, that's the gap between the label and the knob, which doesn't take clicks, so the step fails and says the switch is covered or outside the window. Move to the switch with Tab and press Space instead.
+- `click` presses the center of a control. When it says that a control in plain sight is covered or outside the window, the control probably has no background there, so a user's click does nothing either. Give it a transparent background, as the switches in the settings menu have.
 - `click` then moves the pointer away, so hover colors aren't in the images. Use `hover:<name>` before a `shot` to see them.
 - The window starts without focus. Press a key such as Tab before a test reads `FocusedControl`.
 - `click` matches every control with the name, so it fails when a list item and the panel it opens share one, as the help topics do. Move through the list with the arrow keys, or add `#1`.

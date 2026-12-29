@@ -872,6 +872,32 @@ public sealed class MainWindowTests
         Assert.Equal(2, restored);
     }
 
+    /// <summary>
+    /// Verifies that a click in the middle of a switch, between its label and its knob, changes it.
+    /// </summary>
+    /// <param name="name">The name of the switch.</param>
+    /// <param name="expected">Whether the switch is on after the click.</param>
+    [Theory]
+    [InlineData("Show unseen Pokémon", true)]
+    [InlineData("Show all species data", true)]
+    [InlineData("Check for updates on startup", false)]
+    public async Task Click_between_the_label_and_the_knob_changes_a_switch(string name, bool expected)
+    {
+        // Arrange
+        const string options = "--state Pokedex";
+
+        // Act
+        var isOn = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("click", "SettingsButton");
+            session.Do("click", name);
+            return ((ToggleSwitch)session.FocusedControl!).IsChecked;
+        });
+
+        // Assert
+        Assert.Equal(expected, isOn);
+    }
+
     // The name that the operating system gives a screen reader for a control.
     private static string GetSpokenName(Control control) => ControlAutomationPeer.CreatePeerForElement(control).GetName();
 

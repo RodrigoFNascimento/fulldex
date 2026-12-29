@@ -514,7 +514,9 @@
 		<Setter Property="FontSize" Value="12" />
 		<Setter Property="FontWeight" Value="SemiBold" />
 	</Style>
+	<!-- Without a background, the space between a switch's label and its knob doesn't take clicks. -->
 	<Style Selector="FlyoutPresenter.menu ToggleSwitch">
+		<Setter Property="Background" Value="Transparent" />
 		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
 		<Setter Property="OnContent" Value="{x:Null}" />
 		<Setter Property="OffContent" Value="{x:Null}" />
