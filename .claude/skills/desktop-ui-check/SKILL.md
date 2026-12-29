@@ -24,7 +24,7 @@ description: Check a FullDex desktop UI change yourself before asking the user: 
    dotnet run --project tools/FullDex.UiCheck -- --state Pokedex --size 760x520 --do "key:Ctrl+F; type:saur; key:Enter; click:Stats"
    ```
 
-4. Open an image only to judge how the screen looks, which the problems don't tell. Add `--online` when the sprites matter.
+4. Open an image only to judge how the screen looks, which the problems don't tell. Add `--online` when the sprites matter. For each button, ask what it applies to and whether its place shows that, and look for text that repeats from row to row, such as a folder path. A run without problems doesn't rule these out.
 
 To run several checks at the same time, build once, then start `tools/FullDex.UiCheck/bin/Debug/net10.0/FullDex.UiCheck` directly, each with its own `--out` folder.
 
@@ -32,6 +32,8 @@ What to know about the tool:
 
 - Both spoiler options are off, as on a first launch. Check a new count, filter, or list that way as well as with `--all`: the Planner's goals showed 0 for species they only hid, which no check with `--all` could show.
 - `--save` with a file that isn't a save shows the message about a file that can't be opened. A text file renamed to `game.gba` or `notes.sav` is enough.
+- `click` presses the center of a control. On a switch in the settings menu, that's the gap between the label and the knob, which doesn't take clicks, so the step fails and says the switch is covered or outside the window. Move to the switch with Tab and press Space instead.
+- `click` then moves the pointer away, so hover colors aren't in the images. Use `hover:<name>` before a `shot` to see them.
 - The window starts without focus. Press a key such as Tab before a test reads `FocusedControl`.
 - `click` matches every control with the name, so it fails when a list item and the panel it opens share one, as the help topics do. Move through the list with the arrow keys, or add `#1`.
 - It never reads or writes the user's FullDex data. The saves are made up, and preferences and history stay in memory. `--save <path>` opens a real save, which it only reads.
