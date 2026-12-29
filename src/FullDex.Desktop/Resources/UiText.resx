@@ -406,6 +406,10 @@
   <data name="CheckForUpdates" xml:space="preserve"><value>Check for updates</value></data>
   <data name="UpdateAndRestart" xml:space="preserve"><value>Update and restart</value></data>
   <data name="OpenDownloadPage" xml:space="preserve"><value>Open the download page</value></data>
+  <data name="WhatsNew" xml:space="preserve"><value>What's new</value></data>
+  <data name="WhatsNewAccessible" xml:space="preserve"><value>What's new. Opens GitHub in your browser.</value></data>
+  <data name="WhatsNewHintFormat" xml:space="preserve"><value>The changes in FullDex {0}, on GitHub.</value></data>
+  <data name="WhatsNewOpenFailedFormat" xml:space="preserve"><value>Couldn't open the browser. The release notes are at {0}.</value></data>
   <data name="SkipThisVersion" xml:space="preserve"><value>Skip this version</value></data>
   <data name="CurrentVersionFormat" xml:space="preserve"><value>You have FullDex {0}.</value></data>
   <data name="CheckingForUpdates" xml:space="preserve"><value>Checking for updates…</value></data>

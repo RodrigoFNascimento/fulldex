@@ -583,6 +583,15 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void WhatsNewButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        e.Handled = true;
+        if (ViewModel.Updates.ReleaseNotesPage is { } page)
+        {
+            await OpenInBrowserAsync(page, UiText.WhatsNewOpenFailedFormat);
+        }
+    }
+
     private void SkipUpdateButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         ViewModel.Updates.Skip();

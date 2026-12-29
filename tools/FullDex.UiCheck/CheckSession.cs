@@ -73,7 +73,7 @@ internal sealed class CheckSession : IDisposable
             new PokeApiEncounterChanceProvider(client, cache),
             new MemorySaveHistoryStore(),
             new FixedSaveLocator(found),
-            new NoUpdates())
+            new FixedUpdate(options.UpdateVersion))
         {
             Width = options.Size.Width,
             Height = options.Size.Height

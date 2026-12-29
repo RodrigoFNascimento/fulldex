@@ -406,6 +406,10 @@
   <data name="CheckForUpdates" xml:space="preserve"><value>Buscar actualizaciones</value></data>
   <data name="UpdateAndRestart" xml:space="preserve"><value>Actualizar y reiniciar</value></data>
   <data name="OpenDownloadPage" xml:space="preserve"><value>Abrir la página de descarga</value></data>
+  <data name="WhatsNew" xml:space="preserve"><value>Novedades</value></data>
+  <data name="WhatsNewAccessible" xml:space="preserve"><value>Novedades, en inglés. Se abre GitHub en el navegador.</value></data>
+  <data name="WhatsNewHintFormat" xml:space="preserve"><value>Los cambios de FullDex {0}, en GitHub y en inglés.</value></data>
+  <data name="WhatsNewOpenFailedFormat" xml:space="preserve"><value>No se pudo abrir el navegador. Las novedades están en {0}.</value></data>
   <data name="SkipThisVersion" xml:space="preserve"><value>Omitir esta versión</value></data>
   <data name="CurrentVersionFormat" xml:space="preserve"><value>Tienes FullDex {0}.</value></data>
   <data name="CheckingForUpdates" xml:space="preserve"><value>Buscando actualizaciones…</value></data>

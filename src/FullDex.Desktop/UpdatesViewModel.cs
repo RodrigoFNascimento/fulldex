@@ -77,6 +77,8 @@ internal sealed class UpdatesViewModel : ObservableObject
             {
                 OnPropertyChanged(nameof(ShowsNote));
                 OnPropertyChanged(nameof(ActionText));
+                OnPropertyChanged(nameof(ReleaseNotesPage));
+                OnPropertyChanged(nameof(ReleaseNotesHint));
             }
         }
     }
@@ -113,6 +115,23 @@ internal sealed class UpdatesViewModel : ObservableObject
         { CanInstall: true } => UiText.UpdateAndRestart,
         _ => UiText.OpenDownloadPage
     };
+
+    /// <summary>
+    /// Gets the page that says what's new in the newer version, or in the running one when there's no newer version. It's
+    /// <see langword="null"/> when there's no such page, or when <see cref="ActionText"/> already opens it.
+    /// </summary>
+    public Uri? ReleaseNotesPage => Update switch
+    {
+        null => updater?.CurrentReleasePage,
+        { CanInstall: true } => Update.ReleasePage,
+        _ => null
+    };
+
+    /// <summary>
+    /// Gets the text that names the version <see cref="ReleaseNotesPage"/> describes.
+    /// </summary>
+    public string ReleaseNotesHint =>
+        Format(UiText.WhatsNewHintFormat, Update?.Version ?? updater?.CurrentVersion ?? string.Empty);
 
     /// <summary>
     /// Checks for updates as FullDex starts, unless the player turned that off or this is a development build. A failed

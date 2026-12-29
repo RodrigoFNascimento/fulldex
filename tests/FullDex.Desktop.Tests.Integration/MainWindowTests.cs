@@ -408,6 +408,36 @@ public sealed class MainWindowTests
     }
 
     /// <summary>
+    /// Verifies that the note about a newer version, with its release notes, fits in the smallest window, in Spanish.
+    /// </summary>
+    [Fact]
+    public async Task Update_note_with_release_notes_fits_in_the_smallest_window()
+    {
+        // Arrange
+        const string options = "--state Pokedex --lang es --size 760x520 --update 1.1.0";
+
+        // Act
+        var (names, cutOff) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("key", "Ctrl+F");
+            var buttons = TopLevel.GetTopLevel(session.FocusedControl)!.GetVisualDescendants()
+                .OfType<Button>()
+                .Where(button => button.IsEffectivelyVisible)
+                .Select(GetSpokenName)
+                .ToArray();
+            var problems = session.FindProblems()
+                .Where(problem => problem.Kind == WindowProblemKind.CutOff)
+                .Select(problem => problem.Description)
+                .ToArray();
+            return (buttons, problems);
+        });
+
+        // Assert
+        Assert.Contains("Novedades, en inglés. Se abre GitHub en el navegador.", names);
+        Assert.True(cutOff.Length == 0, string.Join(Environment.NewLine, cutOff));
+    }
+
+    /// <summary>
     /// Verifies that an open menu grows with the interface and keeps its focus.
     /// </summary>
     /// <param name="button">The name of the button that opens the menu.</param>

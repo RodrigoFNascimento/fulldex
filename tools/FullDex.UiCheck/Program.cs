@@ -29,6 +29,7 @@ internal static class Program
           --theme <theme>    Light (the default) or Dark.
           --interface <size> The interface size: Normal (the default), Large, or ExtraLarge. A small window shows less.
           --lang <language>  en (the default) or es.
+          --update <version> Offer this newer version of FullDex, such as 1.1.0.
           --all              Show unseen species, and all data of every species.
           --online           Download sprites and PokéAPI data. Without it, every download fails at once.
           --problems         Print only the final focus and the problems, without the steps and the controls. Best for

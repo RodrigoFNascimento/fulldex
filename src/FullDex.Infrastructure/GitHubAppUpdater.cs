@@ -52,6 +52,9 @@ public sealed class GitHubAppUpdater : IAppUpdater
     public bool IsDevelopmentBuild => CurrentVersion == DevelopmentVersion;
 
     /// <inheritdoc />
+    public Uri? CurrentReleasePage => IsDevelopmentBuild ? null : GetReleasePage(CurrentVersion);
+
+    /// <inheritdoc />
     public async Task<AppUpdate?> FindUpdateAsync(CancellationToken cancellationToken = default)
     {
         try
@@ -109,5 +112,7 @@ public sealed class GitHubAppUpdater : IAppUpdater
     }
 
     private AppUpdate CreateUpdate(string version, bool canInstall) =>
-        new(version, new Uri($"{repository.AbsoluteUri.TrimEnd('/')}/releases/tag/v{version}"), canInstall);
+        new(version, GetReleasePage(version), canInstall);
+
+    private Uri GetReleasePage(string version) => new($"{repository.AbsoluteUri.TrimEnd('/')}/releases/tag/v{version}");
 }

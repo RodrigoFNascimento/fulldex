@@ -41,15 +41,19 @@ internal sealed class FixedSaveLocator(IReadOnlyList<string> paths) : ISaveFileL
 }
 
 /// <summary>
-/// Finds no update.
+/// Finds the given update, which it can't install.
 /// </summary>
-internal sealed class NoUpdates : IAppUpdater
+/// <param name="version">The version to find, or <see langword="null"/> to find no update.</param>
+internal sealed class FixedUpdate(string? version) : IAppUpdater
 {
     public string CurrentVersion => "1.0.0";
 
     public bool IsDevelopmentBuild => false;
 
-    public Task<AppUpdate?> FindUpdateAsync(CancellationToken cancellationToken = default) => Task.FromResult<AppUpdate?>(null);
+    public Uri? CurrentReleasePage => new("https://example.test/v1.0.0");
+
+    public Task<AppUpdate?> FindUpdateAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(version is null ? null : new AppUpdate(version, new Uri($"https://example.test/v{version}"), CanInstall: true));
 
     public Task InstallAndRestartAsync(AppUpdate update, IProgress<int> progress, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();

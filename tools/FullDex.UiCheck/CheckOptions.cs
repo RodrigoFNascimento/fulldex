@@ -86,6 +86,11 @@ internal sealed class CheckOptions
     public CultureInfo Language { get; private set; } = CultureInfo.GetCultureInfo("en");
 
     /// <summary>
+    /// Gets the newer version of FullDex that the window offers, or <see langword="null"/> for none.
+    /// </summary>
+    public string? UpdateVersion { get; private set; }
+
+    /// <summary>
     /// Gets a value indicating whether species the save hasn't seen are shown, with all their data.
     /// </summary>
     public bool ShowsAll { get; private set; }
@@ -141,6 +146,7 @@ internal sealed class CheckOptions
                 case "--lang": options.Language = CultureInfo.GetCultureInfo(Value()); break;
                 case "--out": options.Output = Path.GetFullPath(Value()); break;
                 case "--do": steps.AddRange(ParseSteps(Value())); break;
+                case "--update": options.UpdateVersion = Value(); break;
                 case "--all": options.ShowsAll = true; break;
                 case "--online": options.IsOnline = true; break;
                 case "--full": options.IsFull = true; break;

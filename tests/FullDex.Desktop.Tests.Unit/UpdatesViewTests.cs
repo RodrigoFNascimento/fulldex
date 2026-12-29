@@ -124,6 +124,50 @@ public sealed class UpdatesViewTests
     }
 
     /// <summary>
+    /// Verifies that the release notes are those of the running version until a newer one is found.
+    /// </summary>
+    [Fact]
+    public async Task Release_notes_follow_the_version_on_offer()
+    {
+        // Arrange
+        var currentPage = new Uri("https://example.test/v0.1.0");
+        var updater = CreateUpdater(Installable);
+        updater.CurrentReleasePage.Returns(currentPage);
+        var updates = new UpdatesViewModel(updater, UserPreferences.Default, () => { });
+        var changed = new List<string?>();
+        updates.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        // Act
+        var before = (updates.ReleaseNotesPage, updates.ReleaseNotesHint);
+        await updates.CheckAsync();
+
+        // Assert
+        Assert.Equal((currentPage, string.Format(UiText.WhatsNewHintFormat, "0.1.0")), before);
+        Assert.Equal(Installable.ReleasePage, updates.ReleaseNotesPage);
+        Assert.Equal(string.Format(UiText.WhatsNewHintFormat, "0.2.0"), updates.ReleaseNotesHint);
+        Assert.Contains(nameof(UpdatesViewModel.ReleaseNotesPage), changed);
+        Assert.Contains(nameof(UpdatesViewModel.ReleaseNotesHint), changed);
+    }
+
+    /// <summary>
+    /// Verifies that the release notes have no action of their own when the download page, which has them, is on offer.
+    /// </summary>
+    [Fact]
+    public async Task Release_notes_are_left_out_when_the_download_page_is_offered()
+    {
+        // Arrange
+        var updater = CreateUpdater(Installable with { CanInstall = false });
+        updater.CurrentReleasePage.Returns(new Uri("https://example.test/v0.1.0"));
+        var updates = new UpdatesViewModel(updater, UserPreferences.Default, () => { });
+
+        // Act
+        await updates.CheckAsync();
+
+        // Assert
+        Assert.Null(updates.ReleaseNotesPage);
+    }
+
+    /// <summary>
     /// Verifies that an update that fails says so and stays on offer.
     /// </summary>
     [Fact]

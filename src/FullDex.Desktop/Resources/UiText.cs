@@ -1365,6 +1365,26 @@ public static class UiText
     public static string OpenDownloadPage => Get(nameof(OpenDownloadPage));
 
     /// <summary>
+    /// Gets the action that opens the release notes of a version in the browser.
+    /// </summary>
+    public static string WhatsNew => Get(nameof(WhatsNew));
+
+    /// <summary>
+    /// Gets the accessible name of the action that opens the release notes.
+    /// </summary>
+    public static string WhatsNewAccessible => Get(nameof(WhatsNewAccessible));
+
+    /// <summary>
+    /// Gets the text below the action that opens the release notes, with a version placeholder.
+    /// </summary>
+    public static string WhatsNewHintFormat => Get(nameof(WhatsNewHintFormat));
+
+    /// <summary>
+    /// Gets the message shown when the release notes can't be opened, with an address placeholder.
+    /// </summary>
+    public static string WhatsNewOpenFailedFormat => Get(nameof(WhatsNewOpenFailedFormat));
+
+    /// <summary>
     /// Gets the action that hides the note about a newer version.
     /// </summary>
     public static string SkipThisVersion => Get(nameof(SkipThisVersion));

@@ -412,6 +412,19 @@
 																	   Text="{Binding Updates.StatusText}" />
 														</StackPanel>
 													</Button>
+													<Button Classes="menuItem"
+															IsVisible="{Binding Updates.ReleaseNotesPage, Converter={x:Static ObjectConverters.IsNotNull}}"
+															automation:AutomationProperties.Name="{x:Static resources:UiText.WhatsNewAccessible}"
+															automation:AutomationProperties.HelpText="{Binding Updates.ReleaseNotesHint}"
+															Click="WhatsNewButton_OnClick">
+														<StackPanel>
+															<TextBlock FontWeight="SemiBold"
+																	   Text="{x:Static resources:UiText.WhatsNew}" />
+															<TextBlock Classes="menuItemHint"
+																	   TextWrapping="Wrap"
+																	   Text="{Binding Updates.ReleaseNotesHint}" />
+														</StackPanel>
+													</Button>
 												</StackPanel>
 											</Border>
 											<Border Classes="menuSection divided">
@@ -462,6 +475,11 @@
 									Content="{Binding Updates.ActionText}"
 									automation:AutomationProperties.Name="{Binding Updates.ActionText}"
 									Click="UpdateButton_OnClick" />
+							<Button Classes="noteAction"
+									IsVisible="{Binding Updates.ReleaseNotesPage, Converter={x:Static ObjectConverters.IsNotNull}}"
+									Content="{x:Static resources:UiText.WhatsNew}"
+									automation:AutomationProperties.Name="{x:Static resources:UiText.WhatsNewAccessible}"
+									Click="WhatsNewButton_OnClick" />
 							<Button Classes="noteAction"
 									Content="{x:Static resources:UiText.SkipThisVersion}"
 									automation:AutomationProperties.Name="{x:Static resources:UiText.SkipThisVersion}"

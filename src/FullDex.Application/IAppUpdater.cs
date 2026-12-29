@@ -28,6 +28,11 @@ public interface IAppUpdater
     bool IsDevelopmentBuild { get; }
 
     /// <summary>
+    /// Gets the page that describes the running version, or <see langword="null"/> for a development build, which has none.
+    /// </summary>
+    Uri? CurrentReleasePage { get; }
+
+    /// <summary>
     /// Finds the newest version that is newer than the running one, leaving out prereleases.
     /// </summary>
     /// <param name="cancellationToken">The token used to cancel the check.</param>

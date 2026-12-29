@@ -107,6 +107,24 @@ public sealed class GitHubAppUpdaterTests
         Assert.Equal(expected, isDevelopmentBuild);
     }
 
+    /// <summary>
+    /// Verifies that a released version links to its own page, and a development build to none.
+    /// </summary>
+    [Theory]
+    [InlineData("0.1.0+abc123", "https://github.com/owner/fulldex/releases/tag/v0.1.0")]
+    [InlineData("0.0.0-dev+abc123", null)]
+    public void Only_a_released_version_has_a_release_page(string version, string? expected)
+    {
+        // Arrange
+        var updater = new GitHubAppUpdater(new HttpClient(new StubHandler("{}")), Repository, version);
+
+        // Act
+        var page = updater.CurrentReleasePage;
+
+        // Assert
+        Assert.Equal(expected, page?.AbsoluteUri);
+    }
+
     private sealed class StubHandler(string body, HttpStatusCode statusCode = HttpStatusCode.OK) : HttpMessageHandler
     {
         public List<Uri> RequestedUris { get; } = [];

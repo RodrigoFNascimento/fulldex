@@ -118,7 +118,9 @@ The help answers the questions of players who don't know what a save file is or 
 
 The settings menu's **Updates** section has a **Check for updates on startup** switch, on by default, and one action with the running version or the last result below it. The action is **Check for updates** until a check finds a newer version. Then it's **Update and restart**, or **Open the download page** in a copy that can't replace itself, such as the macOS package. The menu stays open during a check or a download, because it shows how they go.
 
-A newer version also shows a note below the top bar on every screen, with the same action and **Skip this version**. Skipping hides the note until an even newer version is released, and the settings menu still offers the skipped one. Nothing downloads until the player chooses **Update and restart**, which shows the percentage, then closes FullDex and opens the new version.
+**What's new** below it opens the GitHub release page of the version on offer, or of the running version when there's none. The release notes are in English only. It's left out when **Open the download page** already opens that page, and in development builds, which have no release. FullDex never shows the notes on its own, not even after an update, so that nothing stands between the player and their Pokédex.
+
+A newer version also shows a note below the top bar on every screen, with the same action, **What's new**, and **Skip this version**. Skipping hides the note until an even newer version is released, and the settings menu still offers the skipped one. Nothing downloads until the player chooses **Update and restart**, which shows the percentage, then closes FullDex and opens the new version.
 
 A startup check that fails says nothing, because the player didn't ask for it. Development builds, which have version `0.0.0-dev`, skip the startup check.
 
