@@ -36,6 +36,7 @@ What to know about the tool:
 - `click` matches every control with the name, so it fails when a list item and the panel it opens share one, as the help topics do. Move through the list with the arrow keys, or add `#1`.
 - It never reads or writes the user's FullDex data. The saves are made up, and preferences and history stay in memory. `--save <path>` opens a real save, which it only reads.
 - Without `--online` every download fails at once, so two runs give identical images. The Info tab then says that its data couldn't be loaded.
+- With `--online`, a Planner image can be taken before the encounter rates load, without a warning. When Catchable now shows "…" or "?" instead of a number, run the same command again with the same `--out` folder, which keeps the downloads.
 - The window doesn't get smaller than its minimum size. The report's first line gives the size it has.
 - File pickers and links that open in a browser do nothing.
 - It never opens a window, so don't give its command to the user as a way to see or try a change. Show them the image, or give them the command that runs the app, as in [the development guide](../../../docs/development.md#checking-a-change-in-the-app).
@@ -44,6 +45,19 @@ What to know about the tool:
 `MainWindowTests` in `FullDex.Desktop.Tests.Integration` runs the same session in CI. When a change adds a keyboard path or a screen, add a test there.
 
 When the tool can't reach a state you need, add a state or a step to it rather than writing a separate program. In code that runs there, don't `await` on the main thread, and don't block on an async call with `.GetAwaiter().GetResult()` outside `Task.Run`: both wait forever for the UI thread. Don't start the real `App` either, because `CompositionRoot` reads and writes the user's own data folder.
+
+## Recreate the README screenshots
+
+The images in `docs/images/` show a gray tile in place of each sprite, as [the legal and data policy](../../../docs/legal-and-data.md) requires. The tool has no option for that, so change a copy of the repository in the scratchpad, made with `git archive HEAD`, and never the repository itself:
+
+1. In `PokespriteImageLoader`, return a plain gray 68 × 56 tile image instead of downloading the sprite.
+2. In `SyntheticSaveParser`, choose the seen, caught, and stored species less regularly, because the built-in pattern repeats every five species.
+3. In `MemorySaveHistoryStore`, return the made-up save's own progress when there's no history. Otherwise every species is tagged "NEW".
+4. Take the images at 1280x800 in the light theme:
+   - `planner.png`: `--state Planner --online --all`, on Missing by place. Without `--all`, the spoiler options hide its species.
+   - `pokedex.png`: `--state Pokedex --online --all`, on the Stats tab. Don't show the Info tab, because its description is game text.
+   - `collection.png`: `--state Collection`.
+5. Look at each image before copying it to `docs/images/`.
 
 ## Compare before and after a refactor
 
