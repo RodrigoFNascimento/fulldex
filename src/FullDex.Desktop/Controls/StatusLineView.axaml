@@ -21,7 +21,7 @@
 					automation:AutomationProperties.Name="{Binding UndoAccessibleName}"
 					Click="UndoButton_OnClick" />
 			<TextBlock x:Name="StatusText"
-					   automation:AutomationProperties.LiveSetting="Polite"
+					   automation:AutomationProperties.LiveSetting="{x:Static local:ScreenReader.LiveSetting}"
 					   Text="{Binding StatusMessage}"
 					   TextTrimming="CharacterEllipsis" />
 		</DockPanel>

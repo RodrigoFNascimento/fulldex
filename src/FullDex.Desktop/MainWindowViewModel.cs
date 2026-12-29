@@ -877,7 +877,12 @@ internal sealed class MainWindowViewModel : ObservableObject
         get => statusMessage;
         set
         {
-            SetProperty(ref statusMessage, value ?? string.Empty);
+            if (!SetProperty(ref statusMessage, value ?? string.Empty))
+            {
+                // The same message again is still news to announce, such as a search cleared twice.
+                OnPropertyChanged();
+            }
+
             RemovedGame = null;
             ClearedFilters = null;
         }
@@ -1672,6 +1677,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             : null;
         var (title, text) = GetDiagnosticMessage(kind, wrongFile);
         DiagnosticTitle = string.Format(CultureInfo.CurrentCulture, title, fileName);
+        // The text goes away first, so that a screen reader announces it again when the same file fails twice.
+        DiagnosticText = string.Empty;
         DiagnosticText = HasProgress ? $"{text} {UiText.DiagnosticKeepsSave}" : text;
         CanReportDiagnostic = wrongFile is null;
         // The status said that the file was being read.

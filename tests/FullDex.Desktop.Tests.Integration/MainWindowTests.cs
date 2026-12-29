@@ -1,9 +1,11 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using FullDex.Application;
+using FullDex.Desktop.Resources;
 using FullDex.UiCheck;
 using Xunit;
 
@@ -741,18 +743,20 @@ public sealed class MainWindowTests
         const string message = "Exported 3 species.";
 
         // Act
-        var (spoken, setting) = await WindowThread.ShowAsync($"--state {state}", session =>
+        var (spoken, setting, heard) = await WindowThread.ShowAsync($"--state {state}", session =>
         {
             session.Do("key", "Tab");
             var status = TopLevel.GetTopLevel(session.FocusedControl)!.GetVisualDescendants().OfType<TextBlock>()
                 .Single(text => text.Name == "StatusText" && text.IsEffectivelyVisible);
-            session.ViewModel.StatusMessage = message;
-            return (GetSpokenName(status), ControlAutomationPeer.CreatePeerForElement(status).GetLiveSetting());
+            var announced = Listen(session, () => session.ViewModel.StatusMessage = message);
+            return (GetSpokenName(status), ControlAutomationPeer.CreatePeerForElement(status).GetLiveSetting(), announced);
         });
 
         // Assert
         Assert.Equal(message, spoken);
-        Assert.Equal(AutomationLiveSetting.Polite, setting);
+        Assert.Equal([message], heard);
+        // On Windows, FullDex announces the message itself, so a live region would announce it twice.
+        Assert.Equal(OperatingSystem.IsWindows() ? AutomationLiveSetting.Off : AutomationLiveSetting.Polite, setting);
     }
 
     /// <summary>
@@ -874,6 +878,60 @@ public sealed class MainWindowTests
     }
 
     /// <summary>
+    /// Verifies that a file that can't be opened is announced with its title and text, and announced again when the player
+    /// tries the same file again.
+    /// </summary>
+    [Fact]
+    public async Task Screen_readers_announce_a_file_that_cannot_be_opened()
+    {
+        // Arrange
+        const string options = "--state Pokedex";
+
+        // Act
+        var (first, second, title, text) = await WindowThread.ShowAsync(options, session =>
+        {
+            var viewModel = session.ViewModel;
+            var firstTry = Listen(session, () => viewModel.ShowDiagnostic(SaveFileDiagnosticKind.MalformedFile, "notes.sav"));
+            var secondTry = Listen(session, () => viewModel.ShowDiagnostic(SaveFileDiagnosticKind.MalformedFile, "notes.sav"));
+            return (firstTry, secondTry, viewModel.DiagnosticTitle, viewModel.DiagnosticText);
+        });
+
+        // Assert
+        Assert.Equal([title, text], first);
+        Assert.Contains(text, second);
+    }
+
+    /// <summary>
+    /// Verifies that an unexpected error, the result of an update check, and the Planner's note about hidden species are
+    /// each announced once.
+    /// </summary>
+    [Fact]
+    public async Task Screen_readers_announce_banners_and_notes_once()
+    {
+        // Arrange
+        const string options = "--state Planner --game Crystal --update 9.9.9";
+
+        // Act
+        var (error, update, note, updateText, noteText) = await WindowThread.ShowAsync(options, session =>
+        {
+            var viewModel = session.ViewModel;
+            var planner = viewModel.Planner;
+            var errorHeard = Listen(session, () => viewModel.UnexpectedErrorMessage = UiText.UnexpectedError);
+            session.Do("click", "SettingsButton");
+            var updateHeard = Listen(session, () => BackgroundTask.Observe(viewModel.Updates.CheckAsync()));
+            session.Do("key", "Escape");
+            planner.SelectedGoal = planner.Goals.Single(option => option.Goal == SpeciesGoal.ReadyToEvolve);
+            var noteHeard = Listen(session, () => planner.SelectedGoal = planner.Goals.Single(option => option.Goal == SpeciesGoal.CatchableNow));
+            return (errorHeard, updateHeard, noteHeard, viewModel.Updates.StatusText, planner.HiddenNote);
+        });
+
+        // Assert
+        Assert.Equal([UiText.UnexpectedError], error);
+        Assert.Single(update, updateText);
+        Assert.Single(note, noteText);
+    }
+
+    /// <summary>
     /// Verifies that the status line's Undo button and Ctrl+Z bring back a search that opening a Pokémon from the
     /// Collection cleared.
     /// </summary>
@@ -929,6 +987,24 @@ public sealed class MainWindowTests
 
         // Assert
         Assert.Equal(expected, isOn);
+    }
+
+    // Does something in the window and returns what is announced within the time that announcements wait.
+    private static string[] Listen(CheckSession session, Action act)
+    {
+        var heard = new List<string>();
+        ScreenReader.Announced += heard.Add;
+        try
+        {
+            act();
+            session.Do("wait", (ScreenReader.Delay * 4).TotalMilliseconds.ToString(CultureInfo.InvariantCulture));
+        }
+        finally
+        {
+            ScreenReader.Announced -= heard.Add;
+        }
+
+        return [.. heard];
     }
 
     // The name that the operating system gives a screen reader for a control.

@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private const double ShortHeight = 640;
 
     private readonly SaveSession saveSession;
+    private bool announcesStatus;
     private readonly ISaveFileLocator saveFileLocator;
 
     // What had focus before the help opened, to return to it.
@@ -102,7 +103,30 @@ public partial class MainWindow : Window
             {
                 PokedexScreen.ScrollSelectionIntoView();
             }
+            else if (args.PropertyName == nameof(MainWindowViewModel.StatusMessage))
+            {
+                AnnounceStatus();
+            }
         };
+    }
+
+    // Announces the status message once the action behind it has moved the focus, because a screen reader stops reading
+    // when the focus moves. Of several messages in a row, such as "Reading…" and "Loaded…", only the last is news.
+    private void AnnounceStatus()
+    {
+        if (announcesStatus)
+        {
+            return;
+        }
+
+        announcesStatus = true;
+        DispatcherTimer.RunOnce(
+            () =>
+            {
+                announcesStatus = false;
+                ScreenReader.Announce(this, ViewModel.StatusMessage, isUrgent: false, source: ViewModel);
+            },
+            ScreenReader.Delay);
     }
 
     /// <summary>

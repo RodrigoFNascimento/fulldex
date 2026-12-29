@@ -47,6 +47,7 @@ internal static class Program
           size:<w>x<h>       Resize the window.
           theme:<theme>      Change the theme.
           interface:<size>   Change the interface size.
+          wait:<ms>          Wait while timers run, such as the one that announces a message.
           report             Print the controls and problems now. The end of the run prints them anyway.
           shot[:<name>]      Save an image now. The end of the run saves final.png anyway.
 

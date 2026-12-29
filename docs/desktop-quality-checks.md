@@ -10,7 +10,7 @@ Two more checks keep the [keyboard navigation](ui-design.md#keyboard-navigation)
 
 `ThemeContrastTests` verifies that the theme's text colors have a contrast of at least 4.5:1 with the surfaces they appear on, in both themes, and white text with every type badge. When a view puts a text color on another surface, add the pair to the test. It also verifies that only the sprites of species not seen, and of species and forms the player doesn't own, are faded with `Opacity`. It doesn't notice other text made fainter with `Opacity`.
 
-The checks cover the markup contract, and the [window checks](#window) cover the main keyboard paths. Verify keyboard navigation and a screen reader manually on each supported desktop platform before a release.
+The checks cover the markup contract, and the [window checks](#window) cover the main keyboard paths. Verify keyboard navigation and a screen reader manually on each supported desktop platform before a release. The tests don't show whether a screen reader reads a status message, so listen for one too, for example after opening a species that the search hides from the Collection, and for the error banner after opening a file that isn't a save.
 
 ## Window
 

@@ -1432,10 +1432,10 @@
 	</Style>
 	<!-- Screen readers announce a live note when it changes, but not each step while it counts a load. -->
 	<Style Selector="TextBlock.liveNote">
-		<Setter Property="AutomationProperties.LiveSetting" Value="Polite" />
+		<Setter Property="local:TextAnnouncer.Announces" Value="Polite" />
 	</Style>
 	<Style Selector="TextBlock.liveNote.loading">
-		<Setter Property="AutomationProperties.LiveSetting" Value="Off" />
+		<Setter Property="local:TextAnnouncer.Announces" Value="Off" />
 	</Style>
 	<Style Selector="Border.message.loading">
 		<Setter Property="BorderBrush" Value="{DynamicResource PokedexText3Brush}" />

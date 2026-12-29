@@ -16,6 +16,7 @@ internal sealed class UpdatesViewModel : ObservableObject
     private string? skippedVersion;
     private AppUpdate? update;
     private bool isBusy;
+    private bool isDownloading;
     private string statusText;
 
     /// <summary>
@@ -90,6 +91,16 @@ internal sealed class UpdatesViewModel : ObservableObject
     {
         get => isBusy;
         private set => SetProperty(ref isBusy, value);
+    }
+
+    /// <summary>
+    /// Gets a value indicating whether <see cref="StatusText"/> counts a download, which screen readers don't announce
+    /// step by step.
+    /// </summary>
+    public bool IsDownloading
+    {
+        get => isDownloading;
+        private set => SetProperty(ref isDownloading, value);
     }
 
     /// <summary>
@@ -169,6 +180,7 @@ internal sealed class UpdatesViewModel : ObservableObject
                 // Progress is posted, so the last report can arrive after the update failed.
                 if (IsBusy)
                 {
+                    IsDownloading = true;
                     StatusText = Format(UiText.DownloadingUpdateFormat, found.Version, percent);
                 }
             });
@@ -177,6 +189,7 @@ internal sealed class UpdatesViewModel : ObservableObject
         catch (AppUpdateException)
         {
             IsBusy = false;
+            IsDownloading = false;
             StatusText = Format(UiText.UpdateFailedFormat, found.Version);
         }
         finally

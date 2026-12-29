@@ -51,7 +51,7 @@
 						   Text="{x:Static resources:UiText.DragAndDropInstruction}" />
 				<!-- Until a save is open, the list's status line isn't shown, so the welcome screen says what happened. -->
 				<TextBlock Classes="welcomeHint"
-						   automation:AutomationProperties.LiveSetting="Polite"
+						   automation:AutomationProperties.LiveSetting="{x:Static local:ScreenReader.LiveSetting}"
 						   IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
 						   Text="{Binding StatusMessage}" />
 				<!-- For players who have never looked for a save file. It opens in place, so nobody has to leave the screen. -->

@@ -142,6 +142,9 @@ internal sealed class CheckSession : IDisposable
                 var interfaceSize = CheckOptions.ParseName<InterfaceSize>(argument.Trim());
                 ViewModel.SelectedInterfaceSize = ViewModel.InterfaceSizes.Single(option => option.Value == interfaceSize);
                 break;
+            case "wait":
+                RunTimers(TimeSpan.FromMilliseconds(int.Parse(argument, CultureInfo.InvariantCulture)));
+                break;
             case "report":
                 PrintReport();
                 return;
@@ -315,6 +318,14 @@ internal sealed class CheckSession : IDisposable
         $"focus: {(FocusedControl is { } control ? WindowReport.Describe(control) : "none")}";
 
     // Runs the window until its background work is done and nothing in it changes anymore.
+    // Settling runs jobs and frames, but not timers, which need the dispatcher's own loop.
+    private static void RunTimers(TimeSpan time)
+    {
+        var frame = new DispatcherFrame();
+        DispatcherTimer.RunOnce(() => frame.Continue = false, time);
+        Dispatcher.UIThread.PushFrame(frame);
+    }
+
     private void Settle(Func<bool>? isReady = null)
     {
         var clock = Stopwatch.StartNew();

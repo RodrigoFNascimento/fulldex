@@ -385,7 +385,7 @@
 													</ListBox>
 													<TextBlock Classes="menuHint"
 															   IsVisible="{Binding InterfaceSizeNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-															   automation:AutomationProperties.LiveSetting="Polite"
+															   local:TextAnnouncer.Announces="Polite"
 															   Text="{Binding InterfaceSizeNote}" />
 												</StackPanel>
 											</Border>
@@ -428,9 +428,9 @@
 														<StackPanel>
 															<TextBlock FontWeight="SemiBold"
 																	   Text="{Binding Updates.ActionText}" />
-															<TextBlock Classes="menuItemHint"
+															<TextBlock Classes="menuItemHint liveNote"
+																	   Classes.loading="{Binding Updates.IsDownloading}"
 																	   TextWrapping="Wrap"
-																	   automation:AutomationProperties.LiveSetting="Polite"
 																	   Text="{Binding Updates.StatusText}" />
 														</StackPanel>
 													</Button>
@@ -507,7 +507,8 @@
 									automation:AutomationProperties.Name="{x:Static resources:UiText.SkipThisVersion}"
 									Click="SkipUpdateButton_OnClick" />
 						</StackPanel>
-						<TextBlock automation:AutomationProperties.LiveSetting="Polite"
+						<TextBlock Classes="liveNote"
+								   Classes.loading="{Binding Updates.IsDownloading}"
 								   Text="{Binding Updates.StatusText}" />
 					</DockPanel>
 				</Border>
@@ -548,7 +549,7 @@
 									automation:AutomationProperties.Name="{x:Static resources:UiText.Dismiss}"
 									Click="DismissUnexpectedErrorButton_OnClick" />
 						</StackPanel>
-						<TextBlock automation:AutomationProperties.LiveSetting="Assertive"
+						<TextBlock local:TextAnnouncer.Announces="Assertive"
 								   Text="{Binding UnexpectedErrorMessage}" />
 					</DockPanel>
 				</Border>
@@ -577,9 +578,9 @@
 						</Viewbox>
 						<StackPanel Spacing="4">
 							<TextBlock FontWeight="SemiBold"
-									   automation:AutomationProperties.LiveSetting="Assertive"
+									   local:TextAnnouncer.Announces="Assertive"
 									   Text="{Binding DiagnosticTitle}" />
-							<TextBlock automation:AutomationProperties.LiveSetting="Assertive"
+							<TextBlock local:TextAnnouncer.Announces="Assertive"
 									   Text="{Binding DiagnosticText}" />
 							<!-- The actions are below the text, so that they leave it the full width in a small window. -->
 							<WrapPanel Classes="messageActions">

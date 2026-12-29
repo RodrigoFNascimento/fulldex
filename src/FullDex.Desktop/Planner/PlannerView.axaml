@@ -98,7 +98,7 @@
 									Content="{Binding Planner.ShowHiddenText}"
 									automation:AutomationProperties.Name="{Binding Planner.ShowHiddenAccessibleName}"
 									Click="ShowHiddenSpeciesButton_OnClick" />
-							<TextBlock automation:AutomationProperties.LiveSetting="Polite"
+							<TextBlock local:TextAnnouncer.Announces="Polite"
 									   Text="{Binding Planner.HiddenNote}"
 									   TextWrapping="Wrap" />
 						</DockPanel>

@@ -165,6 +165,35 @@ public sealed class SpeciesEvolutionViewTests
     }
 
     /// <summary>
+    /// Verifies that clearing the search a second time reports the message again, so that screen readers announce it again.
+    /// </summary>
+    [Fact]
+    public async Task Clearing_the_search_twice_reports_the_message_twice()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        viewModel.ShowProgress(CreateResult(caught: [1, 2, 3], seen: [1, 2, 3]));
+        await viewModel.GameIndexApplied;
+        var messages = new List<string>();
+        viewModel.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(MainWindowViewModel.StatusMessage))
+            {
+                messages.Add(viewModel.StatusMessage);
+            }
+        };
+
+        // Act
+        viewModel.Filters.SearchText = "Ivysaur";
+        viewModel.SelectEvolutionStage(3);
+        viewModel.Filters.SearchText = "Ivysaur";
+        viewModel.SelectEvolutionStage(3);
+
+        // Assert
+        Assert.Equal([UiText.ClearedFilters, UiText.ClearedFilters], messages);
+    }
+
+    /// <summary>
     /// Verifies that opening a species the search already lists keeps the search, and offers no undo.
     /// </summary>
     [Fact]
