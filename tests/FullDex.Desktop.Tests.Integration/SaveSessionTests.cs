@@ -525,6 +525,55 @@ public sealed class SaveSessionTests : IDisposable
     }
 
     /// <summary>
+    /// Verifies that All my games is reopened when it was shown last, without a save that's missing now.
+    /// </summary>
+    [Fact]
+    public async Task Resuming_reopens_all_my_games_when_it_was_shown_last()
+    {
+        // Arrange
+        var red = WriteSave("red.sav", "1,4");
+        var blue = WriteSave("blue.sav", "4,7");
+        var gone = Path.Combine(directory, "gone.sav");
+        var viewModel = CreateViewModel(recent: [red], added: [red, blue, gone], showedAllMyGames: true);
+        var locator = Substitute.For<ISaveFileLocator>();
+        using var session = CreateSession(viewModel);
+
+        // Act
+        await session.ResumeAsync(locator);
+
+        // Assert
+        Assert.True(viewModel.ShowsAllMyGames);
+        Assert.Equal(3, viewModel.CaughtCount);
+        Assert.True(viewModel.IsWatchingSave);
+        Assert.Equal(
+            $"{Format(UiText.ShowingAllMyGamesFormat, 2)} {Format(UiText.MyGamesLeftOutFormat, "gone.sav")}",
+            viewModel.StatusMessage);
+        locator.DidNotReceive().FindCandidates(Arg.Any<CancellationToken>());
+    }
+
+    /// <summary>
+    /// Verifies that the save opened last is reopened, and the status line says why, when All my games was shown last but
+    /// none of its saves can be read.
+    /// </summary>
+    [Fact]
+    public async Task Resuming_opens_the_last_save_when_no_added_save_can_be_read()
+    {
+        // Arrange
+        var red = WriteSave("red.sav", "1,4");
+        var added = new[] { Path.Combine(directory, "gone.sav"), WriteSave("broken.sav", "broken") };
+        var viewModel = CreateViewModel(recent: [red], added: added, showedAllMyGames: true);
+        using var session = CreateSession(viewModel);
+
+        // Act
+        await session.ResumeAsync(Substitute.For<ISaveFileLocator>());
+
+        // Assert
+        Assert.False(viewModel.ShowsAllMyGames);
+        Assert.Equal(red, viewModel.SavePath);
+        Assert.StartsWith(UiText.MyGamesUnreadableOnLaunch, viewModel.StatusMessage, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// Verifies that disposing the session, as closing the window does, stops watching.
     /// </summary>
     [Fact]
@@ -574,12 +623,12 @@ public sealed class SaveSessionTests : IDisposable
         return new(SaveFileKind.GameBoyAdvance, new PokedexProgress(ids.Count, ids.Count, 151, ids, ids), GameFamily.FireRedLeafGreen);
     }
 
-    private static MainWindowViewModel CreateViewModel(string[]? recent = null, string[]? added = null)
+    private static MainWindowViewModel CreateViewModel(string[]? recent = null, string[]? added = null, bool showedAllMyGames = false)
     {
         var names = Substitute.For<ISpeciesNameProvider>();
         names.GetName(Arg.Any<int>()).Returns(callInfo => $"Species {callInfo.Arg<int>()}");
         var store = Substitute.For<IUserPreferencesStore>();
-        store.Load().Returns(new UserPreferences(false, RecentSaves: recent, CollectionSaves: added));
+        store.Load().Returns(new UserPreferences(false, RecentSaves: recent, CollectionSaves: added, ShowAllMyGames: showedAllMyGames));
         return new MainWindowViewModel(names, preferencesStore: store) { SpeciesInfoDownloadDelay = TimeSpan.Zero };
     }
 

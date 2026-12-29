@@ -50,7 +50,8 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
                 ReadPaths(document?.CollectionSaves),
                 document?.CheckForUpdatesOnStartup ?? UserPreferences.Default.CheckForUpdatesOnStartup,
                 document?.SkippedVersion,
-                ReadName(document?.InterfaceSize, UserPreferences.Default.InterfaceSize));
+                ReadName(document?.InterfaceSize, UserPreferences.Default.InterfaceSize),
+                document?.ShowAllMyGames ?? UserPreferences.Default.ShowAllMyGames);
         }
         catch (Exception exception) when (exception is IOException
             or UnauthorizedAccessException
@@ -76,7 +77,8 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
                 preferences.CollectionSaves.ToArray(),
                 preferences.CheckForUpdatesOnStartup,
                 preferences.SkippedVersion,
-                preferences.InterfaceSize.ToString()),
+                preferences.InterfaceSize.ToString(),
+                preferences.ShowAllMyGames),
             SerializerOptions);
         var temporaryPath = $"{filePath}.{Guid.NewGuid():N}.tmp";
         try
@@ -145,5 +147,6 @@ public sealed class JsonUserPreferencesStore : IUserPreferencesStore
         string?[]? CollectionSaves,
         bool? CheckForUpdatesOnStartup,
         string? SkippedVersion,
-        string? InterfaceSize);
+        string? InterfaceSize,
+        bool? ShowAllMyGames);
 }

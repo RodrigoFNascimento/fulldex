@@ -227,6 +227,28 @@ public sealed class MyGamesViewTests
     }
 
     /// <summary>
+    /// Verifies that the preferences remember whether All my games or a single save was shown last.
+    /// </summary>
+    [Fact]
+    public void What_was_shown_last_is_remembered()
+    {
+        // Arrange
+        var store = PreferencesWith(Rooted("red.sav"), Rooted("white.sav"));
+        var remembered = new List<bool>();
+        store.When(preferences => preferences.Save(Arg.Any<UserPreferences>()))
+            .Do(call => remembered.Add(call.Arg<UserPreferences>().ShowAllMyGames));
+        var viewModel = CreateViewModel(store);
+        var red = CreateResult(GameFamily.FireRedLeafGreen, caught: [1], total: 386, Red);
+
+        // Act
+        viewModel.ShowAllMyGames([(Rooted("red.sav"), red)]);
+        viewModel.ShowProgress(red);
+
+        // Assert
+        Assert.Equal([true, false], remembered);
+    }
+
+    /// <summary>
     /// Verifies that All my games shows no gains since the last session, because each save keeps its own history.
     /// </summary>
     [Fact]

@@ -548,6 +548,7 @@
   <data name="ShowingAllMyGamesFormat" xml:space="preserve"><value>Mostrando {0} partidas juntas.</value></data>
   <data name="MyGamesLeftOutFormat" xml:space="preserve"><value>Se omitió porque no se encontró o no se pudo leer: {0}.</value></data>
   <data name="MyGamesUnreadable" xml:space="preserve"><value>No se pudo leer ninguno de tus juegos, así que se sigue mostrando la partida abierta.</value></data>
+  <data name="MyGamesUnreadableOnLaunch" xml:space="preserve"><value>No se pudo leer ninguno de tus juegos.</value></data>
   <data name="MyGamesHint" xml:space="preserve"><value>Añade dos o más juegos para verlos como una sola Pokédex.</value></data>
   <data name="AddOtherGames" xml:space="preserve"><value>Añadir otros juegos…</value></data>
   <data name="AddedSeveralToMyGamesFormat" xml:space="preserve"><value>Se añadieron {0} partidas a tus juegos.</value></data>

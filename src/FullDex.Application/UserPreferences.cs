@@ -18,6 +18,7 @@ namespace FullDex.Application;
 /// <param name="CheckForUpdatesOnStartup">A value indicating whether FullDex checks for a newer version each time it starts.</param>
 /// <param name="SkippedVersion">The newer version the player chose not to be told about, or <see langword="null"/> for none.</param>
 /// <param name="InterfaceSize">How large the interface is shown.</param>
+/// <param name="ShowAllMyGames">A value indicating whether All my games was shown last, instead of a single save.</param>
 public sealed record UserPreferences(
     bool ShowUnseenSpecies,
     bool ShowAllSpeciesData = false,
@@ -28,7 +29,8 @@ public sealed record UserPreferences(
     IReadOnlyList<string>? CollectionSaves = null,
     bool CheckForUpdatesOnStartup = true,
     string? SkippedVersion = null,
-    InterfaceSize InterfaceSize = InterfaceSize.Normal)
+    InterfaceSize InterfaceSize = InterfaceSize.Normal,
+    bool ShowAllMyGames = false)
 {
     /// <summary>
     /// Gets the preferences used on first launch, or when saved preferences can't be read.
@@ -51,7 +53,7 @@ public sealed record UserPreferences(
     public IReadOnlyList<string> CollectionSaves { get; init; } = CollectionSaves ?? [];
 
     /// <summary>
-    /// Determines whether two sets of preferences have the same options, theme, interface size, species view, and skipped version, the same recent saves and
+    /// Determines whether two sets of preferences have the same options, theme, interface size, species view, and skipped version, the same kind of view shown last, the same recent saves and
     /// added saves in the same order, and the same chosen games.
     /// </summary>
     /// <param name="other">The preferences to compare with.</param>
@@ -65,6 +67,7 @@ public sealed record UserPreferences(
         && CheckForUpdatesOnStartup == other.CheckForUpdatesOnStartup
         && SkippedVersion == other.SkippedVersion
         && InterfaceSize == other.InterfaceSize
+        && ShowAllMyGames == other.ShowAllMyGames
         && RecentSaves.SequenceEqual(other.RecentSaves, StringComparer.Ordinal)
         && CollectionSaves.SequenceEqual(other.CollectionSaves, StringComparer.Ordinal)
         && SaveGames.Count == other.SaveGames.Count

@@ -156,7 +156,7 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
     }
 
     /// <summary>
-    /// Verifies that the saves added to the player's games are saved and loaded in order.
+    /// Verifies that the saves added to the player's games are saved and loaded in order, and that they were shown last.
     /// </summary>
     [Fact]
     public void Added_saves_load_in_a_new_store()
@@ -165,7 +165,8 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         var saved = new UserPreferences(
             ShowUnseenSpecies: false,
             RecentSaves: [@"C:\Saves\emerald.sav"],
-            CollectionSaves: ["/home/player/saves/gold.sav", @"C:\Saves\emerald.sav"]);
+            CollectionSaves: ["/home/player/saves/gold.sav", @"C:\Saves\emerald.sav"],
+            ShowAllMyGames: true);
         new JsonUserPreferencesStore(FilePath).Save(saved);
         var store = new JsonUserPreferencesStore(FilePath);
 
@@ -175,6 +176,7 @@ public sealed class JsonUserPreferencesStoreTests : IDisposable
         // Assert
         Assert.Equal(saved, preferences);
         Assert.Equal(["/home/player/saves/gold.sav", @"C:\Saves\emerald.sav"], preferences.CollectionSaves);
+        Assert.True(preferences.ShowAllMyGames);
     }
 
     /// <summary>

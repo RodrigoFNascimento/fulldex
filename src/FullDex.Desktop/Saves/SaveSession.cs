@@ -49,18 +49,37 @@ internal sealed class SaveSession : IDisposable
     public void Dispose() => StopWatching();
 
     /// <summary>
-    /// Reopens the save opened last, if any. When none opens, lists the recent saves and the saves in the save folders
-    /// of common emulators on the welcome screen instead.
+    /// Reopens what was shown last: All my games, or the save opened last, which also opens when no added save can be
+    /// read. When nothing opens, lists the recent saves and the saves in the save folders of common emulators on the
+    /// welcome screen instead.
     /// </summary>
     /// <param name="locator">The locator of saves in the save folders of common emulators.</param>
-    /// <returns>A task that completes when the save is shown or the saves are listed.</returns>
+    /// <returns>A task that completes when the saves are shown or listed.</returns>
     public async Task ResumeAsync(ISaveFileLocator locator)
     {
         ArgumentNullException.ThrowIfNull(locator);
 
+        var reopensMyGames = viewModel.ShowedAllMyGamesLast && viewModel.HasAllMyGames;
+        if (reopensMyGames)
+        {
+            await OpenAllMyGamesAsync();
+            if (viewModel.HasProgress)
+            {
+                return;
+            }
+
+            // No save is open yet, so the message can't say that the open one stays shown.
+            viewModel.StatusMessage = UiText.MyGamesUnreadableOnLaunch;
+        }
+
         if (viewModel.RecentSaves.LastPath is { } path)
         {
             await OpenPathAsync(path, forgetWhenMissing: false);
+            if (reopensMyGames)
+            {
+                viewModel.StatusMessage = $"{UiText.MyGamesUnreadableOnLaunch} {viewModel.StatusMessage}";
+            }
+
             if (viewModel.HasProgress)
             {
                 return;
@@ -207,8 +226,8 @@ internal sealed class SaveSession : IDisposable
             viewModel.MyGames.Add(file.Path!);
         }
 
-        // The next launch reopens a recent save, whose menu leads back to All my games. Only one is remembered, so the
-        // others don't push out the recent saves.
+        // The next launch opens a recent save when it can't reopen All my games. Only one is remembered, so the others
+        // don't push out the recent saves.
         viewModel.RecentSaves.Remember(readable[0].Path!);
 
         // A file that was added before is named with the added saves that can't be read.

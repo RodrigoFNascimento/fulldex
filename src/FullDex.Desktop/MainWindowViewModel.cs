@@ -139,6 +139,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         showUnseenSpecies = preferences.ShowUnseenSpecies;
         showAllSpeciesData = preferences.ShowAllSpeciesData;
         showsSpeciesGrid = preferences.ShowSpeciesGrid;
+        ShowedAllMyGamesLast = preferences.ShowAllMyGames;
         Themes =
         [
             new(AppTheme.System, UiText.ThemeSystem),
@@ -534,6 +535,12 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// Gets a value indicating whether the combined collection of the player's games is shown instead of one save.
     /// </summary>
     public bool ShowsAllMyGames => shownGames is not null;
+
+    /// <summary>
+    /// Gets a value indicating whether All my games was shown last, also in the previous session, so the next launch
+    /// reopens it instead of a single save.
+    /// </summary>
+    public bool ShowedAllMyGamesLast { get; private set; }
 
     /// <summary>
     /// Gets a value indicating whether the save menu has the All my games item, which it leaves out while it's shown.
@@ -1399,6 +1406,12 @@ internal sealed class MainWindowViewModel : ObservableObject
 
     private void SetShownGames(SaveCollection? games)
     {
+        if (ShowedAllMyGamesLast != games is not null)
+        {
+            ShowedAllMyGamesLast = games is not null;
+            SavePreferences();
+        }
+
         if (shownGames is null && games is null)
         {
             return;
@@ -1935,7 +1948,8 @@ internal sealed class MainWindowViewModel : ObservableObject
             MyGames.Paths,
             Updates.CheckOnStartup,
             Updates.SkippedVersion,
-            InterfaceSize));
+            InterfaceSize,
+            ShowedAllMyGamesLast));
 
     private void CancelPokedexViewLoad()
     {

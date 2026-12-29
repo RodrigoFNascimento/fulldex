@@ -796,6 +796,7 @@ public sealed class MainWindowTests
     [InlineData("Pokedex", "SaveButton; Add to my games", 2, "games:1")]
     [InlineData("Planner", "SaveButton; Add to my games", 2, "games:1")]
     [InlineData("AllGames", "SaveButton; firered.sav", 2, "combined:False")]
+    [InlineData("AllGames", "SaveButton; firered.sav; SaveButton; AllMyGamesButton", 4, "combined:True")]
     [InlineData("Saves", "firered.sav", 1, "open:True")]
     [InlineData("Pokedex", "Planner", 1, "planner:True")]
     [InlineData("Collection", "Open in Pokédex", 1, "pokedex:True")]

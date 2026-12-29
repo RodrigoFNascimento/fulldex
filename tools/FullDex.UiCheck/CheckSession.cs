@@ -73,7 +73,8 @@ internal sealed class CheckSession : IDisposable
                 CollectionSaves: added,
                 Theme: options.Theme,
                 ShowSpeciesGrid: options.State == CheckState.Grid,
-                InterfaceSize: options.InterfaceSize)),
+                InterfaceSize: options.InterfaceSize,
+                ShowAllMyGames: options.State == CheckState.AllGames)),
             new PkhexSpeciesGameDataProvider(),
             new PokeApiGameTextProvider(client, cache),
             new PokeApiMoveDataProvider(client, cache),
@@ -219,10 +220,6 @@ internal sealed class CheckSession : IDisposable
                 break;
             case CheckState.Collection:
                 Press("Ctrl+3");
-                break;
-            case CheckState.AllGames:
-                Do("click", "SaveButton");
-                Do("click", "AllMyGamesButton");
                 break;
         }
 

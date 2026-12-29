@@ -548,6 +548,7 @@
   <data name="ShowingAllMyGamesFormat" xml:space="preserve"><value>Showing {0} saves together.</value></data>
   <data name="MyGamesLeftOutFormat" xml:space="preserve"><value>Left out because it wasn't found or couldn't be read: {0}.</value></data>
   <data name="MyGamesUnreadable" xml:space="preserve"><value>None of your games could be read, so the open save stays shown.</value></data>
+  <data name="MyGamesUnreadableOnLaunch" xml:space="preserve"><value>None of your games could be read.</value></data>
   <data name="MyGamesHint" xml:space="preserve"><value>Add two or more games to see them as one Pokédex.</value></data>
   <data name="AddOtherGames" xml:space="preserve"><value>Add other games…</value></data>
   <data name="AddedSeveralToMyGamesFormat" xml:space="preserve"><value>{0} games were added to your games.</value></data>

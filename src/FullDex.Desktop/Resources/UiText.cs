@@ -2147,6 +2147,11 @@ public static class UiText
     public static string MyGamesUnreadable => Get(nameof(MyGamesUnreadable));
 
     /// <summary>
+    /// Gets the status shown on launch when All my games was shown last and none of the added saves can be read.
+    /// </summary>
+    public static string MyGamesUnreadableOnLaunch => Get(nameof(MyGamesUnreadableOnLaunch));
+
+    /// <summary>
     /// Gets the title of the help on finding a save file, and the welcome screen's button that shows it.
     /// </summary>
     public static string SaveHelpHeading => Get(nameof(SaveHelpHeading));
