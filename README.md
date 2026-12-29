@@ -9,6 +9,10 @@ Open a save, and FullDex fills in your progress for you:
 - **Build a living dex**: see which species and forms you still hold, and which box each one is in.
 - **Combine your games**: see your progress across several saves at once.
 
+![The Planner screen: a region map colored by how many species are missing in each place, the list of places, and the species missing in Pallet Town with how to catch each one.](docs/images/planner.png)
+
+*The Planner, with made-up progress. The screenshots on this page show a gray tile in place of each Pokémon sprite; the app loads the real sprites when it runs.*
+
 To get started, [download FullDex](#download), or see the [supported games](#supported-games) and [all features](#features).
 
 ## What FullDex doesn't do
@@ -77,6 +81,8 @@ You can't recover the progress history after you delete it. Your save files aren
 
 ### Pokédex screen
 
+![The Pokédex screen: Pikachu's card and base stats on the left, and the species list with seen and caught markers and type badges on the right.](docs/images/pokedex.png)
+
 - See seen and caught totals and the completion of the current Pokédex, in a theme inspired by the Black 2 and White 2 Pokédex, with light and dark themes.
 - Switch between the national and regional Pokédexes, including the three Kalos Pokédexes and the Alola island Pokédexes.
 - Browse the species as a list or as a grid, search by name or number, and filter by seen or caught state.
@@ -105,6 +111,8 @@ The Planner lists the species each completion goal still needs:
 - **Rewards**: progress toward each diploma and the Shiny Charm, with the species each one still needs.
 
 ### Collection screen
+
+![The Collection screen: the species list with how many of each the save holds and where, and the places of the selected Bulbasaur on the left.](docs/images/collection.png)
 
 - See how many of each species your save holds now and where: the party, each box, the Day Care, the Battle Box, Poké Pelago, and Pokémon fused with Kyurem or Necrozma.
 - Find a Pokémon by its box name and slot, as the game shows them, for example "Box 7 · row 2, column 6".
@@ -182,7 +190,7 @@ AI coding assistants wrote most of FullDex's code, tests, and documentation, dir
 
 FullDex is an unofficial fan project. It isn't affiliated with, endorsed by, or sponsored by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company. Pokémon, Pokédex, and the names of the Pokémon games and Nintendo consoles are trademarks of their respective owners, and FullDex uses them only to describe the games and saves it works with.
 
-FullDex doesn't distribute ROMs, sprites, audio, or proprietary binaries. The repository holds no game text or data, but FullDex builds include PKHeX.Core, which bundles game data such as base stats, learnsets, and the names of species, moves, and items in several languages. Sprites and Pokédex entries are loaded at runtime from PokéSprite and PokéAPI and aren't distributed.
+FullDex doesn't distribute ROMs, sprites, audio, or proprietary binaries. Apart from the few names and numbers visible in this page's screenshots, the repository holds no game text or data, but FullDex builds include PKHeX.Core, which bundles game data such as base stats, learnsets, and the names of species, moves, and items in several languages. Sprites and Pokédex entries are loaded at runtime from PokéSprite and PokéAPI and aren't distributed.
 
 FullDex processes files selected by the user. The repository must not contain ROMs, save files, extracted game text, sprites, audio, proprietary binaries, or other copyrighted game assets. Reference data must have a documented, lawful source and provenance. Data loaded at runtime from PokéAPI and PokéSprite is not committed or redistributed.
 
