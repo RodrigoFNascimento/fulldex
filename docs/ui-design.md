@@ -628,11 +628,27 @@ The mockup is `design-references/mockups/redesign-01.html`. Like the rest of `de
 - **Less, until it still reads.** Each part of the interface keeps only what it needs to be recognized at its size. When a design doesn't work, remove something before adding something, such as an outline, a decoration, or detail inside a shape. Marks such as the app icon and the caught marker are simple enough to draw from memory.
 - **The pixel art is the star.** Sprites are always PokéSprite pixel art, never 3D models or official artwork, scaled by whole numbers (1× in rows, 2× in grid tiles and compact cards, 3× in the detail panel) with nearest-neighbor filtering.
 - **A device, not a document.** A red shell surrounds the screens: the window background, the top bar, and the gaps between panels. Content sits on calm, flat screen surfaces.
-- **Diagonals instead of round shapes everywhere.** The title tab, the navigation and segmented buttons, the selected row, the type badges, the tab marker, and the grid tiles' cut corner share one slant. Corners elsewhere have a moderate radius of about 8 pixels.
+- **Diagonals instead of round shapes everywhere.** The title tab, the navigation and segmented buttons, the selected row, the type badges, the tab marker, and the grid tiles' cut corner share one slant. Corners elsewhere are square or slightly rounded, as listed in [Corners](#corners).
 - **No gradients anywhere.** Every surface is a flat color.
 - **Few shadows.** A slight shadow marks only what's raised above the screen: the detail card, the active navigation button, the selected grid tile, the Open save file button, and menus. List rows have none, which also keeps scrolling cheap.
 - **Pixel details, used sparingly.** The seen and caught markers, the "NEW" star, and icons made of straight lines (list view, grid view, settings, more actions) are drawn on a pixel grid with square ends. An icon with curves or diagonals that would show pixel steps, such as the search magnifier, is a smooth vector icon instead. Completion, rewards, and base stats use segmented bars, like a game's HP bar.
 - **The platform's default font**, with no display font. Chakra Petch and Oxanium were tried for numbers and headings; the system font fit the design better.
+
+### Corners
+
+Choose a part's corners by what it is, not by how it looks on its own:
+
+| Corners | Use for | Examples |
+| --- | --- | --- |
+| Slanted or cut | The parts that give FullDex its look. | Title tab, navigation, segmented buttons, type badges, Pokédex rows, grid tiles, the selected row's accent block. |
+| Square | Rows with a background or dividers that fill a list, table, or menu from edge to edge. | Collection rows, menu items, evolution stages. |
+| 8 pixels | Large surfaces. | Screens, the detail card, the Pokédex description, map boxes, menus, save cards. |
+| 6 pixels | Controls and small boxes. | Buttons, the search box, drop-downs, filter chips, messages, the places in the Area tab. |
+| 2 to 4 pixels | Small parts, usually inside another box. | Buttons in messages and menus, shortcut hints, gain badges, a filter chip's remove button. |
+
+- **The Planner's goals and places and the help topics have 6-pixel corners**, although they're lists. They work as navigation, and a row has a background only while it's selected or under the pointer, so it reads as a button.
+- **A part that fills a rounded box fits inside its outline**, so its radius is smaller by the outline's width: a filter chip's drop-down has 5 pixels inside the chip's 6.
+- **The focus ring follows a slanted end, a cut corner, and the Collection's square rows.** Other controls use the shared ring, which has 4-pixel corners.
 
 ### Colors and themes
 
