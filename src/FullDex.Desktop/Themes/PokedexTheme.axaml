@@ -1838,13 +1838,22 @@
 		<Setter Property="Margin" Value="0,0,0,3" />
 		<Setter Property="Height" Value="40" />
 		<Setter Property="MinHeight" Value="0" />
-		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="CornerRadius" Value="0" />
 		<Setter Property="HorizontalContentAlignment" Value="Stretch" />
 		<Setter Property="VerticalContentAlignment" Value="Stretch" />
+		<!-- The focus ring is square, as the row is, and lies outside it, so the adorner layer mustn't clip it. -->
+		<Setter Property="FocusAdorner">
+			<FocusAdornerTemplate>
+				<Border BorderThickness="2"
+						BorderBrush="{DynamicResource PokedexFocusBrush}"
+						Margin="-2"
+						AdornerLayer.IsClipEnabled="False" />
+			</FocusAdornerTemplate>
+		</Setter>
 	</Style>
 	<Style Selector="ListBox.collection ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource PokedexRowBrush}" />
-		<Setter Property="CornerRadius" Value="4" />
+		<Setter Property="CornerRadius" Value="0" />
 	</Style>
 	<Style Selector="ListBox.collection ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource PokedexHoverBrush}" />
@@ -1852,17 +1861,12 @@
 	<Style Selector="ListBox.collection ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.collection ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.collection ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter, ListBox.collection ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
 		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
 	</Style>
-	<!-- The selected row has an accent bar at its left edge, inside the row's padding. -->
-	<Style Selector="Border.collectionSelectionBar">
-		<Setter Property="Background" Value="{DynamicResource PokedexAccentBrush}" />
-		<Setter Property="Width" Value="4" />
+	<!-- The selected row has the Pokédex row's accent block behind its sprite, marker, and number. It starts at the row's
+	     edge, over the padding. -->
+	<Style Selector="Grid.collectionSelection">
+		<Setter Property="Width" Value="146" />
 		<Setter Property="HorizontalAlignment" Value="Left" />
 		<Setter Property="Margin" Value="-4,0,0,0" />
-		<Setter Property="CornerRadius" Value="4,0,0,4" />
-		<Setter Property="IsVisible" Value="False" />
-	</Style>
-	<Style Selector="ListBoxItem:selected Border.collectionSelectionBar">
-		<Setter Property="IsVisible" Value="True" />
 	</Style>
 	<Style Selector="Grid.collectionColumns TextBlock">
 		<Setter Property="VerticalAlignment" Value="Center" />
@@ -1903,7 +1907,10 @@
 	<Style Selector="Grid.collectionColumns.notOwned > TextBlock.collectionNumber">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexText3Brush}" />
 	</Style>
-	<Style Selector="ListBoxItem:selected TextBlock.collectionNumber, ListBoxItem:selected TextBlock.collectionPlaces, ListBoxItem:selected TextBlock.collectionForms">
+	<Style Selector="ListBoxItem:selected TextBlock.collectionNumber">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:selected TextBlock.collectionPlaces, ListBoxItem:selected TextBlock.collectionForms">
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnInkMutedBrush}" />
 	</Style>
 	<!-- A species the player doesn't own has a faded sprite. Its number uses a fainter color, set above, so that it stays readable. -->

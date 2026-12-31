@@ -19,7 +19,14 @@
 					  Classes.notOwned="{Binding IsNotOwned}"
 					  ColumnDefinitions="48,26,44,1.1*,44,2*,Auto"
 					  automation:AutomationProperties.Name="{Binding AccessibleName}">
-					<Border Classes="collectionSelectionBar" />
+					<!-- The selected row's block ends between the number and the name, with the same slant as a Pokédex row's. -->
+					<Grid Grid.ColumnSpan="4"
+						  Classes="rowSelection collectionSelection"
+						  ColumnDefinitions="*,13">
+						<Border Classes="rowSelection" />
+						<local:SlantedEdge Grid.Column="1"
+										   Classes="rowSelection" />
+					</Grid>
 					<!-- The sprite stays at 1x, as pixel art scales only by whole numbers, and the row clips the empty space around it. -->
 					<Panel Grid.Column="0"
 						   Classes="dim"
