@@ -17,7 +17,7 @@ description: Check a FullDex desktop UI change yourself before asking the user: 
 
    The end of a run prints a report too, so the last combination needs no `report` step. Run it again with `--lang es`, whose texts are longer, and with `--interface ExtraLarge --size 1140x780`, the 150% interface size with the least room. `--help` lists the states, options, and steps.
 
-2. Compare the problems with the same run before the change, because a text shortened with an ellipsis can be intended. The problems are text cut off or shortened, controls cut off, and controls without an accessible name.
+2. Compare the problems with the same run before the change, because a text shortened with an ellipsis can be intended. If you've already started editing, export the last commit to a folder in the scratchpad with `git archive HEAD`, then build and run the tool there. The problems are text cut off or shortened, controls cut off, and controls without an accessible name.
 3. Leave out `--problems` for one state and size when you need the details: to look into a problem, check where controls are, or follow the focus. Each step then prints where the focus went and whether it shows the focus ring, and each report lists the visible controls with their names, areas, and states, about as many tokens as an image:
 
    ```powershell
@@ -32,6 +32,8 @@ What to know about the tool:
 
 - Both spoiler options are off, as on a first launch. Check a new count, filter, or list that way as well as with `--all`: the Planner's goals showed 0 for species they only hid, which no check with `--all` could show.
 - `--save` with a file that isn't a save shows the message about a file that can't be opened. A text file renamed to `game.gba` or `notes.sav` is enough.
+- `[focus-ring]` says that a control should show its focus ring, not that the ring is drawn. The Collection's rows had it while their ring was clipped away. After changing a row's shape or its ring, look at an image too.
+- A run without problems says nothing about a part it didn't show. The Planner starts on Ready to evolve, for example, so add a `click` on the goal that changed, by its translated name with `--lang`.
 - `click` presses the center of a control. When it says that a control in plain sight is covered or outside the window, the control probably has no background there, so a user's click does nothing either. Give it a transparent background, as the switches in the settings menu have.
 - `click` then moves the pointer away, so hover colors aren't in the images. Use `hover:<name>` before a `shot` to see them.
 - Timers don't run while a step waits for the window to settle, so anything delayed, such as an announcement to a screen reader, needs a `wait:<ms>` step.
