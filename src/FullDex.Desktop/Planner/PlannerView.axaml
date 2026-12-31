@@ -91,9 +91,10 @@
 					<!-- The note counts the goal's species that the options hide, and its button turns the options on. -->
 					<Border DockPanel.Dock="Top"
 							Classes="message plannerNote"
-							IsVisible="{Binding Planner.HasHiddenNote}">
+							IsVisible="{Binding Planner.ShowsHiddenNote}">
 						<DockPanel>
-							<Button DockPanel.Dock="Right"
+							<Button x:Name="ShowHiddenButton"
+									DockPanel.Dock="Right"
 									Classes="noteAction"
 									Content="{Binding Planner.ShowHiddenText}"
 									automation:AutomationProperties.Name="{Binding Planner.ShowHiddenAccessibleName}"
@@ -103,15 +104,13 @@
 									   TextWrapping="Wrap" />
 						</DockPanel>
 					</Border>
-					<Border DockPanel.Dock="Top"
-							Classes="message plannerNote"
-							IsVisible="{Binding Planner.HasClockNote}">
-						<!-- Tab reaches the note, because no control repeats it. -->
-						<TextBlock Classes="liveNote"
-								   Classes.loading="{Binding Planner.IsLoadingRates}"
-								   Focusable="True"
-								   Text="{Binding Planner.ClockNote}" />
-					</Border>
+					<!-- Tab reaches the clock note, because no control repeats it. -->
+					<TextBlock DockPanel.Dock="Top"
+							   Classes="liveNote clockNote"
+							   Classes.loading="{Binding Planner.IsLoadingRates}"
+							   IsVisible="{Binding Planner.HasClockNote}"
+							   Focusable="True"
+							   Text="{Binding Planner.ClockNote}" />
 					<!-- The map, the places, and the species side by side, or the map above the others in a small window. Goals
 					     without places give the species the full width. -->
 					<Grid Classes="plannerContent"
@@ -137,14 +136,23 @@
 								 automation:AutomationProperties.Name="{x:Static resources:UiText.PlannerPlaces}" />
 						<Panel Classes="plannerSpecies"
 							   Classes.fullWidth="{Binding !Planner.ShowsPlaces}">
-							<Border Classes="card"
-									IsVisible="{Binding Planner.ShowsNoSpeciesMessage}"
-									HorizontalAlignment="Center"
-									VerticalAlignment="Center">
-								<TextBlock Classes="liveNote"
-										   Focusable="True"
-										   Text="{Binding Planner.NoSpeciesText}"
-										   TextWrapping="Wrap" />
+							<!-- An empty list says why, and offers to show the species that the options hide. -->
+							<Border Classes="card emptyGoal"
+									IsVisible="{Binding Planner.ShowsNoSpeciesMessage}">
+								<StackPanel Spacing="10">
+									<TextBlock Classes="liveNote"
+											   Focusable="True"
+											   Text="{Binding Planner.NoSpeciesText}" />
+									<TextBlock Classes="hint"
+											   IsVisible="{Binding Planner.ShowsHiddenCountInMessage}"
+											   local:TextAnnouncer.Announces="Polite"
+											   Text="{Binding Planner.HiddenNote}" />
+									<Button Classes="noteAction"
+											IsVisible="{Binding Planner.HasHiddenNote}"
+											Content="{Binding Planner.ShowHiddenText}"
+											automation:AutomationProperties.Name="{Binding Planner.ShowHiddenAccessibleName}"
+											Click="ShowHiddenSpeciesButton_OnClick" />
+								</StackPanel>
 							</Border>
 							<!-- Choosing a species opens it in the Pokédex screen. -->
 							<ListBox x:Name="PlannerList"

@@ -249,7 +249,7 @@ The [catch planner](roadmap.md#catch-planner) answers what to catch next and whe
 
 - **Names follow the list.** A species the list shows as `?????` stays `?????` in every suggestion, unless "Show unseen Pokémon" is on.
 - **Places and methods follow the Area tab.** A suggestion says where a species is found, how to get it, or when it can be caught only when the species' detail panel shows its reference data: when it's caught, or when its name is shown while "Show all species data" is on. `SpeciesSearch.ShowsData` already makes this check for the type filter. Missing species aren't caught, so with "Show all species data" off the planner places none of them.
-- **Hidden species are counted, not placed.** Each goal's count includes the species the options hide, so a goal never looks empty when it isn't, and a note above the chosen goal's list says how many are hidden, for example "3 species hidden by your spoiler settings." The planner doesn't count them per place, because a count on Union Cave would say that something missing lives there. The region map colors each place by the species it can show.
+- **Hidden species are counted, not placed.** Each goal's count includes the species the options hide, so a goal never looks empty when it isn't, and a note above the chosen goal's list says how many are hidden, for example "3 species hidden by your spoiler settings." When the list is empty, a [message in its place](#messages) offers to show them instead. The planner doesn't count them per place, because a count on Union Cave would say that something missing lives there. The region map colors each place by the species it can show.
 - **Filters match only species whose data is shown**, as the type filter does. The move, ability, "Obtainable in this save", and catchable-now filters leave the other species out, instead of listing them as `?????`.
 - **What a caught species' panel shows stays available.** A caught species' Evolution tab already shows its evolutions and their methods, so Ready to evolve keeps saying "You have Kadabra · Trade" for a missing Alakazam whatever the options, and Ready to breed keeps naming the owned parent, with Alakazam's name following the list.
 
@@ -652,7 +652,7 @@ The settings menu offers System, Light, and Dark, and System, which follows the 
 | Text 3 | `#64686F` | `#9499A1` | Labels, hints, placeholders, markers. |
 | Ink | `#1B1C20` | `#0E0F12` | Title tab, selected row, active buttons. |
 | Accent | `#D7363E` | `#D4373F` | Selected row's number area, tab marker, primary button, map places with 2 to 4 species. |
-| Gold | `#8F6200` | `#E2B04A` | Progress and status only: the "NEW" tag, reward bars, notes. |
+| Gold | `#8F6200` | `#E2B04A` | Progress and status only: the "NEW" tag, reward bars. |
 | Focus | `#1D1F24` | `#FFFFFF` | Keyboard focus ring. |
 
 Until the redesign's other items replace the current layout, a few tokens serve parts that the table doesn't cover. Each has a light and a dark value too:
@@ -715,11 +715,12 @@ This is built. The cards list the recent saves first, with "Opened recently" in 
 
 ### Messages
 
-Notes, loading messages, and errors share one style: a surface with a colored left edge, the `message` class in the theme with `loading` or `error` added. The planner notes use the note style, and the banner for a save that can't be opened uses the error style with the pixel "!".
+Notes and errors share one style: a surface with a thin outline on all sides, the `message` class in the theme with `error` added for an error. Don't mark a message with a thick colored edge on one side: it looks generic next to the rest of the app, and in gold it makes plain information look like a warning.
 
-- **Notes** (gold edge), such as the count of hidden species.
-- **Loading** (gray edge), with a small segmented bar, for example "Loading encounter rates: 12 of 80 species…". Values that are still loading show `…`.
-- **Errors** (accent edge) with a pixel "!" icon, the problem, what to do, and a **Try again** button where one helps. A file that can't be opened shows as a banner below the top bar, on every screen. See [Files that can't be opened](#files-that-cant-be-opened).
+- **Notes** (Line outline), such as the count of hidden species above a list, or a new version of FullDex.
+- **Context** (no box): the Planner's clock note, such as "Now: Winter, by the computer's clock.", is a plain line in Text 2, the `clockNote` class. While encounter rates load, the same line counts them, for example "Loading encounter rates: 12 of 80 species." Values that are still loading show `…`.
+- **Empty lists**: when a Planner goal lists no species, a centered card says why. When the options hide species, the card has the button that shows them, and the note above the list is hidden, so the screen doesn't say the same thing twice.
+- **Errors** (accent outline) with a pixel "!" icon, the problem, what to do, and a **Try again** button where one helps. A file that can't be opened shows as a banner below the top bar, on every screen. See [Files that can't be opened](#files-that-cant-be-opened).
 
 There are no status lights in the top bar: they could only be explained in a tooltip. Whether FullDex is watching the save or offline appears in the status line.
 

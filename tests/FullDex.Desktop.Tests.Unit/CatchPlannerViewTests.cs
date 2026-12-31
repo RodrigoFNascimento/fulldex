@@ -104,6 +104,9 @@ public sealed class CatchPlannerViewTests
         Assert.Equal("2", viewModel.Planner.SelectedGoal?.Count);
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenFormat, 2), viewModel.Planner.HiddenNote);
         Assert.Equal(UiText.PlannerAllHidden, viewModel.Planner.NoSpeciesText);
+        Assert.True(viewModel.Planner.ShowsNoSpeciesMessage);
+        Assert.False(viewModel.Planner.ShowsHiddenNote);
+        Assert.False(viewModel.Planner.ShowsHiddenCountInMessage);
     }
 
     /// <summary>
@@ -380,6 +383,7 @@ public sealed class CatchPlannerViewTests
         Assert.Equal("3", viewModel.Planner.SelectedGoal?.Count);
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenFormat, 1), viewModel.Planner.HiddenNote);
         Assert.Equal(UiText.ShowHiddenUnseenSpecies, viewModel.Planner.ShowHiddenText);
+        Assert.True(viewModel.Planner.ShowsHiddenNote);
     }
 
     /// <summary>

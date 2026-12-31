@@ -902,6 +902,37 @@ public sealed class MainWindowTests
     }
 
     /// <summary>
+    /// Verifies that showing the seen species from an empty list's message moves the focus to the button above the list,
+    /// which shows the unseen ones.
+    /// </summary>
+    [Fact]
+    public async Task Focus_moves_to_the_note_button_when_the_empty_list_gets_species()
+    {
+        // Arrange
+        const string options = "--state Planner";
+
+        // Act
+        var (before, after, focused) = await WindowThread.ShowAsync(options, session =>
+        {
+            var planner = session.ViewModel.Planner;
+            planner.SelectedGoal = planner.Goals.Single(option => option.Goal == SpeciesGoal.Place);
+            for (var i = 0; i < MostTabStops && session.FocusedControl is not Button { Name: null }; i++)
+            {
+                session.Do("key", "Tab");
+            }
+
+            var showsNoteBefore = planner.ShowsHiddenNote;
+            session.Do("key", "Enter");
+            return (showsNoteBefore, planner.ShowsHiddenNote, session.FocusedControl?.Name);
+        });
+
+        // Assert
+        Assert.False(before);
+        Assert.True(after);
+        Assert.Equal("ShowHiddenButton", focused);
+    }
+
+    /// <summary>
     /// Verifies that an unexpected error, the result of an update check, and the Planner's note about hidden species are
     /// each announced once.
     /// </summary>

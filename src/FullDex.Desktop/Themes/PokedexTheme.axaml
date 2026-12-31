@@ -761,6 +761,28 @@
 	<Style Selector="Border.message.plannerNote">
 		<Setter Property="Margin" Value="14,0,14,8" />
 	</Style>
+	<!-- The clock note is context rather than news, so it's a plain line without a box. -->
+	<Style Selector="TextBlock.clockNote">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+		<Setter Property="Margin" Value="14,0,14,10" />
+	</Style>
+	<!-- The message in place of an empty species list, with its text and button centered. -->
+	<Style Selector="Border.card.emptyGoal">
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="MaxWidth" Value="460" />
+		<Setter Property="Padding" Value="24,18" />
+	</Style>
+	<Style Selector="Border.card.emptyGoal TextBlock">
+		<Setter Property="TextAlignment" Value="Center" />
+		<Setter Property="TextWrapping" Value="Wrap" />
+	</Style>
+	<Style Selector="Border.card.emptyGoal Button.noteAction">
+		<Setter Property="HorizontalAlignment" Value="Center" />
+		<Setter Property="Margin" Value="0" />
+	</Style>
 	<Style Selector="Border.mapBox.plannerMap">
 		<Setter Property="Margin" Value="14,0,6,14" />
 		<Setter Property="MinHeight" Value="0" />
@@ -1415,11 +1437,11 @@
 		<Setter Property="Margin" Value="0,0,0,6" />
 	</Style>
 
-	<!-- Notes, loading messages, and errors share one style: a surface with a colored left edge. -->
+	<!-- Notes and errors share one style: a surface with a thin outline, which is in the accent color for an error. -->
 	<Style Selector="Border.message">
 		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
-		<Setter Property="BorderBrush" Value="{DynamicResource PokedexGoldBrush}" />
-		<Setter Property="BorderThickness" Value="3,0,0,0" />
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
+		<Setter Property="BorderThickness" Value="1" />
 		<Setter Property="CornerRadius" Value="6" />
 		<Setter Property="Padding" Value="12,8" />
 	</Style>
@@ -1436,9 +1458,6 @@
 	</Style>
 	<Style Selector="TextBlock.liveNote.loading">
 		<Setter Property="local:TextAnnouncer.Announces" Value="Off" />
-	</Style>
-	<Style Selector="Border.message.loading">
-		<Setter Property="BorderBrush" Value="{DynamicResource PokedexText3Brush}" />
 	</Style>
 	<Style Selector="Border.message.error">
 		<Setter Property="BorderBrush" Value="{DynamicResource PokedexAccentBrush}" />

@@ -70,6 +70,12 @@ public partial class PlannerView : UserControl
     {
         e.Handled = true;
         ViewModel.ShowHiddenPlannerSpecies();
+
+        // Once the list has species, the button above it replaces the one in the empty list's message, so keep the focus.
+        if (sender is Button { IsEffectivelyVisible: false } && ShowHiddenButton.IsEffectivelyVisible)
+        {
+            ShowHiddenButton.Focus();
+        }
     }
 
     private void PlannerMap_OnPlaceClicked(object? sender, RegionMapPlaceClickedEventArgs e)

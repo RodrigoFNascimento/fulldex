@@ -166,6 +166,7 @@ internal sealed class PlannerViewModel : ObservableObject
             {
                 OnPropertyChanged(nameof(HasNoSpecies));
                 OnPropertyChanged(nameof(ShowsNoSpeciesMessage));
+                OnPropertyChanged(nameof(ShowsHiddenNote));
             }
         }
     }
@@ -277,6 +278,7 @@ internal sealed class PlannerViewModel : ObservableObject
             if (SetProperty(ref hiddenNote, value))
             {
                 OnPropertyChanged(nameof(HasHiddenNote));
+                OnPropertyChanged(nameof(ShowsHiddenNote));
                 OnPropertyChanged(nameof(ShowHiddenAccessibleName));
             }
         }
@@ -314,6 +316,18 @@ internal sealed class PlannerViewModel : ObservableObject
     public bool HasHiddenNote => HiddenNote.Length > 0;
 
     /// <summary>
+    /// Gets a value indicating whether the note on hidden species is shown above the list. When the goal lists no
+    /// species, the message that says so offers to show them instead.
+    /// </summary>
+    public bool ShowsHiddenNote => HasHiddenNote && !ShowsNoSpeciesMessage;
+
+    /// <summary>
+    /// Gets a value indicating whether the message about an empty list also counts the hidden species, because its own
+    /// text doesn't say that they're hidden.
+    /// </summary>
+    public bool ShowsHiddenCountInMessage => HasHiddenNote && NoSpeciesText != UiText.PlannerAllHidden;
+
+    /// <summary>
     /// Gets the note above the list of the Catchable now and Missing by place goals: the game's time of day or season by the computer's clock,
     /// the progress of loading the encounter rates, and how many species' rates couldn't be loaded. It is an empty
     /// string when the goal isn't selected or has nothing to say.
@@ -346,6 +360,7 @@ internal sealed class PlannerViewModel : ObservableObject
             if (SetProperty(ref isLoadingRates, value))
             {
                 OnPropertyChanged(nameof(ShowsNoSpeciesMessage));
+                OnPropertyChanged(nameof(ShowsHiddenNote));
             }
         }
     }
@@ -452,6 +467,7 @@ internal sealed class PlannerViewModel : ObservableObject
         source = shown;
         OnPropertyChanged(nameof(HasNoSpecies));
         OnPropertyChanged(nameof(ShowsNoSpeciesMessage));
+        OnPropertyChanged(nameof(ShowsHiddenNote));
     }
 
     private void Refresh()
@@ -805,6 +821,7 @@ internal sealed class PlannerViewModel : ObservableObject
                 ActiveGoal?.Goal == SpeciesGoal.CatchableNow ? UiText.PlannerHiddenCatchableFormat : UiText.PlannerHiddenFormat,
                 hidden.Count);
         OnPropertyChanged(nameof(NoSpeciesText));
+        OnPropertyChanged(nameof(ShowsHiddenCountInMessage));
     }
 
     private IReadOnlySet<int>? GetGoalSpecies() => ActiveGoal switch

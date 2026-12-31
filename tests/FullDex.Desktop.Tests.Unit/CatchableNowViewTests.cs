@@ -139,6 +139,7 @@ public sealed class CatchableNowViewTests
         Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.PlannerHiddenCatchableFormat, 3), viewModel.Planner.HiddenNote);
         Assert.Equal(UiText.UnknownValue, viewModel.Planner.SelectedGoal?.Count);
         Assert.Equal(UiText.NoPlannerSpecies, viewModel.Planner.NoSpeciesText);
+        Assert.True(viewModel.Planner.ShowsHiddenCountInMessage);
         await chances.DidNotReceiveWithAnyArgs().GetChancesAsync(default, default, default, default, TestContext.Current.CancellationToken);
     }
 
