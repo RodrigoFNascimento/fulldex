@@ -208,6 +208,10 @@ PKHeX.Core is an implementation dependency, not a license to redistribute game c
 
 Read [docs/legal-and-data.md](docs/legal-and-data.md) before adding fixtures or reference data.
 
+## Supporting FullDex
+
+If FullDex helped you, you can support its development on [GitHub Sponsors](https://github.com/sponsors/RodrigoFNascimento) or [Ko-fi](https://ko-fi.com/rodrigofnascimento).
+
 ## License
 
 FullDex's own source code is licensed under the [MIT License](LICENSE), and contributions are accepted under the same license. You can reuse that code under MIT terms in any project.
