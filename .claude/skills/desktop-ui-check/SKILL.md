@@ -47,7 +47,7 @@ What to know about the tool:
 - It never opens a window, so don't give its command to the user as a way to see or try a change. Show them the image, or give them the command that runs the app, as in [the development guide](../../../docs/development.md#checking-a-change-in-the-app).
 - Exit code 1 means a step couldn't be done, such as a click on a name that several controls share. Problems in the report don't change the exit code.
 
-`MainWindowTests` in `FullDex.Desktop.Tests.Integration` runs the same session in CI. When a change adds a keyboard path or a screen, add a test there.
+`MainWindowTests` in `FullDex.Desktop.Tests.Integration` runs the same session in CI. When a change adds a keyboard path or a screen, add a test there. Its `Walk` helper finds the control to stop at by `x:Name`, not by style class, so give a new control a name first.
 
 When the tool can't reach a state you need, add a state or a step to it rather than writing a separate program. In code that runs there, don't `await` on the main thread, and don't block on an async call with `.GetAwaiter().GetResult()` outside `Task.Run`: both wait forever for the UI thread. Don't start the real `App` either, because `CompositionRoot` reads and writes the user's own data folder.
 

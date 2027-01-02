@@ -87,8 +87,8 @@ When you finish a roadmap item:
 
 1. List what you learned while doing it: facts about the save formats or game data, pitfalls, workflow steps that worked or failed, and corrections the user gave.
 2. For each lesson, name the file it belongs in: the existing doc, skill, or instruction file that covers that topic. Add a new file only when no existing one fits.
-3. Show the list and the target files to the user and ask whether to commit them. Don't write or commit the lessons until the user confirms.
-4. After confirmation, add each lesson to its file, then commit them in a separate `docs:` commit.
+3. Keep the lessons you think are worth it, without asking the user first. Check that the file doesn't already say it, add each lesson to its file, then commit them in a separate `docs:` commit that holds nothing else.
+4. Tell the user which lessons you committed and where.
 
 Leave out lessons the code, tests, or git history already record, and lessons that only mattered for that one task.
 
