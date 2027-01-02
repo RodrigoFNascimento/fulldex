@@ -34,7 +34,7 @@ The recommended form is an Avalonia WebAssembly build that runs entirely in the 
 
 The port needs the following changes:
 
-- Browser storage adapters for the preferences and the PokéAPI cache. `File` calls in the browser write to an in-memory file system that's cleared on reload. Browser storage is asynchronous, so the adapters need an async port.
+- Browser storage adapters for the preferences and the PokéAPI and sprite caches. `File` calls in the browser write to an in-memory file system that's cleared on reload. Browser storage is asynchronous, so the adapters need an async port.
 - A bundled font, because the browser has no system fonts.
 - An update to the PokéAPI section of the [legal and data policy](legal-and-data.md): browsers don't let the page set the `FullDex` user agent.
 
@@ -130,7 +130,6 @@ The following preparation only pays off for a port, so it waits until a port is 
 | Storage locations passed in instead of built in `CompositionRoot` | Web |
 | JSON source generation for the preferences document | Web, iOS (trimming and ahead-of-time compilation) |
 | Trimming and ahead-of-time analyzers, and a trimmed publish job in CI | Web, iOS |
-| Sprite `HttpClient` created by the composition root | Web, if requests need different settings |
 | Named input actions and an SDL-based gamepad adapter | Android handhelds, Linux handhelds |
 | Stacked layout for narrow screens | Android, iOS, web on phones, Linux handhelds |
 | Pan and zoom on region maps | Android, iOS, web on phones |

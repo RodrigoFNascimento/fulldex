@@ -47,6 +47,7 @@ public partial class MainWindow : Window
     /// <param name="saveHistoryStore">The store that remembers each save's progress between launches.</param>
     /// <param name="saveFileLocator">The locator of saves in the save folders of common emulators.</param>
     /// <param name="appUpdater">The service that finds and installs newer versions of FullDex.</param>
+    /// <param name="spriteProvider">The provider of the species' sprites.</param>
     public MainWindow(
         SaveFileReader saveFileReader,
         ISpeciesNameProvider speciesNameProvider,
@@ -59,12 +60,14 @@ public partial class MainWindow : Window
         IEncounterChanceProvider encounterChanceProvider,
         ISaveHistoryStore saveHistoryStore,
         ISaveFileLocator saveFileLocator,
-        IAppUpdater appUpdater)
+        IAppUpdater appUpdater,
+        ISpriteProvider spriteProvider)
     {
         this.saveFileLocator = saveFileLocator;
         DataContext = new MainWindowViewModel(
             speciesNameProvider,
             regionalPokedexProvider,
+            spriteLoader: new PokespriteImageLoader(spriteProvider),
             speciesDetailsProvider: speciesDetailsProvider,
             preferencesStore: preferencesStore,
             gameDataProvider: gameDataProvider,

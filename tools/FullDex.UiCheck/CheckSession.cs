@@ -81,7 +81,8 @@ internal sealed class CheckSession : IDisposable
             new PokeApiEncounterChanceProvider(client, cache),
             new MemorySaveHistoryStore(),
             new FixedSaveLocator(found),
-            new FixedUpdate(options.UpdateVersion))
+            new FixedUpdate(options.UpdateVersion),
+            new PokespriteProvider(client, options.IsOnline ? Path.Combine(options.Output, "pokesprite") : cache))
         {
             Width = options.Size.Width,
             Height = options.Size.Height

@@ -87,7 +87,7 @@ internal sealed class MainWindowViewModel : ObservableObject
     /// </summary>
     /// <param name="speciesNameProvider">The provider used to resolve species display names.</param>
     /// <param name="regionalPokedexProvider">The provider of regional Pokédex numbering, or <see langword="null"/> to offer only the national Pokédex.</param>
-    /// <param name="spriteLoader">The loader used to download species sprites.</param>
+    /// <param name="spriteLoader">The loader of the species' sprites, or <see langword="null"/> to show none.</param>
     /// <param name="speciesDetailsProvider">The provider of Pokédex entries, or <see langword="null"/> to show placeholders only.</param>
     /// <param name="preferencesStore">The store that remembers display options between launches, or <see langword="null"/> to use the defaults without saving changes.</param>
     /// <param name="gameDataProvider">The provider of per-game species reference data, or <see langword="null"/> to hide the data it provides.</param>

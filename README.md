@@ -66,7 +66,7 @@ The packages aren't signed, so Windows and macOS warn the first time you open Fu
 
 If you installed FullDex on Windows with the setup package, open **Settings** > **Apps** > **Installed apps** and uninstall FullDex there. For the other packages, delete the file or folder that you run FullDex from.
 
-Either way, your settings, progress history, cached PokéAPI data, and error log stay on your computer, so they're still there if you install FullDex again. To remove them too, close FullDex and delete its data folder:
+Either way, your settings, progress history, cached sprites and PokéAPI data, and error log stay on your computer, so they're still there if you install FullDex again. To remove them too, close FullDex and delete its data folder:
 
 | System | Data folder |
 | --- | --- |
@@ -141,7 +141,7 @@ The Planner lists the species each completion goal still needs:
 - Read everything without hovering: no information appears only in a tooltip.
 - Resize the window down to 760 × 520 pixels; the layout adapts to small windows.
 
-Sprites come from [PokéSprite](https://github.com/msikma/pokesprite), and Pokédex entries, regional numbering, ability names, move power, and encounter rates come from [PokéAPI](https://pokeapi.co/). Both are loaded at runtime, so these need network access the first time; PokéAPI responses are cached on your machine. Without network access, the app still shows progress, the Collection screen, and the data that PKHeX.Core bundles.
+Sprites come from [PokéSprite](https://github.com/msikma/pokesprite), and Pokédex entries, regional numbering, ability names, move power, and encounter rates come from [PokéAPI](https://pokeapi.co/). Both are loaded at runtime, so these need network access the first time; sprites and PokéAPI responses are cached on your machine. Without network access, the app still shows progress, the Collection screen, and the data that PKHeX.Core bundles.
 
 FullDex keeps its settings, recent saves, and the progress history of each save in the `FullDex` folder of your local application data folder. They stay on your computer, as does the error log described in [Reporting a problem](#reporting-a-problem). To look for updates, FullDex asks GitHub for its latest releases and sends nothing about you or your saves.
 

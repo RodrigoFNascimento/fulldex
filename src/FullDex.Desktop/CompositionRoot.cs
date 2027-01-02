@@ -41,6 +41,8 @@ internal static class CompositionRoot
 
     private static string PokeApiCacheDirectory => Path.Combine(ApplicationDataDirectory, "pokeapi");
 
+    private static string SpriteCacheDirectory => Path.Combine(ApplicationDataDirectory, "pokesprite");
+
     private static string PreferencesFilePath => Path.Combine(ApplicationDataDirectory, "preferences.json");
 
     private static string SaveHistoryFilePath => Path.Combine(ApplicationDataDirectory, "save-history.json");
@@ -95,6 +97,13 @@ internal static class CompositionRoot
         new PokeApiEncounterChanceProvider(ApiClient.Value, PokeApiCacheDirectory);
 
     /// <summary>
+    /// Creates the provider that retrieves sprites from PokéSprite.
+    /// </summary>
+    /// <returns>The configured sprite provider.</returns>
+    public static ISpriteProvider CreateSpriteProvider() =>
+        new PokespriteProvider(ApiClient.Value, SpriteCacheDirectory);
+
+    /// <summary>
     /// Creates the store that remembers display options between launches.
     /// </summary>
     /// <returns>The configured preferences store.</returns>
@@ -135,5 +144,6 @@ internal static class CompositionRoot
             CreateEncounterChanceProvider(),
             CreateSaveHistoryStore(),
             EmulatorSaveLocator.ForCurrentSystem(),
-            CreateAppUpdater());
+            CreateAppUpdater(),
+            CreateSpriteProvider());
 }

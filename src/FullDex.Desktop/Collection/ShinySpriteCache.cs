@@ -4,7 +4,7 @@ using Avalonia.Threading;
 namespace FullDex.Desktop;
 
 /// <summary>
-/// Downloads the shiny sprites of the Collection screen's rows, and keeps them for the session.
+/// Loads the shiny sprites of the Collection screen's rows, and keeps them in memory for the session.
 /// </summary>
 /// <param name="loader">The loader of the sprites.</param>
 internal sealed class ShinySpriteCache(PokespriteImageLoader loader)

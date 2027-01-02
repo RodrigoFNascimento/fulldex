@@ -1,43 +1,36 @@
 using Avalonia.Media.Imaging;
+using FullDex.Application;
 
 namespace FullDex.Desktop;
 
 /// <summary>
-/// Downloads external PokéSprite images for desktop display.
+/// Loads external PokéSprite images for desktop display.
 /// </summary>
-internal sealed class PokespriteImageLoader
+/// <param name="spriteProvider">The provider of the image files, or <see langword="null"/> to show no sprites.</param>
+internal sealed class PokespriteImageLoader(ISpriteProvider? spriteProvider = null)
 {
-    private static readonly HttpClient HttpClient = new()
-    {
-        Timeout = TimeSpan.FromSeconds(10)
-    };
-
     /// <summary>
-    /// Downloads and decodes a PokéSprite image.
+    /// Gets and decodes a PokéSprite image.
     /// </summary>
     /// <param name="url">The external image URL.</param>
-    /// <param name="cancellationToken">The token used to cancel the download.</param>
+    /// <param name="cancellationToken">The token used to cancel the request.</param>
     /// <returns>The decoded bitmap, or <see langword="null"/> when the image cannot be loaded.</returns>
     public async Task<Bitmap?> LoadAsync(string? url, CancellationToken cancellationToken)
     {
-        if (string.IsNullOrWhiteSpace(url))
+        if (spriteProvider is null || string.IsNullOrWhiteSpace(url))
+        {
+            return null;
+        }
+
+        if (await spriteProvider.GetSpriteAsync(new Uri(url), cancellationToken) is not { } bytes)
         {
             return null;
         }
 
         try
         {
-            var bytes = await HttpClient.GetByteArrayAsync(url, cancellationToken);
             await using var stream = new MemoryStream(bytes, writable: false);
             return new Bitmap(stream);
-        }
-        catch (HttpRequestException)
-        {
-            return null;
-        }
-        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
-        {
-            return null;
         }
         catch (ArgumentException)
         {

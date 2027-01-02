@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace FullDex.Infrastructure;
 
 /// <summary>
@@ -61,7 +63,7 @@ internal sealed class PokeApiResourceCache(HttpClient httpClient, string cacheDi
 
         var document = await load(cancellationToken).ConfigureAwait(false);
         var result = parse(document);
-        await TryWriteAsync(cachePath, document, cancellationToken).ConfigureAwait(false);
+        await CacheFile.TryWriteAsync(cachePath, Encoding.UTF8.GetBytes(document)).ConfigureAwait(false);
         return result;
     }
 
@@ -86,27 +88,6 @@ internal sealed class PokeApiResourceCache(HttpClient httpClient, string cacheDi
         catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
         {
             throw createException("PokéAPI did not respond in time.", exception);
-        }
-    }
-
-    private async Task TryWriteAsync(string cachePath, string json, CancellationToken cancellationToken)
-    {
-        var temporaryPath = $"{cachePath}.{Guid.NewGuid():N}.tmp";
-        try
-        {
-            Directory.CreateDirectory(cacheDirectory);
-            await File.WriteAllTextAsync(temporaryPath, json, cancellationToken).ConfigureAwait(false);
-            File.Move(temporaryPath, cachePath, overwrite: true);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            try
-            {
-                File.Delete(temporaryPath);
-            }
-            catch (Exception deleteException) when (deleteException is IOException or UnauthorizedAccessException)
-            {
-            }
         }
     }
 }
