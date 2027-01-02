@@ -129,6 +129,35 @@ public sealed class PkhexLocationTests
     }
 
     /// <summary>
+    /// Verifies which species a game gives only in ways that can't be shiny. Eggs and earlier stages count, a species the
+    /// game doesn't give isn't locked, and the games before Generation V lock none.
+    /// </summary>
+    [Theory]
+    [InlineData(150, GameFamily.XY, null, true)]
+    [InlineData(6, GameFamily.XY, null, false)]
+    [InlineData(25, GameFamily.XY, null, false)]
+    [InlineData(249, GameFamily.XY, null, false)]
+    [InlineData(643, GameFamily.BlackWhite, null, true)]
+    [InlineData(643, GameFamily.BlackWhite, SaveGame.Black, true)]
+    [InlineData(643, GameFamily.BlackWhite, SaveGame.White, false)]
+    [InlineData(790, GameFamily.SunMoon, null, true)]
+    [InlineData(791, GameFamily.SunMoon, null, true)]
+    [InlineData(38, GameFamily.SunMoon, null, false)]
+    [InlineData(150, GameFamily.FireRedLeafGreen, null, false)]
+    [InlineData(810, GameFamily.UltraSunUltraMoon, null, false)]
+    public void Shiny_locks_follow_the_encounters_of_the_game(int speciesId, GameFamily game, SaveGame? saveGame, bool expected)
+    {
+        // Arrange
+        var provider = new PkhexSpeciesGameDataProvider();
+
+        // Act
+        var isLocked = provider.IsShinyLocked(speciesId, game, saveGame);
+
+        // Assert
+        Assert.Equal(expected, isLocked);
+    }
+
+    /// <summary>
     /// Verifies that the save's single game limits the locations to that game's encounters.
     /// </summary>
     [Fact]

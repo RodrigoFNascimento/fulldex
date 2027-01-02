@@ -265,6 +265,30 @@ public sealed class PkhexStoredPokemonTests
     }
 
     /// <summary>
+    /// Verifies that a Red or Blue Pokémon isn't reported as shiny, even with the values that make it shiny once it's
+    /// traded to Gold, Silver, or Crystal, because its own game doesn't show shiny Pokémon.
+    /// </summary>
+    [Fact]
+    public void Red_and_blue_pokemon_are_not_shiny()
+    {
+        // Arrange
+        var save = SyntheticGameBoySaves.Create(isYellow: false);
+        var gyarados = CreatePokemon(save, Species.Gyarados);
+        gyarados.IV_ATK = 15;
+        gyarados.IV_DEF = 10;
+        gyarados.IV_SPE = 10;
+        gyarados.IV_SPA = 10;
+        save.SetBoxSlotAtIndex(gyarados, 0, 0);
+
+        // Act
+        var pokemon = PkhexStoredPokemon.Read(save);
+
+        // Assert
+        var stored = Assert.Single(pokemon, stored => stored.SpeciesId == (int)Species.Gyarados);
+        Assert.False(stored.IsShiny);
+    }
+
+    /// <summary>
     /// Verifies that each Pokémon comes with the item it holds.
     /// </summary>
     [Fact]

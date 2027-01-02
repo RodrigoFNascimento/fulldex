@@ -531,6 +531,29 @@
   <data name="OrdinalFewFormat" xml:space="preserve"><value>{0}.º</value></data>
   <data name="OrdinalOtherFormat" xml:space="preserve"><value>{0}.º</value></data>
   <data name="CollectionShiny" xml:space="preserve"><value>Variocolor</value></data>
+  <data name="CollectionShinySummaryFormat" xml:space="preserve"><value>{0} de {1} especies variocolor</value></data>
+  <data name="CollectionYouHaveShinyFormat" xml:space="preserve"><value>Tienes {0} variocolor</value></data>
+  <data name="CollectionYouHaveNoShiny" xml:space="preserve"><value>No tienes ninguno variocolor</value></data>
+  <data name="CollectionOneNotShinyFormat" xml:space="preserve"><value>Tienes 1 {0}, pero no es variocolor.</value></data>
+  <data name="CollectionNoneShinyFormat" xml:space="preserve"><value>Tienes {0} {1}, pero ninguno es variocolor.</value></data>
+  <data name="CollectionFormShinyFormat" xml:space="preserve"><value>{0} variocolor</value></data>
+  <data name="CollectionFormNoShiny" xml:space="preserve"><value>Sin variocolor</value></data>
+  <data name="CollectionRowShinyAccessibleFormat" xml:space="preserve"><value>{0}, tienes {1} variocolor: {2}</value></data>
+  <data name="CollectionRowNoShinyAccessibleFormat" xml:space="preserve"><value>{0}, no tienes ninguno variocolor</value></data>
+  <data name="CollectionShinyReadyFormat" xml:space="preserve"><value>{0} para evolucionar</value></data>
+  <data name="CollectionShinyUnobtainableFormat" xml:space="preserve"><value>imposibles: {0}</value></data>
+  <data name="CollectionHaveShiny" xml:space="preserve"><value>Conseguidos</value></data>
+  <data name="CollectionNeedShiny" xml:space="preserve"><value>Por conseguir</value></data>
+  <data name="CollectionRowOwnedWithShinyAccessibleFormat" xml:space="preserve"><value>{0}, tienes {1}, {2} variocolor: {3}</value></data>
+  <data name="CollectionRowNoShinyHintAccessibleFormat" xml:space="preserve"><value>{0}, no tienes ninguno variocolor: {1}</value></data>
+  <data name="ShinyUnobtainable" xml:space="preserve"><value>No puede ser variocolor</value></data>
+  <data name="ShinyUnobtainableNoteFormat" xml:space="preserve"><value>Ningún juego ni evento de esta generación dio un {0} variocolor, así que no cuenta en el total.</value></data>
+  <data name="ShinyLocked" xml:space="preserve"><value>Solo de otro juego o evento</value></data>
+  <data name="ShinyLockedNoteFormat" xml:space="preserve"><value>{0} nunca es variocolor en este juego. Uno variocolor solo puede venir de otro juego o de un evento.</value></data>
+  <data name="ShinyEvolveSpareFormat" xml:space="preserve"><value>Evoluciona un {0} de sobra</value></data>
+  <data name="ShinyEvolveSpareNoteFormat" xml:space="preserve"><value>Tienes {1} {0} variocolor, así que puedes evolucionar uno y conservar otro.</value></data>
+  <data name="ShinyEvolveOnlyFormat" xml:space="preserve"><value>Evolucionar gasta tu único {0}</value></data>
+  <data name="ShinyEvolveOnlyNoteFormat" xml:space="preserve"><value>Tu único {0} variocolor puede evolucionar en él, pero te quedarías sin {0} variocolor.</value></data>
   <data name="WhereParty" xml:space="preserve"><value>En el equipo</value></data>
   <data name="WhereDayCare" xml:space="preserve"><value>En la Guardería</value></data>
   <data name="WhereRoute5DayCare" xml:space="preserve"><value>En la Guardería de la Ruta 5</value></data>
@@ -626,4 +649,16 @@
   <data name="HelpSymbolNew" xml:space="preserve"><value>Lo capturaste mientras esta partida estaba abierta en FullDex.</value></data>
   <data name="HelpSymbolOwnedTitle" xml:space="preserve"><value>Capturado no significa que aún lo tengas</value></data>
   <data name="HelpSymbolOwned" xml:space="preserve"><value>La Pokédex recuerda todos los Pokémon que has capturado. La Colección muestra solo los que tienes ahora, así que uno que intercambiaste o evolucionaste está capturado, pero ya no lo tienes.</value></data>
+  <data name="HelpSymbolShinyTitle" xml:space="preserve"><value>Estrella dorada en la Colección</value></data>
+  <data name="HelpSymbolShiny" xml:space="preserve"><value>Al menos uno de los que tienes es variocolor. Selecciona el Pokémon para ver cuál.</value></data>
+  <data name="HelpTopicCollection" xml:space="preserve"><value>Qué muestra la Colección</value></data>
+  <data name="HelpCollectionTitle" xml:space="preserve"><value>Los Pokémon que tienes ahora</value></data>
+  <data name="HelpCollection" xml:space="preserve"><value>Cuántos tienes de cada uno y dónde: en el equipo, en una caja o en la Guardería, por ejemplo. Selecciona uno para ver su lugar exacto.</value></data>
+  <data name="HelpShiny" xml:space="preserve"><value>Este botón cuenta solo tus Pokémon variocolor, para conseguir uno variocolor de cada, y muestra todas las imágenes con esos colores. Selecciónalo otra vez para contar todos tus Pokémon. Rojo, Azul y Amarillo no tienen el botón, porque no muestran Pokémon variocolor.</value></data>
+  <data name="HelpNeedShiny" xml:space="preserve"><value>Los Pokémon de los que no tienes ninguno variocolor, aunque tengas normales. Se omiten los que no pueden ser variocolor.</value></data>
+  <data name="HelpShinyEvolveTitle" xml:space="preserve"><value>Evolucionar un Pokémon variocolor</value></data>
+  <data name="HelpShinyEvolve" xml:space="preserve"><value>Un Pokémon variocolor lo sigue siendo al evolucionar. Si tienes dos o más del anterior, la lista dice que puedes evolucionar uno de sobra. Si solo tienes uno, avisa de que te quedarías sin él.</value></data>
+  <data name="HelpShinyUnobtainable" xml:space="preserve"><value>Ningún juego ni evento de la generación de tu juego dio uno variocolor. No cuenta en el total, salvo que tengas uno.</value></data>
+  <data name="HelpShinyLocked" xml:space="preserve"><value>Nunca es variocolor en tu juego, pero uno variocolor puede venir de otro juego o de un evento. Sí cuenta en el total.</value></data>
+  <data name="HelpCollectionAllMyGames" xml:space="preserve"><value>Cuenta juntos los Pokémon de todos tus juegos. Abre una sola partida para ver qué Pokémon variocolor pueden evolucionar y cuáles vienen solo de otro juego o de un evento.</value></data>
 </root>

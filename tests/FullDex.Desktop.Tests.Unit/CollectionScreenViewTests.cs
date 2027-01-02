@@ -14,6 +14,12 @@ public sealed class CollectionScreenViewTests
 {
     private const int TotalSpecies = 420;
     private const int Burmy = 412;
+    private const int Eevee = 133;
+    private const int Vaporeon = 134;
+    private const int Jolteon = 135;
+    private const int Mewtwo = 150;
+    private const int Arceus = 493;
+    private const int Victini = 494;
 
     /// <summary>
     /// Verifies that each row counts the Pokémon of its species and names each place once, in the game's order.
@@ -350,6 +356,169 @@ public sealed class CollectionScreenViewTests
     }
 
     /// <summary>
+    /// Verifies that the Shiny toggle makes the header, the buttons, and the rows count only shiny Pokémon, and that
+    /// turning it off counts every Pokémon again.
+    /// </summary>
+    [Fact]
+    public void Shiny_toggle_counts_only_shiny_pokemon()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        viewModel.ShowProgress(CreateResult(caught: [1, 2], [
+            new(1, 0, StoragePlace.Party),
+            new(2, 0, StoragePlace.Party),
+            new(2, 0, StoragePlace.Box, 2, 4, IsShiny: true)
+        ]));
+        var collection = viewModel.Collection;
+        var before = collection.Summary;
+
+        // Act
+        collection.ShowsShinyOnly = true;
+        var summary = collection.Summary;
+        var shiny = collection.Rows.Single(row => row.SpeciesId == 2);
+        collection.SelectedFilter = collection.Filters.Single(filter => filter.Value == CollectionFilter.Owned);
+        var owned = collection.Rows.Select(row => row.SpeciesId).ToArray();
+        collection.SelectedFilter = collection.Filters.Single(filter => filter.Value == CollectionFilter.NotOwned);
+        var notOwned = collection.Rows.Select(row => row.SpeciesId).ToArray();
+        collection.ShowsShinyOnly = false;
+
+        // Assert
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.CollectionShinySummaryFormat, 1, TotalSpecies - 1) + " · " + string.Format(CultureInfo.CurrentCulture, UiText.CollectionShinyUnobtainableFormat, 1), summary);
+        Assert.Equal("1", shiny.CountText);
+        Assert.Equal(BoxName(3), shiny.PlacesText);
+        Assert.Single(shiny.Places);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.CollectionYouHaveShinyFormat, 1), shiny.HaveText);
+        Assert.Equal(
+            string.Format(CultureInfo.CurrentCulture, UiText.CollectionRowShinyAccessibleFormat, shiny.Species.AccessibleIdentity, 1, BoxName(3)),
+            shiny.AccessibleName);
+        Assert.Equal([2], owned);
+        Assert.Contains(1, notOwned);
+        Assert.DoesNotContain(2, notOwned);
+        Assert.Equal(before, collection.Summary);
+    }
+
+    /// <summary>
+    /// Verifies the panel's notes while only shiny Pokémon count: a species the player owns says that none is shiny, and
+    /// the others keep their notes.
+    /// </summary>
+    [Fact]
+    public void Panel_says_when_none_of_the_owned_pokemon_is_shiny()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        viewModel.ShowProgress(CreateResult(caught: [1, 2, 3], [
+            new(1, 0, StoragePlace.Party),
+            new(2, 0, StoragePlace.Party),
+            new(2, 0, StoragePlace.Box)
+        ]));
+
+        // Act
+        viewModel.Collection.ShowsShinyOnly = true;
+
+        // Assert
+        var rows = viewModel.Collection.Rows;
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.CollectionOneNotShinyFormat, "Species 1"), rows[0].NotOwnedNote);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.CollectionNoneShinyFormat, 2, "Species 2"), rows[1].NotOwnedNote);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.CollectionCaughtNotHeldFormat, "Species 3"), rows[2].NotOwnedNote);
+        Assert.Equal(UiText.CollectionNotSeen, rows[3].NotOwnedNote);
+        Assert.Equal(UiText.CollectionYouHaveNoShiny, rows[0].HaveText);
+        Assert.Equal(
+            string.Format(CultureInfo.CurrentCulture, UiText.CollectionRowNoShinyAccessibleFormat, rows[0].Species.AccessibleIdentity),
+            rows[0].AccessibleName);
+    }
+
+    /// <summary>
+    /// Verifies that the forms column and the panel's forms count only shiny Pokémon while the toggle is on, and that a
+    /// form the player owns keeps its name when none of them is shiny.
+    /// </summary>
+    [Fact]
+    public void Shiny_toggle_counts_only_the_shiny_pokemon_of_each_form()
+    {
+        // Arrange
+        var viewModel = CreateViewModelWithForms();
+        var result = CreateResult(caught: [Burmy], [
+            new(Burmy, 0, StoragePlace.Party, IsShiny: true),
+            new(Burmy, 0, StoragePlace.Box, 1, 2),
+            new(Burmy, 2, StoragePlace.Box, 1, 3)
+        ]);
+        result = result with
+        {
+            Progress = result.Progress with
+            {
+                Forms = new Dictionary<int, SpeciesForms> { [Burmy] = new([0, 1, 2], new HashSet<int> { 0 }) }
+            }
+        };
+        viewModel.ShowProgress(result);
+        viewModel.Collection.SelectedRow = viewModel.Collection.Rows.Single(row => row.SpeciesId == Burmy);
+
+        // Act
+        viewModel.Collection.ShowsShinyOnly = true;
+
+        // Assert
+        var forms = viewModel.CollectionForms.Forms;
+        Assert.Equal(Burmy, viewModel.Collection.SelectedRow?.SpeciesId);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.CollectionFormsFormat, 1, 3), viewModel.Collection.SelectedRow?.FormsText);
+        Assert.Equal(["Plant Cloak", UiText.UnknownSpeciesName, "Trash Cloak"], forms.Select(form => form.DisplayName));
+        Assert.Equal(
+            [string.Format(CultureInfo.CurrentCulture, UiText.CollectionFormShinyFormat, 1), UiText.CollectionFormNoShiny, UiText.CollectionFormNoShiny],
+            forms.Select(form => form.OwnedText));
+        Assert.Equal([false, true, true], forms.Select(form => form.IsNotOwned));
+    }
+
+    /// <summary>
+    /// Verifies that a reload keeps the Shiny toggle on and that opening a save turns it off.
+    /// </summary>
+    [Fact]
+    public void Reloading_keeps_the_shiny_toggle_and_a_new_save_turns_it_off()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        viewModel.ShowProgress(CreateResult(caught: [1], [new(1, 0, StoragePlace.Party)]));
+        viewModel.Collection.ShowsShinyOnly = true;
+
+        // Act
+        viewModel.ReloadProgress(CreateResult(caught: [1], [new(1, 0, StoragePlace.Party, IsShiny: true)]));
+        var afterReload = viewModel.Collection.ShowsShinyOnly;
+        var shinyAfterReload = viewModel.Collection.Rows[0].OwnedCount;
+        viewModel.ShowProgress(CreateResult(caught: [1], [new(1, 0, StoragePlace.Party)]));
+
+        // Assert
+        Assert.True(afterReload);
+        Assert.Equal(1, shinyAfterReload);
+        Assert.False(viewModel.Collection.ShowsShinyOnly);
+        Assert.Equal(1, viewModel.Collection.Rows[0].OwnedCount);
+    }
+
+    /// <summary>
+    /// Verifies that the Shiny toggle is hidden when every save is from Red, Blue, or Yellow, which don't show shiny
+    /// Pokémon, and that hiding it also turns it off.
+    /// </summary>
+    [Fact]
+    public void Shiny_toggle_is_hidden_when_no_game_shows_shiny_pokemon()
+    {
+        // Arrange
+        var collection = new CollectionViewModel();
+        var eevee = new SpeciesStateViewModel(133, "Eevee", SpeciesProgressState.Caught);
+        var progress = CreateProgress([133], [new(133, 0, StoragePlace.Party)]);
+        var red = new CollectionSave("Red", progress, GameFamily.RedBlue, (_, _) => null);
+        var crystal = new CollectionSave("Crystal", progress, GameFamily.Crystal, (_, _) => null);
+
+        // Act
+        collection.ShowCombined([eevee], [red, crystal]);
+        var shownForBoth = collection.HasShinyToggle;
+        collection.ShowsShinyOnly = true;
+        var shinyCount = collection.Rows[0].OwnedCount;
+        collection.ShowCombined([eevee], [red]);
+
+        // Assert
+        Assert.True(shownForBoth);
+        Assert.Equal(0, shinyCount);
+        Assert.False(collection.HasShinyToggle);
+        Assert.False(collection.ShowsShinyOnly);
+        Assert.Equal(1, collection.Rows[0].OwnedCount);
+    }
+
+    /// <summary>
     /// Verifies that ordinals pick the format of their last digits, with 11 to 13 as exceptions.
     /// </summary>
     [Theory]
@@ -371,6 +540,213 @@ public sealed class CollectionScreenViewTests
 
         // Assert
         Assert.Equal(expected, ordinal);
+    }
+
+    /// <summary>
+    /// Verifies that the buttons say that only shiny Pokémon count while the toggle is on, and that the chosen one stays.
+    /// </summary>
+    [Fact]
+    public void Buttons_name_shiny_pokemon_while_the_toggle_is_on()
+    {
+        // Arrange
+        var collection = new CollectionViewModel();
+        collection.Show(CreateSpecies(Eevee), CreateProgress([Eevee], []), GameFamily.XY, (_, _) => null);
+        collection.SelectedFilter = collection.Filters.Single(filter => filter.Value == CollectionFilter.NotOwned);
+
+        // Act
+        collection.ShowsShinyOnly = true;
+        var shinyNames = collection.Filters.Select(filter => filter.Label).ToArray();
+        var chosen = collection.SelectedFilter;
+        collection.ShowsShinyOnly = false;
+
+        // Assert
+        Assert.Equal([UiText.AllSpecies, UiText.CollectionHaveShiny, UiText.CollectionNeedShiny], shinyNames);
+        Assert.Equal(UiText.CollectionNeedShiny, chosen?.Label);
+        Assert.Equal([UiText.AllSpecies, UiText.OwnedOnly, UiText.NotOwned], collection.Filters.Select(filter => filter.Label));
+        Assert.Equal(UiText.NotOwned, collection.SelectedFilter?.Label);
+    }
+
+    /// <summary>
+    /// Verifies that a species no game or event of the generation gave as shiny leaves the total and the species still
+    /// needed, and that a species the game alone never gives as shiny stays in both.
+    /// </summary>
+    [Fact]
+    public void Species_that_cannot_be_shiny_leave_the_total()
+    {
+        // Arrange
+        var collection = new CollectionViewModel();
+        collection.Show(CreateSpecies(Eevee, Mewtwo, Victini), CreateProgress([Eevee, Mewtwo, Victini], [], totalSpecies: 721), GameFamily.XY, (_, _) => null);
+        collection.UseGameIndex(CreateIndex(GameFamily.XY, [Eevee, Mewtwo, Victini], locked: Mewtwo), GetName);
+
+        // Act
+        collection.ShowsShinyOnly = true;
+        var rows = collection.Rows;
+        collection.SelectedFilter = collection.Filters.Single(filter => filter.Value == CollectionFilter.NotOwned);
+
+        // Assert
+        Assert.Equal([string.Empty, UiText.ShinyLocked, UiText.ShinyUnobtainable], rows.Select(row => row.PlacesText));
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.ShinyUnobtainableNoteFormat, GetName(Victini)), rows[2].ShinyNote);
+        Assert.Equal(
+            string.Format(CultureInfo.CurrentCulture, UiText.CollectionRowNoShinyHintAccessibleFormat, rows[1].Species.AccessibleIdentity, UiText.ShinyLocked),
+            rows[1].AccessibleName);
+        Assert.Equal(
+            $"{string.Format(CultureInfo.CurrentCulture, UiText.CollectionShinySummaryFormat, 0, 2)} · {string.Format(CultureInfo.CurrentCulture, UiText.CollectionShinyUnobtainableFormat, 1)}",
+            collection.Summary);
+        Assert.Equal([Eevee, Mewtwo], collection.Rows.Select(row => row.SpeciesId));
+    }
+
+    /// <summary>
+    /// Verifies that a species that can't be shiny counts once the player has a shiny one.
+    /// </summary>
+    [Fact]
+    public void Species_that_cannot_be_shiny_count_when_the_player_has_a_shiny_one()
+    {
+        // Arrange
+        var collection = new CollectionViewModel();
+        collection.Show(
+            CreateSpecies(Victini),
+            CreateProgress([Victini], [new(Victini, 0, StoragePlace.Party, IsShiny: true)], totalSpecies: 721),
+            GameFamily.XY,
+            (_, _) => null);
+
+        // Act
+        collection.ShowsShinyOnly = true;
+
+        // Assert
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.CollectionShinySummaryFormat, 1, 1), collection.Summary);
+        Assert.False(collection.Rows[0].HasShinyNote);
+    }
+
+    /// <summary>
+    /// Verifies that All my games says a species can't be shiny only when none of its games could give a shiny one.
+    /// </summary>
+    [Fact]
+    public void All_my_games_says_a_species_cannot_be_shiny_only_when_no_game_gives_one()
+    {
+        // Arrange
+        var collection = new CollectionViewModel();
+        var progress = CreateProgress([Arceus, Victini], [], totalSpecies: 721);
+        var white = new CollectionSave("White", progress with { TotalSpecies = 649 }, GameFamily.BlackWhite, (_, _) => null);
+        var x = new CollectionSave("X", progress, GameFamily.XY, (_, _) => null);
+        var red = new CollectionSave("Red", progress with { TotalSpecies = 151 }, GameFamily.RedBlue, (_, _) => null);
+        collection.ShowCombined(CreateSpecies(Arceus, Victini), [white, x, red]);
+
+        // Act
+        collection.ShowsShinyOnly = true;
+
+        // Assert
+        Assert.Equal([string.Empty, UiText.ShinyUnobtainable], collection.Rows.Select(row => row.PlacesText));
+    }
+
+    /// <summary>
+    /// Verifies that a missing evolution says a spare shiny of the previous stage can evolve, that the only one would be
+    /// used up, and that the header counts the spares instead of every branch.
+    /// </summary>
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(2, 1)]
+    public void Missing_evolutions_say_whether_a_shiny_pokemon_is_spare(int shinyEevees, int expectedReady)
+    {
+        // Arrange
+        var collection = new CollectionViewModel();
+        StoredPokemon[] stored =
+        [
+            .. Enumerable.Range(0, shinyEevees).Select(slot => new StoredPokemon(Eevee, 0, StoragePlace.Box, 0, slot, IsShiny: true)),
+            new(Eevee, 0, StoragePlace.Party)
+        ];
+        collection.Show(CreateSpecies(Eevee, Vaporeon, Jolteon), CreateProgress([Eevee, Vaporeon, Jolteon], stored), GameFamily.XY, (_, _) => null);
+        collection.ShowsShinyOnly = true;
+        var before = collection.Rows[1].PlacesText;
+
+        // Act
+        collection.UseGameIndex(CreateIndex(GameFamily.XY, [Eevee, Vaporeon, Jolteon]), GetName);
+
+        // Assert
+        var isSpare = expectedReady > 0;
+        var hint = string.Format(CultureInfo.CurrentCulture, isSpare ? UiText.ShinyEvolveSpareFormat : UiText.ShinyEvolveOnlyFormat, GetName(Eevee));
+        var counts = string.Format(CultureInfo.CurrentCulture, UiText.CollectionShinySummaryFormat, 1, 3);
+        Assert.Empty(before);
+        Assert.Equal([hint, hint], collection.Rows.Skip(1).Select(row => row.PlacesText));
+        Assert.Equal([false, isSpare, isSpare], collection.Rows.Select(row => row.IsReadyToEvolve));
+        Assert.Equal(
+            isSpare ? $"{counts} · {string.Format(CultureInfo.CurrentCulture, UiText.CollectionShinyReadyFormat, expectedReady)}" : counts,
+            collection.Summary);
+    }
+
+    /// <summary>
+    /// Verifies that a species whose name is hidden shows no hint, because the hint would name its family.
+    /// </summary>
+    [Fact]
+    public void Hidden_species_show_no_shiny_hint()
+    {
+        // Arrange
+        var collection = new CollectionViewModel();
+        var vaporeon = new SpeciesStateViewModel(Vaporeon, GetName(Vaporeon), SpeciesProgressState.NotSeen);
+        StoredPokemon[] stored = [new(Eevee, 0, StoragePlace.Party, IsShiny: true), new(Eevee, 0, StoragePlace.Box, IsShiny: true)];
+        collection.Show([.. CreateSpecies(Eevee), vaporeon], CreateProgress([Eevee], stored), GameFamily.XY, (_, _) => null);
+        collection.UseGameIndex(CreateIndex(GameFamily.XY, [Eevee, Vaporeon]), GetName);
+
+        // Act
+        collection.ShowsShinyOnly = true;
+
+        // Assert
+        var row = collection.Rows.Single(row => row.SpeciesId == Vaporeon);
+        Assert.Empty(row.PlacesText);
+        Assert.False(row.HasShinyNote);
+        Assert.Equal(string.Format(CultureInfo.CurrentCulture, UiText.CollectionShinySummaryFormat, 1, 2), collection.Summary);
+    }
+
+    /// <summary>
+    /// Verifies that the normal list marks the species the player has a shiny Pokémon of, and that the mark is read.
+    /// </summary>
+    [Fact]
+    public void Normal_list_marks_species_with_a_shiny_pokemon()
+    {
+        // Arrange
+        var collection = new CollectionViewModel();
+        StoredPokemon[] stored =
+        [
+            new(Eevee, 0, StoragePlace.Party),
+            new(Eevee, 0, StoragePlace.Party, IsShiny: true),
+            new(Mewtwo, 0, StoragePlace.Party)
+        ];
+
+        // Act
+        collection.Show(CreateSpecies(Eevee, Mewtwo), CreateProgress([Eevee, Mewtwo], stored), GameFamily.XY, (_, _) => null);
+        var marks = collection.Rows.Select(row => row.ShowsShinyMark).ToArray();
+        var spoken = collection.Rows[0].AccessibleName;
+        collection.ShowsShinyOnly = true;
+
+        // Assert
+        Assert.Equal([true, false], marks);
+        Assert.Equal(
+            string.Format(
+                CultureInfo.CurrentCulture,
+                UiText.CollectionRowOwnedWithShinyAccessibleFormat,
+                collection.Rows[0].Species.AccessibleIdentity,
+                2,
+                1,
+                UiText.CollectionPlaceParty),
+            spoken);
+        Assert.All(collection.Rows, row => Assert.False(row.ShowsShinyMark));
+    }
+
+    private static string GetName(int speciesId) => $"Species {speciesId}";
+
+    private static SpeciesStateViewModel[] CreateSpecies(params int[] speciesIds) =>
+        [.. speciesIds.Select(speciesId => new SpeciesStateViewModel(speciesId, GetName(speciesId), SpeciesProgressState.Caught))];
+
+    private static SpeciesGameIndex CreateIndex(GameFamily game, int[] speciesIds, int? locked = null)
+    {
+        var provider = Substitute.For<ISpeciesGameDataProvider>();
+        provider.IsShinyLocked(Arg.Any<int>(), game, Arg.Any<SaveGame?>()).Returns(call => call.ArgAt<int>(0) == locked);
+        provider.GetEvolutionChain(Eevee, game, "en", Arg.Any<SaveGame?>()).Returns(new EvolutionChain(
+        [
+            new EvolutionStage(Eevee, 0, []),
+            new EvolutionStage(Vaporeon, 1, []),
+            new EvolutionStage(Jolteon, 1, [])
+        ]));
+        return SpeciesGameIndex.Build(provider, speciesIds, game, "en", cancellationToken: TestContext.Current.CancellationToken);
     }
 
     private static string BoxName(int number) => string.Format(CultureInfo.CurrentCulture, UiText.BoxDefaultNameFormat, number);
@@ -398,11 +774,11 @@ public sealed class CollectionScreenViewTests
         return new MainWindowViewModel(names, gameDataProvider: gameDataProvider);
     }
 
-    private static PokedexProgress CreateProgress(int[] caught, StoredPokemon[] stored, int[]? seen = null)
+    private static PokedexProgress CreateProgress(int[] caught, StoredPokemon[] stored, int[]? seen = null, int totalSpecies = TotalSpecies)
     {
         var caughtSpecies = caught.ToHashSet();
         var seenSpecies = caughtSpecies.Union(seen ?? []).ToHashSet();
-        return new PokedexProgress(seenSpecies.Count, caughtSpecies.Count, TotalSpecies, seenSpecies, caughtSpecies)
+        return new PokedexProgress(seenSpecies.Count, caughtSpecies.Count, totalSpecies, seenSpecies, caughtSpecies)
         {
             StoredPokemon = stored
         };

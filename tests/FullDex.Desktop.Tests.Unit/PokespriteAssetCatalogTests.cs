@@ -130,4 +130,22 @@ public sealed class PokespriteAssetCatalogTests
         // Assert
         Assert.Equal(baseUrl + expectedFile, url);
     }
+
+    /// <summary>
+    /// Verifies that a shiny sprite has the regular one's file name in the shiny folder.
+    /// </summary>
+    [Fact]
+    public void Maps_a_regular_sprite_to_its_shiny_sprite()
+    {
+        // Arrange
+        var regular = FullDex.Desktop.PokespriteAssetCatalog.GetFormSpriteUrl("Burmy", 1, "Sandy");
+
+        // Act
+        var shiny = FullDex.Desktop.PokespriteAssetCatalog.GetShinySpriteUrl(regular);
+        var none = FullDex.Desktop.PokespriteAssetCatalog.GetShinySpriteUrl(null);
+
+        // Assert
+        Assert.Equal("https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/shiny/burmy-sandy.png", shiny);
+        Assert.Null(none);
+    }
 }

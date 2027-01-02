@@ -19,7 +19,7 @@ To get started, [download FullDex](#download), or see the [supported games](#sup
 
 FullDex only reads saves. It opens each file read-only and never writes to it, and it doesn't edit, create, or move Pokémon, items, or any other save data. Many Pokémon tools, such as save editors, already focus on changing saves; FullDex focuses on showing your progress in the games as you play them.
 
-FullDex helps you complete a collection, not build a stronger Pokémon. It shows which species and forms you have, which you're missing, and how to get them. It doesn't cover:
+FullDex helps you complete a collection, not build a stronger Pokémon. It shows which species, forms, and shiny Pokémon you have, which you're missing, and how to get them. It doesn't cover:
 
 - The IVs, EVs, natures, or stats of your Pokémon, or planning a battle team.
 - Breeding for IVs, natures, or egg moves. It does show which missing species you can breed.
@@ -125,6 +125,8 @@ The Planner lists the species each completion goal still needs:
 - See how many of each species your save holds now and where: the party, each box, the Day Care, the Battle Box, Poké Pelago, and Pokémon fused with Kyurem or Necrozma.
 - Find a Pokémon by its box name and slot, as the game shows them, for example "Box 7 · row 2, column 6".
 - Show only the species you own or don't own yet, to build a living Pokédex, and see which forms you own for a form living Pokédex.
+- Turn on **Shiny** to count only shiny Pokémon, for a shiny living Pokédex. It shows the shiny sprites, which missing species a spare shiny Pokémon can evolve into, and which species can't be shiny. The evolutions, and the species that are shiny only from another game or event, show for a single save, not for All my games.
+- Spot the species you have a shiny of by the gold star beside their count, while **Shiny** is off.
 
 ### All my games
 
@@ -133,7 +135,7 @@ The Planner lists the species each completion goal still needs:
 
 ### Everywhere
 
-- Read the help inside the app: how to find a save, what the symbols and the Planner's goals mean, and how the spoiler options work. Select **?** or press F1.
+- Read the help inside the app: how to find a save, what the symbols, the Collection, and the Planner's goals mean, and how the spoiler options work. Select **?** or press F1.
 - Use the app entirely from the keyboard, in English or Spanish.
 - Update from inside the app on Windows and Linux.
 - Read everything without hovering: no information appears only in a tooltip.

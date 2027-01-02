@@ -1,5 +1,6 @@
 using System.Globalization;
 using FullDex.Application;
+using FullDex.Desktop.Resources;
 using FullDex.Domain;
 using NSubstitute;
 using Xunit;
@@ -60,6 +61,24 @@ public sealed class HelpViewTests
         Assert.Equal(SpeciesProgressState.Seen, filters[SpeciesStateFilter.Seen]);
         Assert.Equal(SpeciesProgressState.NotSeen, filters[SpeciesStateFilter.NotSeen]);
         Assert.Equal(states, explained.ToHashSet());
+    }
+
+    /// <summary>
+    /// Verifies that the help explains the star for shiny Pokémon, and names the Collection's shiny button and hints as the
+    /// screen does.
+    /// </summary>
+    [Fact]
+    public void Help_explains_the_shiny_features_of_the_collection()
+    {
+        // Arrange
+        string[] names = [UiText.CollectionShiny, UiText.CollectionNeedShiny, UiText.ShinyUnobtainable, UiText.ShinyLocked];
+
+        // Act
+        var topics = HelpTopic.CreateAll().ToDictionary(topic => topic.Id, topic => topic.Entries);
+
+        // Assert
+        Assert.Equal(UiText.HelpSymbolShiny, Assert.Single(topics[HelpTopicId.Symbols], entry => entry.ShowsShinyMark).Text);
+        Assert.Subset(topics[HelpTopicId.Collection].Select(entry => entry.Title).ToHashSet(), names.ToHashSet());
     }
 
     /// <summary>

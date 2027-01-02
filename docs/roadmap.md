@@ -235,5 +235,8 @@ These items extend what FullDex reads from a save. Build them after the [interfa
 
 These items help players who collect one shiny Pokémon of every species. FullDex already reads whether each owned Pokémon is shiny, and the Collection screen's panel says so. Hunting counters and odds are [out of scope](../README.md#what-fulldex-doesnt-do).
 
-- [ ] Decide how the Collection screen shows shiny progress, and record it in [UI design](ui-design.md#collection-screen): a filter for the species owned as shiny and those still missing one, and a count, for a single save and for All my games. Hide it for Red, Blue, and Yellow, which don't show shiny Pokémon, and check whether PKHeX.Core reports any of their Pokémon as shiny.
-- [ ] Add the shiny filter and count to the Collection screen.
+- [x] Decide how the Collection screen shows shiny progress, for a single save and for All my games. See [UI design](ui-design.md#shiny-pokémon).
+- [x] Add the Shiny toggle to the Collection screen, which makes its buttons, counts, places, and forms count only shiny Pokémon.
+- [x] Show shiny sprites while the toggle is on, and mark the species with a shiny Pokémon while it's off.
+- [x] Say which species can't be shiny, in the save's game or at all, and leave the latter out of the total.
+- [x] Say when a spare shiny Pokémon can evolve into a missing species.

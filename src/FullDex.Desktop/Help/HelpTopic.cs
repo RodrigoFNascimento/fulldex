@@ -18,9 +18,14 @@ internal enum HelpTopicId
     Files,
 
     /// <summary>
-    /// What the Pokédex markers and the "NEW" tag mean.
+    /// What the Pokédex markers, the "NEW" tag, and the star for shiny Pokémon mean.
     /// </summary>
     Symbols,
+
+    /// <summary>
+    /// What the Collection counts, and how its Shiny toggle works.
+    /// </summary>
+    Collection,
 
     /// <summary>
     /// What each of the Planner's goals lists.
@@ -45,7 +50,7 @@ internal sealed record HelpTopic(HelpTopicId Id, string Title, IReadOnlyList<Hel
     /// Creates every topic, in the language of the app.
     /// </summary>
     /// <remarks>
-    /// The names of goals and options are the interface's own texts, so the help always names them as the screens do.
+    /// The names of goals, buttons, and options are the interface's own texts, so the help always names them as the screens do.
     /// </remarks>
     /// <returns>The topics, in the order the help screen lists them.</returns>
     public static IReadOnlyList<HelpTopic> CreateAll() =>
@@ -65,7 +70,18 @@ internal sealed record HelpTopic(HelpTopicId Id, string Title, IReadOnlyList<Hel
             new(UiText.Seen, UiText.HelpSymbolSeen, new SpeciesMarker(SpeciesProgressState.Seen)),
             new(UiText.NotSeen, UiText.HelpSymbolNotSeen, new SpeciesMarker(SpeciesProgressState.NotSeen)),
             new(UiText.NewBadge, UiText.HelpSymbolNew),
+            new(UiText.HelpSymbolShinyTitle, UiText.HelpSymbolShiny, ShowsShinyMark: true),
             new(UiText.HelpSymbolOwnedTitle, UiText.HelpSymbolOwned)
+        ]),
+        new(HelpTopicId.Collection, UiText.HelpTopicCollection,
+        [
+            new(UiText.HelpCollectionTitle, UiText.HelpCollection),
+            new(UiText.CollectionShiny, UiText.HelpShiny),
+            new(UiText.CollectionNeedShiny, UiText.HelpNeedShiny),
+            new(UiText.HelpShinyEvolveTitle, UiText.HelpShinyEvolve),
+            new(UiText.ShinyUnobtainable, UiText.HelpShinyUnobtainable),
+            new(UiText.ShinyLocked, UiText.HelpShinyLocked),
+            new(UiText.AllMyGames, UiText.HelpCollectionAllMyGames)
         ]),
         new(HelpTopicId.Planner, UiText.HelpTopicPlanner,
         [

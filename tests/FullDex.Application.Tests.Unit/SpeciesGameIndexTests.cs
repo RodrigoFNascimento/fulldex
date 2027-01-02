@@ -51,6 +51,27 @@ public sealed class SpeciesGameIndexTests
     }
 
     /// <summary>
+    /// Verifies that the index knows the species that can't be shiny in the save's single game.
+    /// </summary>
+    [Fact]
+    public void Shiny_locks_are_those_of_the_single_game_of_the_save()
+    {
+        // Arrange
+        const int Reshiram = 643;
+        const int Zekrom = 644;
+        var provider = Substitute.For<ISpeciesGameDataProvider>();
+        provider.IsShinyLocked(Reshiram, GameFamily.BlackWhite, SaveGame.Black).Returns(true);
+        provider.IsShinyLocked(Zekrom, GameFamily.BlackWhite, SaveGame.White).Returns(true);
+
+        // Act
+        var index = SpeciesGameIndex.Build(provider, [Reshiram, Zekrom], GameFamily.BlackWhite, "en", SaveGame.Black, TestContext.Current.CancellationToken);
+
+        // Assert
+        Assert.True(index.IsShinyLocked(Reshiram));
+        Assert.False(index.IsShinyLocked(Zekrom));
+    }
+
+    /// <summary>
     /// Verifies that the places group the location numbers that share a name, in the game's location order.
     /// </summary>
     [Fact]

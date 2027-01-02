@@ -357,6 +357,7 @@ internal sealed class CheckSession : IDisposable
         ViewModel.SpeciesInfoChange,
         ViewModel.FormsTab.SpritesChange,
         ViewModel.CollectionForms.SpritesChange,
+        ViewModel.Collection.SpritesChange,
         ViewModel.Planner.RatesLoaded,
         ViewModel.Planner.MyGamesIndexApplied
     }.All(task => task.IsCompleted);

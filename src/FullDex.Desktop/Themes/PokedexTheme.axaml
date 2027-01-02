@@ -1171,6 +1171,49 @@
 		</Setter>
 	</Style>
 
+	<!-- A toggle beside the segmented buttons, with their shape and colors. The pressed transform keeps the slant, which the
+	     base theme would replace. -->
+	<Style Selector="ToggleButton.toolbarToggle">
+		<Setter Property="Padding" Value="13,6" />
+		<Setter Property="Margin" Value="4,0" />
+		<Setter Property="MinHeight" Value="0" />
+		<Setter Property="FontSize" Value="13" />
+		<Setter Property="CornerRadius" Value="0" />
+		<Setter Property="BorderThickness" Value="1" />
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
+		<Setter Property="Background" Value="{DynamicResource PokedexSurfaceBrush}" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="RenderTransform" Value="skewX(-14deg)" />
+		<Setter Property="FocusAdorner">
+			<FocusAdornerTemplate>
+				<Border BorderThickness="2"
+						BorderBrush="{DynamicResource PokedexFocusBrush}"
+						Margin="-3" />
+			</FocusAdornerTemplate>
+		</Setter>
+	</Style>
+	<Style Selector="ToggleButton.toolbarToggle:pressed">
+		<Setter Property="RenderTransform" Value="skewX(-14deg)" />
+	</Style>
+	<Style Selector="ToggleButton.toolbarToggle > TextBlock">
+		<Setter Property="RenderTransform" Value="skewX(14deg)" />
+		<Setter Property="Foreground" Value="{DynamicResource PokedexText2Brush}" />
+	</Style>
+	<Style Selector="ToggleButton.toolbarToggle:pointerover > TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+	</Style>
+	<Style Selector="ToggleButton.toolbarToggle:checked > TextBlock">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+	</Style>
+	<Style Selector="ToggleButton.toolbarToggle:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.toolbarToggle:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexHoverBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexLineBrush}" />
+	</Style>
+	<Style Selector="ToggleButton.toolbarToggle:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.toolbarToggle:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.toolbarToggle:checked:pressed /template/ ContentPresenter#PART_ContentPresenter">
+		<Setter Property="Background" Value="{DynamicResource PokedexInkBrush}" />
+		<Setter Property="BorderBrush" Value="{DynamicResource PokedexInkBrush}" />
+	</Style>
+
 	<!-- Type badges share the slant; the text inside is skewed back so it stays upright. -->
 	<Style Selector="Border.typeBadge">
 		<Setter Property="Padding" Value="14,3" />
@@ -1815,6 +1858,19 @@
 		<Setter Property="VerticalAlignment" Value="Center" />
 		<Setter Property="Margin" Value="4,0,0,0" />
 	</Style>
+	<!-- A four-pointed star in the count column of a species the player has a shiny Pokémon of. The help shows it too. -->
+	<Style Selector="Path.shinyMark">
+		<Setter Property="Data" Value="M6,0 C6.6,4 8,5.4 12,6 C8,6.6 6.6,8 6,12 C5.4,8 4,6.6 0,6 C4,5.4 5.4,4 6,0 Z" />
+		<Setter Property="Width" Value="12" />
+		<Setter Property="Height" Value="12" />
+		<Setter Property="Stretch" Value="Uniform" />
+		<Setter Property="HorizontalAlignment" Value="Left" />
+		<Setter Property="VerticalAlignment" Value="Center" />
+		<Setter Property="Fill" Value="{DynamicResource PokedexGoldBrush}" />
+	</Style>
+	<Style Selector="ListBoxItem:selected Path.shinyMark">
+		<Setter Property="Fill" Value="{DynamicResource PokedexOnInkGoldBrush}" />
+	</Style>
 	<!-- The header and the rows share their columns, and the header's margin matches the list's padding and the rows'. -->
 	<Style Selector="Grid.collectionColumns">
 		<Setter Property="ColumnSpacing" Value="10" />
@@ -1914,6 +1970,14 @@
 		<Setter Property="Foreground" Value="{DynamicResource PokedexOnInkMutedBrush}" />
 	</Style>
 	<!-- A species the player doesn't own has a faded sprite. Its number uses a fainter color, set above, so that it stays readable. -->
+	<!-- A spare shiny Pokémon that can evolve is the one hint the player can act on now, so it stands out. -->
+	<Style Selector="ListBox.collection TextBlock.collectionPlaces.ready">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexTextBrush}" />
+		<Setter Property="FontWeight" Value="SemiBold" />
+	</Style>
+	<Style Selector="ListBox.collection ListBoxItem:selected TextBlock.collectionPlaces.ready">
+		<Setter Property="Foreground" Value="{DynamicResource PokedexOnAccentBrush}" />
+	</Style>
 	<Style Selector="Grid.collectionColumns.notOwned > Panel.dim">
 		<Setter Property="Opacity" Value="0.5" />
 	</Style>

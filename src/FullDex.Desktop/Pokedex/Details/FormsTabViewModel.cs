@@ -19,6 +19,7 @@ namespace FullDex.Desktop;
 internal sealed class SpeciesFormViewModel : ObservableObject, ISpeciesProgressMarker
 {
     private readonly string name;
+    private readonly int? shinyCount;
     private Bitmap? sprite;
 
     /// <summary>
@@ -33,12 +34,24 @@ internal sealed class SpeciesFormViewModel : ObservableObject, ISpeciesProgressM
     /// The number of Pokémon of the form the player owns, or <see langword="null"/> where owned isn't shown, as in the
     /// Forms tab.
     /// </param>
-    public SpeciesFormViewModel(int form, string name, bool isSeen, bool isRevealed, string? spriteUrl, int? ownedCount = null)
+    /// <param name="shinyCount">
+    /// The number of those Pokémon that are shiny, while the Collection screen counts only shiny Pokémon; otherwise
+    /// <see langword="null"/>. A form the player owns shows its name even when none of them is shiny.
+    /// </param>
+    public SpeciesFormViewModel(
+        int form,
+        string name,
+        bool isSeen,
+        bool isRevealed,
+        string? spriteUrl,
+        int? ownedCount = null,
+        int? shinyCount = null)
     {
+        this.shinyCount = shinyCount;
         Form = form;
         this.name = name;
         IsSeen = isSeen;
-        OwnedCount = ownedCount;
+        OwnedCount = shinyCount ?? ownedCount;
         ShowsIdentity = isSeen || isRevealed || ownedCount > 0;
         SpriteUrl = spriteUrl;
     }
@@ -54,7 +67,8 @@ internal sealed class SpeciesFormViewModel : ObservableObject, ISpeciesProgressM
     public bool IsSeen { get; }
 
     /// <summary>
-    /// Gets the number of Pokémon of the form the player owns, or <see langword="null"/> where owned isn't shown.
+    /// Gets the number of Pokémon of the form the player owns, or of shiny ones while only those count, or
+    /// <see langword="null"/> where owned isn't shown.
     /// </summary>
     public int? OwnedCount { get; }
 
@@ -69,11 +83,14 @@ internal sealed class SpeciesFormViewModel : ObservableObject, ISpeciesProgressM
     public bool IsNotOwned => OwnedCount == 0;
 
     /// <summary>
-    /// Gets how many of the form the player owns, for example "You have 2", or an empty string where owned isn't shown.
+    /// Gets how many of the form the player owns, for example "You have 2", or "2 shiny" while only shiny Pokémon count,
+    /// or an empty string where owned isn't shown.
     /// </summary>
     public string OwnedText => OwnedCount switch
     {
         null => string.Empty,
+        0 when shinyCount is not null => UiText.CollectionFormNoShiny,
+        { } count when shinyCount is not null => string.Format(CultureInfo.CurrentCulture, UiText.CollectionFormShinyFormat, count),
         0 => UiText.CollectionYouHaveNone,
         { } count => string.Format(CultureInfo.CurrentCulture, UiText.CollectionYouHaveFormat, count)
     };
@@ -203,6 +220,7 @@ internal sealed class FormsTabViewModel : ObservableObject
     /// The Pokémon of the species the player owns, whose forms the Collection panel counts, or <see langword="null"/>
     /// where owned isn't shown, as in the Forms tab.
     /// </param>
+    /// <param name="shinyOnly">A value indicating whether only the shiny ones among them count, which also shows the shiny sprites.</param>
     public void Show(
         int speciesId,
         string speciesName,
@@ -210,7 +228,8 @@ internal sealed class FormsTabViewModel : ObservableObject
         GameFamily game,
         ISpeciesGameDataProvider provider,
         bool showUnseen,
-        IReadOnlyCollection<StoredPokemon>? owned = null)
+        IReadOnlyCollection<StoredPokemon>? owned = null,
+        bool shinyOnly = false)
     {
         ArgumentNullException.ThrowIfNull(speciesName);
         ArgumentNullException.ThrowIfNull(provider);
@@ -226,13 +245,20 @@ internal sealed class FormsTabViewModel : ObservableObject
         }
 
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        string? GetSpriteUrl(int form)
+        {
+            var url = PokespriteAssetCatalog.GetFormSpriteUrl(speciesName, form, provider.GetFormName(speciesId, form, game, "en"));
+            return shinyOnly ? PokespriteAssetCatalog.GetShinySpriteUrl(url) : url;
+        }
+
         Forms = [.. speciesForms.Forms.Select(form => new SpeciesFormViewModel(
             form,
             provider.GetFormName(speciesId, form, game, language) ?? speciesName,
             speciesForms.SeenForms.Contains(form),
             showUnseen,
-            PokespriteAssetCatalog.GetFormSpriteUrl(speciesName, form, provider.GetFormName(speciesId, form, game, "en")),
-            owned?.Count(pokemon => pokemon.Form == form)))];
+            GetSpriteUrl(form),
+            owned?.Count(pokemon => pokemon.Form == form),
+            shinyOnly ? owned?.Count(pokemon => pokemon.Form == form && pokemon.IsShiny) : null))];
         spriteCancellation = new CancellationTokenSource();
         foreach (var form in Forms)
         {

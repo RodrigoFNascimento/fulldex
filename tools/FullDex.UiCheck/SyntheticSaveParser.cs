@@ -37,7 +37,7 @@ internal sealed class SyntheticSaveParser : ISaveFileParser
     /// Creates the progress of a made-up save.
     /// </summary>
     /// <param name="game">The game, as a <see cref="SaveGame"/> or <see cref="GameFamily"/> name.</param>
-    /// <returns>A save with caught, seen, and unseen species, duplicates, a shiny Pokémon, and an incomplete set of forms.</returns>
+    /// <returns>A save with caught, seen, and unseen species, duplicates, shiny Pokémon, and an incomplete set of forms.</returns>
     /// <exception cref="ArgumentException">The game isn't supported.</exception>
     public static SaveFileReadResult Create(string game)
     {
@@ -62,7 +62,14 @@ internal sealed class SyntheticSaveParser : ISaveFileParser
             kind,
             new PokedexProgress(seen.Count, caught.Count, total, seen, caught)
             {
-                StoredPokemon = [.. stored, new StoredPokemon(1, 0, StoragePlace.Box, Group: 4)],
+                // The second shiny Pidgeotto is a spare that can evolve, and the only shiny Bulbasaur isn't.
+                StoredPokemon =
+                [
+                    .. stored,
+                    new StoredPokemon(1, 0, StoragePlace.Box, Group: 4),
+                    new StoredPokemon(17, 0, StoragePlace.Box, Group: 4, Slot: 1, IsShiny: true),
+                    new StoredPokemon(1, 0, StoragePlace.Box, Group: 4, Slot: 2, IsShiny: true)
+                ],
                 Forms = total >= 201
                     ? new Dictionary<int, SpeciesForms> { [201] = new([.. Enumerable.Range(0, 26)], new HashSet<int> { 0, 1, 5 }) }
                     : new Dictionary<int, SpeciesForms>()

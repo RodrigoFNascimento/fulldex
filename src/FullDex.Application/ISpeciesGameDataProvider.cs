@@ -143,6 +143,23 @@ public interface ISpeciesGameDataProvider
     bool HasEvent(int speciesId, GameFamily game, SaveGame? saveGame = null);
 
     /// <summary>
+    /// Returns a value indicating whether the save's game gives a species, or an earlier stage of its family, only in ways
+    /// that can never be shiny, such as Mewtwo in X and Y.
+    /// </summary>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="game">The family of the save's game.</param>
+    /// <param name="saveGame">
+    /// The single game that created the save, which limits the check to that game's encounters, or <see langword="null"/>
+    /// for the encounters of every game of the family.
+    /// </param>
+    /// <returns>
+    /// <see langword="true"/> when the game has the species but never as a shiny Pokémon. A shiny one may still come from
+    /// another game or an event, which this check leaves out. <see langword="false"/> also when the game doesn't give the
+    /// species at all.
+    /// </returns>
+    bool IsShinyLocked(int speciesId, GameFamily game, SaveGame? saveGame = null);
+
+    /// <summary>
     /// Gets the regional form the save's game uses for a species, whose data every other method returns.
     /// </summary>
     /// <param name="speciesId">The stable national species identifier.</param>

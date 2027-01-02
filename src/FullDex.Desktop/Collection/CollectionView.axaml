@@ -30,9 +30,18 @@
 					<!-- The sprite stays at 1x, as pixel art scales only by whole numbers, and the row clips the empty space around it. -->
 					<Panel Grid.Column="0"
 						   Classes="dim"
+						   IsVisible="{Binding Species.ShowsIdentity}"
 						   ClipToBounds="True">
 						<Image Source="{Binding Species.Sprite}"
-							   IsVisible="{Binding Species.ShowsIdentity}"
+							   IsVisible="{Binding !HasShinySprite}"
+							   Classes.revealedUnseen="{Binding Species.IsRevealedUnseen}"
+							   RenderOptions.BitmapInterpolationMode="None"
+							   Width="68"
+							   Height="56"
+							   Margin="-10,-10,-10,-6"
+							   Stretch="Uniform" />
+						<Image Source="{Binding ShinySprite}"
+							   IsVisible="{Binding HasShinySprite}"
 							   Classes.revealedUnseen="{Binding Species.IsRevealedUnseen}"
 							   RenderOptions.BitmapInterpolationMode="None"
 							   Width="68"
@@ -51,11 +60,16 @@
 					<TextBlock Grid.Column="3"
 							   Classes="collectionName"
 							   Text="{Binding Species.DisplayName}" />
+					<!-- The mark says that at least one of them is shiny. The row's name says how many. -->
+					<Path Grid.Column="4"
+						  Classes="shinyMark"
+						  IsVisible="{Binding ShowsShinyMark}" />
 					<TextBlock Grid.Column="4"
 							   Classes="collectionCount"
 							   Text="{Binding CountText}" />
 					<TextBlock Grid.Column="5"
 							   Classes="collectionPlaces"
+							   Classes.ready="{Binding IsReadyToEvolve}"
 							   Text="{Binding PlacesText}" />
 					<TextBlock Grid.Column="6"
 							   Classes="collectionForms"
@@ -147,6 +161,14 @@
 							</ItemsPanelTemplate>
 						</ListBox.ItemsPanel>
 					</ListBox>
+					<!-- While it's on, the buttons, the counts, and the panel cover only shiny Pokémon. -->
+					<ToggleButton x:Name="CollectionShinyToggle"
+								  Classes="toolbarToggle"
+								  IsVisible="{Binding Collection.HasShinyToggle}"
+								  IsChecked="{Binding Collection.ShowsShinyOnly}"
+								  automation:AutomationProperties.Name="{x:Static resources:UiText.CollectionShiny}">
+						<TextBlock Text="{x:Static resources:UiText.CollectionShiny}" />
+					</ToggleButton>
 					<TextBlock Classes="collectionSummary"
 							   Text="{Binding Collection.Summary}" />
 				</WrapPanel>
@@ -203,11 +225,18 @@
 							   Height="112"
 							   Margin="-16,-16,4,-16"
 							   VerticalAlignment="Center">
-							<Image Source="{Binding Collection.SelectedRow.Species.Sprite, FallbackValue={x:Null}}"
-								   IsVisible="{Binding Collection.SelectedRow.Species.ShowsIdentity, FallbackValue=False}"
-								   Classes.revealedUnseen="{Binding Collection.SelectedRow.Species.IsRevealedUnseen, FallbackValue=False}"
-								   RenderOptions.BitmapInterpolationMode="None"
-								   Stretch="Uniform" />
+							<Panel IsVisible="{Binding Collection.SelectedRow.Species.ShowsIdentity, FallbackValue=False}">
+								<Image Source="{Binding Collection.SelectedRow.Species.Sprite, FallbackValue={x:Null}}"
+									   IsVisible="{Binding !Collection.SelectedRow.HasShinySprite, FallbackValue=False}"
+									   Classes.revealedUnseen="{Binding Collection.SelectedRow.Species.IsRevealedUnseen, FallbackValue=False}"
+									   RenderOptions.BitmapInterpolationMode="None"
+									   Stretch="Uniform" />
+								<Image Source="{Binding Collection.SelectedRow.ShinySprite, FallbackValue={x:Null}}"
+									   IsVisible="{Binding Collection.SelectedRow.HasShinySprite, FallbackValue=False}"
+									   Classes.revealedUnseen="{Binding Collection.SelectedRow.Species.IsRevealedUnseen, FallbackValue=False}"
+									   RenderOptions.BitmapInterpolationMode="None"
+									   Stretch="Uniform" />
+							</Panel>
 						</Panel>
 						<TextBlock Grid.Column="1"
 								   Classes="collectionPanelNumber"
@@ -237,6 +266,10 @@
 					<TextBlock Classes="collectionNote"
 							   IsVisible="{Binding Collection.SelectedRow.IsNotOwned, FallbackValue=False}"
 							   Text="{Binding Collection.SelectedRow.NotOwnedNote, FallbackValue={x:Null}}" />
+					<!-- While only shiny Pokémon count: how to get one, or why the game has none. -->
+					<TextBlock Classes="collectionNote"
+							   IsVisible="{Binding Collection.SelectedRow.HasShinyNote, FallbackValue=False}"
+							   Text="{Binding Collection.SelectedRow.ShinyNote, FallbackValue={x:Null}}" />
 					<!-- Each form the game records, with how many the player has, for a form living dex. -->
 					<StackPanel Spacing="6"
 								IsVisible="{Binding CollectionForms.HasForms}">

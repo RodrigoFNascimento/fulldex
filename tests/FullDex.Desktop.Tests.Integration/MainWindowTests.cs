@@ -699,6 +699,31 @@ public sealed class MainWindowTests
     }
 
     /// <summary>
+    /// Verifies that Tab reaches the Collection's Shiny toggle, which is announced by name, and that Space turns it on.
+    /// </summary>
+    [Fact]
+    public async Task Space_turns_on_the_shiny_toggle_of_the_collection()
+    {
+        // Arrange
+        const string options = "--state Collection";
+
+        // Act
+        var (spoken, before, after) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("key", "Ctrl+F");
+            Walk(session, "Tab", "CollectionShinyToggle");
+            var name = GetSpokenName(session.FocusedControl!);
+            var ownedBefore = session.ViewModel.Collection.Rows.Count(row => row.IsOwned);
+            session.Do("key", "Space");
+            return (name, ownedBefore, session.ViewModel.Collection.Rows.Count(row => row.IsOwned));
+        });
+
+        // Assert
+        Assert.Equal(UiText.CollectionShiny, spoken);
+        Assert.InRange(after, 1, before - 1);
+    }
+
+    /// <summary>
     /// Verifies that Tab reaches the Planner's notes about hidden species and the time of day, and they're read.
     /// </summary>
     [Fact]

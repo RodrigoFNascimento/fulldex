@@ -98,7 +98,11 @@ internal static class PkhexStoredPokemon
 
         // Generation I Pokémon keep their catch rate where later games keep the held item.
         var heldItem = save.Generation > 1 ? stored.HeldItem : 0;
-        pokemon.Add(new StoredPokemon(stored.Species, stored.Form, place, group, slot, stored.IsShiny, heldItem));
+
+        // PKHeX.Core reports a Generation I Pokémon as shiny when it would be shiny once traded to Generation II, but Red,
+        // Blue, and Yellow don't show shiny Pokémon.
+        var isShiny = save.Generation > 1 && stored.IsShiny;
+        pokemon.Add(new StoredPokemon(stored.Species, stored.Form, place, group, slot, isShiny, heldItem));
     }
 
     /// <summary>

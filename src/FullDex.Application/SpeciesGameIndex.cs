@@ -20,6 +20,7 @@ public sealed class SpeciesGameIndex
     private readonly IReadOnlyDictionary<int, SpeciesAcquisition> acquisitions;
     private readonly IReadOnlyDictionary<int, IReadOnlySet<int>> speciesByMove;
     private readonly IReadOnlyDictionary<int, IReadOnlySet<int>> speciesByAbility;
+    private readonly IReadOnlySet<int> shinyLocked;
 
     private SpeciesGameIndex(
         GameFamily game,
@@ -28,7 +29,8 @@ public sealed class SpeciesGameIndex
         IReadOnlyDictionary<int, IReadOnlyList<SpeciesLocation>> locations,
         IReadOnlyDictionary<int, EvolutionChain> evolutionChains,
         IReadOnlyDictionary<int, SpeciesAcquisition> acquisitions,
-        SpeciesMovesAndAbilities movesAndAbilities)
+        SpeciesMovesAndAbilities movesAndAbilities,
+        IReadOnlySet<int> shinyLocked)
     {
         Game = game;
         SaveGame = saveGame;
@@ -36,6 +38,7 @@ public sealed class SpeciesGameIndex
         this.locations = locations;
         this.evolutionChains = evolutionChains;
         this.acquisitions = acquisitions;
+        this.shinyLocked = shinyLocked;
         speciesByMove = movesAndAbilities.SpeciesByMove;
         speciesByAbility = movesAndAbilities.SpeciesByAbility;
         Moves = movesAndAbilities.Moves;
@@ -137,10 +140,16 @@ public sealed class SpeciesGameIndex
         var locations = new Dictionary<int, IReadOnlyList<SpeciesLocation>>();
         var evolutionChains = new Dictionary<int, EvolutionChain>();
         var movesAndAbilities = new SpeciesMovesAndAbilities();
+        var shinyLocked = new HashSet<int>();
         foreach (var speciesId in species.Order())
         {
             cancellationToken.ThrowIfCancellationRequested();
             movesAndAbilities.Add(speciesId, provider.GetLearnset(speciesId, game, languageCode), provider.GetAbilities(speciesId, game));
+            if (provider.IsShinyLocked(speciesId, game, saveGame))
+            {
+                shinyLocked.Add(speciesId);
+            }
+
             // Every game's locations are read, so that a species found only in the other game of a pair is known.
             if (provider.GetLocations(speciesId, game, languageCode) is { } speciesLocations)
             {
@@ -172,7 +181,7 @@ public sealed class SpeciesGameIndex
             speciesId => locations.GetValueOrDefault(speciesId) ?? [],
             evolutionChains.GetValueOrDefault);
         movesAndAbilities.NameAbilities(abilityId => provider.GetAbilityName(abilityId, languageCode));
-        return new SpeciesGameIndex(game, saveGame, languageCode, locations, evolutionChains, acquisitions, movesAndAbilities);
+        return new SpeciesGameIndex(game, saveGame, languageCode, locations, evolutionChains, acquisitions, movesAndAbilities, shinyLocked);
     }
 
     /// <summary>
@@ -191,6 +200,13 @@ public sealed class SpeciesGameIndex
     /// <param name="speciesId">The stable national species identifier.</param>
     /// <returns>How to get the species, or <see langword="null"/> when it isn't in the index.</returns>
     public SpeciesAcquisition? GetAcquisition(int speciesId) => acquisitions.GetValueOrDefault(speciesId);
+
+    /// <summary>
+    /// Returns a value indicating whether the save's game gives a species only in ways that can never be shiny.
+    /// </summary>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <returns><see langword="true"/> when a shiny one can come only from another game or an event.</returns>
+    public bool IsShinyLocked(int speciesId) => shinyLocked.Contains(speciesId);
 
     /// <summary>
     /// Gets the evolution family of a species.

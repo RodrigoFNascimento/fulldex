@@ -137,6 +137,54 @@ internal static class PkhexLocations
                 && encounter is MysteryGift or EncounterGift1 or EncounterGift2 or EncounterGift3 or EncounterGift3Colo or EncounterGift3JPN or EncounterGift3NY));
     }
 
+    /// <summary>
+    /// Returns a value indicating whether every encounter of a species and its earlier stages in the save's game is one
+    /// that can never be shiny.
+    /// </summary>
+    /// <remarks>
+    /// Event distributions are left out, because a shiny one may have come from an event. The encounters include eggs and
+    /// earlier stages, because a shiny Pokémon stays shiny when it evolves. The games before Generation V lock no
+    /// species, so they aren't read.
+    /// </remarks>
+    /// <param name="speciesId">The stable national species identifier.</param>
+    /// <param name="form">The form whose encounters are wanted, 0 for the regular form.</param>
+    /// <param name="game">The family of the save's game.</param>
+    /// <param name="saveGame">The single game that created the save, or <see langword="null"/> for every game of the family.</param>
+    /// <param name="maxSpeciesId">The highest species identifier the game has.</param>
+    /// <returns><see langword="true"/> when the game has encounters of the species and none can be shiny.</returns>
+    public static bool IsShinyLocked(int speciesId, byte form, GameFamily game, SaveGame? saveGame, int maxSpeciesId)
+    {
+        var generation = GetGeneration(game);
+        if (speciesId <= 0 || speciesId > maxSpeciesId || generation < 5)
+        {
+            return false;
+        }
+
+        var hasLocked = false;
+        foreach (var version in GetVersions(game, saveGame))
+        {
+            // The generator lists the encounters of earlier stages only for a level they can have evolved at.
+            var entity = CreateEntity(generation, (ushort)speciesId, form);
+            entity.CurrentLevel = 100;
+            foreach (var encounter in EncounterMovesetGenerator.GenerateEncounters(entity, ReadOnlyMemory<ushort>.Empty, version))
+            {
+                if (encounter is MysteryGift || !encounter.Version.Contains(version))
+                {
+                    continue;
+                }
+
+                if (encounter is not IShinyPotential { Shiny: Shiny.Never })
+                {
+                    return false;
+                }
+
+                hasLocked = true;
+            }
+        }
+
+        return hasLocked;
+    }
+
     // PKHeX.Core names international Blue "Blue [INT]/Green [JP]", because it shares a number with Japanese Green.
     private static string GetGameName(GameStrings strings, GameVersion version)
     {

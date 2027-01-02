@@ -12,7 +12,9 @@ namespace FullDex.Domain;
 /// Route 5 Day Care in FireRed and LeafGreen; and 0 for the other places.
 /// </param>
 /// <param name="Slot">The slot in the place, counting from 0.</param>
-/// <param name="IsShiny">Whether the Pokémon is shiny.</param>
+/// <param name="IsShiny">
+/// Whether the Pokémon is shiny. Pokémon of Red, Blue, and Yellow never are, because those games don't show it.
+/// </param>
 /// <param name="HeldItemId">
 /// The item the Pokémon holds, in the item numbering of the save's game, or 0 for none. Pokémon of Red, Blue, and Yellow
 /// hold no items.

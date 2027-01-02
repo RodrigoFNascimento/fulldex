@@ -8,7 +8,8 @@ namespace FullDex.Desktop;
 /// <param name="Title">The localized title.</param>
 /// <param name="Text">The localized explanation.</param>
 /// <param name="Marker">The Pokédex marker that the entry explains, or <see langword="null"/>.</param>
-internal sealed record HelpEntry(string Title, string Text, SpeciesMarker? Marker = null)
+/// <param name="ShowsShinyMark">A value indicating whether the entry explains the Collection's star for shiny Pokémon.</param>
+internal sealed record HelpEntry(string Title, string Text, SpeciesMarker? Marker = null, bool ShowsShinyMark = false)
 {
     /// <summary>
     /// Creates the help on finding a save file, in the language of the app.

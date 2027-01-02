@@ -132,7 +132,7 @@ internal sealed class MainWindowViewModel : ObservableObject
         var formSprites = new Dictionary<string, Bitmap>();
         FormsTab = new FormsTabViewModel(this.spriteLoader, formSprites);
         CollectionForms = new FormsTabViewModel(this.spriteLoader, formSprites);
-        Collection = new CollectionViewModel();
+        Collection = new CollectionViewModel(this.spriteLoader);
         Collection.PropertyChanged += (_, args) =>
         {
             if (args.PropertyName == nameof(CollectionViewModel.SelectedRow))
@@ -2102,7 +2102,7 @@ internal sealed class MainWindowViewModel : ObservableObject
             && gameDataProvider is { } provider)
         {
             var owned = loadedSave.Result.Progress.StoredPokemon.Where(pokemon => pokemon.SpeciesId == row.SpeciesId).ToArray();
-            CollectionForms.Show(species.SpeciesId, species.Name, forms, game, provider, ShowUnseenSpecies, owned);
+            CollectionForms.Show(species.SpeciesId, species.Name, forms, game, provider, ShowUnseenSpecies, owned, Collection.ShowsShinyOnly);
         }
         else
         {
@@ -2153,6 +2153,7 @@ internal sealed class MainWindowViewModel : ObservableObject
 
         gameIndex = index;
         Filters.UpdateMovesAndAbilities(index);
+        Collection.UseGameIndex(index, GetListedSpeciesName);
         RefreshLists();
     }
 

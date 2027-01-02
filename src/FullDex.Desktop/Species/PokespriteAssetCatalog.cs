@@ -9,7 +9,9 @@ namespace FullDex.Desktop;
 /// </summary>
 internal static class PokespriteAssetCatalog
 {
-    private const string BaseUrl = "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8/regular/";
+    private const string RegularFolder = "/regular/";
+    private const string ShinyFolder = "/shiny/";
+    private const string BaseUrl = "https://raw.githubusercontent.com/msikma/pokesprite/master/pokemon-gen8" + RegularFolder;
 
     /// <summary>
     /// Gets the regular PokéSprite URL for a display name.
@@ -66,6 +68,14 @@ internal static class PokespriteAssetCatalog
         var suffix = GetFormSuffix(slug, form, formSlug);
         return $"{BaseUrl}{slug}{(suffix.Length == 0 ? string.Empty : $"-{suffix}")}.png";
     }
+
+    /// <summary>
+    /// Gets the shiny version of a regular PokéSprite URL, which has the same file name in another folder.
+    /// </summary>
+    /// <param name="regularUrl">The URL of a regular sprite, or <see langword="null"/>.</param>
+    /// <returns>The external URL of the shiny sprite, or <see langword="null"/> when there's no regular one.</returns>
+    public static string? GetShinySpriteUrl(string? regularUrl) =>
+        regularUrl?.Replace(RegularFolder, ShinyFolder, StringComparison.Ordinal);
 
     private static string GetFormSuffix(string speciesSlug, int form, string formSlug) => (speciesSlug, formSlug) switch
     {

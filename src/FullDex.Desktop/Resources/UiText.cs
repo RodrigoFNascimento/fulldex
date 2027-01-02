@@ -1992,9 +1992,135 @@ public static class UiText
     public static string OrdinalOtherFormat => Get(nameof(OrdinalOtherFormat));
 
     /// <summary>
-    /// Gets the detail of a shiny Pokémon in the Collection panel.
+    /// Gets the Collection screen's toggle that counts only shiny Pokémon, and the detail of a shiny Pokémon in its
+    /// panel.
     /// </summary>
     public static string CollectionShiny => Get(nameof(CollectionShiny));
+
+    /// <summary>
+    /// Gets the Collection screen's count while only shiny Pokémon count, with species owned as shiny and species that can
+    /// be shiny placeholders.
+    /// </summary>
+    public static string CollectionShinySummaryFormat => Get(nameof(CollectionShinySummaryFormat));
+
+    /// <summary>
+    /// Gets the Collection panel's count of shiny Pokémon, with a count placeholder.
+    /// </summary>
+    public static string CollectionYouHaveShinyFormat => Get(nameof(CollectionYouHaveShinyFormat));
+
+    /// <summary>
+    /// Gets the Collection panel's count when the player owns no shiny Pokémon of the species.
+    /// </summary>
+    public static string CollectionYouHaveNoShiny => Get(nameof(CollectionYouHaveNoShiny));
+
+    /// <summary>
+    /// Gets the Collection panel's note for a species the player owns one of, which isn't shiny, with a name placeholder.
+    /// </summary>
+    public static string CollectionOneNotShinyFormat => Get(nameof(CollectionOneNotShinyFormat));
+
+    /// <summary>
+    /// Gets the Collection panel's note for a species the player owns several of, none of them shiny, with count and name
+    /// placeholders.
+    /// </summary>
+    public static string CollectionNoneShinyFormat => Get(nameof(CollectionNoneShinyFormat));
+
+    /// <summary>
+    /// Gets how many shiny Pokémon of a form the player owns, in the Collection panel, with a count placeholder.
+    /// </summary>
+    public static string CollectionFormShinyFormat => Get(nameof(CollectionFormShinyFormat));
+
+    /// <summary>
+    /// Gets the text of a form the player owns no shiny Pokémon of, in the Collection panel.
+    /// </summary>
+    public static string CollectionFormNoShiny => Get(nameof(CollectionFormNoShiny));
+
+    /// <summary>
+    /// Gets the accessible name of a Collection row with shiny Pokémon while only those count, with name, count, and
+    /// places placeholders.
+    /// </summary>
+    public static string CollectionRowShinyAccessibleFormat => Get(nameof(CollectionRowShinyAccessibleFormat));
+
+    /// <summary>
+    /// Gets the accessible name of a Collection row without shiny Pokémon while only those count, with a name placeholder.
+    /// </summary>
+    public static string CollectionRowNoShinyAccessibleFormat => Get(nameof(CollectionRowNoShinyAccessibleFormat));
+
+    /// <summary>
+    /// Gets the part of the shiny count that says how many spare shiny Pokémon can evolve into a missing one, with a count
+    /// placeholder.
+    /// </summary>
+    public static string CollectionShinyReadyFormat => Get(nameof(CollectionShinyReadyFormat));
+
+    /// <summary>
+    /// Gets the part of the shiny count that says how many species can't be shiny, with a count placeholder.
+    /// </summary>
+    public static string CollectionShinyUnobtainableFormat => Get(nameof(CollectionShinyUnobtainableFormat));
+
+    /// <summary>
+    /// Gets the Collection screen button that lists the species the player has a shiny Pokémon of.
+    /// </summary>
+    public static string CollectionHaveShiny => Get(nameof(CollectionHaveShiny));
+
+    /// <summary>
+    /// Gets the Collection screen button that lists the species the player still needs a shiny Pokémon of.
+    /// </summary>
+    public static string CollectionNeedShiny => Get(nameof(CollectionNeedShiny));
+
+    /// <summary>
+    /// Gets the accessible name of a Collection row with at least one shiny Pokémon, with name, count, shiny count, and
+    /// places placeholders.
+    /// </summary>
+    public static string CollectionRowOwnedWithShinyAccessibleFormat => Get(nameof(CollectionRowOwnedWithShinyAccessibleFormat));
+
+    /// <summary>
+    /// Gets the accessible name of a Collection row without shiny Pokémon while only those count, with name and hint
+    /// placeholders.
+    /// </summary>
+    public static string CollectionRowNoShinyHintAccessibleFormat => Get(nameof(CollectionRowNoShinyHintAccessibleFormat));
+
+    /// <summary>
+    /// Gets the Collection list's hint for a species never available as a shiny Pokémon.
+    /// </summary>
+    public static string ShinyUnobtainable => Get(nameof(ShinyUnobtainable));
+
+    /// <summary>
+    /// Gets the Collection panel's note for a species never available as a shiny Pokémon, with a name placeholder.
+    /// </summary>
+    public static string ShinyUnobtainableNoteFormat => Get(nameof(ShinyUnobtainableNoteFormat));
+
+    /// <summary>
+    /// Gets the Collection list's hint for a species that can't be shiny in the save's game.
+    /// </summary>
+    public static string ShinyLocked => Get(nameof(ShinyLocked));
+
+    /// <summary>
+    /// Gets the Collection panel's note for a species that can't be shiny in the save's game, with a name placeholder.
+    /// </summary>
+    public static string ShinyLockedNoteFormat => Get(nameof(ShinyLockedNoteFormat));
+
+    /// <summary>
+    /// Gets the Collection list's hint for a species a spare shiny Pokémon can evolve into, with the previous stage's name
+    /// placeholder.
+    /// </summary>
+    public static string ShinyEvolveSpareFormat => Get(nameof(ShinyEvolveSpareFormat));
+
+    /// <summary>
+    /// Gets the Collection panel's note for a species a spare shiny Pokémon can evolve into, with the previous stage's name
+    /// and count placeholders.
+    /// </summary>
+    public static string ShinyEvolveSpareNoteFormat => Get(nameof(ShinyEvolveSpareNoteFormat));
+
+    /// <summary>
+    /// Gets the Collection list's hint for a species the player's only shiny Pokémon of the previous stage evolves into, with
+    /// a name placeholder.
+    /// </summary>
+    public static string ShinyEvolveOnlyFormat => Get(nameof(ShinyEvolveOnlyFormat));
+
+    /// <summary>
+    /// Gets the Collection panel's note for a species the player's only shiny Pokémon of the previous stage evolves into,
+    /// with a name placeholder.
+    /// </summary>
+    public static string ShinyEvolveOnlyNoteFormat => Get(nameof(ShinyEvolveOnlyNoteFormat));
 
     /// <summary>
     /// Gets the Collection panel's line for a Pokémon in the party.
@@ -2470,6 +2596,66 @@ public static class UiText
     /// Gets the help on the difference between caught and owned.
     /// </summary>
     public static string HelpSymbolOwned => Get(nameof(HelpSymbolOwned));
+
+    /// <summary>
+    /// Gets the title of the help on the Collection's star.
+    /// </summary>
+    public static string HelpSymbolShinyTitle => Get(nameof(HelpSymbolShinyTitle));
+
+    /// <summary>
+    /// Gets the help on the Collection's star.
+    /// </summary>
+    public static string HelpSymbolShiny => Get(nameof(HelpSymbolShiny));
+
+    /// <summary>
+    /// Gets the title of the help topic on the Collection screen.
+    /// </summary>
+    public static string HelpTopicCollection => Get(nameof(HelpTopicCollection));
+
+    /// <summary>
+    /// Gets the title of the help on what the Collection counts.
+    /// </summary>
+    public static string HelpCollectionTitle => Get(nameof(HelpCollectionTitle));
+
+    /// <summary>
+    /// Gets the help on what the Collection counts.
+    /// </summary>
+    public static string HelpCollection => Get(nameof(HelpCollection));
+
+    /// <summary>
+    /// Gets the help on the Shiny toggle.
+    /// </summary>
+    public static string HelpShiny => Get(nameof(HelpShiny));
+
+    /// <summary>
+    /// Gets the help on the Need shiny button.
+    /// </summary>
+    public static string HelpNeedShiny => Get(nameof(HelpNeedShiny));
+
+    /// <summary>
+    /// Gets the title of the help on the evolution hints.
+    /// </summary>
+    public static string HelpShinyEvolveTitle => Get(nameof(HelpShinyEvolveTitle));
+
+    /// <summary>
+    /// Gets the help on the evolution hints.
+    /// </summary>
+    public static string HelpShinyEvolve => Get(nameof(HelpShinyEvolve));
+
+    /// <summary>
+    /// Gets the help on species never available as shiny Pokémon.
+    /// </summary>
+    public static string HelpShinyUnobtainable => Get(nameof(HelpShinyUnobtainable));
+
+    /// <summary>
+    /// Gets the help on species that can't be shiny in the save's game.
+    /// </summary>
+    public static string HelpShinyLocked => Get(nameof(HelpShinyLocked));
+
+    /// <summary>
+    /// Gets the help on the Collection of All my games.
+    /// </summary>
+    public static string HelpCollectionAllMyGames => Get(nameof(HelpCollectionAllMyGames));
 
     /// <summary>
     /// Gets a localized resource value for the current UI culture.

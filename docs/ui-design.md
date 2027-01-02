@@ -110,8 +110,8 @@ At widths up to 1,000 pixels, the readout leaves out the "caught" and "seen" lab
 The help answers the questions of players who don't know what a save file is or what the app's words mean. It's part of the app rather than a link, so it works without a connection, in the app's language, and without leaving for a site written for developers.
 
 - The help button, or F1, shows the help in place of the current screen, and the welcome screen has it too. A list of topics is on the left, and the chosen topic on the right. **Close help**, Escape, choosing a screen, or opening a save closes it.
-- The topics are finding a save file, files that won't open, the Pokédex markers, the Planner's goals, and the spoiler options. The welcome screen's **Where is my save file?** card and the message about a [file that can't be opened](#files-that-cant-be-opened) use the same texts.
-- Write for a player, in short entries: a title that names what the player sees, then one to three sentences. Name goals and options with the interface's own texts, as `HelpTopic` does, so a renamed one is never wrong in the help. When a feature changes what a goal or option does, change its entry too.
+- The topics are finding a save file, files that won't open, the symbols (the Pokédex markers, the "NEW" tag, and the Collection's gold star), what the Collection shows, the Planner's goals, and the spoiler options. The welcome screen's **Where is my save file?** card and the message about a [file that can't be opened](#files-that-cant-be-opened) use the same texts.
+- Write for a player, in short entries: a title that names what the player sees, then one to three sentences. Name goals, buttons, and options with the interface's own texts, as `HelpTopic` does, so a renamed one is never wrong in the help. When a feature changes what a goal or option does, change its entry too.
 - **Full guide on GitHub** opens the README's features for anyone who wants more. It's in English only.
 
 `HelpTopic` in `src/FullDex.Desktop/Help` has the topics, `HelpViewModel` the chosen one, and `HelpView` the screen. The help hides the screen behind it, so Tab can't reach that screen.
@@ -411,7 +411,7 @@ There's no official definition. Living-dex players use the term for a save that 
 
 The navigation's **Collection** button, after Planner, shows what the player owns for the species of the current Pokédex view, in that view's order. Ctrl+3 (Cmd+3) shows it. It's there for every save, because every game has a party and boxes, so the navigation shows whenever a save is open, and the Planner button only for a save with goals to plan.
 
-- The header says "212 of 386 species owned · 540 Pokémon", with the search box and **All**, **Owned**, and **Not owned** buttons. All is chosen first, so the gaps show in Pokédex order. Not owned is the living dex's checklist.
+- The header says "212 of 386 species owned · 540 Pokémon", with the search box, the **All**, **Owned**, and **Not owned** buttons, and the [Shiny toggle](#shiny-pokémon). All is chosen first, so the gaps show in Pokédex order. Not owned is the living dex's checklist.
 - The list has one row per species, with square corners as on the Pokédex screen, but a straight right end, because the rows read as a table, and no type badges: the sprite at 1×, clipped to the 40-pixel row, the marker, the number, and the name, then three plain-text columns: how many the player owns, where they are, and the forms owned out of those the game records, for example "2/3 forms", for species with forms. A species the player doesn't own has its sprite faded, its number in Text 3, and its columns empty; its marker and name stay, as in the mockup. The selected row is on ink, with its sprite, marker, and number on an accent block that ends in a slant, as on the Pokédex screen. Species not seen stay hidden as `?????`, as on the Pokédex screen.
 - The where column names each place once, in the game's order, for example "Party · Box 3 · Day Care", with box names as the player set them, or "Box 3" for a box that keeps its default name, and ends with "+2 more" when they don't fit.
 - The panel on the left, where the Pokédex screen has its detail panel, shows the selected species: its sprite at 2×, number, name, and count, for example "You have 3 · 2/3 forms", then the [Where it is](#where-it-is) list and an **Open in Pokédex** button. Enter on a row does the same. For a species the player owns none of, a note replaces the list: "You caught Kadabra, but the save doesn't hold one now: it may have been traded, evolved, or released.", "You haven't caught Kadabra.", or "Not seen yet." The panel scrolls with the keyboard, as the detail tabs' content does.
@@ -438,6 +438,36 @@ The Collection screen shows the forms the player owns, so players can build a fo
 - The section follows the Forms tab's rules: it shows only for a species whose name is shown and whose forms the game records, and a form that isn't seen shows as `?????` until "Show unseen Pokémon" is on. A form the player owns always shows its name and sprite, because the Where it is list already names it.
 - The Collection list has no button for species missing a form; the forms column and the panel answer which forms are missing.
 
+### Shiny Pokémon
+
+The Collection screen's Shiny toggle lets players build a shiny living dex: one shiny Pokémon of every species.
+
+- A **Shiny** toggle follows the All, Owned, and Not owned buttons. While it's on, the whole screen counts only shiny Pokémon, and the buttons become All, **Have shiny**, and **Need shiny**, because the player may own regular ones of a species they still need. Need shiny is the shiny living dex's checklist.
+- It's a toggle and not two more buttons beside Owned and Not owned, because "Not shiny" could mean a species without a shiny or a Pokémon that isn't shiny, and five buttons take too much of the toolbar. It isn't a column either, because most rows would leave it empty.
+- The header says "38 of 714 species shiny · 1 ready to evolve · 7 can't be shiny". The last two parts show only when they aren't zero. The have, where, and forms columns, the faded rows, and the accessible names count only shiny Pokémon too, so a row never mixes both counts.
+- The panel follows the toggle: "You have 1 shiny", and the Where it is list and the Forms section with only the shiny ones. For a species the player owns but has no shiny of, the note says "You have 3 Kadabra, but none is shiny." The other notes stay as they are. A form tile says "1 shiny" or "No shiny", which fits its width, and a form the player owns keeps its name and sprite even when none of them is shiny.
+- While the toggle is off, a gold four-pointed star in the have column marks each species the player has a shiny of, and the row's accessible name says how many. The panel adds "Shiny" to a shiny Pokémon's line.
+- While the toggle is on, the rows, the panel, and the form tiles show the shiny sprites, so players can tell whether they like a color before they look for it. `ShinySpriteCache` downloads them the first time the toggle is turned on, the species the player has first, and keeps them for the session. The regular sprite stays until the shiny one arrives.
+- Hidden names stay hidden: a `?????` row has no shiny sprite and no hint, and the header's count of evolutions leaves it out. The toggle doesn't change the Pokédex screen or the Planner.
+- As with the search and the buttons, a new save turns the toggle off, and a reload keeps it.
+- The toggle is hidden for Red, Blue, and Yellow, which don't show shiny Pokémon. All my games shows it when at least one added save is from a later game, and removing the last such save turns it off.
+
+A species the player has no shiny of can show a hint in the where column, and the panel explains it in a sentence. The first that applies shows:
+
+| Where column | When | In the total and Need shiny |
+| --- | --- | --- |
+| Can't be shiny | No game or event of the save's generation ever gave a shiny one, such as Victini in X, as `UnobtainableShinies` in `src/FullDex.Domain` lists. In All my games, this must be true of every game that has the species. | No, unless the player has a shiny one. Otherwise nobody could complete the collection. |
+| Evolve a spare Pidgeotto | The player has two or more shiny Pokémon of the stage right before it. It's in the main text color, because it's the one hint the player can act on now. | Yes |
+| Evolving uses your only Eevee | The player has a single shiny one of that stage, so evolving it only moves the gap. | Yes |
+| Only from another game or event | The game gives the species, or an earlier stage of it, but never as shiny, such as Mewtwo in X. | Yes |
+
+- "Ready to evolve" in the header counts the spares and not the branches, so two shiny Eevee count once, although every evolution's row shows the hint.
+- A species that the game doesn't give at all has no hint, because the Planner's From other games or events goal already lists it.
+- All my games shows only the "Can't be shiny" hint, as the Planner's Ready to evolve goal doesn't cover All my games either.
+- The evolutions and the locks come from `SpeciesGameIndex`, which is built in the background, so those hints can appear a moment after the save opens.
+- `PkhexLocations.IsShinyLocked` finds the locks from PKHeX.Core's encounters. It leaves event gifts out, and includes eggs and earlier stages, because a shiny Pokémon stays shiny when it evolves. PKHeX.Core can't tell which shiny Pokémon no event ever gave, so `UnobtainableShinies` records them by hand.
+- Locks on a single form, such as Cosplay Pikachu, aren't shown.
+
 ### Where it lives in the code
 
 `StoredPokemon` in `src/FullDex.Domain` holds each Pokémon's species, form, place, held item, and whether it's shiny, `PokedexProgress.StoredPokemon` lists them, `PokedexProgress.BoxNames` holds the box names, and `PokedexProgress.Items` holds the items of the bag and the PC. `PkhexStoredPokemon` in `src/FullDex.Infrastructure` reads them. `CollectionViewModel` and `CollectionRowViewModel` in `src/FullDex.Desktop` build the Collection screen, and `StoredPokemonPlaces` words each place. The panel's forms are a second `FormsTabViewModel`, `MainWindowViewModel.CollectionForms`, which counts the Pokémon of each form and shares the loaded form sprites with the Forms tab.
@@ -449,6 +479,7 @@ How PKHeX.Core 26.12.2 exposes the places:
 - The extra `Daycare` slot is the Route 5 Day Care in FireRed and LeafGreen, but the Day Care's egg in Gold, Silver, and Crystal, so only the first counts.
 - Box names come from `IBoxDetailNameRead`. A box the player never renamed reads as blank, as spaces, or, in Generation IV, as U+FFFF characters, so those read as an empty name. Red, Blue, and Yellow can't name boxes, but PKHeX.Core reads them with English default names, so only saves that are also `IBoxDetailName` report names.
 - A blank `PKM` that PKHeX.Core creates has a personality value and trainer ID of 0, which makes it shiny; tests call `SetUnshiny` on the Pokémon they build.
+- `PKM.IsShiny` is true for a Red, Blue, or Yellow Pokémon that would be shiny once traded to Gold, Silver, or Crystal. Those games don't show shiny Pokémon, so `PkhexStoredPokemon` never reports theirs as shiny.
 - The `GTS`, `Pokéwalker`, `PGL` (Pokémon Global Link), `Scripted` (the event slot of X, Y, Omega Ruby, and Alpha Sapphire), and `BattleAgency` slots don't count.
 
 ### Suggestions from owned Pokémon

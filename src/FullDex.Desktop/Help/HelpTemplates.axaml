@@ -4,7 +4,7 @@
 	<ResourceDictionary.MergedDictionaries>
 		<ResourceInclude Source="avares://FullDex/Species/SpeciesTemplates.axaml" />
 	</ResourceDictionary.MergedDictionaries>
-	<!-- One piece of help: its title, after the marker it explains, if any, with the explanation below it. -->
+	<!-- One piece of help: its title, after the marker or star it explains, if any, with the explanation below it. -->
 	<DataTemplate x:Key="HelpEntry"
 				  x:DataType="local:HelpEntry">
 		<StackPanel Spacing="2"
@@ -15,6 +15,10 @@
 								IsVisible="{Binding Marker, Converter={x:Static ObjectConverters.IsNotNull}}"
 								Content="{Binding Marker}"
 								ContentTemplate="{StaticResource SpeciesProgressMarker}" />
+				<Path DockPanel.Dock="Left"
+					  Classes="shinyMark"
+					  Margin="4,0,12,0"
+					  IsVisible="{Binding ShowsShinyMark}" />
 				<TextBlock Classes="helpTitle"
 						   VerticalAlignment="Center"
 						   Text="{Binding Title}" />

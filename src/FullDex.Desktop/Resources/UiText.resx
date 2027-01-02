@@ -531,6 +531,29 @@
   <data name="OrdinalFewFormat" xml:space="preserve"><value>{0}rd</value></data>
   <data name="OrdinalOtherFormat" xml:space="preserve"><value>{0}th</value></data>
   <data name="CollectionShiny" xml:space="preserve"><value>Shiny</value></data>
+  <data name="CollectionShinySummaryFormat" xml:space="preserve"><value>{0} of {1} species shiny</value></data>
+  <data name="CollectionYouHaveShinyFormat" xml:space="preserve"><value>You have {0} shiny</value></data>
+  <data name="CollectionYouHaveNoShiny" xml:space="preserve"><value>You have no shiny ones</value></data>
+  <data name="CollectionOneNotShinyFormat" xml:space="preserve"><value>You have 1 {0}, but it isn't shiny.</value></data>
+  <data name="CollectionNoneShinyFormat" xml:space="preserve"><value>You have {0} {1}, but none is shiny.</value></data>
+  <data name="CollectionFormShinyFormat" xml:space="preserve"><value>{0} shiny</value></data>
+  <data name="CollectionFormNoShiny" xml:space="preserve"><value>No shiny</value></data>
+  <data name="CollectionRowShinyAccessibleFormat" xml:space="preserve"><value>{0}, you have {1} shiny: {2}</value></data>
+  <data name="CollectionRowNoShinyAccessibleFormat" xml:space="preserve"><value>{0}, you have no shiny ones</value></data>
+  <data name="CollectionShinyReadyFormat" xml:space="preserve"><value>{0} ready to evolve</value></data>
+  <data name="CollectionShinyUnobtainableFormat" xml:space="preserve"><value>{0} can't be shiny</value></data>
+  <data name="CollectionHaveShiny" xml:space="preserve"><value>Have shiny</value></data>
+  <data name="CollectionNeedShiny" xml:space="preserve"><value>Need shiny</value></data>
+  <data name="CollectionRowOwnedWithShinyAccessibleFormat" xml:space="preserve"><value>{0}, you have {1}, {2} shiny: {3}</value></data>
+  <data name="CollectionRowNoShinyHintAccessibleFormat" xml:space="preserve"><value>{0}, you have no shiny ones: {1}</value></data>
+  <data name="ShinyUnobtainable" xml:space="preserve"><value>Can't be shiny</value></data>
+  <data name="ShinyUnobtainableNoteFormat" xml:space="preserve"><value>No game or event of this generation gave a shiny {0}, so it doesn't count toward the total.</value></data>
+  <data name="ShinyLocked" xml:space="preserve"><value>Only from another game or event</value></data>
+  <data name="ShinyLockedNoteFormat" xml:space="preserve"><value>{0} is never shiny in this game. A shiny one can only come from another game or an event.</value></data>
+  <data name="ShinyEvolveSpareFormat" xml:space="preserve"><value>Evolve a spare {0}</value></data>
+  <data name="ShinyEvolveSpareNoteFormat" xml:space="preserve"><value>You have {1} shiny {0}, so you can evolve one and still keep a shiny {0}.</value></data>
+  <data name="ShinyEvolveOnlyFormat" xml:space="preserve"><value>Evolving uses your only {0}</value></data>
+  <data name="ShinyEvolveOnlyNoteFormat" xml:space="preserve"><value>Your only shiny {0} can evolve into it, but then you'd have no shiny {0}.</value></data>
   <data name="WhereParty" xml:space="preserve"><value>In the party</value></data>
   <data name="WhereDayCare" xml:space="preserve"><value>At the Day Care</value></data>
   <data name="WhereRoute5DayCare" xml:space="preserve"><value>At the Route 5 Day Care</value></data>
@@ -626,4 +649,16 @@
   <data name="HelpSymbolNew" xml:space="preserve"><value>You caught it while this save was open in FullDex.</value></data>
   <data name="HelpSymbolOwnedTitle" xml:space="preserve"><value>Caught and owned aren't the same</value></data>
   <data name="HelpSymbolOwned" xml:space="preserve"><value>The Pokédex remembers every Pokémon you've caught. The Collection shows only those you have now, so one you traded away or evolved is caught but not owned.</value></data>
+  <data name="HelpSymbolShinyTitle" xml:space="preserve"><value>Gold star in the Collection</value></data>
+  <data name="HelpSymbolShiny" xml:space="preserve"><value>At least one of those you have is shiny. Select the Pokémon to see which one.</value></data>
+  <data name="HelpTopicCollection" xml:space="preserve"><value>What the Collection shows</value></data>
+  <data name="HelpCollectionTitle" xml:space="preserve"><value>The Pokémon you have now</value></data>
+  <data name="HelpCollection" xml:space="preserve"><value>How many you have of each one, and where: in the party, a box, or the Day Care, for example. Select one to see its exact place.</value></data>
+  <data name="HelpShiny" xml:space="preserve"><value>This button counts only your shiny Pokémon, for collecting a shiny one of each, and shows every picture in its shiny colors. Select it again to count all your Pokémon. Red, Blue, and Yellow don't have the button, because they don't show shiny Pokémon.</value></data>
+  <data name="HelpNeedShiny" xml:space="preserve"><value>The Pokémon you have no shiny one of, even if you have regular ones. Those that can't be shiny are left out.</value></data>
+  <data name="HelpShinyEvolveTitle" xml:space="preserve"><value>Evolving a shiny Pokémon</value></data>
+  <data name="HelpShinyEvolve" xml:space="preserve"><value>A shiny Pokémon stays shiny when it evolves. If you have two or more of the one before it, the list says you can evolve a spare. If you have only one, it warns you that evolving uses it up.</value></data>
+  <data name="HelpShinyUnobtainable" xml:space="preserve"><value>No game or event of your game's generation ever gave a shiny one. It doesn't count toward the total unless you have one.</value></data>
+  <data name="HelpShinyLocked" xml:space="preserve"><value>It's never shiny in your game, but a shiny one can come from another game or an event. It still counts toward the total.</value></data>
+  <data name="HelpCollectionAllMyGames" xml:space="preserve"><value>Counts the Pokémon of all your games together. Open a single save to see which shiny Pokémon can evolve, and which ones come only from another game or an event.</value></data>
 </root>
