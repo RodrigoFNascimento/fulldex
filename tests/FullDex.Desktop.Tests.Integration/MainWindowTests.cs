@@ -218,6 +218,120 @@ public sealed class MainWindowTests
     }
 
     /// <summary>
+    /// Verifies that a top bar menu shows the focus ring when a key opens it and when a key closes it.
+    /// </summary>
+    /// <param name="button">The name of the button that opens the menu.</param>
+    [Theory]
+    [InlineData("SaveButton")]
+    [InlineData("SettingsButton")]
+    public async Task Menu_shows_the_focus_ring_when_opened_and_closed_with_a_key(string button)
+    {
+        // Arrange
+        const string options = "--state Pokedex";
+
+        // Act
+        var (focusedInMenu, ringInMenu, ringOnButton) = await WindowThread.ShowAsync(options, session =>
+        {
+            Walk(session, "Tab", button);
+            session.Do("key", "Enter");
+            var inMenu = session.FocusedControl is { } control && control.Name != button;
+            var ring = HasFocusRing(session);
+            session.Do("key", "Escape");
+            return (inMenu, ring, session.FocusedControl?.Name == button && HasFocusRing(session));
+        });
+
+        // Assert
+        Assert.True(focusedInMenu);
+        Assert.True(ringInMenu);
+        Assert.True(ringOnButton);
+    }
+
+    /// <summary>
+    /// Verifies that a top bar menu opened with a click doesn't show the focus ring.
+    /// </summary>
+    /// <param name="button">The name of the button that opens the menu.</param>
+    [Theory]
+    [InlineData("SaveButton")]
+    [InlineData("SettingsButton")]
+    public async Task Menu_shows_no_focus_ring_when_opened_with_a_click(string button)
+    {
+        // Arrange
+        const string options = "--state Pokedex";
+
+        // Act
+        var (focusedInMenu, hasRing) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("click", button);
+            return (session.FocusedControl is { } control && control.Name != button, HasFocusRing(session));
+        });
+
+        // Assert
+        Assert.True(focusedInMenu);
+        Assert.False(hasRing);
+    }
+
+    /// <summary>
+    /// Verifies that Page Down moves the selection with the list, so that the next arrow key goes on from there, and that
+    /// Page Up moves it back.
+    /// </summary>
+    /// <param name="state">The state to open.</param>
+    /// <param name="keys">The keys that move focus to the list.</param>
+    [Theory]
+    [InlineData("Pokedex", "Ctrl+1")]
+    [InlineData("Grid", "Ctrl+1")]
+    [InlineData("Collection", "Ctrl+3")]
+    public async Task Page_keys_move_the_selection_with_the_list(string state, string keys)
+    {
+        // Arrange
+        var options = $"--state {state}";
+
+        // Act
+        var (first, paged, next, back) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("key", keys);
+            var start = GetFocusedSpecies(session);
+            session.Do("key", "PageDown");
+            var afterPage = GetFocusedSpecies(session);
+            session.Do("key", "Down");
+            var afterArrow = GetFocusedSpecies(session);
+            session.Do("key", "Up");
+            session.Do("key", "PageUp");
+            return (start, afterPage, afterArrow, GetFocusedSpecies(session));
+        });
+
+        // Assert
+        Assert.Equal(1, first);
+        Assert.True(paged > 2, $"Page Down moved to {paged}.");
+        Assert.True(next > paged, $"Down moved from {paged} to {next}.");
+        Assert.Equal(first, back);
+    }
+
+    /// <summary>
+    /// Verifies that Page Down moves through the Planner's places.
+    /// </summary>
+    [Fact]
+    public async Task Page_down_moves_the_selection_through_the_places()
+    {
+        // Arrange
+        const string options = "--state Planner --all";
+
+        // Act
+        var (first, paged) = await WindowThread.ShowAsync(options, session =>
+        {
+            session.Do("click", "Missing by place");
+            Walk(session, "Tab", "PlaceList");
+            session.Do("key", "Home");
+            var start = GetFocusedIndex(session);
+            session.Do("key", "PageDown");
+            return (start, GetFocusedIndex(session));
+        });
+
+        // Assert
+        Assert.Equal(0, first);
+        Assert.True(paged > 1, $"Page Down moved to {paged}.");
+    }
+
+    /// <summary>
     /// Verifies that the welcome screen explains where a save file is when asked, with every text in reach, in Spanish.
     /// </summary>
     [Fact]
@@ -1089,6 +1203,12 @@ public sealed class MainWindowTests
         ListBoxItem item => item.FindAncestorOfType<ListBox>()?.Name,
         var control => control?.Name
     };
+
+    private static bool HasFocusRing(CheckSession session) => session.FocusedControl?.Classes.Contains(":focus-visible") == true;
+
+    // The place of the focused item in its list.
+    private static int? GetFocusedIndex(CheckSession session) =>
+        session.FocusedControl is ListBoxItem item ? item.FindAncestorOfType<ListBox>()?.IndexFromContainer(item) : null;
 
     private static int? GetFocusedSpecies(CheckSession session) => session.FocusedControl?.DataContext switch
     {

@@ -127,7 +127,8 @@
 								<TextBlock Text="{Binding Planner.MapLegend}" />
 							</StackPanel>
 						</Border>
-						<ListBox Classes="places"
+						<ListBox x:Name="PlaceList"
+								 Classes="places"
 								 Classes.withoutMap="{Binding !Planner.HasMap}"
 								 IsVisible="{Binding Planner.ShowsPlaces}"
 								 ItemsSource="{Binding Planner.Places}"

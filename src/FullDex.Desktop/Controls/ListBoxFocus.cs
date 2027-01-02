@@ -1,11 +1,13 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 
 namespace FullDex.Desktop;
 
 /// <summary>
-/// Moves keyboard focus to the selected item of a list, and lets Enter on an item reach the window.
+/// Moves keyboard focus to the selected item of a list, pages through a list, and lets Enter on an item reach the window.
 /// </summary>
 internal static class ListBoxFocus
 {
@@ -50,4 +52,36 @@ internal static class ListBoxFocus
             },
             RoutingStrategies.Bubble,
             handledEventsToo: true);
+
+    /// <summary>
+    /// Makes Page Up and Page Down move the selection and the focus by a page, as the arrow keys move them by an item.
+    /// </summary>
+    /// <remarks>
+    /// Otherwise the list's scroll viewer takes the keys first and only scrolls, so the next arrow key jumps back to the
+    /// item that was selected before.
+    /// </remarks>
+    /// <param name="listBox">The list.</param>
+    internal static void PageWithSelection(this ListBox listBox) =>
+        listBox.AddHandler(
+            InputElement.KeyDownEvent,
+            (_, e) =>
+            {
+                if (e.KeyModifiers == KeyModifiers.None
+                    && e.Key is Key.PageUp or Key.PageDown
+                    && (e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true) is { } item
+                    && listBox.IndexFromContainer(item) is var index and >= 0)
+                {
+                    var page = GetItemsPerPage(listBox, item);
+                    var target = e.Key == Key.PageDown ? index + page : index - page;
+                    listBox.SelectedIndex = Math.Clamp(target, 0, listBox.ItemCount - 1);
+                    listBox.FocusSelectedItem();
+                    e.Handled = true;
+                }
+            },
+            RoutingStrategies.Tunnel);
+
+    private static int GetItemsPerPage(ListBox listBox, ListBoxItem item) =>
+        listBox.ItemsPanelRoot is VirtualizingTileGrid grid
+            ? grid.ItemsPerPage
+            : Math.Max(1, (int)((listBox.Scroll?.Viewport.Height ?? 0) / (item.Bounds.Height + item.Margin.Top + item.Margin.Bottom)));
 }

@@ -22,6 +22,8 @@ public partial class PlannerView : UserControl
     {
         InitializeComponent();
         PlannerList.PassEnterToWindow();
+        PlannerList.PageWithSelection();
+        PlaceList.PageWithSelection();
     }
 
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;

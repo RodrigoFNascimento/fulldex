@@ -22,6 +22,7 @@ public partial class CollectionView : UserControl
     {
         InitializeComponent();
         CollectionList.PassEnterToWindow();
+        CollectionList.PageWithSelection();
     }
 
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;

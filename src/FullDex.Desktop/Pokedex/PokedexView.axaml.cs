@@ -25,6 +25,8 @@ public partial class PokedexView : UserControl
         InitializeComponent();
         SpeciesList.PassEnterToWindow();
         SpeciesGrid.PassEnterToWindow();
+        SpeciesList.PageWithSelection();
+        SpeciesGrid.PageWithSelection();
     }
 
     private MainWindowViewModel ViewModel => (MainWindowViewModel)DataContext!;

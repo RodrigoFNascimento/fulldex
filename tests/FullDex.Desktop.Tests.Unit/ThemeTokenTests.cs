@@ -72,6 +72,27 @@ public sealed partial class ThemeTokenTests
     }
 
     /// <summary>
+    /// Verifies that no focus ring is clipped to its control. The rings lie outside their controls, so a clipped one
+    /// doesn't show, although the control says that it has keyboard focus.
+    /// </summary>
+    [Fact]
+    public void Focus_rings_are_not_clipped_to_their_controls()
+    {
+        // Arrange
+        var theme = LoadMarkup("PokedexTheme.axaml");
+
+        // Act
+        var clipping = theme.Descendants()
+            .Where(element => element.Name.LocalName == "FocusAdornerTemplate")
+            .Select(template => (string?)template.Elements().Single().Attribute("AdornerLayer.IsClipEnabled"))
+            .ToArray();
+
+        // Assert
+        Assert.NotEmpty(clipping);
+        Assert.All(clipping, value => Assert.Equal("False", value));
+    }
+
+    /// <summary>
     /// Verifies that every dynamic resource the views use is defined in the theme.
     /// </summary>
     [Fact]

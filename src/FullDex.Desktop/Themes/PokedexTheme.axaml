@@ -110,22 +110,9 @@
 	</Style>
 
 	<!-- Keyboard focus draws a ring in the Focus token, 2 pixels outside the control, so it lies on the surface around it.
-		 Avalonia shows it only when focus moves with the keyboard, so clicking doesn't draw it. -->
+		 Avalonia shows it only when focus moves with the keyboard, so clicking doesn't draw it.
+		 The ring lies outside the control, so no ring may be clipped to the control's bounds, or nothing of it shows. -->
 	<Style Selector=":is(Control)">
-		<Setter Property="FocusAdorner">
-			<FocusAdornerTemplate>
-				<Border BorderThickness="2"
-						BorderBrush="{DynamicResource PokedexFocusBrush}"
-						CornerRadius="4"
-						Margin="-2" />
-			</FocusAdornerTemplate>
-		</Setter>
-	</Style>
-	<Style Selector="ScrollViewer.tabContent">
-		<Setter Property="Focusable" Value="True" />
-	</Style>
-	<!-- These controls clip to their bounds, so the adorner layer mustn't clip the ring outside them the same way. -->
-	<Style Selector="ScrollViewer.tabContent, TextBlock.liveNote, Border.detailCard">
 		<Setter Property="FocusAdorner">
 			<FocusAdornerTemplate>
 				<Border BorderThickness="2"
@@ -135,6 +122,9 @@
 						AdornerLayer.IsClipEnabled="False" />
 			</FocusAdornerTemplate>
 		</Setter>
+	</Style>
+	<Style Selector="ScrollViewer.tabContent">
+		<Setter Property="Focusable" Value="True" />
 	</Style>
 
 	<!-- The top and bottom bars are part of the red shell. -->
@@ -543,8 +533,6 @@
 		<!-- The focus ring follows the row's slanted end. -->
 		<Setter Property="FocusAdorner">
 			<FocusAdornerTemplate>
-				<!-- The ring lies 2 pixels outside the row, so the adorner layer mustn't clip it to the row's bounds, or only
-				     the slanted end shows. -->
 				<Grid ColumnDefinitions="*,20"
 					  Margin="-2"
 					  AdornerLayer.IsClipEnabled="False">
@@ -1166,7 +1154,8 @@
 			<FocusAdornerTemplate>
 				<Border BorderThickness="2"
 						BorderBrush="{DynamicResource PokedexFocusBrush}"
-						Margin="-3" />
+						Margin="-3"
+						AdornerLayer.IsClipEnabled="False" />
 			</FocusAdornerTemplate>
 		</Setter>
 	</Style>
@@ -1188,7 +1177,8 @@
 			<FocusAdornerTemplate>
 				<Border BorderThickness="2"
 						BorderBrush="{DynamicResource PokedexFocusBrush}"
-						Margin="-3" />
+						Margin="-3"
+						AdornerLayer.IsClipEnabled="False" />
 			</FocusAdornerTemplate>
 		</Setter>
 	</Style>
@@ -1543,7 +1533,8 @@
 			<FocusAdornerTemplate>
 				<Border BorderThickness="2"
 						BorderBrush="{DynamicResource PokedexFocusBrush}"
-						Margin="-3" />
+						Margin="-3"
+						AdornerLayer.IsClipEnabled="False" />
 			</FocusAdornerTemplate>
 		</Setter>
 	</Style>

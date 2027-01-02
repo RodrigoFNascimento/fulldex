@@ -92,6 +92,13 @@ internal sealed class VirtualizingTileGrid : VirtualizingPanel
         set => SetValue(SpacingProperty, value);
     }
 
+    /// <summary>
+    /// Gets the number of tiles in the rows that fit in view, at least one row.
+    /// </summary>
+    internal int ItemsPerPage => RowsPerPage * columns;
+
+    private int RowsPerPage => Math.Max(1, (int)(viewport.Height / RowStride));
+
     private double RowStride => ItemHeight + Spacing;
 
     /// <inheritdoc/>
@@ -233,8 +240,7 @@ internal sealed class VirtualizingTileGrid : VirtualizingPanel
         }
 
         var fromIndex = FindIndex(from);
-        var rowsPerPage = Math.Max(1, (int)(viewport.Height / RowStride));
-        var target = GetTargetIndex(direction, fromIndex, count, columns, rowsPerPage);
+        var target = GetTargetIndex(direction, fromIndex, count, columns, RowsPerPage);
         if (target < 0 || target >= count || target == fromIndex)
         {
             return null;

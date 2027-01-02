@@ -166,6 +166,7 @@
 								<Button.Flyout>
 									<Flyout Placement="BottomEdgeAlignedRight"
 											FlyoutPresenterClasses="menu"
+											Opening="Menu_OnOpening"
 											Opened="SaveFlyout_OnOpened">
 										<StackPanel x:Name="SaveMenuPanel"
 													Width="320"
@@ -346,6 +347,7 @@
 								<Button.Flyout>
 									<Flyout Placement="BottomEdgeAlignedRight"
 											FlyoutPresenterClasses="menu"
+											Opening="Menu_OnOpening"
 											Opened="SettingsFlyout_OnOpened">
 										<StackPanel Width="320"
 													KeyDown="SettingsMenu_OnKeyDown">

@@ -32,6 +32,9 @@ public partial class MainWindow : Window
     // What had focus before the help opened, to return to it.
     private Control? focusedBeforeHelp;
 
+    // How focus moves into the menu that opens, which decides whether it shows the focus ring.
+    private NavigationMethod menuFocusMethod = NavigationMethod.Tab;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="MainWindow"/> class.
     /// </summary>
@@ -496,9 +499,10 @@ public partial class MainWindow : Window
     // status line, so it closes to show what happened.
     private void CloseSaveMenu()
     {
+        var method = GetNavigationMethod();
         ViewModel.Help.IsShown = false;
         SaveButton.Flyout?.Hide();
-        SaveButton.Focus(NavigationMethod.Tab);
+        FocusAfterMenu(SaveButton, method);
     }
 
     private async void RecentSaveButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -511,21 +515,36 @@ public partial class MainWindow : Window
         }
     }
 
+    // The button that opens the menu still has focus here, and shows whether the player uses the keyboard.
+    private void Menu_OnOpening(object? sender, EventArgs e) => menuFocusMethod = GetNavigationMethod();
+
+    // A menu moves the focus by itself when it opens and closes, without the focus ring. Focusing the same control again
+    // does nothing, so take its focus away first.
+    private static void FocusAfterMenu(Control control, NavigationMethod method)
+    {
+        if (control.IsFocused)
+        {
+            TopLevel.GetTopLevel(control)?.FocusManager?.Focus(null);
+        }
+
+        control.Focus(method);
+    }
+
     private void SaveFlyout_OnOpened(object? sender, EventArgs e) =>
-        // A flyout doesn't take focus when it opens, so move it to the chosen game or the first item for keyboard users.
+        // Start on the chosen game or the first item, which is never a button that removes a game.
         Dispatcher.UIThread.Post(() =>
         {
             if (GameChoiceList.IsEffectivelyVisible && GameChoiceList.SelectedItem is { } game
                 && GameChoiceList.ContainerFromItem(game) is { } container)
             {
-                container.Focus(NavigationMethod.Tab);
+                FocusAfterMenu(container, menuFocusMethod);
                 return;
             }
 
-            SaveMenuPanel.GetVisualDescendants()
-                .OfType<Button>()
-                .FirstOrDefault(button => button.IsEffectivelyVisible)
-                ?.Focus(NavigationMethod.Tab);
+            if (SaveMenuPanel.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.IsEffectivelyVisible) is { } first)
+            {
+                FocusAfterMenu(first, menuFocusMethod);
+            }
         });
 
     private void SaveMenu_OnKeyDown(object? sender, KeyEventArgs e)
@@ -534,7 +553,7 @@ public partial class MainWindow : Window
         {
             // Close the menu and return focus to its button, so keyboard users keep their place in the top bar.
             SaveButton.Flyout?.Hide();
-            SaveButton.Focus(NavigationMethod.Tab);
+            FocusAfterMenu(SaveButton, NavigationMethod.Tab);
             e.Handled = true;
         }
     }
@@ -561,11 +580,11 @@ public partial class MainWindow : Window
     }
 
     private void SettingsFlyout_OnOpened(object? sender, EventArgs e) =>
-        // A flyout doesn't take focus when it opens, so move it to the chosen theme for keyboard users.
+        // Start on the chosen theme.
         Dispatcher.UIThread.Post(() =>
         {
             var selected = ThemeList.SelectedItem is { } item ? ThemeList.ContainerFromItem(item) : null;
-            (selected ?? ThemeList).Focus(NavigationMethod.Tab);
+            FocusAfterMenu(selected ?? ThemeList, menuFocusMethod);
         });
 
     private async void SourceCodeButton_OnClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
@@ -681,7 +700,7 @@ public partial class MainWindow : Window
         {
             // Close the menu and return focus to its button, so keyboard users keep their place in the top bar.
             SettingsButton.Flyout?.Hide();
-            SettingsButton.Focus(NavigationMethod.Tab);
+            FocusAfterMenu(SettingsButton, NavigationMethod.Tab);
             e.Handled = true;
         }
     }
