@@ -19,6 +19,14 @@ To get started, [download FullDex](#download), or see the [supported games](#sup
 
 FullDex only reads saves. It opens each file read-only and never writes to it, and it doesn't edit, create, or move Pokémon, items, or any other save data. Many Pokémon tools, such as save editors, already focus on changing saves; FullDex focuses on showing your progress in the games as you play them.
 
+FullDex helps you complete a collection, not build a stronger Pokémon. It shows which species and forms you have, which you're missing, and how to get them. It doesn't cover:
+
+- The IVs, EVs, natures, or stats of your Pokémon, or planning a battle team.
+- Breeding for IVs, natures, or egg moves. It does show which missing species you can breed.
+- Shiny hunting counters and odds, because saves don't generally record resets or encounters.
+
+Reference data about a species, such as its EV yield and egg groups, is still shown.
+
 ## Supported platforms
 
 FullDex runs on Windows, Linux, and macOS. The desktop project builds for 64-bit x86 on each of them (`win-x64`, `linux-x64`, and `osx-x64`), and continuous integration builds and tests it on all three. There are no web, mobile, handheld, or console versions; see [other platforms](docs/platform-ports.md) for what a port would take.

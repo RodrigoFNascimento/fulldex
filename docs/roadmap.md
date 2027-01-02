@@ -230,3 +230,10 @@ These items extend what FullDex reads from a save. Build them after the [interfa
   - [x] Show the combined Collection screen, with the save's name before each place.
   - [x] Show which of the player's games can get each missing species, and add the Planner's In my other games goal. Build the species index of each added save in the background.
 - [x] Check the item for item evolutions in Ready to evolve. Read the save's bag and the items held by owned Pokémon, and for evolutions that use or hold an item, such as Pikachu with a Thunder Stone or Onix traded holding a Metal Coat, say whether the player has the item. Keep evolutions without the item in the list, marked with the item they need, because many items can be bought or found later. With **All my games**, the item counts only in the save that has the Pokémon. Extend the parser port with the bag's items and their counts.
+
+### Shiny living dex
+
+These items help players who collect one shiny Pokémon of every species. FullDex already reads whether each owned Pokémon is shiny, and the Collection screen's panel says so. Hunting counters and odds are [out of scope](../README.md#what-fulldex-doesnt-do).
+
+- [ ] Decide how the Collection screen shows shiny progress, and record it in [UI design](ui-design.md#collection-screen): a filter for the species owned as shiny and those still missing one, and a count, for a single save and for All my games. Hide it for Red, Blue, and Yellow, which don't show shiny Pokémon, and check whether PKHeX.Core reports any of their Pokémon as shiny.
+- [ ] Add the shiny filter and count to the Collection screen.
