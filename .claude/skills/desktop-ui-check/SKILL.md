@@ -53,9 +53,9 @@ When the tool can't reach a state you need, add a state or a step to it rather t
 
 ## Recreate the README screenshots
 
-The images in `docs/images/` show a gray tile in place of each sprite, as [the legal and data policy](../../../docs/legal-and-data.md) requires. The tool has no option for that, so change a copy of the repository in the scratchpad, made with `git archive HEAD`, and never the repository itself:
+The images in `docs/images/` show a gray tile in place of each sprite, as [the legal and data policy](../../../docs/legal-and-data.md) requires. The tool has no option for that, so change a copy of the repository in the scratchpad, made with `git archive HEAD`, and never the repository itself. That leaves out uncommitted changes, so commit the change the image shows first, or copy the files that `git ls-files -co --exclude-standard` lists:
 
-1. In `PokespriteImageLoader`, return a plain gray 68 × 56 tile image instead of downloading the sprite.
+1. In `PokespriteImageLoader`, return a 68 × 56 image instead of downloading the sprite. It's transparent, with a gray 26 × 26 tile at 21, 16, which fits the rows' clipped sprites. Take the tile's colors from a current image, so that the images match.
 2. In `SyntheticSaveParser`, choose the seen, caught, and stored species less regularly, because the built-in pattern repeats every five species.
 3. In `MemorySaveHistoryStore`, return the made-up save's own progress when there's no history. Otherwise every species is tagged "NEW".
 4. Take the images at 1280x800 in the light theme:
