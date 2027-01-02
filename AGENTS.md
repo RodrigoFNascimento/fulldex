@@ -70,6 +70,7 @@ See [the development guide](docs/development.md) and [the desktop quality checks
 - Follow the repository's existing language, framework, naming, formatting, and architectural conventions.
 - Prefer minimal, maintainable changes over workarounds or unrelated cleanup.
 - If you can't determine a requirement or pattern from the code, tests, or documentation, ask instead of inventing it.
+- Keep the repository impersonal, because any developer can work on it or fork it. Don't record who a developer is, or which devices, games, or saves they have, play, or tested with. State what was checked and how instead.
 - Offer an ADR in `docs/adr` only for a decision that is hard to reverse, is surprising without its context, and had real alternatives. To change an accepted decision, add an ADR that replaces it and update the status of the old one instead of rewriting it.
 - Name an argument whose meaning isn't clear at the call, especially a boolean or a number, as in `Refresh(keepSelection: true)`.
 - Update `docs/roadmap.md` when a planned feature is completed, and keep its checkbox state accurate.

@@ -2,7 +2,7 @@
 
 This page records what it would take to run FullDex outside the Windows, Linux, and macOS desktop builds: in a web browser, on Android and iOS, on handheld devices, and on game consoles. Read it before you plan a port, so you don't have to repeat the assessment. [ADR 0002](adr/0002-desktop-only-until-a-port-is-planned.md) records the decision that follows from it: no port is planned, and only preparation work that improves the desktop app is on the [roadmap](roadmap.md#code-health).
 
-The assessment was made in November 2026 against Avalonia 11.3, .NET 10, and PKHeX.Core 25.11, by reading the code. No prototype was built. Statements marked **Unverified** need a prototype before you rely on them.
+The assessment was made in November 2026 against Avalonia 11.3, .NET 10, and PKHeX.Core 25.11, by reading the code. The section on Linux-based retro handhelds was extended in January 2027 against Avalonia 12.2, from published device specifications and FullDex's screens rendered at those sizes. No prototype was built. Statements marked **Unverified** need a prototype before you rely on them.
 
 ## Summary
 
@@ -14,8 +14,7 @@ The following table lists each platform, whether a port is practical, and the ma
 | Android, including Android retro handhelds | Yes | Phone layout |
 | iOS and iPadOS | Code yes, distribution hard | Signing and sideloading rules |
 | Apple Silicon Macs and ARM64 Linux | Yes | None beyond a build target |
-| Steam Deck | Yes, with the Linux build | Packaging and controller navigation |
-| Linux-based retro handhelds | Possible, niche | Little memory, no desktop, varied firmware |
+| Linux-based retro handhelds | Possible, niche | Small screens, no desktop, varied firmware |
 | PlayStation Vita, Nintendo 3DS, other consoles | No | No .NET runtime |
 
 ## What every port shares
@@ -82,9 +81,27 @@ The distribution options all have limits:
 
 - **Apple Silicon Macs:** the project publishes `osx-x64` but not `osx-arm64`, so M-series Macs run FullDex through Rosetta. Adding the runtime identifier is the whole change.
 - **ARM64 Linux**, such as Raspberry Pi and ARM laptops: add the `linux-arm64` runtime identifier.
-- **Steam Deck:** the `linux-x64` build runs in desktop mode. A Flatpak would make it installable from the Discover store. Steam Input can map the controls to keys, so keyboard navigation gives basic controller use without any controller code.
-- **Linux-based retro handhelds**, such as Anbernic devices running Knulli, ROCKNIX, or muOS: Avalonia can draw directly to the screen without a desktop, but these devices have little memory, need full controller support and a launcher integration, and each firmware differs.
+- **Handheld PCs**, such as the Steam Deck: not a port. They run the Linux or Windows build like any other PC. What differs is a small screen and a controller, which the [interface size](ui-design.md#interface-size) and [keyboard navigation](ui-design.md#keyboard-navigation) cover on any PC, with a tool such as Steam Input mapping the controller to keys.
+- **Linux-based retro handhelds**, such as Anbernic devices running KNULLI, ROCKNIX, or muOS: see [Linux-based retro handhelds](#linux-based-retro-handhelds).
 - **Chromebooks:** covered by the web app or the Android build.
+
+### Linux-based retro handhelds
+
+The screens are the main obstacle, not the memory. The following table shows the layout with its 760 × 520 minimum removed. The last column is the room left when 12-pixel text is enlarged to 1.9 mm, about the size of small text on a phone:
+
+| Device | Screen | Result | Height of 12-pixel text | Room at a readable size |
+|---|---|---|---|---|
+| Anbernic RG DS Plus | Two 4.3-inch, 1024 × 768 | Fits | 1.0 mm | 550 × 410 on each |
+| Anbernic RG34XX | 3.4-inch, 720 × 480 | Three list rows, shortened text | 1.2 mm | 450 × 300 |
+| Anbernic RG35XX SP | 3.5-inch, 640 × 480 | Two list rows, names and controls cut off | 1.3 mm | 450 × 335 |
+
+A port therefore needs its own layout of about 450 × 300, which shows one panel at a time, and can't shrink the desktop one. The rest of what it takes:
+
+- **Memory:** these devices have 1 GB. The headless window peaked below 190 MB on Windows without sprites. A self-contained `linux-arm64` build compiles without code changes and takes about 120 MB on disk.
+- **Display:** `Avalonia.LinuxFramebuffer` draws without a desktop, through DRM. **Unverified:** whether it works with each firmware's graphics driver, and whether it can use both screens of a dual-screen device.
+- **Input and files:** PortMaster's `gptokeyb` maps the buttons to keys. Search needs an on-screen keyboard, and opening a save needs a file browser inside the app.
+
+These devices matter mostly as a source of saves, which don't need a port: a save's layout depends on the game and on the emulator or flash cartridge that wrote the file, not on the device it ran on. Players can copy the file to a computer, or keep a folder in sync with a tool such as Syncthing, because FullDex reloads a save when a file replaces it. **Unverified** with Syncthing itself.
 
 ## Game consoles
 
@@ -114,8 +131,8 @@ The following preparation only pays off for a port, so it waits until a port is 
 | JSON source generation for the preferences document | Web, iOS (trimming and ahead-of-time compilation) |
 | Trimming and ahead-of-time analyzers, and a trimmed publish job in CI | Web, iOS |
 | Sprite `HttpClient` created by the composition root | Web, if requests need different settings |
-| Named input actions and an SDL-based gamepad adapter | Android handhelds, Steam Deck, Linux handhelds |
-| Stacked layout for narrow screens | Android, iOS, web on phones |
+| Named input actions and an SDL-based gamepad adapter | Android handhelds, Linux handhelds |
+| Stacked layout for narrow screens | Android, iOS, web on phones, Linux handhelds |
 | Pan and zoom on region maps | Android, iOS, web on phones |
 | Bundled font | Web, or any build where system fonts look wrong |
 
